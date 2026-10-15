@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>어떤 카드 낼까</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#E8ECF1; --surface:#F7F9FB; --ink:#17213A; --muted:#5B667A; --line:#CBD3DE; --warn:#8A5A00; --warnbg:#FFF4D6;
+  --shinhan:#0046FF; --hana:#008C83; --kb:#FFBC00;
+  --display:"Do Hyeon","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--bg:#0F1524;--surface:#18203299;--ink:#E6EBF3;--muted:#9AA5B8;--line:#2C364B;--warn:#FFD27A;--warnbg:#3A2E10;--shinhan:#3D72FF;color-scheme:dark}
+}
+:root[data-theme="dark"]{--bg:#0F1524;--surface:#18203299;--ink:#E6EBF3;--muted:#9AA5B8;--line:#2C364B;--warn:#FFD27A;--warnbg:#3A2E10;--shinhan:#3D72FF;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55;-webkit-text-size-adjust:100%}
+main{max-width:480px;margin:0 auto;padding:20px 18px 48px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--shinhan);outline-offset:2px}
+
+.top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;color:var(--muted);font-size:14px}
+h1{font-family:var(--display);font-weight:400;font-size:40px;line-height:1.1;margin:4px 0 18px;letter-spacing:-.5px}
+
+.ask{display:flex;gap:10px;align-items:stretch}
+.field{flex:1;min-width:0;position:relative;display:flex}
+.clr{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:34px;height:34px;border:none;border-radius:50%;background:var(--line);color:var(--ink);font-size:22px;line-height:1;display:grid;place-items:center;padding:0}
+.clr[hidden]{display:none}
+.ask input{padding-right:48px !important;flex:1;min-width:0;border:2px solid var(--ink);background:var(--surface);border-radius:12px;padding:14px 14px;font-size:18px}
+.mic{width:64px;flex:none;border:none;border-radius:12px;background:var(--ink);color:var(--bg);display:grid;place-items:center;position:relative}
+.mic svg{width:28px;height:28px}
+.mic.on{background:#D7263D;color:#fff}
+.mic.on::after{content:"";position:absolute;inset:-6px;border-radius:16px;border:3px solid #D7263D;animation:pulse 1.2s ease-out infinite}
+@keyframes pulse{from{opacity:.9;transform:scale(.96)}to{opacity:0;transform:scale(1.12)}}
+@media (prefers-reduced-motion:reduce){.mic.on::after{animation:none}}
+.hint{min-height:22px;font-size:14px;color:var(--muted);margin:8px 2px 0}
+.hint.err{color:#C0392B}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 4px;scrollbar-width:none}
+.chips button{flex:none;border:1px solid var(--line);background:transparent;border-radius:999px;padding:6px 12px;font-size:14px;color:var(--muted)}
+
+#result{margin-top:22px}
+.query{font-size:14px;color:var(--muted);margin-bottom:10px}
+.slab{border-radius:16px;padding:20px 20px 18px;aspect-ratio:1.586;max-height:280px;width:100%;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.slab::before{content:"";position:absolute;left:20px;top:58px;width:40px;height:30px;border-radius:6px;background:linear-gradient(135deg,#f3e3a3,#c9a94b);opacity:.9}
+.slab .name{font-weight:600;font-size:17px}
+.slab .amt{font-family:var(--display);font-size:58px;line-height:1;margin-top:auto}
+.slab .amt small{font-size:24px;margin-left:4px}
+.slab .why{font-size:14px;opacity:.92;margin-top:6px}
+.slab.none{background:var(--surface);border:2px dashed var(--line);color:var(--ink);aspect-ratio:auto;min-height:160px}
+.slab.none::before{display:none}
+.slab.none .amt{font-size:30px}
+
+.notes{list-style:none;padding:0;margin:12px 0 0;font-size:14px;color:var(--muted)}
+.notes li{padding:6px 0 6px 18px;position:relative;border-top:1px solid var(--line)}
+.notes li::before{content:"";position:absolute;left:4px;top:15px;width:6px;height:6px;border-radius:50%;background:var(--muted)}
+.notes li.warn{color:var(--warn)}
+.tie{background:var(--warnbg);color:var(--warn);border-radius:10px;padding:10px 12px;font-size:14px;margin-top:12px}
+.pay{width:100%;margin-top:14px;border:none;border-radius:12px;padding:15px;background:var(--ink);color:var(--bg);font-weight:600;font-size:17px}
+.pay:disabled{opacity:.45}
+
+.others{margin-top:18px}
+.row{display:grid;grid-template-columns:8px 1fr auto;gap:12px;align-items:start;padding:12px 0;border-top:1px solid var(--line)}
+.row .sw{width:8px;height:100%;min-height:38px;border-radius:4px}
+.row .n{font-weight:600}
+.row .r{font-size:13px;color:var(--muted)}
+.row .v{font-family:var(--display);font-size:22px;text-align:right}
+.row .p{display:block;margin-top:4px;font-size:12px;border:1px solid var(--line);background:none;border-radius:8px;padding:3px 8px;color:var(--muted)}
+
+h2{font-family:var(--display);font-weight:400;font-size:24px;margin:36px 0 8px}
+.month .c{padding:12px 0;border-top:1px solid var(--line)}
+.month .c .h{display:flex;justify-content:space-between;font-weight:600}
+.bar{height:8px;background:var(--line);border-radius:4px;margin:8px 0 4px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:4px}
+.month .c .s{font-size:13px;color:var(--muted)}
+.hist{font-size:14px}
+.hist div{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.hist .empty{color:var(--muted);display:block}
+
+details{margin-top:30px;border-top:2px solid var(--ink);padding-top:6px}
+summary{font-family:var(--display);font-size:24px;cursor:pointer;padding:6px 0;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:" +";color:var(--muted)}
+details[open] summary::after{content:" −"}
+.set{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px 8px;font-size:13px;margin:10px 0}
+.set label{display:flex;flex-direction:column;gap:4px;color:var(--muted)}
+.set input,.set select{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px;font-size:15px;width:100%;min-width:0}
+.set .full{grid-column:1/-1}
+.set .chk{flex-direction:row;align-items:center;color:var(--ink)}
+.set .chk input{width:auto;margin-right:6px}
+.set .head{grid-column:1/-1;font-weight:600;color:var(--ink);margin-top:8px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.btns button{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 12px;font-size:14px}
+.foot{font-size:12px;color:var(--muted);margin-top:28px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.tabs{display:flex;margin:2px 0 16px;border-bottom:2px solid var(--ink)}
+.tabs button{border:none;background:none;padding:6px 0 10px;margin-right:22px;font-family:var(--display);font-size:22px;color:var(--muted);position:relative}
+.tabs button[aria-selected="true"]{color:var(--ink)}
+.tabs button[aria-selected="true"]::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:5px;background:var(--ink);border-radius:3px 3px 0 0}
+[hidden]{display:none!important}
+.mnav{display:flex;align-items:center;justify-content:space-between}
+.mnav button{border:1px solid var(--line);background:var(--surface);border-radius:8px;width:40px;height:36px}
+.mnav button:disabled{opacity:.35}
+.mnav b{font-family:var(--display);font-weight:400;font-size:22px}
+.big{font-family:var(--display);font-size:46px;line-height:1.05;margin:18px 0 6px}
+.big small{font-size:22px;margin-left:4px}
+.saved{font-size:15px;color:var(--muted);margin:0}
+.saved b{color:var(--hana)}
+.budget{margin:16px 0 0;font-size:14px;color:var(--muted)}
+.budget .bar{height:10px}
+.budget .bar i{background:var(--ink)}
+.budget .bar i.over{background:#C0392B}
+.budget label{display:flex;align-items:center;gap:8px;margin-top:6px}
+.budget input{width:130px;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:5px 8px}
+.ct{display:grid;grid-template-columns:80px 1fr auto;gap:10px;align-items:center;padding:6px 0;font-size:14px}
+.ct .bar{margin:0;height:10px}
+.ct .bar i{background:var(--ink)}
+.cardsum{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.cardsum span{display:inline-flex;align-items:center;gap:6px;font-size:13px;border:1px solid var(--line);border-radius:999px;padding:4px 10px}
+.cardsum i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.day{font-size:13px;color:var(--muted);margin:18px 0 0;font-weight:600}
+.entry{display:grid;grid-template-columns:8px 1fr auto;gap:12px;align-items:center;width:100%;text-align:left;border:none;border-top:1px solid var(--line);background:none;padding:10px 0}
+.entry .sw{height:34px;border-radius:4px}
+.entry .t{font-weight:600}
+.entry .m{font-size:13px;color:var(--muted)}
+.entry .a{text-align:right;font-weight:600}
+.entry .a small{display:block;font-weight:400;font-size:12px;color:var(--hana)}
+.empty{color:var(--muted);font-size:14px;padding:10px 0}
+.add{width:100%;margin-top:16px;border:2px dashed var(--line);background:none;border-radius:12px;padding:12px;color:var(--muted);font-size:15px}
+.rec{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.rec button{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:10px 12px;font-size:14px}
+dialog{border:none;border-radius:16px;padding:20px;width:min(440px,92vw);background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#0009}
+dialog h3{font-family:var(--display);font-weight:400;font-size:26px;margin:0 0 6px}
+dialog .set{grid-template-columns:1fr 1fr}
+.drow{display:flex;gap:8px;margin-top:16px}
+.drow button{flex:1;border:none;border-radius:10px;padding:12px;font-weight:600}
+.drow .ok{background:var(--ink);color:var(--bg)}
+.drow .no{background:var(--surface);border:1px solid var(--line)}
+.drow .del{flex:0 0 auto;background:none;border:1px solid #C0392B;color:#C0392B;padding:12px 14px}
+.payout{margin-top:12px;border:2px solid var(--ink);border-radius:12px;padding:4px 14px}
+.payout div{display:flex;justify-content:space-between;gap:10px;padding:9px 0;font-size:15px}
+.payout div+div{border-top:1px solid var(--line)}
+.payout span:first-child{flex:none}
+.payout span:last-child{font-weight:600;text-align:right}
+.payout small{display:block;font-weight:400;font-size:12px;color:var(--muted)}
+.grid4{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:16px}
+.grid4 div{background:var(--bg);padding:10px 12px}
+.grid4 span{display:block;font-size:13px;color:var(--muted)}
+.grid4 b{font-family:var(--display);font-weight:400;font-size:24px}
+.up div{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.up i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;vertical-align:middle}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><span id="today"></span><span id="sync">이 기기에 저장 중</span></div>
+  <nav class="tabs" role="tablist">
+    <button role="tab" id="t-reco" aria-controls="tab-reco" aria-selected="true">카드 추천</button>
+    <button role="tab" id="t-book" aria-controls="tab-book" aria-selected="false">가계부</button>
+  </nav>
+  <section id="tab-reco" role="tabpanel" aria-labelledby="t-reco">
+  <h1>어디서 얼마 쓰세요?</h1>
+
+  <form class="ask" id="ask" autocomplete="off">
+    <label class="sr" for="q">사용처와 금액</label>
+    <span class="field"><input id="q" placeholder="예: 스벅 1만5천원" enterkeyhint="search"><button type="button" class="clr" id="clr" aria-label="입력 지우기" hidden>×</button></span>
+    <button type="button" class="mic" id="mic" aria-label="말로 입력하기">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+    </button>
+  </form>
+  <p class="hint" id="hint" aria-live="polite">"스타벅스 만오천원"이라고 물어보거나, "어제 편의점 4천원 하나로 썼어"처럼 날짜와 함께 기록해 보세요.</p>
+  <div class="chips" id="chips"></div>
+
+  <section id="result" aria-live="polite"></section>
+
+  <h2>이번 달 현황</h2>
+  <div class="month" id="month"></div>
+
+  <h2>최근 기록</h2>
+  <div id="hist"></div>
+  </section>
+
+  <section id="tab-book" role="tabpanel" aria-labelledby="t-book" hidden>
+    <div class="mnav"><button type="button" id="mprev" aria-label="이전 달">‹</button><b id="mlabel"></b><button type="button" id="mnext" aria-label="다음 달">›</button></div>
+    <div class="big" id="spent"></div>
+    <p class="saved" id="saved"></p>
+    <div class="budget" id="budget"></div>
+    <div class="grid4" id="grid4"></div>
+    <h2>들어올 돈</h2>
+    <div class="up" id="upcoming"></div>
+    <h2>어디에 썼나</h2>
+    <div id="cats"></div>
+    <div class="cardsum" id="cardsum"></div>
+    <h2>내역</h2>
+    <div id="list"></div>
+    <button type="button" class="add" id="addEntry">직접 기록하기 (현금·다른 카드도 가능)</button>
+  </section>
+
+  <details id="settings">
+    <summary>내 정보 설정</summary>
+    <div class="set" id="setform"></div>
+    <div class="btns">
+      <button type="button" id="speakToggle"></button>
+      
+      <button type="button" id="reset">기록 모두 지우기</button>
+    </div>
+  </details>
+  <dialog id="dlg">
+    <form id="dform">
+      <h3 id="dtitle">기록 고치기</h3>
+      <div class="set">
+        <label>날짜<input type="date" id="f-date" required></label>
+        <label>금액(원)<input type="number" inputmode="numeric" id="f-amount" min="0" required></label>
+        <label class="full">사용처<input id="f-place" required></label>
+        <label>분류<select id="f-cat"></select></label>
+        <label>결제 수단<select id="f-card"></select></label>
+        <label>받은 혜택(원)<input type="number" inputmode="numeric" id="f-value" min="0"></label>
+        <label>메모<input id="f-memo"></label>
+        <label class="full chk" id="f-ev-wrap"><span><input type="checkbox" id="f-ev"> CU 행사상품이었어요</span></label>
+      </div>
+      <div class="drow"><button type="button" class="del" id="f-del">삭제</button><button type="button" class="no" id="f-cancel">취소</button><button type="submit" class="ok">저장</button></div>
+    </form>
+  </dialog>
+  <p class="foot">혜택 데이터: 각 카드사 상품설명서·앱 화면 기준 (2026년 10월 정리). 실제 혜택은 카드사 기준을 따릅니다. 추천 결과는 참고용이에요.</p>
+</main>
+
+<script>
+const DATA = {"benefits":[{"id":"SH-01","card":"신한 나라사랑","grp":"슈퍼쏠저","cat":"PX","merch":"군마트(PX)·GS25 해군마트","typ":"캐시백","rate":0.2,"under":30000,"per_max":1000,"day_cnt":1,"mon_lim":100000,"pool":"신한_PX","perf":"없음","date":"10일 외","stack":"GS25 해군마트는 PX 횟수·한도 초과 시 Life 편의점 20%로 넘어감. 1천원 초과분은 Life 미적용"},{"id":"SH-02","card":"신한 나라사랑","grp":"슈퍼쏠저","cat":"PX","merch":"군마트(PX)·GS25 해군마트","typ":"캐시백","rate":0.5,"under":30000,"per_max":1000,"day_cnt":1,"mon_lim":100000,"pool":"신한_PX","perf":"없음","date":"매월 10일","stack":"SH-01과 일 1회·월 한도 공유"},{"id":"SH-03","card":"신한 나라사랑","grp":"슈퍼쏠저","cat":"PX","merch":"군마트(PX)·GS25 해군마트","typ":"캐시백","rate":0.2,"min":30000,"mon_lim":100000,"pool":"신한_PX","perf":"없음","etc":"일 한도 없음"},{"id":"SH-04","card":"신한 나라사랑","grp":"슈퍼쏠저","cat":"군복지","merch":"국방부 지정 체력단련장·휴양시설","typ":"캐시백","rate":0.2,"mon_lim":20000,"perf":"없음","etc":"시설은 국군복지포털에서 확인","check":"실적조건 명시 안 됨"},{"id":"SH-05","card":"신한 나라사랑","grp":"Life","cat":"대중교통","merch":"시내버스·지하철","typ":"캐시백","rate":0.2,"mon_lim":5000,"pool":"신한_Life","perf":"10만원 이상","pay":"후불교통 터치(RF)","etc":"고속버스는 광역교통으로 분류"},{"id":"SH-06","card":"신한 나라사랑","grp":"Life","cat":"기차·버스","merch":"고속버스, KTX·ITX·새마을·무궁화","typ":"캐시백","rate":0.1,"mon_lim":3000,"pool":"신한_Life","perf":"10만원 이상","etc":"시외버스·공항버스·공항리무진·공항철도·SRT 제외"},{"id":"SH-07","card":"신한 나라사랑","grp":"Life","cat":"택시","merch":"카카오T 택시","typ":"캐시백","rate":0.1,"mon_lim":2000,"pool":"신한_Life","perf":"10만원 이상","pay":"카카오T 앱 내 카드결제만 (현장결제·카카오페이 제외)","etc":"대리·주차·바이크 제외"},{"id":"SH-08","card":"신한 나라사랑","grp":"Life","cat":"편의점","merch":"GS25, CU","typ":"캐시백","rate":0.2,"per_max":1000,"day_cnt":1,"mon_lim":5000,"mon_cnt":5,"pool":"신한_Life","perf":"10만원 이상","pay":"오프라인 매장만","etc":"백화점·할인점·공항 등 입점 매장 제외"},{"id":"SH-09","card":"신한 나라사랑","grp":"Life","cat":"커피","merch":"스타벅스, 이디야, 메가커피, 폴바셋, 컴포즈, 매머드, 빽다방","typ":"캐시백","rate":0.05,"per_max":2000,"day_cnt":1,"mon_lim":6000,"mon_cnt":3,"pool":"신한_Life","perf":"10만원 이상","pay":"오프라인 매장만 (스타벅스 사이렌오더는 가능)","etc":"해외·스타벅스 선물하기·입점 매장 제외"},{"id":"SH-10","card":"신한 나라사랑","grp":"Life","cat":"도서","merch":"알라딘, YES24","typ":"캐시백","rate":0.05,"mon_lim":6000,"pool":"신한_Life","perf":"10만원 이상","pay":"공식 홈페이지·앱만 (오프라인 제외)"},{"id":"SH-11","card":"신한 나라사랑","grp":"Life","cat":"통신","merch":"SKT, KT, LG U+, 알뜰폰","typ":"캐시백","rate":0.05,"mon_lim":5000,"mon_cnt":1,"pool":"신한_Life","perf":"10만원 이상","pay":"자동납부만","etc":"매월 첫 거래 1건만. 선불폰·결합상품·대리점 정기결제 제외. 알뜰폰은 알뜰폰허브 입점사만"},{"id":"SH-12","card":"신한 나라사랑","grp":"Life","cat":"운동","merch":"스포츠센터·레포츠클럽 업종","typ":"캐시백","rate":0.05,"mon_lim":6000,"pool":"신한_Life","perf":"10만원 이상","etc":"신한카드 가맹점 업종 기준"},{"id":"SH-13","card":"신한 나라사랑","grp":"Life","cat":"배달","merch":"배달의민족","typ":"캐시백","rate":0.05,"per_max":1000,"day_cnt":1,"mon_lim":5000,"mon_cnt":5,"pool":"신한_Life","perf":"10만원 이상","pay":"앱 내 카드결제만 (현장결제 제외)"},{"id":"SH-14","card":"신한 나라사랑","grp":"Life","cat":"OTT","merch":"유튜브 프리미엄, 티빙, 넷플릭스","typ":"캐시백","rate":0.1,"mon_lim":5000,"pool":"신한_Life","perf":"10만원 이상","pay":"공식 홈페이지 정기결제만 (앱마켓 인앱결제·통신요금 합산 제외). 유튜브는 PC 정기결제만"},{"id":"SH-15","card":"신한 나라사랑","grp":"Life","cat":"패션","merch":"무신사, 29CM","typ":"캐시백","rate":0.1,"mon_lim":6000,"pool":"신한_Life","perf":"10만원 이상","pay":"공식 홈페이지·앱만 (오프라인 제외)"},{"id":"SH-16","card":"신한 나라사랑","grp":"Special","cat":"영화","merch":"CGV 2D 관람권","typ":"가격고정","fixed":6000,"mon_cnt":1,"perf":"10만원 이상","pay":"CGV 온·오프라인","stack":"타 쿠폰·할인 중복 불가","etc":"정가와 관계없이 6천원에 구매(정액할인 열 = 고정가격). 동반 1인 포함 최대 2매. 티켓 단독구매만(팝콘 등 복합결제 제외). 3D·특별관 제외"},{"id":"SH-17","card":"신한 나라사랑","grp":"Special","cat":"놀이공원","merch":"에버랜드, 롯데월드, 서울랜드 자유이용권","typ":"할인","rate":0.5,"day_cnt":1,"yr_cnt":3,"perf":"30만원 이상","etc":"테마파크별 일 1회·연 3회, 본인만"},{"id":"SH-18","card":"신한 나라사랑","grp":"Special","cat":"놀이공원","merch":"캐리비안베이 입장권","typ":"할인","rate":0.3,"day_cnt":1,"yr_cnt":3,"perf":"30만원 이상","etc":"일 1회·연 3회, 본인만"},{"id":"SH-19","card":"신한 나라사랑","grp":"Special","cat":"해외","merch":"해외 가맹점","typ":"캐시백","rate":0.01,"perf":"없음","pay":"해외겸용(VISA) 카드","etc":"한도 표시 없음. 해외 현금인출·국내 PG 경유 결제 제외. 별도 해외 수수료 있음"},{"id":"SH-20","card":"신한 나라사랑","grp":"Special","cat":"편의점","merch":"CU 행사상품","typ":"즉시할인","rate":0.1,"mon_lim":5000,"perf":"없음","pay":"CU 오프라인·포켓CU앱, 이 카드로 전액 결제. SOL페이 외 간편결제 제외","stack":"SH-08 편의점 20% 캐시백과 중복 가능 (캐시백은 할인 후 금액 기준)","etc":"휴게소·공항·병원 입점 매장 제외"},{"id":"SH-21","card":"신한 나라사랑","grp":"Multi Membership","cat":"가전","merch":"LG전자 온·오프라인몰","typ":"포인트적립","rate":0.01,"perf":"확인필요","etc":"마이신한포인트, 연 최대 10만P"},{"id":"SH-22","card":"신한 나라사랑","grp":"제휴 프로모션","cat":"뷰티","merch":"올리브영","typ":"캐시백","fixed":3000,"min":3000,"mon_cnt":1,"perf":"없음","until":"2026-12-31","pay":"국내 전 매장·온라인몰, 전액 나라사랑카드 결제","etc":"1회 결제 3천원 이상 시 월 1회. 올영PAY에 카드 등록 후 온라인몰 첫 1만원 이상 결제 시 7천원 별도(1회). 2026.12.31까지 프로모션"},{"id":"HN-01","card":"하나 나라사랑","grp":"Easy","cat":"PX","merch":"PX (해군·해병대 군마트 포함)","typ":"캐시백","rate":0.3,"under":100000,"mon_lim":5000,"perf":"없음"},{"id":"HN-02","card":"하나 나라사랑","grp":"Easy","cat":"PX","merch":"PX (해군·해병대 군마트 포함)","typ":"캐시백","rate":0.2,"min":100000,"day_lim":20000,"mon_lim":100000,"perf":"없음"},{"id":"HN-03","card":"하나 나라사랑","grp":"Easy","cat":"온라인쇼핑","merch":"쿠팡, 네이버플러스 스토어","typ":"캐시백","rate":0.2,"day_lim":1000,"mon_lim":3000,"perf":"없음","pay":"공식 홈페이지·앱 결제만","etc":"연결된 다른 사이트 결제, 오프라인, 상품권·여행·항공권·티켓·도서·공연 제외"},{"id":"HN-04","card":"하나 나라사랑","grp":"Easy","cat":"편의점","merch":"CU 행사품목","typ":"현장할인","rate":0.1,"mon_lim":50000,"perf":"없음","date":"국군의날·현충일 외","etc":"행사품목은 포켓CU에서 확인"},{"id":"HN-05","card":"하나 나라사랑","grp":"Easy","cat":"편의점","merch":"CU 행사품목","typ":"현장할인","rate":0.3,"day_lim":50000,"perf":"없음","date":"국군의날(10/1)·현충일(6/6)","etc":"이 날은 10% 대신 30%만 적용"},{"id":"HN-06","card":"하나 나라사랑","grp":"Desire","cat":"택시","merch":"택시업종, 카카오T(택시)","typ":"캐시백","rate":0.2,"mon_lim":5000,"perf":"군 급여이체(다음달 적용)","pay":"택시업종은 오프라인 결제. 카카오T는 앱 카드등록 선결제만 (현장·나중결제는 택시업종일 때만)"},{"id":"HN-07","card":"하나 나라사랑","grp":"Desire","cat":"배달","merch":"배달의민족, 쿠팡이츠, 요기요","typ":"캐시백","rate":0.2,"mon_lim":5000,"perf":"군 급여이체(다음달 적용)","date":"국군의날·현충일 외","pay":"공식 앱·홈페이지 결제만 (가맹점 직접결제 제외)"},{"id":"HN-08","card":"하나 나라사랑","grp":"Desire","cat":"배달","merch":"배달의민족, 쿠팡이츠, 요기요","typ":"캐시백","rate":0.2,"day_lim":10000,"perf":"군 급여이체(다음달 적용)","date":"국군의날(10/1)·현충일(6/6)","pay":"공식 앱·홈페이지 결제만","check":"월 5천원 한도와의 관계 확인"},{"id":"HN-09","card":"하나 나라사랑","grp":"Desire","cat":"OTT","merch":"유튜브 프리미엄, 넷플릭스","typ":"캐시백","rate":0.1,"mon_lim":2000,"pool":"하나_디지털","perf":"군 급여이체(다음달 적용)","pay":"월 정기결제만 (인앱결제·간편결제·개별결제 제외)"},{"id":"HN-10","card":"하나 나라사랑","grp":"Desire","cat":"콘텐츠","merch":"네이버웹툰","typ":"캐시백","rate":0.1,"mon_lim":2000,"pool":"하나_디지털","perf":"군 급여이체(다음달 적용)","pay":"월 정기결제만 (인앱결제·쿠키 개별결제 제외)"},{"id":"HN-11","card":"하나 나라사랑","grp":"Desire","cat":"앱스토어","merch":"애플 App Store, 구글플레이","typ":"캐시백","rate":0.1,"mon_lim":2000,"pool":"하나_디지털","perf":"군 급여이체(다음달 적용)","pay":"포인트·캐시·머니 충전, 간편결제 제외"},{"id":"HN-12","card":"하나 나라사랑","grp":"Desire","cat":"멤버십","merch":"네이버플러스 멤버십, 쿠팡와우","typ":"캐시백","rate":0.1,"mon_lim":2000,"pool":"하나_디지털","perf":"군 급여이체(다음달 적용)","pay":"월 정기결제만 (연 정기결제는 1회만)"},{"id":"HN-13","card":"하나 나라사랑","grp":"Desire","cat":"영화","merch":"CGV","typ":"무료제공","mon_cnt":1,"yr_cnt":6,"perf":"군 급여이체(다음달 적용)","pay":"CGV 현장 또는 공식 앱·웹 결제","etc":"팝콘 스몰세트 1개 무료 (금액 계산 불가)"},{"id":"HN-14","card":"하나 나라사랑","grp":"Basic","cat":"대중교통","merch":"버스, 지하철","typ":"캐시백","rate":0.2,"mon_lim":10000,"pool":"하나_Basic","perf":"10만원 이상*","etc":"시외·고속버스, 철도 제외"},{"id":"HN-15","card":"하나 나라사랑","grp":"Basic","cat":"군복지","merch":"국군복지단 직영 호텔·콘도","typ":"캐시백","rate":0.2,"mon_lim":10000,"pool":"하나_Basic","perf":"10만원 이상*","etc":"F&B·입점 점포 제외"},{"id":"HN-16","card":"하나 나라사랑","grp":"Basic","cat":"커피","merch":"스타벅스","typ":"캐시백","rate":0.2,"min":10000,"per_max":4000,"pool":"하나_Basic","perf":"10만원 이상*","etc":"대형시설물(백화점·마트·휴게소·공항·호텔 등) 입점 매장, 배달앱·예약앱 주문, 상품권 제외"},{"id":"HN-17","card":"하나 나라사랑","grp":"Basic","cat":"외식","merch":"아웃백, VIPS","typ":"캐시백","rate":0.2,"min":10000,"mon_lim":20000,"pool":"하나_Basic","perf":"10만원 이상*","etc":"대형시설물(백화점·마트·휴게소·공항·호텔 등) 입점 매장, 배달앱·예약앱 주문, 상품권 제외"},{"id":"HN-18","card":"하나 나라사랑","grp":"Basic","cat":"패스트푸드","merch":"롯데리아, 맥도날드, 버거킹, KFC, 써브웨이, 맘스터치","typ":"캐시백","rate":0.05,"min":10000,"mon_lim":2000,"pool":"하나_Basic","perf":"10만원 이상*","etc":"대형시설물(백화점·마트·휴게소·공항·호텔 등) 입점 매장, 배달앱·예약앱 주문, 상품권 제외"},{"id":"HN-19","card":"하나 나라사랑","grp":"Basic","cat":"온라인쇼핑","merch":"무신사, 29CM, G마켓, 옥션, 11번가","typ":"캐시백","rate":0.1,"min":10000,"mon_lim":5000,"pool":"하나_Basic","perf":"10만원 이상*","pay":"공식 홈페이지·앱 결제만","etc":"상품권·여행·항공권·티켓·도서·공연 제외"},{"id":"HN-20","card":"하나 나라사랑","grp":"Basic","cat":"교육","merch":"TOEIC, OPIc, TEPS, JPT, HSK","typ":"캐시백","rate":0.05,"mon_lim":5000,"pool":"하나_Basic","perf":"10만원 이상*","pay":"공식 사이트 응시료 결제만"},{"id":"HN-21","card":"하나 나라사랑","grp":"Basic","cat":"도서","merch":"교보문고, 알라딘","typ":"캐시백","rate":0.05,"mon_lim":5000,"pool":"하나_Basic","perf":"10만원 이상*","pay":"공식 홈페이지 또는 오프라인 매장"},{"id":"HN-22","card":"하나 나라사랑","grp":"Basic","cat":"기차·버스","merch":"KTX, SRT, ITX, 고속·시외버스","typ":"캐시백","rate":0.05,"mon_lim":2000,"pool":"하나_Basic","perf":"10만원 이상*","pay":"공식 홈페이지·앱 또는 오프라인 (여행사·오픈마켓 제외)"},{"id":"HN-23","card":"하나 나라사랑","grp":"Basic","cat":"놀이공원","merch":"에버랜드, 롯데월드","typ":"현장할인","rate":0.5,"mon_cnt":1,"pool":"하나_Basic","perf":"10만원 이상","etc":"이용권 1인 1매만"},{"id":"HN-24","card":"하나 나라사랑","grp":"기타","cat":"해외","merch":"해외 가맹점","typ":"수수료면제","perf":"없음","pay":"외화 하나머니 결제 설정 시 (국내외겸용 Visa만)","etc":"국제브랜드 수수료 1.1% + 건당 US$0.5 면제. 체크결제 설정 시엔 수수료 부과"},{"id":"KB-01","card":"KB국민 나라사랑","grp":"군혜택","cat":"PX","merch":"군마트(PX)·GS25 해군마트","typ":"환급할인","rate":0.1,"under":30000,"per_max":1000,"mon_lim":2000,"mon_cnt":2,"pool":"KB_PX소액","perf":"없음","check":"현역 한정 여부 확인"},{"id":"KB-02","card":"KB국민 나라사랑","grp":"군혜택","cat":"PX","merch":"군마트(PX)·GS25 해군마트","typ":"환급할인","rate":0.05,"min":30000,"under":70000,"mon_lim":50000,"pool":"KB_PX고액","perf":"없음","check":"현역 한정 여부 확인"},{"id":"KB-03","card":"KB국민 나라사랑","grp":"군혜택","cat":"PX","merch":"군마트(PX)·GS25 해군마트","typ":"환급할인","rate":0.1,"min":70000,"under":100000,"mon_lim":50000,"pool":"KB_PX고액","perf":"없음","check":"현역 한정 여부 확인"},{"id":"KB-04","card":"KB국민 나라사랑","grp":"군혜택","cat":"PX","merch":"군마트(PX)·GS25 해군마트","typ":"환급할인","rate":0.2,"min":100000,"mon_lim":50000,"pool":"KB_PX고액","perf":"없음","check":"현역 한정 여부 확인"},{"id":"KB-05","card":"KB국민 나라사랑","grp":"군혜택","cat":"통신","merch":"KT 나라사랑 통화서비스·요금제","typ":"환급할인","rate":0.1,"mon_lim":10000,"perf":"없음","pay":"자동이체만","etc":"KT 상품 가입 필요","check":"현역 한정 여부 확인"},{"id":"KB-06","card":"KB국민 나라사랑","grp":"일반","cat":"대중교통","merch":"시내버스·지하철","typ":"청구할인","rate":0.2,"mon_lim":10000,"pool":"KB_통합","perf":"10만원 이상","pay":"후불교통","stack":"KB-07과 교통이용금액 월 5만원(할인 1만원) 공유","etc":"후불교통 이용액은 전월실적에서 제외됨. 신규 실적면제 대상 아님"},{"id":"KB-07","card":"KB국민 나라사랑","grp":"일반","cat":"기차·버스","merch":"고속버스·시외버스","typ":"환급할인","rate":0.2,"mon_lim":10000,"pool":"KB_통합","perf":"10만원 이상","stack":"KB-06과 월 한도 공유","etc":"기차는 대상 아님"},{"id":"KB-08","card":"KB국민 나라사랑","grp":"일반","cat":"영화","merch":"CGV","typ":"환급할인","rate":0.35,"min":10000,"per_max":7000,"pool":"KB_통합","perf":"10만원 이상*","pay":"온라인은 CGV 홈페이지·앱 결제만","etc":"건당 2만원까지만 할인 대상. 매점·상품권 제외"},{"id":"KB-09","card":"KB국민 나라사랑","grp":"일반","cat":"커피","merch":"스타벅스","typ":"환급할인","rate":0.2,"min":10000,"per_max":4000,"pool":"KB_통합","perf":"10만원 이상*","etc":"건당 2만원까지만 할인 대상. 상품권·스타벅스카드 충전 제외, 일부 입점 매장 제외"},{"id":"KB-10","card":"KB국민 나라사랑","grp":"일반","cat":"놀이공원","merch":"에버랜드, 롯데월드 현장예매","typ":"환급할인","rate":0.5,"min":30000,"per_max":25000,"pool":"KB_통합","perf":"10만원 이상*","pay":"현장예매만","etc":"건당 5만원까지만 할인 대상"},{"id":"KB-11","card":"KB국민 나라사랑","grp":"일반","cat":"외식","merch":"아웃백, VIPS","typ":"환급할인","rate":0.2,"min":30000,"per_max":10000,"pool":"KB_통합","perf":"10만원 이상*","etc":"건당 5만원까지만 할인 대상. 상품권·백화점·대형마트 입점 매장 제외"},{"id":"KB-12","card":"KB국민 나라사랑","grp":"일반","cat":"도서","merch":"교보문고","typ":"환급할인","rate":0.05,"min":20000,"per_max":2500,"pool":"KB_통합","perf":"10만원 이상*","pay":"온라인은 교보문고 직영 홈페이지만","etc":"건당 5만원까지만 할인 대상. 핫트랙스 제외"},{"id":"KB-13","card":"KB국민 나라사랑","grp":"일반","cat":"교육","merch":"TOEIC, JPT 온라인 접수","typ":"정액","fixed":2000,"mon_cnt":1,"yr_cnt":6,"pool":"KB_통합","perf":"10만원 이상*","pay":"온라인 접수만"},{"id":"KB-14","card":"KB국민 나라사랑","grp":"일반","cat":"통신","merch":"SKT, KT, LG U+","typ":"정액","fixed":2500,"min":50000,"mon_cnt":1,"pool":"KB_통합","perf":"10만원 이상","pay":"자동납부만","etc":"알뜰폰 제외, 유무선 통합청구 제외. 신규 실적면제 대상 아님"},{"id":"KB-15","card":"KB국민 나라사랑","grp":"일반","cat":"온라인쇼핑","merch":"GS홈쇼핑, CJ홈쇼핑, G마켓, 옥션","typ":"환급할인","rate":0.05,"min":30000,"per_max":2500,"pool":"KB_통합","perf":"10만원 이상*","etc":"건당 5만원까지만 할인 대상"},{"id":"KB-16","card":"KB국민 나라사랑","grp":"GS 팝","cat":"편의점","merch":"GS25, GS더프레시","typ":"멤버십","perf":"없음","etc":"행사상품 할인·1+1·GS ALL POINT 추가적립. 금액 계산 불가. 해군마트 제외"}],"pools":{"신한_Life":[[100000,200000,5000],[200000,500000,20000],[500000,700000,30000],[700000,1000000,40000],[1000000,null,50000]],"하나_Basic":[[100000,200000,5000],[200000,300000,10000],[300000,500000,20000],[500000,1000000,30000],[1000000,null,50000]],"KB_통합":[[100000,200000,5000],[200000,300000,10000],[300000,500000,20000],[500000,1000000,30000],[1000000,null,50000]],"신한_PX":[[0,null,100000]],"하나_PX소액":[[0,null,5000]],"하나_PX고액":[[0,null,100000]],"KB_PX소액":[[0,null,2000]],"KB_PX고액":[[0,null,50000]],"하나_디지털":[[0,null,2000]]},"categories":{"px":"PX","피엑스":"PX","군마트":"PX","해군마트":"PX","gs25해군마트":"PX","대중교통":"대중교통","버스":"대중교통","지하철":"대중교통","교통":"대중교통","기차·버스":"기차·버스","ktx":"기차·버스","기차":"기차·버스","고속버스":"기차·버스","itx":"기차·버스","새마을":"기차·버스","무궁화":"기차·버스","srt":"기차·버스","시외버스":"기차·버스","택시":"택시","카카오t":"택시","카카오택시":"택시","편의점":"편의점","cu":"편의점","씨유":"편의점","gs25":"편의점","지에스":"편의점","커피":"커피","카페":"커피","스타벅스":"커피","스벅":"커피","메가커피":"커피","이디야":"커피","폴바셋":"커피","컴포즈":"커피","매머드":"커피","빽다방":"커피","앱스토어":"앱스토어","구글플레이":"앱스토어","앱결제":"앱스토어","게임결제":"앱스토어","콘텐츠":"콘텐츠","웹툰":"콘텐츠","네이버웹툰":"콘텐츠","멤버십":"멤버십","네이버플러스멤버십":"멤버십","쿠팡와우":"멤버십","와우멤버십":"멤버십","ott":"OTT","넷플릭스":"OTT","넷플":"OTT","유튜브프리미엄":"OTT","유튜브":"OTT","티빙":"OTT","배달":"배달","배민":"배달","배달의민족":"배달","쿠팡이츠":"배달","요기요":"배달","온라인쇼핑":"온라인쇼핑","쿠팡":"온라인쇼핑","네이버쇼핑":"온라인쇼핑","네이버플러스스토어":"온라인쇼핑","지마켓":"온라인쇼핑","옥션":"온라인쇼핑","11번가":"온라인쇼핑","패션":"패션","무신사":"패션","29cm":"패션","옷":"패션","영화":"영화","cgv":"영화","씨지비":"영화","놀이공원":"놀이공원","에버랜드":"놀이공원","롯데월드":"놀이공원","서울랜드":"놀이공원","캐리비안베이":"놀이공원","외식":"외식","레스토랑":"외식","아웃백":"외식","빕스":"외식","패스트푸드":"패스트푸드","맥도날드":"패스트푸드","맥날":"패스트푸드","버거킹":"패스트푸드","롯데리아":"패스트푸드","맘스터치":"패스트푸드","kfc":"패스트푸드","써브웨이":"패스트푸드","도서":"도서","책":"도서","서점":"도서","알라딘":"도서","예스24":"도서","교보문고":"도서","통신":"통신","휴대폰요금":"통신","통신비":"통신","핸드폰비":"통신","운동":"운동","헬스장":"운동","피트니스":"운동","스포츠센터":"운동","수영장":"운동","가전":"가전","lg전자":"가전","해외":"해외","해외결제":"해외","해외여행":"해외","직구":"해외","군복지":"군복지","체력단련장":"군복지","골프장":"군복지","휴양소":"군복지","국군콘도":"군복지","주유":"주유","기름":"주유","주유소":"주유","병원":"병원","약국":"병원","뷰티":"뷰티","올리브영":"뷰티","올영":"뷰티","화장품":"뷰티"}};
+const CARDS = [
+  {name:"신한 나라사랑", short:"신한", color:"var(--shinhan)", ink:"#fff", pool:"신한_Life", bank:"신한"},
+  {name:"하나 나라사랑", short:"하나", color:"var(--hana)", ink:"#fff", pool:"하나_Basic", bank:"하나"},
+  {name:"KB국민 나라사랑", short:"KB국민", color:"var(--kb)", ink:"#17213A", pool:"KB_통합", bank:"KB"},
+];
+const ALIASES = {"스벅":"스타벅스","넷플":"넷플릭스","배민":"배달의민족","배달의민족":"배달의민족","맥날":"맥도날드","씨유":"CU","지에스":"GS25","지에스25":"GS25","gs":"GS25","올영":"올리브영",
+  "피엑스":"PX","군마트":"PX","유튜브":"유튜브 프리미엄","카카오택시":"카카오T","씨지비":"CGV","와우":"쿠팡와우","웹툰":"네이버웹툰","예스24":"YES24",
+  "아웃백스테이크":"아웃백","빕스":"VIPS","케이티엑스":"KTX","에스알티":"SRT","티빙":"티빙","써브웨이":"써브웨이","서브웨이":"써브웨이"};
+const SPECIAL = ["10-01","06-06"];
+const NOT_CALC = new Set(["가격고정","무료제공","멤버십","수수료면제"]);
+const won = n => Math.round(n).toLocaleString("ko-KR");
+const man = n => n>=10000 ? (n/10000).toFixed(n%10000?1:0).replace(/\.0$/,"")+"만원" : won(n)+"원";
+const norm = s => String(s||"").toLowerCase().replace(/\s+/g,"");
+
+// ---------- 상태 (기본값은 가상의 프로필) ----------
+const DEFAULT = {
+  salary:"KB",
+  last:{"신한 나라사랑":0,"하나 나라사랑":0,"KB국민 나라사랑":0},
+  base:{"신한 나라사랑":0,"하나 나라사랑":0,"KB국민 나라사랑":0},
+  baseMonth:null, testDate:"", speak:true, budget:0, shinhanPay:"next20", usage:[]
+};
+let S = loadLocal();
+function loadLocal(){ try{ const s=JSON.parse(localStorage.getItem("card-reco")||"null"); if(s) return {...DEFAULT,...s}; }catch(e){} return structuredClone(DEFAULT); }
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function fixIds(){ S.usage.forEach(u=>{ if(!u.id) u.id=newId(); }); if(!S.shinhanPay || S.shinhanPay==="unknown") S.shinhanPay="next20";
+  const same=(o,a)=>o && o["신한 나라사랑"]===a[0] && o["하나 나라사랑"]===a[1] && o["KB국민 나라사랑"]===a[2];
+  if(same(S.last,[300000,200000,150000])) S.last={...DEFAULT.last};
+  if(same(S.base,[120000,195000,120000])) S.base={...DEFAULT.base}; }
+let dbDoc=null, saving=Promise.resolve(), saveTimer=null;
+function save(){
+  try{ localStorage.setItem("card-reco", JSON.stringify(S)); }catch(e){}
+  if(!dbDoc) return;
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(()=>{ saving = saving.then(()=>dbDoc.set(JSON.parse(JSON.stringify(S)))).catch(()=>{}); },400);
+}
+async function connectDb(){
+  try{
+    if(!window.claude || !window.claude.use) return;
+    const [db,user] = await Promise.all([window.claude.use("db"), window.claude.use("user")]);
+    if(!db || !user) return;
+    const id = await user.id(); if(!id) return;
+    dbDoc = db.doc("data/users/"+id+"/state");
+    const snap = await dbDoc.get();
+    if(snap.exists){ S = {...DEFAULT, ...snap.data()}; fixIds(); recalcAll(); save(); renderAll(); }
+    else save();
+    document.getElementById("sync").textContent="내 계정에 저장 중";
+  }catch(e){ dbDoc=null; }
+}
+
+function today(){
+  if(S.testDate) return new Date(S.testDate+"T12:00:00");
+  return new Date();
+}
+const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+
+// ---------- 입력 해석 ----------
+const HDIG = {"일":1,"이":2,"삼":3,"사":4,"오":5,"육":6,"칠":7,"팔":8,"구":9};
+// 음성 인식이 자주 틀리는 말 바로잡기
+function fixSpeech(t){
+  t=String(t||"");
+  // PX를 PS·피에스 등으로 알아듣는 경우
+  t=t.replace(/(^|[^a-z가-힣])(p\s*\.?\s*s|p\s+x|피\s*에스|피\s+엑스)(?![a-z])/gi,"$1PX");
+  // GS25 + 금액이 붙어서 251000원이 되는 경우 → GS25 1000원
+  t=t.replace(/(gs|지에스|g\s+s)\s*(25|이십오)(?![,.]\d)/gi,"GS25 ");
+  return t.replace(/\s+/g," ").trim();
+}
+function korToNum(run){
+  let s = run.replace(/[,\s원]/g,"");
+  s = s.replace(/([일이삼사오육칠팔구])(?=[십백천만])/g, m=>HDIG[m]);
+  let total=0, cur=0, num="";
+  for(const ch of s){
+    if(/[0-9.]/.test(ch)) num+=ch;
+    else if(ch==="십"||ch==="백"||ch==="천"){ cur += (num?parseFloat(num):1)*({십:10,백:100,천:1000}[ch]); num=""; }
+    else if(ch==="만"){ cur += num?parseFloat(num):0; total += (cur||1)*10000; cur=0; num=""; }
+  }
+  cur += num?parseFloat(num):0;
+  return Math.round(total+cur);
+}
+// 이름에 숫자가 들어간 가게 (금액으로 오인 방지)
+const NUM_BRANDS=[[/gs\s*25(?!,\d)/gi,"GS25"],[/29\s*cm/gi,"29CM"],[/11\s*번가/g,"11번가"],[/(yes|예스)\s*24/gi,"YES24"]];
+function parseQuery(text){
+  const keep=[];
+  NUM_BRANDS.forEach(([rx,name])=>{ text=text.replace(rx,()=>{ keep.push(name); return " §"+"ABCDEFGHIJ"[keep.length-1]+"§ "; }); });
+  const re = /[0-9일이삼사오육칠팔구십백천만.,\s]+원?/g;
+  let best=null, m;
+  while((m=re.exec(text))){
+    const run=m[0], end=m.index+run.length, next=text[end];
+    const core=run.replace(/원$/,"").trim();
+    if(!core) continue;
+    const hasUnit=/[0-9]/.test(core) || /[만천백]/.test(core);
+    const boundary = run.endsWith("원") || next===undefined || /\s/.test(next) || /[에으로]/.test(next||"");
+    if(hasUnit && boundary && !/^[일이삼사오육칠팔구]+$/.test(core)) best={start:m.index,run};
+  }
+  let amount=null, place=text;
+  if(best){ amount=korToNum(best.run); place=text.slice(0,best.start)+" "+text.slice(best.start+best.run.length); }
+  place = place.replace(/(신한카드|하나카드|국민카드|kb카드|신한|국민|케이비|kb|현금)(으로|로)?/gi," ").replace(/(^|\s)하나(으로|로)?(?=\s|$)/g," ");
+  place = place.replace(/(썼어요|썼어|썼다|썼음|냈어|샀어|긁었어|결제했어|계산했어|했어요|했어)/g," ");
+  place = place.replace(/(에서|으로|결제|할게요|할게|할거야|할 거야|쓸거야|쓸 거야|사용|살거야|하려고|어떤 카드|무슨 카드|카드)/g," ").replace(/\s+/g," ").trim();
+  place = place.replace(/§([A-J])§/g,(_,c)=>keep["ABCDEFGHIJ".indexOf(c)]).replace(/\s+/g," ").trim();
+  return {place, amount: amount>0?amount:null};
+}
+
+function intentOf(text){
+  const record=/(썼|냈|샀|긁었|결제했|계산했)/.test(text);
+  let card=null;
+  if(/신한/.test(text)) card="신한 나라사랑";
+  else if(/하나카드|(^|\s)하나(으로|로)?(\s|$)/.test(text)) card="하나 나라사랑";
+  else if(/kb|케이비|국민/i.test(text)) card="KB국민 나라사랑";
+  else if(/현금/.test(text)) card="현금";
+  return {record, card};
+}
+function inferCat(place){
+  const f=findBenefits(place);
+  if(f.mode==="cat") return f.label;
+  if(f.list && f.list.length) return f.list[0].cat;
+  return DATA.categories[norm(place)] || "기타";
+}
+const CAT_LIST = [...new Set([...DATA.benefits.map(b=>b.cat), ...Object.values(DATA.categories)])].sort((a,b)=>a.localeCompare(b,"ko")).concat("기타");
+const payName = n => n==="현금" ? "현금·기타" : (CARDS.find(c=>c.name===n)||{short:n}).short;
+const BMAP = Object.fromEntries(DATA.benefits.map(b=>[b.id,b]));
+const D = s => new Date(s+"T12:00:00");
+function addBiz(d,n){ const x=new Date(d); while(n>0){ x.setDate(x.getDate()+1); if(x.getDay()!==0 && x.getDay()!==6) n--; } return x; }
+const md = s => { const d=D(s); return `${d.getMonth()+1}/${d.getDate()}(${"일월화수목금토"[d.getDay()]})`; };
+// 혜택을 언제, 어떤 형태로 받는지
+function payoutOf(b, date){
+  const d=D(date), t=b.typ;
+  if(["즉시할인","현장할인","할인","가격고정"].includes(t)) return {k:"instant"};
+  if(t==="포인트적립") return {k:"point"};
+  if(t==="청구할인"){ const end=new Date(d.getFullYear(), d.getMonth()+1, 0, 12); return {k:"cash", how:"후불교통 출금 때 차감", eta:iso(addBiz(end,3))}; }
+  if(b.card.startsWith("하나")) return {k:"cash", how:"결제계좌로 캐시백", eta:iso(addBiz(d,3))};
+  if(b.card.startsWith("KB")) return {k:"cash", how:"출금계좌로 환급", eta:iso(addBiz(d,3))};
+  const r=S.shinhanPay;
+  const eta = r==="3biz" ? iso(addBiz(d,3)) : r==="next20" ? iso((x=>{ while(x.getDay()===0||x.getDay()===6) x.setDate(x.getDate()+1); return x; })(new Date(d.getFullYear(), d.getMonth()+1, 20, 12))) : null;
+  return {k:"cash", how:"연결계좌로 캐시백", eta};
+}
+// [{b, value}] 목록을 받는 방식별로 나누기
+function breakdown(parts, date){
+  const o={instant:0, point:0, cash:[], other:0};
+  parts.forEach(({b,value})=>{
+    if(!value) return;
+    if(!b){ o.other+=value; return; }
+    const p=payoutOf(b,date);
+    if(p.k==="instant") o.instant+=value; else if(p.k==="point") o.point+=value; else o.cash.push({value, eta:p.eta, how:p.how});
+  });
+  return o;
+}
+function entryParts(u){
+  if(u.items && u.items.length) return u.items.map(i=>({b:BMAP[i.id], value:i.value}));
+  return u.value ? [{b:null, value:u.value}] : [];
+}
+const payColor = n => n==="현금" ? "var(--muted)" : (CARDS.find(c=>c.name===n)||{color:"var(--muted)"}).color;
+
+// 사용처 → 혜택 목록
+const BRANDS = (()=>{ const set=new Set();
+  DATA.benefits.forEach(b=>String(b.merch||"").replace(/\(.*?\)/g,"").split(/[,·]/).forEach(t=>{t=norm(t); if(t.length>=2) set.add(t);}));
+  return [...set]; })();
+// "택시", "커피"처럼 업종만 말하면 특정 가맹점 전용 혜택(카카오T, 스타벅스 등)은 빼고 계산
+const GENERIC_CATS = new Set(["PX","대중교통","기차·버스","편의점","통신","운동","해외","군복지","교육"]);
+const genericOK = b => GENERIC_CATS.has(b.cat) || /업종/.test(String(b.merch||""));
+function findBenefits(place){
+  const p = norm(place);
+  if(!p) return {list:null,label:""};
+  const catNames = new Set(DATA.benefits.map(b=>b.cat));
+  const keys = [...Object.keys(ALIASES).map(norm), ...Object.keys(DATA.categories), ...BRANDS].filter(k=>k && p.includes(k));
+  keys.sort((a,b)=>b.length-a.length);
+  const k = keys[0] ?? p;
+  const aliasHit = Object.entries(ALIASES).find(([a])=>norm(a)===k);
+  const word = aliasHit ? aliasHit[1] : k;
+  const w = norm(word);
+  const cat = DATA.categories[w];
+  if(cat && norm(cat)===w) return catResult(cat);
+  const pxSaid = /해군마트|px|군마트|피엑스/.test(p);
+  const brand = DATA.benefits.filter(b=>norm(b.merch).includes(w) && (b.cat!=="PX" || pxSaid));
+  if(brand.length) return {list:brand, label:aliasHit?aliasHit[1]:(keys[0]?displayOf(k):place), mode:"brand"};
+  if(cat) return catResult(cat);
+  return {list:null, label:place, known: !!cat};
+}
+function catResult(cat){
+  const all=DATA.benefits.filter(b=>b.cat===cat);
+  return {list:all.filter(genericOK), label:cat, mode:"cat", branded:all.filter(b=>!genericOK(b))};
+}
+function displayOf(k){ // 원래 표기 찾기
+  for(const b of DATA.benefits){ for(const t of String(b.merch||"").replace(/\(.*?\)/g,"").split(/[,·]/)){ if(norm(t)===k) return t.trim(); } }
+  return k;
+}
+
+// ---------- 혜택 계산 ----------
+function usedOf(key,val,period,d){
+  const pre = period==="day"?iso(d):period==="month"?iso(d).slice(0,7):iso(d).slice(0,4);
+  let sum=0,cnt=0;
+  for(const u of S.usage){ if(!u.date.startsWith(pre)) continue;
+    for(const it of (u.items||[])){ if(it[key]===val){ sum+=it.value; cnt++; } } }
+  return [sum,cnt];
+}
+function poolLimit(pool, last){
+  for(const [lo,hi,lim] of (DATA.pools[pool]||[])) if(last>=lo && (hi==null || last<hi)) return lim;
+  return 0;
+}
+// 그 달의 '지난달 실적': 이번 달은 설정값, 지난 달들은 기록이 있으면 기록 합계, 없으면 설정값
+function perfFor(card, d){
+  const m=iso(d).slice(0,7);
+  if(!d || m>=iso(today()).slice(0,7)) return S.last[card]||0;
+  const p=new Date(d.getFullYear(), d.getMonth()-1, 15), pm=iso(p).slice(0,7);
+  const recs=S.usage.filter(u=>u.card===card && u.date.startsWith(pm) && u.counts!==false);
+  return recs.length ? recs.reduce((t,u)=>t+u.amount,0) : (S.last[card]||0);
+}
+function checkPerf(b,d){
+  const perf=String(b.perf||"없음");
+  if(perf==="없음") return [true,""];
+  if(perf.includes("급여이체")){ const card=CARDS.find(c=>c.name===b.card); const ok = card && card.bank===S.salary;
+    return [ok, ok?"":`군 급여이체를 ${S.salary}로 받고 있어서 대상 아님`]; }
+  const m=perf.match(/(\d+)만원 이상/);
+  if(m){ const need=+m[1]*10000, have=perfFor(b.card,d); return [have>=need, have>=need?"":`지난달 실적 ${man(have)} (기준 ${man(need)})`]; }
+  return [true, `실적조건 '${perf}' 확인 필요`];
+}
+function checkDate(b,d){
+  if(b.until && iso(d)>b.until) return false;
+  const t=String(b.date||""); if(!t) return true;
+  const special = SPECIAL.includes(iso(d).slice(5));
+  if(t.includes("10일")) return (d.getDate()===10) !== t.includes("외");
+  if(t.includes("국군의날")) return special !== t.includes("외");
+  return true;
+}
+const isEventItem = b => /행사/.test(String(b.merch||""));
+function calc(b, amount, d, ev){
+  const r={b, value:0, why:"", notes:[]};
+  if(isEventItem(b) && !ev){ r.why="행사상품일 때만"; r.event=true; return r; }
+  const [ok,why]=checkPerf(b,d);
+  if(!ok){ r.why=why; return r; }
+  if(why) r.notes.push({t:why,warn:true});
+  if(!checkDate(b,d)){ r.why = b.until && iso(d)>b.until ? `프로모션 기간 끝남 (${b.until})` : `오늘은 적용일 아님 (${b.date})`; return r; }
+  if(b.min && amount<b.min){ r.why=`${man(b.min)} 이상 결제부터`; return r; }
+  if(b.under && amount>=b.under){ r.why=`${man(b.under)} 미만만`; return r; }
+  if(NOT_CALC.has(b.typ)){ r.why=`${b.typ} 혜택 (${String(b.etc||"").split(".")[0]})`; r.info=true; return r; }
+  let v = b.rate ? amount*b.rate : (b.fixed||0);
+  if(b.per_max) v=Math.min(v,b.per_max);
+  for(const [period,f,lab] of [["day","day_cnt","일"],["month","mon_cnt","월"],["year","yr_cnt","연"]]){
+    if(b[f]){ const [,c]=usedOf("id",b.id,period,d); if(c>=b[f]){ r.why=`이번 ${lab===`일`?"오늘":lab==="월"?"달":"해"} 횟수(${lab} ${b[f]}회) 다 씀`; return r; } }
+  }
+  const caps=[];
+  if(b.day_lim) caps.push(b.day_lim-usedOf("id",b.id,"day",d)[0]);
+  if(b.mon_lim) caps.push(b.mon_lim-usedOf("id",b.id,"month",d)[0]);
+  if(b.pool){ const lim=poolLimit(b.pool,perfFor(b.card,d)); const left=lim-usedOf("pool",b.pool,"month",d)[0]; caps.push(left);
+    r.poolLeft=Math.max(left,0); }
+  if(caps.length) v=Math.min(v,Math.max(Math.min(...caps),0));
+  r.value=Math.floor(v);
+  if(r.value===0) r.why="이번 달 한도 다 씀";
+  if(b.pay) r.notes.push({t:b.pay});
+  if(b.check) r.notes.push({t:"확인 필요: "+b.check,warn:true});
+  return r;
+}
+function bestForCard(results, amount, d, ev){
+  const best = results.reduce((a,b)=>b.value>a.value?b:a, results[0]);
+  let combo = best.value>0?[best]:[];
+  for(const s of results){
+    if(s.value>0 && (s.b.typ==="즉시할인"||s.b.typ==="현장할인") && String(s.b.stack||"").includes("중복 가능")){
+      const others = results.filter(r=>r.b.id!==s.b.id).map(r=>calc(r.b, amount-s.value, d, ev));
+      const o = others.reduce((a,b)=>(!a||b.value>a.value)?b:a, null);
+      const total = s.value + (o?o.value:0);
+      if(total > combo.reduce((t,c)=>t+c.value,0)) combo = [s, ...(o&&o.value>0?[o]:[])];
+    }
+  }
+  return combo;
+}
+
+// 기록을 날짜 순서대로 다시 계산 (설정·기록이 바뀔 때)
+function entryBenefits(u){
+  if(u.card==="현금") return {items:[], value:0};
+  const f=findBenefits(u.place);
+  let list=(f.list||DATA.benefits.filter(b=>b.cat===u.cat && genericOK(b))).filter(b=>b.card===u.card);
+  if(!list.length) return {items:[], value:0};
+  const d=D(u.date), results=list.map(b=>calc(b,u.amount,d,u.cuEvent));
+  const combo=bestForCard(results,u.amount,d,u.cuEvent);
+  return {items:combo.map(x=>({id:x.b.id,pool:x.b.pool||null,value:x.value})), value:combo.reduce((t,x)=>t+x.value,0)};
+}
+function recalcAll(){
+  const all=S.usage;
+  const order=all.map((u,i)=>[u,i]).sort((a,b)=>a[0].date.localeCompare(b[0].date)||a[1]-b[1]).map(x=>x[0]);
+  S.usage=[];
+  try{
+    for(const u of order){
+      if(!u.catManual){ const c=inferCat(u.place); if(c!=="기타" || !u.cat) u.cat=c; }
+      if(!u.manual){ const r=entryBenefits(u); u.items=r.items; u.value=r.value; }
+      S.usage.push(u);
+    }
+  } finally { S.usage=all; }
+}
+
+// ---------- 날짜 해석: "어제", "지난주 금요일", "10월 5일", "3일 전" ----------
+const WD={"일":0,"월":1,"화":2,"수":3,"목":4,"금":5,"토":6};
+function parseDate(text, base){
+  const day0=new Date(base.getFullYear(),base.getMonth(),base.getDate(),12);
+  const plus=n=>{ const x=new Date(day0); x.setDate(x.getDate()+n); return x; };
+  const fixYear=x=>{ if(x-day0>31*864e5) x.setFullYear(x.getFullYear()-1); return x; };
+  const rules=[
+    [/(\d{1,2})\s*월\s*(\d{1,2})\s*일(에|날)?/, m=>fixYear(new Date(day0.getFullYear(),+m[1]-1,+m[2],12))],
+    [/(지난\s*달|저번\s*달)\s*(\d{1,2})\s*일(에|날)?/, m=>new Date(day0.getFullYear(),day0.getMonth()-1,+m[2],12)],
+    [/(이번\s*달)\s*(\d{1,2})\s*일(에|날)?/, m=>new Date(day0.getFullYear(),day0.getMonth(),+m[2],12)],
+    [/(\d{1,2})\s*일\s*전(에)?/, m=>plus(-m[1])],
+    [/(?<![\d.])(\d{1,2})\s*\/\s*(\d{1,2})(?!\d)/, m=>fixYear(new Date(day0.getFullYear(),+m[1]-1,+m[2],12))],
+    [/(지난\s*주|저번\s*주|이번\s*주)\s*([월화수목금토일])요일(에|날)?/, m=>{ const x=plus(-((day0.getDay()+6)%7)); x.setDate(x.getDate()+(WD[m[2]]+6)%7-(m[1].includes("이번")?0:7)); return x; }],
+    [/(지난\s*)?([월화수목금토일])요일(에|날)?/, m=>{ let diff=(day0.getDay()-WD[m[2]]+7)%7; if(diff===0 && m[1]) diff=7; return plus(-diff); }],
+    [/그저께|엊그제|그제/, ()=>plus(-2)],
+    [/어제/, ()=>plus(-1)],
+    [/모레/, ()=>plus(2)],
+    [/내일/, ()=>plus(1)],
+    [/오늘/, ()=>plus(0)],
+    [/(^|\s)(\d{1,2})\s*일(에|날)(?=\s|$)/, m=>{ const x=new Date(day0.getFullYear(),day0.getMonth(),+m[2],12); if(x>day0) x.setMonth(x.getMonth()-1); return x; }],
+  ];
+  for(const [re,f] of rules){
+    const m=text.match(re);
+    if(m){ const x=f(m); if(!isNaN(x)) return {date:x, said:true, rest:(text.slice(0,m.index)+" "+text.slice(m.index+m[0].length)).replace(/\s+/g," ").trim()}; }
+  }
+  return {date:base, said:false, rest:text};
+}
+
+// ---------- 실적 (동점 처리용) ----------
+function monthSpend(card, d){
+  const m=iso(d).slice(0,7);
+  const base = (S.baseMonth===null || S.baseMonth===m) ? (S.base[card]||0) : 0;
+  return base + S.usage.filter(u=>u.card===card && u.date.startsWith(m) && u.counts!==false).reduce((t,u)=>t+u.amount,0);
+}
+function countsForPerf(card, list){ // KB는 후불교통 이용액이 실적에서 빠짐
+  return !(card==="KB국민 나라사랑" && list.some(b=>b.cat==="대중교통"));
+}
+function tierInfo(card, spend){
+  const c=CARDS.find(x=>x.name===card); const tiers=DATA.pools[c.pool]||[];
+  const now = poolLimit(c.pool, spend);
+  const next = tiers.find(([lo])=>lo>spend);
+  return {limit:now, nextAt: next?next[0]:null, nextLimit: next?next[2]:null};
+}
+function nextMonthGain(card, amount, d, counts){
+  const before = monthSpend(card,d), after = before + (counts?amount:0);
+  const a=tierInfo(card,before), b=tierInfo(card,after);
+  return {before, after, gain:b.limit-a.limit, limBefore:a.limit, limAfter:b.limit, gap: b.nextAt? b.nextAt-after : Infinity, nextAt:b.nextAt, nextLimit:b.nextLimit};
+}
+
+// ---------- 추천 ----------
+let last=null, lastFromVoice=false;
+function recommend(text){
+  text=fixSpeech(text);
+  const pd=parseDate(text, today());
+  const d=pd.date;
+  const {place, amount:am} = parseQuery(pd.rest);
+  const amount = am ?? 10000;
+  const found = findBenefits(place);
+  const res = {text, place, amount, assumed: am==null, label:found.label||place, d, cat: inferCat(place)};
+  if(!place){ res.error="어디서 쓰는지 알려주세요. 예: 스타벅스 1만원"; return res; }
+  res.unknown = !found.list && !found.known;
+  res.branded = found.branded||[];
+  const rank = CARDS.map(c=>{
+    const list=(found.list||[]).filter(b=>b.card===c.name);
+    if(!list.length) return {card:c, total:0, combo:[], why: found.list?"해당 혜택 없음":"", list};
+    const results=list.map(b=>calc(b,amount,d,false));
+    const combo=bestForCard(results,amount,d,false);
+    if(results.some(r=>r.event)) res.eventNote=true;
+    const total=combo.reduce((t,x)=>t+x.value,0);
+    const why = combo.length?"":[...new Set(results.map(r=>r.why).filter(Boolean))].join(" / ");
+    return {card:c,total,combo,why,list};
+  });
+  // 동점이면 다음 달 혜택(통합한도)이 더 커지는 카드 우선
+  const top = Math.max(...rank.map(r=>r.total));
+  const tied = rank.filter(r=>r.total===top);
+  rank.forEach(r=>{ r.counts=countsForPerf(r.card.name, r.list); r.nm=nextMonthGain(r.card.name, amount, d, r.counts); });
+  rank.sort((a,b)=> b.total-a.total || b.nm.gain-a.nm.gain || a.nm.gap-b.nm.gap);
+  if(tied.length>1) res.tie = tied.length;
+  res.rank=rank; res.top=top;
+  return res;
+}
+
+// ---------- 화면 ----------
+const $=id=>document.getElementById(id);
+function renderResult(res){
+  const el=$("result"); last=res;
+  if(!res){ el.innerHTML=""; return; }
+  if(res.error){ el.innerHTML=`<p class="hint err">${res.error}</p>`; return; }
+  const q=`<div class="query">${iso(res.d)!==iso(today())?md(iso(res.d))+" · ":""}${esc(res.label)} ${won(res.amount)}원${res.assumed?" (금액을 못 들어서 1만원으로 계산)":""}</div>`;
+  if(res.unknown){
+    el.innerHTML=q+`<div class="slab none"><div class="name">"${esc(res.place)}"은(는) 혜택 목록에 없는 곳이에요</div><div class="amt">혜택 없음</div><div class="why">세 카드 모두 할인이 없어요. 가계부에는 '기타'로 기록할 수 있어요.</div></div>
+      <div class="rec">${[...CARDS.map(c=>c.name),"현금"].map(n=>`<button data-pay="${n}">${payName(n)}로 기록</button>`).join("")}</div>`;
+    el.querySelectorAll("[data-pay]").forEach(b=>b.onclick=()=>pay(b.dataset.pay));
+    return;
+  }
+  const w=res.rank[0], c=w.card;
+  let slab, notes=[], tie="";
+  if(res.top>0){
+    const names=w.combo.map(x=>`${String(x.b.merch).replace(/\(.*?\)/g,"").trim()} ${x.b.rate?Math.round(x.b.rate*100)+"%":""} ${x.b.typ}`).join(" + ");
+    slab=`<div class="slab" style="background:${c.color};color:${c.ink}"><div class="name">${c.name}</div><div class="amt">${won(res.top)}<small>원 혜택</small></div><div class="why">${esc(names)}</div></div>`;
+    w.combo.forEach(x=>x.notes.forEach(n=>notes.push(n)));
+    w.combo.forEach(x=>{ if(x.poolLeft!=null) notes.push({t:`통합한도 남은 금액 ${won(x.poolLeft)}원 (이번 결제 전)`}); });
+  } else {
+    slab=`<div class="slab none"><div class="name">세 카드 모두 받을 혜택이 없어요</div><div class="amt">${c.short} 카드로 실적 채우기</div><div class="why">혜택이 같으니 다음 달 혜택에 도움 되는 카드를 골랐어요</div></div>`;
+  }
+  let payout="";
+  if(res.top>0){
+    const o=breakdown(w.combo.map(x=>({b:x.b,value:x.value})), iso(res.d));
+    const rows=[];
+    if(o.instant) rows.push(`<div><span>결제할 때 바로 할인</span><span>${won(o.instant)}원<small>실제 결제 금액 ${won(res.amount-o.instant)}원</small></span></div>`);
+    o.cash.forEach(c=>rows.push(`<div><span>${c.how}</span><span>${won(c.value)}원<small>${c.eta?md(c.eta)+"쯤 입금 예정":"입금일 미확인 · 설정에서 선택"}</small></span></div>`));
+    if(o.point) rows.push(`<div><span>포인트 적립</span><span>${won(o.point)}P<small>마이신한포인트</small></span></div>`);
+    payout=`<div class="payout">${rows.join("")}</div>`;
+  }
+  if(res.tie || res.top===0){
+    const n=w.nm;
+    let msg;
+    if(!w.counts) msg=`${c.short} 카드는 이 결제가 실적에 들어가지 않아요.`;
+    else if(n.gain>0) msg=`동점이라 ${c.short} 카드를 추천해요. 이번 결제로 이번 달 실적이 ${man(n.before)} → ${man(n.after)}가 되어, 다음 달 통합한도가 ${won(n.limBefore)}원 → ${won(n.limAfter)}원으로 올라가요.`;
+    else if(n.nextAt) msg=`${res.top>0?"동점이라 ":""}다음 구간에 가장 가까운 ${c.short} 카드를 추천해요. 결제 후 이번 달 실적 ${man(n.after)}, ${man(n.gap)} 더 쓰면 다음 달 통합한도가 ${won(n.nextLimit)}원이 돼요.`;
+    else msg=`${c.short} 카드는 이미 최고 구간이에요.`;
+    tie=`<div class="tie">${msg}</div>`;
+  }
+  const others=res.rank.slice(1).map(r=>{
+    const sub = r.total>0 ? r.combo.map(x=>`${String(x.b.merch).replace(/\(.*?\)/g,"").trim()} ${x.b.rate?Math.round(x.b.rate*100)+"%":""}`).join(" + ") : (r.why||"해당 혜택 없음");
+    return `<div class="row"><span class="sw" style="background:${r.card.color}"></span><div><div class="n">${r.card.name}</div><div class="r">${esc(sub)}</div></div><div><div class="v">${won(r.total)}원</div><button class="p" data-pay="${r.card.name}">이 카드로 결제</button></div></div>`;
+  }).join("");
+  if(res.branded && res.branded.length){
+    const names=[...new Set(res.branded.map(b=>`${(CARDS.find(c=>c.name===b.card)||{}).short} ${String(b.merch).replace(/\(.*?\)/g,"").split(/[,·]/)[0].trim()}${b.rate?" "+Math.round(b.rate*100)+"%":""}`))].slice(0,4);
+    notes.push({t:`가맹점 이름을 말하면 혜택이 더 있을 수 있어요: ${names.join(", ")}`});
+  }
+  if(res.eventNote) notes.push({t:"CU 행사상품은 추가 할인이 있어요. 기록한 뒤 가계부에서 'CU 행사상품이었어요'를 체크하면 반영돼요."});
+  el.innerHTML = q+slab+payout+tie+(notes.length?`<ul class="notes">${notes.map(n=>`<li class="${n.warn?"warn":""}">${esc(n.t)}</li>`).join("")}</ul>`:"")+
+    `<button class="pay" data-pay="${c.name}">${c.short} 카드로 결제했어요</button><div class="others">${others}</div><div class="rec"><button data-pay="현금">현금·다른 카드로 냈어요</button></div>`;
+  el.querySelectorAll("[data-pay]").forEach(b=>b.onclick=()=>pay(b.dataset.pay));
+}
+function esc(s){ return String(s).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m])); }
+
+function pay(cardName, quiet){
+  if(!last || !last.rank) return;
+  const r=last.rank.find(x=>x.card.name===cardName);
+  const items = r ? r.combo.map(x=>({id:x.b.id,pool:x.b.pool||null,value:x.value})) : [];
+  const value = r ? r.total : 0;
+  const amount=last.amount;
+  S.usage.push({id:newId(), date:iso(last.d), card:cardName, place:last.label, cat:last.cat, amount, value, items, counts: r ? r.counts : false, memo:""});
+  if(S.usage.length>600) S.usage=S.usage.slice(-600);
+  if(S.baseMonth===null) S.baseMonth=iso(last.d).slice(0,7);
+  recalcAll(); save();
+  const rec=S.usage[S.usage.length-1]; const value2=rec?rec.value:value;
+  const ds = iso(last.d)!==iso(today()) ? `${md(iso(last.d))} 날짜로 ` : "";
+  const msg=`${ds}${payName(cardName)} ${won(amount)}원을 기록했어요${value2?`. 혜택 ${won(value2)}원`:""}.`;
+  hint(msg);
+  if(quiet && S.speak) say(msg.replace(/\.$/,""));
+  last=null; renderResult(null); renderAll();
+  $("q").value=""; syncClr();
+}
+
+function renderMonth(){
+  const d=today();
+  $("month").innerHTML=CARDS.map(c=>{
+    const lim=poolLimit(c.pool,S.last[c.name]||0), used=usedOf("pool",c.pool,"month",d)[0];
+    const spend=monthSpend(c.name,d), t=tierInfo(c.name,spend);
+    const pct = t.nextAt ? Math.min(100, spend/t.nextAt*100) : 100;
+    const next = t.nextAt ? `${man(t.nextAt-spend)} 더 쓰면 다음 달 통합한도 ${won(t.nextLimit)}원` : "다음 달도 최고 구간";
+    return `<div class="c"><div class="h"><span>${c.name}</span><span>남은 한도 ${won(Math.max(lim-used,0))}원</span></div>
+      <div class="bar" aria-hidden="true"><i style="width:${pct}%;background:${c.color}"></i></div>
+      <div class="s">이번 달 실적 ${man(spend)} · 지금 통합한도 ${won(lim)}원 중 ${won(used)}원 사용 · ${next}</div></div>`;
+  }).join("");
+}
+function entryRow(u){
+  const d=new Date(u.date+"T12:00:00");
+  return `<button type="button" class="entry" data-edit="${u.id}"><span class="sw" style="background:${payColor(u.card)}"></span>
+    <span><span class="t">${esc(u.place)}</span><br><span class="m">${d.getMonth()+1}/${d.getDate()} · ${esc(u.cat||inferCat(u.place))} · ${esc(payName(u.card))}${u.memo?` · ${esc(u.memo)}`:""}</span></span>
+    <span class="a">${won(u.amount)}원${u.value?`<small>혜택 ${won(u.value)}원${entryStatus(u)}</small>`:""}</span></button>`;
+}
+function entryStatus(u){
+  const o=breakdown(entryParts(u), u.date), now=iso(today());
+  const pend=o.cash.filter(c=>!c.eta || c.eta>now);
+  if(pend.length) return " · "+(pend[0].eta? md(pend[0].eta)+" 입금 예정" : "입금 예정");
+  if(o.cash.length) return " · 입금됨";
+  if(o.instant) return " · 바로 할인";
+  if(o.point) return " · 포인트";
+  return "";
+}
+function bindEdit(root){ root.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>openEntry(b.dataset.edit)); }
+function renderHist(){
+  const rows=S.usage.slice(-3).reverse();
+  $("hist").innerHTML = rows.length ? rows.map(entryRow).join("")
+    : `<p class="empty">추천받은 카드로 결제한 뒤 "결제했어요"를 누르면 가계부에 기록되고, 한도와 실적에 반영돼요.</p>`;
+  bindEdit($("hist"));
+}
+
+// ---------- 가계부 ----------
+let viewMonth=null;
+const DOW="일월화수목금토";
+function renderBook(){
+  const cur=iso(today()).slice(0,7); const m=viewMonth||cur;
+  const [y,mo]=m.split("-").map(Number);
+  $("mlabel").textContent=`${y}년 ${mo}월`;
+  $("mnext").disabled = m>=cur;
+  const list=S.usage.filter(u=>u.date.startsWith(m)).reverse().sort((a,b)=>b.date.localeCompare(a.date));
+  const spent=list.reduce((t,u)=>t+u.amount,0), saved=list.reduce((t,u)=>t+(u.value||0),0);
+  $("spent").innerHTML=`${won(spent)}<small>원 썼어요</small>`;
+  $("saved").innerHTML = list.length ? `카드 혜택으로 <b>${won(saved)}원</b> 아꼈어요 · ${list.length}건` : "이 달에는 기록이 없어요.";
+  // 예산
+  let b=`<label>한 달 예산 <input type="number" inputmode="numeric" step="10000" id="budgetIn" value="${S.budget||""}" placeholder="예: 400000">원</label>`;
+  if(S.budget>0){
+    const left=S.budget-spent, pct=Math.min(100,spent/S.budget*100);
+    let extra="";
+    if(m===cur){ const d=today(); const days=new Date(y,mo,0).getDate()-d.getDate()+1; if(left>0) extra=` · 남은 ${days}일 동안 하루 ${won(Math.floor(left/days))}원`; }
+    b=`<div class="bar"><i class="${left<0?"over":""}" style="width:${pct}%"></i></div><div>${left>=0?`예산 ${won(S.budget)}원 중 ${won(left)}원 남았어요${extra}`:`예산보다 ${won(-left)}원 더 썼어요`}</div>`+b;
+  }
+  $("budget").innerHTML=b;
+  $("budgetIn").onchange=e=>{ S.budget=+e.target.value||0; save(); renderBook(); };
+  // 받는 방식별
+  const now=iso(today()); let inst=0, done=0, pend=0, pt=0, other=0;
+  list.forEach(u=>{ const o=breakdown(entryParts(u),u.date); inst+=o.instant; pt+=o.point; other+=o.other;
+    o.cash.forEach(c=>{ if(c.eta && c.eta<=now) done+=c.value; else pend+=c.value; }); });
+  $("grid4").innerHTML=`<div><span>결제 때 바로 할인</span><b>${won(inst)}원</b></div><div><span>계좌로 받은 돈 (예상)</span><b>${won(done+other)}원</b></div>
+    <div><span>입금 예정</span><b>${won(pend)}원</b></div><div><span>포인트 적립</span><b>${won(pt)}P</b></div>`;
+  const ups=[]; S.usage.forEach(u=>breakdown(entryParts(u),u.date).cash.forEach(c=>{ if(!c.eta || c.eta>now) ups.push({...c, card:u.card, place:u.place}); }));
+  const byEta={}; ups.forEach(c=>{ const k=(c.eta||"미확인")+"|"+c.card; byEta[k]=byEta[k]||{eta:c.eta,card:c.card,v:0,n:0}; byEta[k].v+=c.value; byEta[k].n++; });
+  const ul=Object.values(byEta).sort((a,b)=>(a.eta||"9").localeCompare(b.eta||"9"));
+  $("upcoming").innerHTML = ul.length ? ul.map(x=>`<div><span><i style="background:${payColor(x.card)}"></i>${x.eta?md(x.eta):"날짜 미확인"} · ${esc(payName(x.card))} ${x.n}건</span><b>${won(x.v)}원</b></div>`).join("")
+    : `<p class="empty">아직 들어올 캐시백·환급이 없어요.</p>`;
+  // 분류별
+  const byCat={}; list.forEach(u=>{ const c=u.cat||inferCat(u.place); byCat[c]=(byCat[c]||0)+u.amount; });
+  const cats=Object.entries(byCat).sort((a,b)=>b[1]-a[1]); const max=cats.length?cats[0][1]:1;
+  $("cats").innerHTML = cats.length ? cats.map(([c,v])=>`<div class="ct"><span>${esc(c)}</span><div class="bar"><i style="width:${v/max*100}%"></i></div><span>${won(v)}원</span></div>`).join("") : `<p class="empty">기록이 쌓이면 분류별로 보여드려요.</p>`;
+  const byCard={}; list.forEach(u=>{ byCard[u.card]=byCard[u.card]||{a:0,v:0}; byCard[u.card].a+=u.amount; byCard[u.card].v+=u.value||0; });
+  $("cardsum").innerHTML=Object.entries(byCard).sort((a,b)=>b[1].a-a[1].a).map(([n,o])=>`<span><i style="background:${payColor(n)}"></i>${esc(payName(n))} ${won(o.a)}원${o.v?` · 혜택 ${won(o.v)}원`:""}</span>`).join("");
+  // 날짜별 내역
+  let html="", lastDay="";
+  list.forEach(u=>{ if(u.date!==lastDay){ const d=new Date(u.date+"T12:00:00"); html+=`<div class="day">${d.getMonth()+1}월 ${d.getDate()}일 (${DOW[d.getDay()]})</div>`; lastDay=u.date; } html+=entryRow(u); });
+  $("list").innerHTML = html || `<p class="empty">카드 추천 탭에서 "결제했어요"를 누르거나, 아래 버튼으로 직접 기록해 보세요.</p>`;
+  bindEdit($("list"));
+}
+function shiftMonth(n){
+  const cur=iso(today()).slice(0,7); const [y,m]=(viewMonth||cur).split("-").map(Number);
+  const d=new Date(y,m-1+n,1); viewMonth=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`; renderBook();
+}
+
+// ---------- 기록 고치기 ----------
+let editing=null;
+function openEntry(id){
+  editing = id ? S.usage.find(u=>u.id===id) : null;
+  const u = editing || {date:iso(today()), place:"", amount:"", cat:"기타", card:"현금", value:0, memo:""};
+  $("dtitle").textContent = editing ? "기록 고치기" : "직접 기록하기";
+  $("f-date").value=u.date; $("f-amount").value=u.amount; $("f-place").value=u.place;
+  $("f-cat").innerHTML=CAT_LIST.map(c=>`<option ${c===(u.cat||inferCat(u.place))?"selected":""}>${esc(c)}</option>`).join("");
+  $("f-card").innerHTML=[...CARDS.map(c=>c.name),"현금"].map(n=>`<option value="${n}" ${n===u.card?"selected":""}>${esc(payName(n))}</option>`).join("");
+  $("f-value").value=u.value||0; $("f-memo").value=u.memo||"";
+  $("f-ev").checked=!!u.cuEvent; syncEv();
+  $("f-del").hidden=!editing;
+  $("dlg").showModal();
+}
+function syncEv(){ $("f-ev-wrap").hidden = !(/cu|씨유/i.test($("f-place").value) || $("f-cat").value==="편의점"); }
+$("f-place").addEventListener("change",()=>{ if(!editing) $("f-cat").value=inferCat($("f-place").value); syncEv(); });
+$("f-cat").addEventListener("change",syncEv);
+$("dform").onsubmit=e=>{
+  e.preventDefault();
+  const v={date:$("f-date").value, amount:+$("f-amount").value||0, place:$("f-place").value.trim()||"기타", cat:$("f-cat").value, card:$("f-card").value, value:+$("f-value").value||0, memo:$("f-memo").value.trim()};
+  v.cuEvent=$("f-ev").checked;
+  v.catManual = v.cat!==inferCat(v.place);
+  v.counts = v.card!=="현금" && !(v.card==="KB국민 나라사랑" && v.cat==="대중교통");
+  if(editing){
+    const valueTyped = v.value!==editing.value && v.card===editing.card && v.amount===editing.amount && v.date===editing.date && v.place===editing.place && v.cuEvent===!!editing.cuEvent;
+    v.manual = valueTyped ? true : (editing.manual && v.card===editing.card && v.amount===editing.amount ? true : false);
+    if(valueTyped){ const it=editing.items||[]; if(it.length){ const rest=it.slice(1).reduce((t,i)=>t+i.value,0); it[0].value=Math.max(v.value-rest,0); } }
+    Object.assign(editing,v);
+  } else {
+    v.manual = v.value>0;
+    S.usage.push({id:newId(), ...v, items:[]});
+  }
+  recalcAll(); save(); $("dlg").close(); renderAll(); if(last) run(last.text,false);
+};
+$("f-cancel").onclick=()=>$("dlg").close();
+$("f-del").onclick=()=>{ if(editing && confirm("이 기록을 지울까요?")){ S.usage=S.usage.filter(u=>u!==editing); recalcAll(); save(); $("dlg").close(); renderAll(); if(last) run(last.text,false);} };
+
+function renderSettings(){
+  const f=$("setform");
+  f.innerHTML=`<label class="full">군 급여 받는 은행<select id="salary">${["KB","하나","신한"].map(b=>`<option ${S.salary===b?"selected":""}>${b}</option>`).join("")}</select></label>
+  <div class="head">지난달 실적 (이번 달 한도를 정해요)</div>
+  ${CARDS.map(c=>`<label>${c.short}<input type="number" inputmode="numeric" step="10000" data-last="${c.name}" value="${S.last[c.name]||0}"></label>`).join("")}
+  <div class="head">이번 달 지금까지 쓴 금액 (기록 전)</div>
+  ${CARDS.map(c=>`<label>${c.short}<input type="number" inputmode="numeric" step="10000" data-base="${c.name}" value="${S.base[c.name]||0}"></label>`).join("")}
+  <label class="full">신한 캐시백 입금 시기<select id="shPay">
+    <option value="unknown" ${S.shinhanPay==="unknown"?"selected":""}>모름</option>
+    <option value="3biz" ${S.shinhanPay==="3biz"?"selected":""}>결제 후 3영업일 안</option>
+    <option value="next20" ${S.shinhanPay==="next20"?"selected":""}>다음 달 20일 (주말이면 다음 영업일)</option></select></label>
+  <label class="full">날짜 바꿔서 테스트 (비우면 오늘)<input type="date" id="testDate" value="${S.testDate||""}"></label>`;
+  $("salary").onchange=e=>{S.salary=e.target.value;changed();};
+  f.querySelectorAll("[data-last]").forEach(i=>i.onchange=()=>{S.last[i.dataset.last]=+i.value||0;changed();});
+  f.querySelectorAll("[data-base]").forEach(i=>i.onchange=()=>{S.base[i.dataset.base]=+i.value||0;changed();});
+  $("shPay").onchange=e=>{S.shinhanPay=e.target.value;changed();};
+  $("testDate").onchange=e=>{S.testDate=e.target.value;changed();};
+  $("speakToggle").textContent = S.speak ? "결과 읽어주기 켜짐" : "결과 읽어주기 꺼짐";
+}
+function changed(){ recalcAll(); save(); renderAll(); if(last) run(last.text,false); }
+function renderAll(){
+  renderBook();
+  const d=today(); const sp=SPECIAL.includes(iso(d).slice(5));
+  $("today").textContent=`${d.getMonth()+1}월 ${d.getDate()}일${S.testDate?" (테스트 날짜)":""}${sp?" · 기념일 혜택일":""}`;
+  renderSettings(); renderMonth(); renderHist();
+}
+
+function run(text, fromVoice){
+  text=fixSpeech(text); if(!text) return;
+  const it=intentOf(text);
+  const res=recommend(text); renderResult(res);
+  if(it.record && res.rank){
+    if(it.card){ pay(it.card, fromVoice); return; }
+    hint("어떤 카드로 냈는지 아래에서 골라 주세요.");
+    if(fromVoice && S.speak) say("어떤 카드로 냈는지 골라 주세요");
+    return;
+  }
+  if(fromVoice && S.speak && res.rank) speak(res);
+}
+function say(msg){
+  if(!("speechSynthesis" in window)) return;
+  const u=new SpeechSynthesisUtterance(msg); u.lang="ko-KR"; speechSynthesis.cancel(); speechSynthesis.speak(u);
+}
+function speak(res){
+  if(!("speechSynthesis" in window)) return;
+  const w=res.rank[0];
+  const msg = res.unknown ? "모르는 사용처예요. 다시 말해 주세요."
+    : res.top>0 ? `${w.card.short} 카드로 결제하세요. ${won(res.top)}원 혜택이에요.`
+    : `혜택 있는 카드가 없어요. 실적을 위해 ${w.card.short} 카드를 쓰세요.`;
+  say(msg);
+}
+
+// ---------- 음성 입력 ----------
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec=null, listening=false, micBlocked=false;
+function hint(t,err){ const h=$("hint"); h.textContent=t; h.classList.toggle("err",!!err); }
+$("mic").onclick=()=>{
+  if(!SR){ hint("이 브라우저는 음성 인식을 지원하지 않아요. 휴대폰 키보드의 마이크 버튼으로 말해도 돼요.",true); $("q").focus(); return; }
+  if(micBlocked){ $("q").focus(); hint("이 화면에서는 마이크가 막혀 있어요. 키보드의 마이크 버튼으로 말하면 잠시 뒤 자동으로 추천해요."); return; }
+  if(listening){ rec && rec.stop(); return; }
+  rec=new SR(); rec.lang="ko-KR"; rec.interimResults=true; rec.continuous=false; rec.maxAlternatives=1;
+  let finalText="";
+  rec.onstart=()=>{ listening=true; $("mic").classList.add("on"); $("mic").setAttribute("aria-label","듣는 중. 누르면 멈춤"); hint("듣고 있어요…"); };
+  rec.onresult=e=>{ let t=""; for(const r of e.results){ t+=r[0].transcript; if(r.isFinal) finalText=t; } $("q").value=fixSpeech(t); syncClr(); };
+  rec.onerror=e=>{
+    const m={"not-allowed":"이 화면에서는 마이크가 막혀 있어요. 키보드의 마이크 버튼으로 말하면 잠시 뒤 자동으로 추천해요.",
+      "service-not-allowed":"이 화면에서는 마이크가 막혀 있어요. 키보드의 마이크 버튼으로 말하면 잠시 뒤 자동으로 추천해요.",
+      "no-speech":"소리가 들리지 않았어요. 마이크를 누르고 다시 말해 주세요.",
+      "audio-capture":"마이크를 찾지 못했어요.","network":"음성 인식에 인터넷 연결이 필요해요."}[e.error] || "음성 인식이 멈췄어요. 다시 눌러 주세요.";
+    hint(m,true);
+    if(e.error==="not-allowed"||e.error==="service-not-allowed"){ micBlocked=true; $("mic").style.opacity=".55"; $("q").focus(); }
+  };
+  rec.onend=()=>{ listening=false; $("mic").classList.remove("on"); $("mic").setAttribute("aria-label","말로 입력하기");
+    const t=finalText || $("q").value; if(t && !$("hint").classList.contains("err")){ hint(`"${t}"`); showTab("reco"); run(t,true); } };
+  try{ rec.start(); }catch(e){ hint("음성 인식을 시작하지 못했어요. 다시 눌러 주세요.",true); }
+};
+// 키보드 받아쓰기·타이핑: 입력이 멈추면 자동으로 추천 (기록은 엔터를 눌러야 저장)
+let typeTimer=null;
+function syncClr(){ $("clr").hidden=!$("q").value; }
+$("clr").onclick=()=>{ clearTimeout(typeTimer); $("q").value=""; syncClr(); hint(""); $("q").focus(); };
+$("q").addEventListener("input",()=>{
+  syncClr();
+  clearTimeout(typeTimer);
+  typeTimer=setTimeout(()=>{
+    const v=$("q").value.trim();
+    if(!v || parseQuery(parseDate(v,today()).rest).amount==null) return;
+    const res=recommend(v); renderResult(res);
+    hint(intentOf(v).record ? "검색(엔터)을 누르면 가계부에 기록돼요." : "");
+  },1200);
+});
+$("ask").onsubmit=e=>{ e.preventDefault(); clearTimeout(typeTimer); hint(""); run($("q").value,false); $("q").blur(); };
+
+// 예시 버튼
+["스벅 1만5천원","CU 5천원","PX 8천원","넷플릭스 13500원","어제 편의점 4천원 현금으로 썼어","주유 5만원"].forEach(t=>{
+  const b=document.createElement("button"); b.type="button"; b.textContent=t; b.onclick=()=>{ $("q").value=t; syncClr(); hint(""); run(t,false); }; $("chips").appendChild(b);
+});
+$("speakToggle").onclick=()=>{ S.speak=!S.speak; save(); renderSettings(); };
+function showTab(n){
+  ["reco","book"].forEach(k=>{ $("tab-"+k).hidden = k!==n; $("t-"+k).setAttribute("aria-selected", String(k===n)); });
+  if(n==="book") renderBook();
+}
+$("t-reco").onclick=()=>showTab("reco");
+$("t-book").onclick=()=>showTab("book");
+$("mprev").onclick=()=>shiftMonth(-1);
+$("mnext").onclick=()=>shiftMonth(1);
+$("addEntry").onclick=()=>openEntry(null);
+$("reset").onclick=()=>{ if(confirm("결제 기록을 모두 지울까요? 한도와 실적 계산이 처음으로 돌아가요.")){ S.usage=[]; S.baseMonth=null; save(); renderAll(); renderResult(null);} };
+
+fixIds();
+recalcAll(); save();
+renderAll();
+connectDb();
+</script>
+</body>
+</html>
