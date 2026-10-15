@@ -1,0 +1,9 @@
+# 개인 결제 기록 (Python 추천기가 만드는 파일)
+usage.json
+
+# 카드사 원본 자료 (스크린샷·상품설명서)
+originals/
+
+# 기기·편집기가 자동으로 만드는 파일
+.DS_Store
+__pycache__/
