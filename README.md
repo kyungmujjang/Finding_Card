@@ -5,7 +5,6 @@
 
 - 배포 주소: https://card-for-me.netlify.app
 
-
 ## 주요 기능
 
 **카드 추천**
@@ -26,9 +25,29 @@
 
 | 경로 | 내용 |
 |---|---|
-| `index.html` | 웹앱 본체 (HTML·CSS·JS 한 파일, 혜택 데이터 내장) |
-| `data/나라사랑카드_혜택데이터.xlsx` | 카드 3종 혜택 62개를 1행 1혜택으로 정리한 원본 데이터 |
-| `tools/card_recommender.py` | 같은 추천 로직의 Python 명령줄 버전 |
+| `index.html` | 화면 뼈대. CSS와 JS 파일을 불러와요 |
+| `css/style.css` | 디자인 (색, 글꼴, 배치, 다크 모드) |
+| `js/data.js` | 혜택 데이터(1혜택 1줄), 카드 정보, 줄임말 |
+| `js/util.js` | 여러 파일이 같이 쓰는 작은 함수 |
+| `js/state.js` | 설정과 결제 기록 저장 |
+| `js/parse.js` | 입력 해석 (금액, 가맹점, 날짜, 음성 오인식 보정) |
+| `js/calc.js` | 혜택 계산 (한도, 횟수, 전월실적, 날짜 조건) |
+| `js/recommend.js` | 카드 비교와 순위 |
+| `js/ui.js` | 추천 결과 화면, 기록하기 |
+| `js/book.js` | 가계부, 기록 고치기 |
+| `js/voice.js` | 음성 입력, 입력창 |
+| `js/main.js` | 버튼 연결과 앱 시작 (항상 마지막) |
+| `data/나라사랑카드_혜택데이터.xlsx` | 혜택 원본 데이터 |
+| `tools/bundle.py` | 위 파일들을 HTML 하나로 합치기 (`build/card-app.html`) |
+| `tools/card_recommender.py` | 초기 Python 추천기 (참고용) |
+
+JS 파일은 `index.html`에 적힌 순서대로 불러와야 해요. 새 기능은 `js/기능이름.js`로 만들고 `main.js` 앞에 추가하면 돼요.
+
+## 작업 방법
+
+1. `feature/기능이름` 브랜치를 만들어 작업해요.
+2. Pull request를 만들면 Netlify가 미리보기 주소를 달아 줘요. 거기서 테스트해요.
+3. 확인되면 main에 합치고 브랜치를 지워요. main에 합치는 순간 실제 사이트에 배포돼요.
 
 ## 혜택 데이터
 
@@ -37,7 +56,7 @@
 - 엑셀 시트: 안내 / 혜택목록 / 통합한도 / 실적제외 / 카테고리사전
 - 노란 칸(확인필요)은 카드사 확인이 필요한 조건입니다.
 
-혜택 데이터를 고치면 `index.html` 안의 `DATA` 값도 함께 바꿔야 합니다.
+혜택 데이터를 고치면 엑셀과 `js/data.js`를 함께 바꿔야 합니다.
 
 ## Python 추천기 사용법
 
