@@ -1,0 +1,56 @@
+// 어떤 카드 낼까 — 추천
+// 카드 3장의 혜택을 비교해 순위를 매겨요. 동점이면 다음 달 통합한도가 더 오르는 카드를 앞에 둬요.
+
+// ---------- 실적 (동점 처리용) ----------
+function monthSpend(card, d){
+  const m=iso(d).slice(0,7);
+  const base = (S.baseMonth===null || S.baseMonth===m) ? (S.base[card]||0) : 0;
+  return base + S.usage.filter(u=>u.card===card && u.date.startsWith(m) && u.counts!==false).reduce((t,u)=>t+u.amount,0);
+}
+function countsForPerf(card, list){ // KB는 후불교통 이용액이 실적에서 빠짐
+  return !(card==="KB국민 나라사랑" && list.some(b=>b.cat==="대중교통"));
+}
+function tierInfo(card, spend){
+  const c=CARDS.find(x=>x.name===card); const tiers=DATA.pools[c.pool]||[];
+  const now = poolLimit(c.pool, spend);
+  const next = tiers.find(([lo])=>lo>spend);
+  return {limit:now, nextAt: next?next[0]:null, nextLimit: next?next[2]:null};
+}
+function nextMonthGain(card, amount, d, counts){
+  const before = monthSpend(card,d), after = before + (counts?amount:0);
+  const a=tierInfo(card,before), b=tierInfo(card,after);
+  return {before, after, gain:b.limit-a.limit, limBefore:a.limit, limAfter:b.limit, gap: b.nextAt? b.nextAt-after : Infinity, nextAt:b.nextAt, nextLimit:b.nextLimit};
+}
+
+// ---------- 추천 ----------
+let last=null, lastFromVoice=false;
+function recommend(text){
+  text=fixSpeech(text);
+  const pd=parseDate(text, today());
+  const d=pd.date;
+  const {place, amount:am} = parseQuery(pd.rest);
+  const amount = am ?? 10000;
+  const found = findBenefits(place);
+  const res = {text, place, amount, assumed: am==null, label:found.label||place, d, cat: inferCat(place)};
+  if(!place){ res.error="어디서 쓰는지 알려주세요. 예: 스타벅스 1만원"; return res; }
+  res.unknown = !found.list && !found.known;
+  res.branded = found.branded||[];
+  const rank = CARDS.map(c=>{
+    const list=(found.list||[]).filter(b=>b.card===c.name);
+    if(!list.length) return {card:c, total:0, combo:[], why: found.list?"해당 혜택 없음":"", list};
+    const results=list.map(b=>calc(b,amount,d,false));
+    const combo=bestForCard(results,amount,d,false);
+    if(results.some(r=>r.event)) res.eventNote=true;
+    const total=combo.reduce((t,x)=>t+x.value,0);
+    const why = combo.length?"":[...new Set(results.map(r=>r.why).filter(Boolean))].join(" / ");
+    return {card:c,total,combo,why,list};
+  });
+  // 동점이면 다음 달 혜택(통합한도)이 더 커지는 카드 우선
+  const top = Math.max(...rank.map(r=>r.total));
+  const tied = rank.filter(r=>r.total===top);
+  rank.forEach(r=>{ r.counts=countsForPerf(r.card.name, r.list); r.nm=nextMonthGain(r.card.name, amount, d, r.counts); });
+  rank.sort((a,b)=> b.total-a.total || b.nm.gain-a.nm.gain || a.nm.gap-b.nm.gap);
+  if(tied.length>1) res.tie = tied.length;
+  res.rank=rank; res.top=top;
+  return res;
+}

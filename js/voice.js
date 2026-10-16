@@ -1,0 +1,42 @@
+// 어떤 카드 낼까 — 음성 입력과 입력창
+// 마이크로 듣기, 입력이 멈추면 자동 추천, 지우기 버튼이에요.
+
+// ---------- 음성 입력 ----------
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec=null, listening=false, micBlocked=false;
+function hint(t,err){ const h=$("hint"); h.textContent=t; h.classList.toggle("err",!!err); }
+$("mic").onclick=()=>{
+  if(!SR){ hint("이 브라우저는 음성 인식을 지원하지 않아요. 휴대폰 키보드의 마이크 버튼으로 말해도 돼요.",true); $("q").focus(); return; }
+  if(micBlocked){ $("q").focus(); hint("이 화면에서는 마이크가 막혀 있어요. 키보드의 마이크 버튼으로 말하면 잠시 뒤 자동으로 추천해요."); return; }
+  if(listening){ rec && rec.stop(); return; }
+  rec=new SR(); rec.lang="ko-KR"; rec.interimResults=true; rec.continuous=false; rec.maxAlternatives=1;
+  let finalText="";
+  rec.onstart=()=>{ listening=true; $("mic").classList.add("on"); $("mic").setAttribute("aria-label","듣는 중. 누르면 멈춤"); hint("듣고 있어요…"); };
+  rec.onresult=e=>{ let t=""; for(const r of e.results){ t+=r[0].transcript; if(r.isFinal) finalText=t; } $("q").value=fixSpeech(t); syncClr(); };
+  rec.onerror=e=>{
+    const m={"not-allowed":"이 화면에서는 마이크가 막혀 있어요. 키보드의 마이크 버튼으로 말하면 잠시 뒤 자동으로 추천해요.",
+      "service-not-allowed":"이 화면에서는 마이크가 막혀 있어요. 키보드의 마이크 버튼으로 말하면 잠시 뒤 자동으로 추천해요.",
+      "no-speech":"소리가 들리지 않았어요. 마이크를 누르고 다시 말해 주세요.",
+      "audio-capture":"마이크를 찾지 못했어요.","network":"음성 인식에 인터넷 연결이 필요해요."}[e.error] || "음성 인식이 멈췄어요. 다시 눌러 주세요.";
+    hint(m,true);
+    if(e.error==="not-allowed"||e.error==="service-not-allowed"){ micBlocked=true; $("mic").style.opacity=".55"; $("q").focus(); }
+  };
+  rec.onend=()=>{ listening=false; $("mic").classList.remove("on"); $("mic").setAttribute("aria-label","말로 입력하기");
+    const t=finalText || $("q").value; if(t && !$("hint").classList.contains("err")){ hint(`"${t}"`); showTab("reco"); run(t,true); } };
+  try{ rec.start(); }catch(e){ hint("음성 인식을 시작하지 못했어요. 다시 눌러 주세요.",true); }
+};
+// 키보드 받아쓰기·타이핑: 입력이 멈추면 자동으로 추천 (기록은 엔터를 눌러야 저장)
+let typeTimer=null;
+function syncClr(){ $("clr").hidden=!$("q").value; }
+$("clr").onclick=()=>{ clearTimeout(typeTimer); $("q").value=""; syncClr(); hint(""); $("q").focus(); };
+$("q").addEventListener("input",()=>{
+  syncClr();
+  clearTimeout(typeTimer);
+  typeTimer=setTimeout(()=>{
+    const v=$("q").value.trim();
+    if(!v || parseQuery(parseDate(v,today()).rest).amount==null) return;
+    const res=recommend(v); renderResult(res);
+    hint(intentOf(v).record ? "검색(엔터)을 누르면 가계부에 기록돼요." : "");
+  },1200);
+});
+$("ask").onsubmit=e=>{ e.preventDefault(); clearTimeout(typeTimer); hint(""); run($("q").value,false); $("q").blur(); };
