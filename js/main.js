@@ -1,0 +1,23 @@
+// 어떤 카드 낼까 — 시작
+// 버튼 연결과 앱 시작. 이 파일은 항상 마지막에 불러와야 해요.
+
+// 예시 버튼
+["스벅 1만5천원","CU 5천원","PX 8천원","넷플릭스 13500원","어제 편의점 4천원 현금으로 썼어","주유 5만원"].forEach(t=>{
+  const b=document.createElement("button"); b.type="button"; b.textContent=t; b.onclick=()=>{ $("q").value=t; syncClr(); hint(""); run(t,false); }; $("chips").appendChild(b);
+});
+$("speakToggle").onclick=()=>{ S.speak=!S.speak; save(); renderSettings(); };
+function showTab(n){
+  ["reco","book"].forEach(k=>{ $("tab-"+k).hidden = k!==n; $("t-"+k).setAttribute("aria-selected", String(k===n)); });
+  if(n==="book") renderBook();
+}
+$("t-reco").onclick=()=>showTab("reco");
+$("t-book").onclick=()=>showTab("book");
+$("mprev").onclick=()=>shiftMonth(-1);
+$("mnext").onclick=()=>shiftMonth(1);
+$("addEntry").onclick=()=>openEntry(null);
+$("reset").onclick=()=>{ if(confirm("결제 기록을 모두 지울까요? 한도와 실적 계산이 처음으로 돌아가요.")){ S.usage=[]; S.baseMonth=null; save(); renderAll(); renderResult(null);} };
+
+fixIds();
+recalcAll(); save();
+renderAll();
+connectDb();

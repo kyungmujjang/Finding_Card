@@ -1,0 +1,104 @@
+// 어떤 카드 낼까 — 혜택 계산
+// 혜택 하나(b)와 금액, 날짜를 받아 받을 수 있는 금액을 계산해요. 한도·횟수·전월실적·날짜 조건을 여기서 따져요.
+
+// ---------- 혜택 계산 ----------
+function usedOf(key,val,period,d){
+  const pre = period==="day"?iso(d):period==="month"?iso(d).slice(0,7):iso(d).slice(0,4);
+  let sum=0,cnt=0;
+  for(const u of S.usage){ if(!u.date.startsWith(pre)) continue;
+    for(const it of (u.items||[])){ if(it[key]===val){ sum+=it.value; cnt++; } } }
+  return [sum,cnt];
+}
+function poolLimit(pool, last){
+  for(const [lo,hi,lim] of (DATA.pools[pool]||[])) if(last>=lo && (hi==null || last<hi)) return lim;
+  return 0;
+}
+// 그 달의 '지난달 실적': 이번 달은 설정값, 지난 달들은 기록이 있으면 기록 합계, 없으면 설정값
+function perfFor(card, d){
+  const m=iso(d).slice(0,7);
+  if(!d || m>=iso(today()).slice(0,7)) return S.last[card]||0;
+  const p=new Date(d.getFullYear(), d.getMonth()-1, 15), pm=iso(p).slice(0,7);
+  const recs=S.usage.filter(u=>u.card===card && u.date.startsWith(pm) && u.counts!==false);
+  return recs.length ? recs.reduce((t,u)=>t+u.amount,0) : (S.last[card]||0);
+}
+function checkPerf(b,d){
+  const perf=String(b.perf||"없음");
+  if(perf==="없음") return [true,""];
+  if(perf.includes("급여이체")){ const card=CARDS.find(c=>c.name===b.card); const ok = card && card.bank===S.salary;
+    return [ok, ok?"":`군 급여이체를 ${S.salary}로 받고 있어서 대상 아님`]; }
+  const m=perf.match(/(\d+)만원 이상/);
+  if(m){ const need=+m[1]*10000, have=perfFor(b.card,d); return [have>=need, have>=need?"":`지난달 실적 ${man(have)} (기준 ${man(need)})`]; }
+  return [true, `실적조건 '${perf}' 확인 필요`];
+}
+function checkDate(b,d){
+  if(b.until && iso(d)>b.until) return false;
+  const t=String(b.date||""); if(!t) return true;
+  const special = SPECIAL.includes(iso(d).slice(5));
+  if(t.includes("10일")) return (d.getDate()===10) !== t.includes("외");
+  if(t.includes("국군의날")) return special !== t.includes("외");
+  return true;
+}
+const isEventItem = b => /행사/.test(String(b.merch||""));
+function calc(b, amount, d, ev){
+  const r={b, value:0, why:"", notes:[]};
+  if(isEventItem(b) && !ev){ r.why="행사상품일 때만"; r.event=true; return r; }
+  const [ok,why]=checkPerf(b,d);
+  if(!ok){ r.why=why; return r; }
+  if(why) r.notes.push({t:why,warn:true});
+  if(!checkDate(b,d)){ r.why = b.until && iso(d)>b.until ? `프로모션 기간 끝남 (${b.until})` : `오늘은 적용일 아님 (${b.date})`; return r; }
+  if(b.min && amount<b.min){ r.why=`${man(b.min)} 이상 결제부터`; return r; }
+  if(b.under && amount>=b.under){ r.why=`${man(b.under)} 미만만`; return r; }
+  if(NOT_CALC.has(b.typ)){ r.why=`${b.typ} 혜택 (${String(b.etc||"").split(".")[0]})`; r.info=true; return r; }
+  let v = b.rate ? amount*b.rate : (b.fixed||0);
+  if(b.per_max) v=Math.min(v,b.per_max);
+  for(const [period,f,lab] of [["day","day_cnt","일"],["month","mon_cnt","월"],["year","yr_cnt","연"]]){
+    if(b[f]){ const [,c]=usedOf("id",b.id,period,d); if(c>=b[f]){ r.why=`이번 ${lab===`일`?"오늘":lab==="월"?"달":"해"} 횟수(${lab} ${b[f]}회) 다 씀`; return r; } }
+  }
+  const caps=[];
+  if(b.day_lim) caps.push(b.day_lim-usedOf("id",b.id,"day",d)[0]);
+  if(b.mon_lim) caps.push(b.mon_lim-usedOf("id",b.id,"month",d)[0]);
+  if(b.pool){ const lim=poolLimit(b.pool,perfFor(b.card,d)); const left=lim-usedOf("pool",b.pool,"month",d)[0]; caps.push(left);
+    r.poolLeft=Math.max(left,0); }
+  if(caps.length) v=Math.min(v,Math.max(Math.min(...caps),0));
+  r.value=Math.floor(v);
+  if(r.value===0) r.why="이번 달 한도 다 씀";
+  if(b.pay) r.notes.push({t:b.pay});
+  if(b.check) r.notes.push({t:"확인 필요: "+b.check,warn:true});
+  return r;
+}
+function bestForCard(results, amount, d, ev){
+  const best = results.reduce((a,b)=>b.value>a.value?b:a, results[0]);
+  let combo = best.value>0?[best]:[];
+  for(const s of results){
+    if(s.value>0 && (s.b.typ==="즉시할인"||s.b.typ==="현장할인") && String(s.b.stack||"").includes("중복 가능")){
+      const others = results.filter(r=>r.b.id!==s.b.id).map(r=>calc(r.b, amount-s.value, d, ev));
+      const o = others.reduce((a,b)=>(!a||b.value>a.value)?b:a, null);
+      const total = s.value + (o?o.value:0);
+      if(total > combo.reduce((t,c)=>t+c.value,0)) combo = [s, ...(o&&o.value>0?[o]:[])];
+    }
+  }
+  return combo;
+}
+
+// 기록을 날짜 순서대로 다시 계산 (설정·기록이 바뀔 때)
+function entryBenefits(u){
+  if(u.card==="현금") return {items:[], value:0};
+  const f=findBenefits(u.place);
+  let list=(f.list||DATA.benefits.filter(b=>b.cat===u.cat && genericOK(b))).filter(b=>b.card===u.card);
+  if(!list.length) return {items:[], value:0};
+  const d=D(u.date), results=list.map(b=>calc(b,u.amount,d,u.cuEvent));
+  const combo=bestForCard(results,u.amount,d,u.cuEvent);
+  return {items:combo.map(x=>({id:x.b.id,pool:x.b.pool||null,value:x.value})), value:combo.reduce((t,x)=>t+x.value,0)};
+}
+function recalcAll(){
+  const all=S.usage;
+  const order=all.map((u,i)=>[u,i]).sort((a,b)=>a[0].date.localeCompare(b[0].date)||a[1]-b[1]).map(x=>x[0]);
+  S.usage=[];
+  try{
+    for(const u of order){
+      if(!u.catManual){ const c=inferCat(u.place); if(c!=="기타" || !u.cat) u.cat=c; }
+      if(!u.manual){ const r=entryBenefits(u); u.items=r.items; u.value=r.value; }
+      S.usage.push(u);
+    }
+  } finally { S.usage=all; }
+}
