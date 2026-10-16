@@ -7,3 +7,5 @@ originals/
 # 기기·편집기가 자동으로 만드는 파일
 .DS_Store
 __pycache__/
+
+build/
