@@ -1,0 +1,136 @@
+// 어떤 카드 낼까 — 체감 가치 점수
+// 명목 금액이 아니라 "실제로 느끼는 가치"로 카드 순위를 매겨요.
+//   체감 가치 = Σ(혜택 금액 × 받는 형태 가중치 × 확실도 × 수고 계수)
+//             − α × 한도 기회비용 + β × 다음 달 실적 가치
+// 화면에는 여전히 명목 금액을 보여주고, 순위가 바뀐 이유만 설명해요.
+
+const SCORE = {
+  form:   {instant:1.00, cash:0.98, point:0.90, partner:0.75, coupon:0.60},
+  formName:{instant:"바로 할인", cash:"계좌 환급", point:"카드 포인트", partner:"제휴 포인트", coupon:"쿠폰"},
+  check: 0.8,          // 확인 필요 혜택
+  effortOnce: 0.9,     // 마이태그·카드 등록처럼 한 번 해두면 되는 준비
+  effortEach: 0.8,     // 매번 특정 앱으로 결제해야 하는 경우
+  alpha: 0.5,          // 한도 기회비용 반영도
+  beta: 0.3,           // 다음 달 실적 가치 반영도
+  noPointsCut: 0.15,   // "포인트 잘 안 써요" 선택 시 포인트 가중치 감소
+};
+
+// ---------- 혜택 분류 (엑셀에 열이 생기면 b.form / b.prep 값을 우선 사용) ----------
+function formOf(b){
+  if(b.form) return b.form;
+  if(/마이태그|쿠폰/.test(String(b.pay||"")+String(b.typ||""))) return "coupon";
+  const k=payoutOf(b, iso(today())).k;
+  if(k==="point") return /npay|nol|네이버|야놀자/i.test(String(b.merch)+String(b.grp)) ? "partner" : "point";
+  return k==="instant" ? "instant" : "cash";
+}
+function prepOf(b){
+  if(b.prep) return b.prep;
+  const p=String(b.pay||"");
+  if(/메가오더/.test(p)) return "each";
+  if(/마이태그|인증|쿠폰|등록|외화 하나머니|해외겸용/.test(p)) return "once";
+  return "none";
+}
+function formWeight(f){
+  let w=SCORE.form[f]??1;
+  if(S.noPoints && (f==="point"||f==="partner")) w-=SCORE.noPointsCut;
+  return w;
+}
+function itemWeight(b){
+  const prep=prepOf(b);
+  return formWeight(formOf(b)) * (b.check?SCORE.check:1) * (prep==="each"?SCORE.effortEach:prep==="once"?SCORE.effortOnce:1);
+}
+
+// ---------- 한도 기회비용 ----------
+// 횟수가 정해진 혜택을 지금 쓰면, 이번 달 남은 결제에서 그 횟수로 받을 수 있었던 금액을 잃을 수 있어요.
+// 최근 60일 가계부에서 이 혜택이 적용됐을 결제가 얼마나 자주, 얼마짜리였는지로 예상해요.
+let _demandCache=null, _demandKey="";
+function demandOf(b, d){
+  const key=S.usage.length+"|"+iso(d);
+  if(key!==_demandKey){ _demandCache={}; _demandKey=key; }
+  if(_demandCache[b.id]) return _demandCache[b.id];
+  const from=new Date(d); from.setDate(from.getDate()-60);
+  const fromS=iso(from), toS=iso(d);
+  const vals=[];
+  for(const u of S.usage){
+    if(u.card==="현금" || u.date<fromS || u.date>toS) continue;
+    const f=findBenefits(u.place); if(!f.list || !f.list.some(x=>x.id===b.id)) continue;
+    if(b.min && u.amount<b.min) continue;
+    if(b.under && u.amount>=b.under) continue;
+    let v = b.rate ? u.amount*b.rate : (b.fixed||0);
+    if(b.per_max) v=Math.min(v,b.per_max);
+    vals.push(Math.floor(v));
+  }
+  vals.sort((a,c)=>a-c);
+  const r={perMonth: vals.length/2, typical: vals.length? vals[Math.floor(vals.length/2)] : 0, n: vals.length};
+  return (_demandCache[b.id]=r);
+}
+function periodLeft(period, d){
+  const y=d.getFullYear(), m=d.getMonth(), day=d.getDate();
+  if(period==="month"){ const dim=new Date(y,m+1,0).getDate(); return (dim-day)/dim; }
+  if(period==="quarter"){ const qEnd=new Date(y,Math.floor(m/3)*3+3,0); return Math.max(0,(qEnd-d)/864e5)/91; }
+  const yEnd=new Date(y,11,31); return Math.max(0,(yEnd-d)/864e5)/365;
+}
+function oppCost(x, d){
+  const b=x.b, sal=salaryAt(b); let worst=0, info=null;
+  const dm=demandOf(b,d); if(dm.n<3) return {cost:0};
+  for(const [period,f,mult] of [["month","mon_cnt",1],["quarter","q_cnt",3],["year","yr_cnt",12]]){
+    let lim=b[f]; if(sal && b[f+"_sal"]!=null) lim=b[f+"_sal"];
+    if(!lim || lim>=9999) continue;
+    const used = b.cnt_ids ? countIds(b.cnt_ids,period,d) : usedOf("id",b.id,period,d)[1];
+    const leftAfter = lim-used-1;
+    const expected = dm.perMonth*mult*periodLeft(period,d);
+    const displaced = Math.max(0, Math.min(1, expected-leftAfter));
+    const loss = Math.max(0, dm.typical - x.value) * displaced;
+    if(loss>worst){ worst=loss; info={b, typical:dm.typical, period, lim}; }
+  }
+  return {cost:worst, info};
+}
+
+// ---------- 다음 달 실적 가치 ----------
+// 통합한도가 늘어도 평소에 다 못 쓰면 가치가 작아요. 지난 3개월 통합한도 사용률로 보정해요.
+function poolUseRate(cardName, d){
+  const c=CARDS.find(x=>x.name===cardName); if(!c) return 0.6;
+  const rates=[];
+  for(let i=1;i<=3;i++){
+    const md0=new Date(d.getFullYear(), d.getMonth()-i, 15);
+    const lim=poolLimit(c.pool, perfFor(cardName, md0)); if(!lim) continue;
+    const ym=iso(md0).slice(0,7);
+    let used=0, any=false;
+    for(const u of S.usage) if(u.date.startsWith(ym)){ any=true; for(const it of (u.items||[])) if(it.pool===c.pool) used+=it.value; }
+    if(any) rates.push(Math.min(1, used/lim));
+  }
+  return rates.length ? rates.reduce((a,b)=>a+b,0)/rates.length : 0.6;
+}
+
+// ---------- 카드 하나의 점수 ----------
+function scoreCard(r, d){
+  let eff=0, opp=0, oppInfo=null, nominalForms=[];
+  for(const x of r.combo){
+    const w=itemWeight(x.b); eff+=x.value*w;
+    nominalForms.push({x, w, form:formOf(x.b), prep:prepOf(x.b)});
+    const o=oppCost(x,d); if(o.cost>0){ opp+=o.cost; oppInfo=o.info; }
+  }
+  const fut = (r.counts && r.nm && r.nm.gain>0) ? r.nm.gain*poolUseRate(r.card.name,d) : 0;
+  const score = eff - SCORE.alpha*opp + SCORE.beta*fut;
+  return {score, eff, opp, oppInfo, fut, parts:nominalForms};
+}
+
+// 순위가 금액 순서와 다를 때 이유 설명
+function scoreReason(rank){
+  const top=rank[0], lead=rank.reduce((a,b)=>b.total>a.total?b:a, rank[0]);
+  if(lead===top || lead.total<=top.total) return "";
+  const why=[];
+  const lowForm=lead.sc.parts.filter(p=>p.w<=0.9);
+  if(lowForm.length){
+    const p=lowForm[0];
+    const tag = p.prep==="each" ? "매번 앱 결제가 필요한 " : p.prep==="once" ? "미리 준비가 필요한 " : "";
+    why.push(`${lead.card.short}의 ${won(lead.total)}원은 ${tag}${SCORE.formName[p.form]}${p.x.b.check?"(조건 확인 필요)":""}이라 체감 ${won(Math.round(lead.sc.eff))}원 정도예요`);
+  }
+  if(lead.sc.opp>0 && lead.sc.oppInfo){
+    const o=lead.sc.oppInfo, per=o.period==="month"?"이번 달":o.period==="quarter"?"이번 분기":"올해";
+    why.push(`${lead.card.short} 혜택은 ${per} ${o.lim}회뿐이라, 평소 결제(혜택 약 ${won(o.typical)}원)를 위해 아껴두는 게 나아요`);
+  }
+  if(top.sc.fut>0 && top.nm) why.push(`${top.card.short}로 내면 다음 달 통합한도가 ${won(top.nm.gain)}원 올라가요`);
+  if(!why.length) return "";
+  return `금액은 ${lead.card.short}가 ${won(lead.total-top.total)}원 더 많지만, ${why.join(". ")}. 그래서 ${top.card.short} 카드를 추천해요.`;
+}

@@ -95,6 +95,8 @@ function renderSettings(){
   f.innerHTML=`<div class="head">내가 가진 카드</div>
   ${CARDS.map(c=>`<label class="chk"><span><input type="checkbox" data-mine="${c.name}" ${mine.includes(c.name)?"checked":""}> ${c.short}</span></label>`).join("")}
   <label class="full">군 급여 받는 은행<select id="salary">${["KB","하나","신한","IBK"].map(b=>`<option ${S.salary===b?"selected":""}>${b}</option>`).join("")}</select></label>
+  <label class="full">추천 기준<select id="scoreMode"><option value="value" ${S.scoreMode!=="amount"?"selected":""}>체감 가치 (받는 형태·횟수 아끼기·다음 달 한도까지)</option><option value="amount" ${S.scoreMode==="amount"?"selected":""}>금액만</option></select></label>
+  <label class="full chk"><span><input type="checkbox" id="noPoints" ${S.noPoints?"checked":""}> 포인트는 잘 안 써요</span></label>
   ${hasIBK?`<label class="full chk"><span><input type="checkbox" id="ibkSoldier" ${S.ibkSoldier!==false?"checked":""}> IBK 현역병 인정 (IBK 장병내일준비적금 보유, 또는 복무확인서 제출)</span></label>`:""}
   <div class="head">지난달 실적 (이번 달 한도를 정해요)</div>
   ${myCards().map(c=>`<label>${c.short}<input type="number" inputmode="numeric" step="10000" data-last="${c.name}" value="${S.last[c.name]||0}"></label>`).join("")}
@@ -110,6 +112,8 @@ function renderSettings(){
     const sel=[...f.querySelectorAll("[data-mine]")].filter(x=>x.checked).map(x=>x.dataset.mine);
     if(!sel.length){ i.checked=true; return; }
     S.myCards = sel.length===CARDS.length ? null : sel; changed(); renderSettings(); });
+  $("scoreMode").onchange=e=>{S.scoreMode=e.target.value;changed();};
+  $("noPoints").onchange=e=>{S.noPoints=e.target.checked;changed();};
   if($("ibkSoldier")) $("ibkSoldier").onchange=e=>{S.ibkSoldier=e.target.checked;changed();};
   f.querySelectorAll("[data-last]").forEach(i=>i.onchange=()=>{S.last[i.dataset.last]=+i.value||0;changed();});
   f.querySelectorAll("[data-base]").forEach(i=>i.onchange=()=>{S.base[i.dataset.base]=+i.value||0;changed();});

@@ -7,7 +7,9 @@ const DEFAULT = {
   last:{"신한 나라사랑":0,"하나 나라사랑":0,"KB국민 나라사랑":0,"IBK 나라사랑":0},
   base:{"신한 나라사랑":0,"하나 나라사랑":0,"KB국민 나라사랑":0,"IBK 나라사랑":0},
   myCards:null,   // 가진 카드 (null이면 전부)
-  ibkSoldier:true, // IBK 현역병 인정 (장병내일준비적금 보유 또는 서류 제출)
+  ibkSoldier:true,
+  scoreMode:"value", // 추천 기준: value(체감 가치) / amount(금액만)
+  noPoints:false, // IBK 현역병 인정 (장병내일준비적금 보유 또는 서류 제출)
   baseMonth:null, testDate:"", speak:true, budget:0, shinhanPay:"next20", usage:[]
 };
 let S = loadLocal();
