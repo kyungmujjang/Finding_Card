@@ -48,9 +48,11 @@ function recommend(text){
   // 동점이면 다음 달 혜택(통합한도)이 더 커지는 카드 우선
   const top = Math.max(...rank.map(r=>r.total));
   const tied = rank.filter(r=>r.total===top);
-  rank.forEach(r=>{ r.counts=countsForPerf(r.card.name, r.list); r.nm=nextMonthGain(r.card.name, amount, d, r.counts); });
-  rank.sort((a,b)=> b.total-a.total || b.nm.gain-a.nm.gain || a.nm.gap-b.nm.gap);
-  if(tied.length>1) res.tie = tied.length;
-  res.rank=rank; res.top=top;
+  rank.forEach(r=>{ r.counts=countsForPerf(r.card.name, r.list); r.nm=nextMonthGain(r.card.name, amount, d, r.counts); r.sc=scoreCard(r,d); });
+  if(S.scoreMode==="amount") rank.sort((a,b)=> b.total-a.total || b.nm.gain-a.nm.gain || a.nm.gap-b.nm.gap);
+  else rank.sort((a,b)=> b.sc.score-a.sc.score || b.total-a.total || b.nm.gain-a.nm.gain || a.nm.gap-b.nm.gap);
+  if(tied.length>1 && rank[0].total===top && (S.scoreMode==="amount" || rank.filter(r=>r.total===top && Math.abs(r.sc.score-rank[0].sc.score)<0.5).length>1)) res.tie = tied.length;
+  res.reason = S.scoreMode==="amount" ? "" : scoreReason(rank);
+  res.rank=rank; res.top=rank[0].total;
   return res;
 }

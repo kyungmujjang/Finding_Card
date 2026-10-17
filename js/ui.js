@@ -31,7 +31,8 @@ function renderResult(res){
     if(o.point) rows.push(`<div><span>포인트 적립</span><span>${won(o.point)}P<small>마이신한포인트</small></span></div>`);
     payout=`<div class="payout">${rows.join("")}</div>`;
   }
-  if(res.tie || res.top===0){
+  if(res.reason) tie=`<div class="tie">${esc(res.reason)}</div>`;
+  else if(res.tie || res.top===0){
     const n=w.nm;
     let msg;
     if(!w.counts) msg=`${c.short} 카드는 이 결제가 실적에 들어가지 않아요.`;
@@ -41,7 +42,8 @@ function renderResult(res){
     tie=`<div class="tie">${msg}</div>`;
   }
   const others=res.rank.slice(1).map(r=>{
-    const sub = r.total>0 ? r.combo.map(x=>`${String(x.b.merch).replace(/\(.*?\)/g,"").trim()} ${x.b.rate?Math.round(x.b.rate*100)+"%":""}`).join(" + ") : (r.why||"해당 혜택 없음");
+    let sub = r.total>0 ? r.combo.map(x=>`${String(x.b.merch).replace(/\(.*?\)/g,"").trim()} ${x.b.rate?Math.round(x.b.rate*100)+"%":""}`).join(" + ") : (r.why||"해당 혜택 없음");
+    if(S.scoreMode!=="amount" && r.total>0 && Math.abs(r.sc.score-r.total)>=Math.max(100,r.total*0.1)) sub+=` · 체감 ${won(Math.max(0,Math.round(r.sc.score)))}원`;
     return `<div class="row"><span class="sw" style="background:${r.card.color}"></span><div><div class="n">${r.card.name}</div><div class="r">${esc(sub)}</div></div><div><div class="v">${won(r.total)}원</div><button class="p" data-pay="${r.card.name}">이 카드로 결제</button></div></div>`;
   }).join("");
   if(res.branded && res.branded.length){
@@ -61,7 +63,9 @@ function pay(cardName, quiet){
   const items = r ? r.combo.map(x=>({id:x.b.id,pool:x.b.pool||null,value:x.value})) : [];
   const value = r ? r.total : 0;
   const amount=last.amount;
-  S.usage.push({id:newId(), date:iso(last.d), card:cardName, place:last.label, cat:last.cat, amount, value, items, counts: r ? r.counts : false, memo:""});
+  const top=last.rank[0];  // 그때 보여준 1위 (나중에 개인별 가중치 자동 보정에 써요)
+  const recInfo = top ? {card:top.card.name, total:top.total, form: top.combo[0]?formOf(top.combo[0].b):null, mode:S.scoreMode||"value"} : null;
+  S.usage.push({id:newId(), date:iso(last.d), card:cardName, place:last.label, cat:last.cat, amount, value, items, counts: r ? r.counts : false, memo:"", rec:recInfo});
   if(S.usage.length>600) S.usage=S.usage.slice(-600);
   if(S.baseMonth===null) S.baseMonth=iso(last.d).slice(0,7);
   recalcAll(); save();
