@@ -180,3 +180,12 @@ dialog .set{grid-template-columns:1fr 1fr}
 #bdlg .btns{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
 #bdlg button:disabled{opacity:.45}
 #b-merge:not(:disabled){background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+/* 매달 실적 넘기기 */
+.install.roll{border-left-color:var(--hana)}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;margin-top:10px}
+.rgrid label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--ink);font-weight:600}
+.rgrid input{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:7px;font-size:15px;width:100%;min-width:0;box-sizing:border-box}
+.rgrid small{font-weight:400;color:var(--muted);font-size:11.5px}
+.rgrid small.warn{color:var(--warn)}
+.head small.muted{font-weight:400;color:var(--muted)}
