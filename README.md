@@ -30,6 +30,7 @@
 | 경로 | 내용 |
 |---|---|
 | `index.html` | 화면 뼈대. CSS와 JS 파일을 불러와요 |
+| `manifest.webmanifest`, `icons/` | 홈 화면 앱 이름·아이콘 |
 | `css/style.css` | 디자인 (색, 글꼴, 배치, 다크 모드) |
 | `js/data.js` | 혜택 데이터(1혜택 1줄), 카드 정보, 줄임말 |
 | `js/util.js` | 여러 파일이 같이 쓰는 작은 함수 |
@@ -42,6 +43,8 @@
 | `js/explain.js` | 가계부 기록을 눌렀을 때 받은 혜택의 조건, 못 받은 이유, 더 나은 카드 설명 |
 | `js/book.js` | 가계부, 기록 고치기 |
 | `js/voice.js` | 음성 입력, 입력창 |
+| `js/backup.js` | 기록 백업 (파일 저장·불러오기, 텍스트 복사, 엑셀 CSV) |
+| `js/install.js` | 홈 화면에 추가 안내 |
 | `js/main.js` | 버튼 연결과 앱 시작 (항상 마지막) |
 | `data/나라사랑카드_혜택데이터.xlsx` | 혜택 원본 데이터 |
 | `tools/bundle.py` | 위 파일들을 HTML 하나로 합치기 (`build/card-app.html`) |
