@@ -59,13 +59,13 @@ function openEntry(id){
   $("dtitle").textContent = editing ? "기록 고치기" : "직접 기록하기";
   $("f-date").value=u.date; $("f-amount").value=u.amount; $("f-place").value=u.place;
   $("f-cat").innerHTML=CAT_LIST.map(c=>`<option ${c===(u.cat||inferCat(u.place))?"selected":""}>${esc(c)}</option>`).join("");
-  $("f-card").innerHTML=[...CARDS.map(c=>c.name),"현금"].map(n=>`<option value="${n}" ${n===u.card?"selected":""}>${esc(payName(n))}</option>`).join("");
+  $("f-card").innerHTML=[...new Set([...myCards().map(c=>c.name),u.card].filter(n=>n && n!=="현금")),"현금"].map(n=>`<option value="${n}" ${n===u.card?"selected":""}>${esc(payName(n))}</option>`).join("");
   $("f-value").value=u.value||0; $("f-memo").value=u.memo||"";
   $("f-ev").checked=!!u.cuEvent; syncEv();
   $("f-del").hidden=!editing;
   $("dlg").showModal();
 }
-function syncEv(){ $("f-ev-wrap").hidden = !(/cu|씨유/i.test($("f-place").value) || $("f-cat").value==="편의점"); }
+function syncEv(){ $("f-ev-wrap").hidden = !(/cu|씨유|gs|지에스|이마트24|편의점/i.test($("f-place").value) || $("f-cat").value==="편의점"); }
 $("f-place").addEventListener("change",()=>{ if(!editing) $("f-cat").value=inferCat($("f-place").value); syncEv(); });
 $("f-cat").addEventListener("change",syncEv);
 $("dform").onsubmit=e=>{
@@ -90,17 +90,26 @@ $("f-del").onclick=()=>{ if(editing && confirm("이 기록을 지울까요?")){ 
 
 function renderSettings(){
   const f=$("setform");
-  f.innerHTML=`<label class="full">군 급여 받는 은행<select id="salary">${["KB","하나","신한"].map(b=>`<option ${S.salary===b?"selected":""}>${b}</option>`).join("")}</select></label>
+  const mine=myCards().map(c=>c.name), hasIBK=mine.includes("IBK 나라사랑");
+  f.innerHTML=`<div class="head">내가 가진 카드</div>
+  ${CARDS.map(c=>`<label class="chk"><span><input type="checkbox" data-mine="${c.name}" ${mine.includes(c.name)?"checked":""}> ${c.short}</span></label>`).join("")}
+  <label class="full">군 급여 받는 은행<select id="salary">${["KB","하나","신한","IBK"].map(b=>`<option ${S.salary===b?"selected":""}>${b}</option>`).join("")}</select></label>
+  ${hasIBK?`<label class="full chk"><span><input type="checkbox" id="ibkSoldier" ${S.ibkSoldier!==false?"checked":""}> IBK 현역병 인정 (IBK 장병내일준비적금 보유, 또는 복무확인서 제출)</span></label>`:""}
   <div class="head">지난달 실적 (이번 달 한도를 정해요)</div>
-  ${CARDS.map(c=>`<label>${c.short}<input type="number" inputmode="numeric" step="10000" data-last="${c.name}" value="${S.last[c.name]||0}"></label>`).join("")}
+  ${myCards().map(c=>`<label>${c.short}<input type="number" inputmode="numeric" step="10000" data-last="${c.name}" value="${S.last[c.name]||0}"></label>`).join("")}
   <div class="head">이번 달 지금까지 쓴 금액 (기록 전)</div>
-  ${CARDS.map(c=>`<label>${c.short}<input type="number" inputmode="numeric" step="10000" data-base="${c.name}" value="${S.base[c.name]||0}"></label>`).join("")}
+  ${myCards().map(c=>`<label>${c.short}<input type="number" inputmode="numeric" step="10000" data-base="${c.name}" value="${S.base[c.name]||0}"></label>`).join("")}
   <label class="full">신한 캐시백 입금 시기<select id="shPay">
     <option value="unknown" ${S.shinhanPay==="unknown"?"selected":""}>모름</option>
     <option value="3biz" ${S.shinhanPay==="3biz"?"selected":""}>결제 후 3영업일 안</option>
     <option value="next20" ${S.shinhanPay==="next20"?"selected":""}>다음 달 20일 (주말이면 다음 영업일)</option></select></label>
   <label class="full">날짜 바꿔서 테스트 (비우면 오늘)<input type="date" id="testDate" value="${S.testDate||""}"></label>`;
   $("salary").onchange=e=>{S.salary=e.target.value;changed();};
+  f.querySelectorAll("[data-mine]").forEach(i=>i.onchange=()=>{
+    const sel=[...f.querySelectorAll("[data-mine]")].filter(x=>x.checked).map(x=>x.dataset.mine);
+    if(!sel.length){ i.checked=true; return; }
+    S.myCards = sel.length===CARDS.length ? null : sel; changed(); renderSettings(); });
+  if($("ibkSoldier")) $("ibkSoldier").onchange=e=>{S.ibkSoldier=e.target.checked;changed();};
   f.querySelectorAll("[data-last]").forEach(i=>i.onchange=()=>{S.last[i.dataset.last]=+i.value||0;changed();});
   f.querySelectorAll("[data-base]").forEach(i=>i.onchange=()=>{S.base[i.dataset.base]=+i.value||0;changed();});
   $("shPay").onchange=e=>{S.shinhanPay=e.target.value;changed();};

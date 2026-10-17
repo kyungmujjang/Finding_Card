@@ -65,7 +65,50 @@ const DATA = {
     {"id": "KB-13", "card": "KB국민 나라사랑", "grp": "일반", "cat": "교육", "merch": "TOEIC, JPT 온라인 접수", "typ": "정액", "fixed": 2000, "mon_cnt": 1, "yr_cnt": 6, "pool": "KB_통합", "perf": "10만원 이상*", "pay": "온라인 접수만"},
     {"id": "KB-14", "card": "KB국민 나라사랑", "grp": "일반", "cat": "통신", "merch": "SKT, KT, LG U+", "typ": "정액", "fixed": 2500, "min": 50000, "mon_cnt": 1, "pool": "KB_통합", "perf": "10만원 이상", "pay": "자동납부만", "etc": "알뜰폰 제외, 유무선 통합청구 제외. 신규 실적면제 대상 아님"},
     {"id": "KB-15", "card": "KB국민 나라사랑", "grp": "일반", "cat": "온라인쇼핑", "merch": "GS홈쇼핑, CJ홈쇼핑, G마켓, 옥션", "typ": "환급할인", "rate": 0.05, "min": 30000, "per_max": 2500, "pool": "KB_통합", "perf": "10만원 이상*", "etc": "건당 5만원까지만 할인 대상"},
-    {"id": "KB-16", "card": "KB국민 나라사랑", "grp": "GS 팝", "cat": "편의점", "merch": "GS25, GS더프레시", "typ": "멤버십", "perf": "없음", "etc": "행사상품 할인·1+1·GS ALL POINT 추가적립. 금액 계산 불가. 해군마트 제외"}
+    {"id": "KB-16", "card": "KB국민 나라사랑", "grp": "GS 팝", "cat": "편의점", "merch": "GS25, GS더프레시", "typ": "멤버십", "perf": "없음", "etc": "행사상품 할인·1+1·GS ALL POINT 추가적립. 금액 계산 불가. 해군마트 제외"},
+    {"id": "IB-01", "card": "IBK 나라사랑", "grp": "파워업 군마트(PX)", "cat": "PX", "merch": "군마트(PX)·GS25 해군마트", "typ": "청구할인", "rate": 0.15, "under": 30000, "mon_cnt": 3, "mon_cnt_sal": 6, "pool": "IBK_PX소액", "perf": "현역병", "stack": "PX 특별할인과 동시 적용", "etc": "3만원 미만 구간. 현역병 월 3회, 병 급여이체자 월 6회, 월 1만원 한도", "check": "할인 방식(현장·청구) 확인"},
+    {"id": "IB-02", "card": "IBK 나라사랑", "grp": "파워업 군마트(PX)", "cat": "PX", "merch": "군마트(PX)·GS25 해군마트", "typ": "청구할인", "rate": 0.1, "min": 30000, "under": 70000, "mon_cnt": 2, "mon_cnt_sal": 9999, "cnt_ids": ["IB-02", "IB-03", "IB-04"], "pool": "IBK_PX고액", "perf": "현역병", "stack": "PX 특별할인과 동시 적용", "etc": "3만원 이상 구간 공통: 월 5만원 한도, 현역병 월 2회, 급여이체자 횟수 제한 없음"},
+    {"id": "IB-03", "card": "IBK 나라사랑", "grp": "파워업 군마트(PX)", "cat": "PX", "merch": "군마트(PX)·GS25 해군마트", "typ": "청구할인", "rate": 0.2, "min": 70000, "under": 100000, "mon_cnt": 2, "mon_cnt_sal": 9999, "cnt_ids": ["IB-02", "IB-03", "IB-04"], "pool": "IBK_PX고액", "perf": "현역병", "stack": "PX 특별할인과 동시 적용"},
+    {"id": "IB-04", "card": "IBK 나라사랑", "grp": "파워업 군마트(PX)", "cat": "PX", "merch": "군마트(PX)·GS25 해군마트", "typ": "청구할인", "rate": 0.3, "min": 100000, "mon_cnt": 2, "mon_cnt_sal": 9999, "cnt_ids": ["IB-02", "IB-03", "IB-04"], "pool": "IBK_PX고액", "perf": "현역병", "stack": "PX 특별할인과 동시 적용"},
+    {"id": "IB-05", "card": "IBK 나라사랑", "grp": "파워업 군마트(PX)", "cat": "PX", "merch": "군마트(PX)·GS25 해군마트", "typ": "청구할인", "fixed": 50000, "min": 200000, "yr_cnt": 1, "yr_cnt_sal": 2, "perf": "현역병", "stack": "PX 기본할인과 동시 적용", "etc": "PX 특별할인. 현역병 연 1회, 병 급여이체자 연 2회. 예: 20만원 결제 시 기본 5만+특별 5만"},
+    {"id": "IB-10", "card": "IBK 나라사랑", "grp": "나라", "cat": "편의점", "merch": "GS25, 이마트24, CU", "typ": "청구할인", "rate": 0.1, "per_max": 1000, "mon_cnt": 2, "perf": "8만원 이상", "perf_sal_free": true, "perf_below": 250000, "etc": "전월 25만원 이상이면 All in One 편의점으로 대신 적용"},
+    {"id": "IB-11", "card": "IBK 나라사랑", "grp": "나라", "cat": "편의점", "merch": "GS25 주요품목(간편식·음료·아이스크림)", "typ": "현장할인", "rate": 0.1, "day_cnt": 1, "perf": "없음", "stack": "중복 가능", "etc": "실적 무관 상시. 도시락·김밥·주먹밥·햄버거/샌드위치·FF간편식, 음료(주류 제외), 아이스크림"},
+    {"id": "IB-12", "card": "IBK 나라사랑", "grp": "나라", "cat": "기차·버스", "merch": "KTX, SRT, 새마을호, 무궁화호, 고속버스", "typ": "청구할인", "rate": 0.05, "per_max": 2000, "mon_cnt": 2, "yr_cnt": 4, "perf": "8만원 이상", "perf_sal_free": true},
+    {"id": "IB-13", "card": "IBK 나라사랑", "grp": "나라", "cat": "영화", "merch": "CGV", "typ": "현장할인", "fixed": 1500, "mon_cnt": 1, "yr_cnt": 6, "perf": "8만원 이상", "perf_sal_free": true, "etc": "1인 1,500원, 동반 1인 포함 시 최대 3천원"},
+    {"id": "IB-14", "card": "IBK 나라사랑", "grp": "나라", "cat": "놀이공원", "merch": "롯데월드, 에버랜드, 서울랜드, 이월드, 경주월드, 롯데월드(부산)", "typ": "현장할인", "rate": 0.5, "mon_cnt": 1, "yr_cnt": 2, "cnt_ids": ["IB-14", "IB-15"], "perf": "8만원 이상", "perf_sal_free": true, "pay": "본인 자유이용권만"},
+    {"id": "IB-15", "card": "IBK 나라사랑", "grp": "나라", "cat": "놀이공원", "merch": "캐리비안베이", "typ": "현장할인", "rate": 0.3, "mon_cnt": 1, "yr_cnt": 2, "cnt_ids": ["IB-14", "IB-15"], "perf": "8만원 이상", "perf_sal_free": true, "pay": "본인 자유이용권만"},
+    {"id": "IB-16", "card": "IBK 나라사랑", "grp": "사랑", "cat": "외식", "merch": "아웃백스테이크하우스", "typ": "현장할인", "rate": 0.2, "per_max": 40000, "mon_cnt": 1, "perf": "20만원 이상", "perf_sal_free": true, "etc": "딜리버리 제외"},
+    {"id": "IB-17", "card": "IBK 나라사랑", "grp": "사랑", "cat": "대중교통", "merch": "시내버스·지하철", "typ": "청구할인", "rate": 0.1, "mon_lim": 2000, "perf": "20만원 이상", "perf_sal_free": true, "perf_below": 250000, "pay": "후불교통 IC카드", "etc": "전월 25만원 이상이면 All in One 대중교통 20%로 대신 적용"},
+    {"id": "IB-18", "card": "IBK 나라사랑", "grp": "사랑", "cat": "통신", "merch": "이동통신요금 자동납부", "typ": "청구할인", "rate": 0.05, "per_max": 2000, "mon_cnt": 1, "perf": "20만원 이상", "perf_sal_free": true, "pay": "자동납부, 최초 접수분만"},
+    {"id": "IB-19", "card": "IBK 나라사랑", "grp": "사랑", "cat": "도서·어학", "merch": "토익 인터넷 접수, 교보문고 온라인", "typ": "청구할인", "fixed": 2000, "min": 20000, "mon_cnt": 1, "yr_cnt": 4, "perf": "20만원 이상", "perf_sal_free": true},
+    {"id": "IB-20", "card": "IBK 나라사랑", "grp": "파워업 All in One", "cat": "대중교통", "merch": "시내버스·지하철", "typ": "청구할인", "rate": 0.2, "pool": "IBK_AllinOne", "perf": "25만원 이상", "pay": "후불교통 IC카드", "etc": "대중교통은 할인 횟수·건당 금액 제한 없음 (통합한도 안에서)"},
+    {"id": "IB-21", "card": "IBK 나라사랑", "grp": "파워업 All in One", "cat": "편의점", "merch": "GS25, 이마트24, CU", "typ": "청구할인", "rate": 0.1, "pool": "IBK_AllinOne", "perf": "25만원 이상", "per_max": 1000, "day_cnt": 2, "mon_cnt": 10},
+    {"id": "IB-22", "card": "IBK 나라사랑", "grp": "파워업 All in One", "cat": "택시", "merch": "카카오T", "typ": "청구할인", "rate": 0.1, "pool": "IBK_AllinOne", "perf": "25만원 이상", "per_max": 1000, "day_cnt": 1, "mon_cnt": 2},
+    {"id": "IB-23", "card": "IBK 나라사랑", "grp": "파워업 All in One", "cat": "병원·약국", "merch": "병원·약국 업종", "typ": "청구할인", "rate": 0.1, "pool": "IBK_AllinOne", "perf": "25만원 이상", "per_max": 1000, "day_cnt": 1, "mon_cnt": 2},
+    {"id": "IB-24", "card": "IBK 나라사랑", "grp": "파워업 All in One", "cat": "커피", "merch": "스타벅스, 메가커피(메가MGC커피)", "typ": "청구할인", "rate": 0.1, "pool": "IBK_AllinOne", "perf": "25만원 이상", "per_max": 1000, "day_cnt": 1, "mon_cnt": 2},
+    {"id": "IB-25", "card": "IBK 나라사랑", "grp": "파워업 All in One", "cat": "온라인쇼핑", "merch": "쿠팡, 무신사, 네이버플러스스토어, G마켓", "typ": "청구할인", "rate": 0.1, "pool": "IBK_AllinOne", "perf": "25만원 이상", "per_max": 1000, "day_cnt": 1, "mon_cnt": 2, "cnt_ids": ["IB-25", "IB-26"]},
+    {"id": "IB-26", "card": "IBK 나라사랑", "grp": "파워업 All in One", "cat": "배달", "merch": "배달의민족", "typ": "청구할인", "rate": 0.1, "pool": "IBK_AllinOne", "perf": "25만원 이상", "per_max": 1000, "day_cnt": 1, "mon_cnt": 2, "cnt_ids": ["IB-25", "IB-26"]},
+    {"id": "IB-27", "card": "IBK 나라사랑", "grp": "파워업 All in One", "cat": "OTT", "merch": "유튜브 프리미엄, 넷플릭스, 티빙", "typ": "청구할인", "rate": 0.1, "pool": "IBK_AllinOne", "perf": "25만원 이상", "per_max": 1000, "day_cnt": 1, "mon_cnt": 2, "cnt_ids": ["IB-27", "IB-28", "IB-29"], "pay": "공식 앱·홈페이지 국내 자동납부만"},
+    {"id": "IB-28", "card": "IBK 나라사랑", "grp": "파워업 All in One", "cat": "콘텐츠", "merch": "넥슨, 네이버웹툰, 라이엇게임즈", "typ": "청구할인", "rate": 0.1, "pool": "IBK_AllinOne", "perf": "25만원 이상", "per_max": 1000, "day_cnt": 1, "mon_cnt": 2, "cnt_ids": ["IB-27", "IB-28", "IB-29"], "pay": "공식 앱·홈페이지 국내 자동납부만"},
+    {"id": "IB-29", "card": "IBK 나라사랑", "grp": "파워업 All in One", "cat": "앱스토어", "merch": "앱스토어, 플레이스토어", "typ": "청구할인", "rate": 0.1, "pool": "IBK_AllinOne", "perf": "25만원 이상", "per_max": 1000, "day_cnt": 1, "mon_cnt": 2, "cnt_ids": ["IB-27", "IB-28", "IB-29"], "pay": "공식 앱·홈페이지 국내 자동납부만"},
+    {"id": "IB-30", "card": "IBK 나라사랑", "grp": "파워업 All in One", "cat": "여행·레저", "merch": "PC방 업종, NOL(야놀자), 쏘카", "typ": "청구할인", "rate": 0.1, "pool": "IBK_AllinOne", "perf": "25만원 이상", "per_max": 1000, "day_cnt": 1, "mon_cnt": 2},
+    {"id": "IB-31", "card": "IBK 나라사랑", "grp": "파워업 Npay포인트", "cat": "간편결제", "merch": "네이버페이(Npay)", "typ": "포인트적립", "rate": 0.1, "per_max": 1000, "day_cnt": 1, "mon_cnt": 5, "mon_lim": 5000, "perf": "25만원 이상", "pay": "Npay에 IBK나라사랑카드 등록 후 결제", "etc": "프로모션(2026.12.31까지): 전월 50만원 이상 월 7회·7천원, 100만원 이상 월 10회·1만원. 적립은 다음 달"},
+    {"id": "IB-40", "card": "IBK 나라사랑", "grp": "급여수령 우대", "cat": "멤버십", "merch": "네이버플러스멤버십", "typ": "청구할인", "rate": 1.0, "mon_lim": 4900, "perf": "군 급여이체", "until": "2026-12-31", "etc": "IBK 결제계좌로 병 급여 수령 시"},
+    {"id": "IB-41", "card": "IBK 나라사랑", "grp": "급여수령 우대", "cat": "쿠폰", "merch": "쿠팡, 다이소, 올리브영", "typ": "청구할인", "fixed": 1000, "min": 10000, "mon_cnt": 1, "perf": "군 급여이체", "until": "2026-12-31", "pay": "BC카드 마이태그 후, 그 달 첫 1만원 이상 결제"},
+    {"id": "IB-42", "card": "IBK 나라사랑", "grp": "현역병 우대", "cat": "택시", "merch": "카카오T", "typ": "청구할인", "rate": 0.5, "per_max": 5000, "min": 5000, "yr_cnt": 1, "perf": "현역병", "until": "2026-12-31", "pay": "BC카드 마이태그 후 5천원 이상 결제", "etc": "기간 내 1회"},
+    {"id": "IB-43", "card": "IBK 나라사랑", "grp": "현역병 우대", "cat": "패스트푸드", "merch": "맘스터치", "typ": "청구할인", "fixed": 1000, "min": 10000, "q_cnt": 1, "perf": "현역병", "pay": "BC카드 마이태그 후 1만원 이상 결제"},
+    {"id": "IB-44", "card": "IBK 나라사랑", "grp": "특별 제휴", "cat": "커피", "merch": "메가커피(메가MGC커피) 앱 메가오더", "typ": "청구할인", "rate": 0.3, "day_cnt": 1, "cnt_ids": ["IB-44", "IB-45"], "perf": "없음", "date": "주말", "until": "2026-12-31", "pay": "메가커피 앱(메가오더)으로 결제", "etc": "선물하기·선불충전 제외"},
+    {"id": "IB-45", "card": "IBK 나라사랑", "grp": "특별 제휴", "cat": "커피", "merch": "메가커피(메가MGC커피) 앱 메가오더", "typ": "청구할인", "rate": 0.2, "day_cnt": 1, "cnt_ids": ["IB-44", "IB-45"], "perf": "없음", "date": "평일", "until": "2026-12-31", "pay": "메가커피 앱(메가오더)으로 결제", "etc": "선물하기·선불충전 제외"},
+    {"id": "IB-46", "card": "IBK 나라사랑", "grp": "특별 제휴", "cat": "편의점", "merch": "이마트24 주요품목(간편식·음료·아이스크림)", "typ": "현장할인", "rate": 0.1, "day_cnt": 1, "perf": "없음", "until": "2026-12-31", "stack": "중복 가능"},
+    {"id": "IB-47", "card": "IBK 나라사랑", "grp": "특별 제휴", "cat": "여행·레저", "merch": "NOL(야놀자)", "typ": "포인트적립", "fixed": 1200, "min": 25000, "under": 50000, "pool": "IBK_NOL", "perf": "없음", "until": "2026-12-31", "pay": "국내숙소·해외숙소·레저·교통 상품, 간편결제 제외", "etc": "NOL-POINT. 월 13,000P 한도는 IBK·하나·신한 나라사랑카드 합산"},
+    {"id": "IB-48", "card": "IBK 나라사랑", "grp": "특별 제휴", "cat": "여행·레저", "merch": "NOL(야놀자)", "typ": "포인트적립", "fixed": 2500, "min": 50000, "under": 100000, "pool": "IBK_NOL", "perf": "없음", "until": "2026-12-31", "pay": "국내숙소·해외숙소·레저·교통 상품, 간편결제 제외"},
+    {"id": "IB-49", "card": "IBK 나라사랑", "grp": "특별 제휴", "cat": "여행·레저", "merch": "NOL(야놀자)", "typ": "포인트적립", "fixed": 6000, "min": 100000, "pool": "IBK_NOL", "perf": "없음", "until": "2026-12-31", "pay": "국내숙소·해외숙소·레저·교통 상품, 간편결제 제외"},
+    {"id": "IB-50", "card": "IBK 나라사랑", "grp": "특별 제휴", "cat": "음악", "merch": "지니뮤직 전용 이용권", "typ": "즉시할인", "rate": 0.43, "perf": "없음", "until": "2026-12-31", "etc": "가입 후 6개월 정기결제 할인가 (PC·모바일웹·iOS 4,620원, 안드로이드 5,214원)"},
+    {"id": "IB-51", "card": "IBK 나라사랑", "grp": "특별 제휴", "cat": "교육", "merch": "해커스 인강", "typ": "즉시할인", "rate": 0.3, "perf": "없음", "until": "2026-12-31", "pay": "해커스 사이트에서 카드 인증", "etc": "라이브 20%, 어학원 10%. 다른 할인과 중복 불가"},
+    {"id": "IB-52", "card": "IBK 나라사랑", "grp": "특별 제휴", "cat": "교육", "merch": "월급쟁이부자들", "typ": "즉시할인", "rate": 0.1, "min": 50000, "per_max": 50000, "mon_cnt": 1, "perf": "없음", "until": "2026-12-31", "pay": "카드번호 인증 후 할인쿠폰 발급", "from": "2026-05-12"},
+    {"id": "IB-53", "card": "IBK 나라사랑", "grp": "특별 제휴", "cat": "OTT", "merch": "왓챠", "typ": "즉시할인", "rate": 0.3, "perf": "없음", "until": "2026-12-31", "pay": "PC·모바일웹 결제 (간편결제·인앱결제 제외)", "etc": "가입 후 4개월 할인가 (베이직 5,530원, 프리미엄 9,030원)"},
+    {"id": "IB-54", "card": "IBK 나라사랑", "grp": "특별 제휴", "cat": "여행·레저", "merch": "쏘카(SOCAR)", "typ": "즉시할인", "rate": 0.5, "perf": "없음", "until": "2026-12-31", "pay": "4시간 이상 대여, i-ONE뱅크 이벤트에서 쿠폰 받기", "check": "쿠폰 사용 가능 횟수"},
+    {"id": "IB-60", "card": "IBK 나라사랑", "grp": "트래블", "cat": "해외", "merch": "해외 결제·해외 ATM", "typ": "수수료면제", "perf": "없음", "etc": "국제브랜드 수수료 1%·해외이용수수료 0.18% 면제, 해외 ATM 수수료 월 3회 면제, 미화 결제 시 매매기준율"}
   ],
   // 통합한도: 전월실적 구간별 한도
   "pools": {
@@ -77,7 +120,11 @@ const DATA = {
     "하나_PX고액": [[0, null, 100000]],
     "KB_PX소액": [[0, null, 2000]],
     "KB_PX고액": [[0, null, 50000]],
-    "하나_디지털": [[0, null, 2000]]
+    "하나_디지털": [[0, null, 2000]],
+    "IBK_AllinOne": [[250000, 500000, 10000], [500000, 1000000, 25000], [1000000, null, 45000]],
+    "IBK_PX소액": [[0, null, 10000]],
+    "IBK_PX고액": [[0, null, 50000]],
+    "IBK_NOL": [[0, null, 13000]]
   },
   // 사용자가 말하는 단어 → 분류
   "categories": {
@@ -204,15 +251,31 @@ const DATA = {
     "뷰티": "뷰티",
     "올리브영": "뷰티",
     "올영": "뷰티",
-    "화장품": "뷰티"
+    "화장품": "뷰티",
+    "이마트24": "편의점",
+    "emart24": "편의점",
+    "병원": "병원·약국",
+    "약국": "병원·약국",
+    "병원·약국": "병원·약국",
+    "놀이공원": "놀이공원",
+    "pc방": "여행·레저",
+    "여행": "여행·레저",
+    "레저": "여행·레저",
+    "여행·레저": "여행·레저",
+    "네이버페이": "간편결제",
+    "간편결제": "간편결제",
+    "음악": "음악",
+    "도서·어학": "도서·어학",
+    "토익": "도서·어학"
   }
 };
 
-// 카드 3장 정보 (pool = 통합한도 이름, bank = 급여이체 은행)
+// 카드 정보 (pool = 통합한도 이름, bank = 급여이체 은행)
 const CARDS = [
   {name:"신한 나라사랑", short:"신한", color:"var(--shinhan)", ink:"#fff", pool:"신한_Life", bank:"신한"},
   {name:"하나 나라사랑", short:"하나", color:"var(--hana)", ink:"#fff", pool:"하나_Basic", bank:"하나"},
   {name:"KB국민 나라사랑", short:"KB국민", color:"var(--kb)", ink:"#17213A", pool:"KB_통합", bank:"KB"},
+  {name:"IBK 나라사랑", short:"IBK", color:"var(--ibk)", ink:"#fff", pool:"IBK_AllinOne", bank:"IBK"},
 ];
 
 // 줄임말 → 가맹점 이름 ("스벅"이라고 말하면 "스타벅스"로 알아들어요)
@@ -223,5 +286,6 @@ const ALIASES = {
   "유튜브": "유튜브 프리미엄", "카카오택시": "카카오T", "씨지비": "CGV", "와우": "쿠팡와우",
   "웹툰": "네이버웹툰", "예스24": "YES24", "아웃백스테이크": "아웃백", "빕스": "VIPS",
   "케이티엑스": "KTX", "에스알티": "SRT", "티빙": "티빙", "써브웨이": "써브웨이",
-  "서브웨이": "써브웨이"
+  "서브웨이": "써브웨이",
+  "엔페이": "네이버페이", "npay": "네이버페이", "메가mgc커피": "메가커피", "야놀자": "NOL(야놀자)", "지니": "지니뮤직", "교보": "교보문고", "socar": "쏘카", "네이버플러스": "네이버플러스멤버십", "네플멤": "네이버플러스멤버십"
 };

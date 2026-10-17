@@ -1,5 +1,5 @@
 // 어떤 카드 낼까 — 추천
-// 카드 3장의 혜택을 비교해 순위를 매겨요. 동점이면 다음 달 통합한도가 더 오르는 카드를 앞에 둬요.
+// 가진 카드들의 혜택을 비교해 순위를 매겨요. 동점이면 다음 달 통합한도가 더 오르는 카드를 앞에 둬요.
 
 // ---------- 실적 (동점 처리용) ----------
 function monthSpend(card, d){
@@ -34,8 +34,8 @@ function recommend(text){
   const res = {text, place, amount, assumed: am==null, label:found.label||place, d, cat: inferCat(place)};
   if(!place){ res.error="어디서 쓰는지 알려주세요. 예: 스타벅스 1만원"; return res; }
   res.unknown = !found.list && !found.known;
-  res.branded = found.branded||[];
-  const rank = CARDS.map(c=>{
+  res.branded = (found.branded||[]).filter(b=>myCards().some(c=>c.name===b.card));
+  const rank = myCards().map(c=>{
     const list=(found.list||[]).filter(b=>b.card===c.name);
     if(!list.length) return {card:c, total:0, combo:[], why: found.list?"해당 혜택 없음":"", list};
     const results=list.map(b=>calc(b,amount,d,false));

@@ -7,8 +7,8 @@ function renderResult(res){
   if(res.error){ el.innerHTML=`<p class="hint err">${res.error}</p>`; return; }
   const q=`<div class="query">${iso(res.d)!==iso(today())?md(iso(res.d))+" · ":""}${esc(res.label)} ${won(res.amount)}원${res.assumed?" (금액을 못 들어서 1만원으로 계산)":""}</div>`;
   if(res.unknown){
-    el.innerHTML=q+`<div class="slab none"><div class="name">"${esc(res.place)}"은(는) 혜택 목록에 없는 곳이에요</div><div class="amt">혜택 없음</div><div class="why">세 카드 모두 할인이 없어요. 가계부에는 '기타'로 기록할 수 있어요.</div></div>
-      <div class="rec">${[...CARDS.map(c=>c.name),"현금"].map(n=>`<button data-pay="${n}">${payName(n)}로 기록</button>`).join("")}</div>`;
+    el.innerHTML=q+`<div class="slab none"><div class="name">"${esc(res.place)}"은(는) 혜택 목록에 없는 곳이에요</div><div class="amt">혜택 없음</div><div class="why">가진 카드 모두 할인이 없어요. 가계부에는 '기타'로 기록할 수 있어요.</div></div>
+      <div class="rec">${[...myCards().map(c=>c.name),"현금"].map(n=>`<button data-pay="${n}">${payName(n)}로 기록</button>`).join("")}</div>`;
     el.querySelectorAll("[data-pay]").forEach(b=>b.onclick=()=>pay(b.dataset.pay));
     return;
   }
@@ -20,7 +20,7 @@ function renderResult(res){
     w.combo.forEach(x=>x.notes.forEach(n=>notes.push(n)));
     w.combo.forEach(x=>{ if(x.poolLeft!=null) notes.push({t:`통합한도 남은 금액 ${won(x.poolLeft)}원 (이번 결제 전)`}); });
   } else {
-    slab=`<div class="slab none"><div class="name">세 카드 모두 받을 혜택이 없어요</div><div class="amt">${c.short} 카드로 실적 채우기</div><div class="why">혜택이 같으니 다음 달 혜택에 도움 되는 카드를 골랐어요</div></div>`;
+    slab=`<div class="slab none"><div class="name">어느 카드도 받을 혜택이 없어요</div><div class="amt">${c.short} 카드로 실적 채우기</div><div class="why">혜택이 같으니 다음 달 혜택에 도움 되는 카드를 골랐어요</div></div>`;
   }
   let payout="";
   if(res.top>0){
@@ -48,7 +48,7 @@ function renderResult(res){
     const names=[...new Set(res.branded.map(b=>`${(CARDS.find(c=>c.name===b.card)||{}).short} ${String(b.merch).replace(/\(.*?\)/g,"").split(/[,·]/)[0].trim()}${b.rate?" "+Math.round(b.rate*100)+"%":""}`))].slice(0,4);
     notes.push({t:`가맹점 이름을 말하면 혜택이 더 있을 수 있어요: ${names.join(", ")}`});
   }
-  if(res.eventNote) notes.push({t:"CU 행사상품은 추가 할인이 있어요. 기록한 뒤 가계부에서 'CU 행사상품이었어요'를 체크하면 반영돼요."});
+  if(res.eventNote) notes.push({t:"행사상품이나 주요품목(간편식·음료·아이스크림)이면 추가 할인이 있어요. 기록한 뒤 가계부에서 그 기록을 눌러 체크하면 반영돼요."});
   el.innerHTML = q+slab+payout+tie+(notes.length?`<ul class="notes">${notes.map(n=>`<li class="${n.warn?"warn":""}">${esc(n.t)}</li>`).join("")}</ul>`:"")+
     `<button class="pay" data-pay="${c.name}">${c.short} 카드로 결제했어요</button><div class="others">${others}</div><div class="rec"><button data-pay="현금">현금·다른 카드로 냈어요</button></div>`;
   el.querySelectorAll("[data-pay]").forEach(b=>b.onclick=()=>pay(b.dataset.pay));
@@ -76,7 +76,7 @@ function pay(cardName, quiet){
 
 function renderMonth(){
   const d=today();
-  $("month").innerHTML=CARDS.map(c=>{
+  $("month").innerHTML=myCards().map(c=>{
     const lim=poolLimit(c.pool,S.last[c.name]||0), used=usedOf("pool",c.pool,"month",d)[0];
     const spend=monthSpend(c.name,d), t=tierInfo(c.name,spend);
     const pct = t.nextAt ? Math.min(100, spend/t.nextAt*100) : 100;
