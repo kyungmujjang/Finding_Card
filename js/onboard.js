@@ -1,0 +1,219 @@
+/* =====================================================================
+ * 어떤 카드 낼까 — 처음 켤 때 보이는 화면 (onboard.js)
+ * ---------------------------------------------------------------------
+ * 처음 쓰는 사람(또는 약관이 바뀐 뒤 처음 여는 사람)에게 아래 순서로 보여줘요.
+ *
+ *   1. 시작 화면      앱 소개
+ *   2. 동의           필수 동의 4개 (legal.js)
+ *   3. 내 카드        카드사별로 가진 카드 고르기 + 급여 은행 + 지난달 실적
+ *   4. 소비 유형 설문  4문항, 건너뛰기 가능 (survey.js)
+ *   5. 완료           유형 결과 보여주고 시작
+ *
+ * 화면은 index.html 의 <div id="onboard"> 하나에 단계별로 다시 그려요.
+ * 이미 기록이 있는 사람은 2단계부터 시작하고, 지금 설정을 미리 채워 둬요.
+ *
+ * 나중에 로그인을 붙이면 5단계 앞에 "계정 만들기(선택)" 단계를 넣을 자리예요.
+ * ===================================================================== */
+
+// 카드사(은행사)별 카드 목록. 새 카드사·카드가 생기면 여기에 추가해요.
+// cards 의 이름은 data.js CARDS 의 name 과 같아야 해요.
+const ISSUERS = [
+  { name:"신한카드",     cards:[{id:"신한 나라사랑",     label:"나라사랑카드 (체크)"}] },
+  { name:"하나카드",     cards:[{id:"하나 나라사랑",     label:"나라사랑카드 (체크)"}] },
+  { name:"KB국민카드",   cards:[{id:"KB국민 나라사랑",   label:"나라사랑카드 (체크)"}] },
+  { name:"IBK기업은행",  cards:[{id:"IBK 나라사랑",      label:"나라사랑카드 (체크)"}] },
+];
+
+// 진행 상태 (화면을 닫으면 사라지는 임시 값)
+const OB = {
+  step: "welcome",     // 지금 단계: welcome | consent | cards | survey | done | docs
+  consent: {},         // 체크한 동의 항목 { age:true, ... }
+  mine: [],            // 고른 카드 이름들
+  ans: {},             // 설문 답 { q1:"20_50", ... }
+  q: SURVEY_FIRST,     // 지금 보여주는 설문 질문 id
+  qPath: [],           // 지나온 질문 id (뒤로 가기용)
+  returning: false,    // 이미 기록이 있는 사용자인지
+};
+
+const OB_STEPS = ["consent","cards","survey","done"];   // 위쪽 진행 표시에 쓰는 순서
+
+// ---------- 열기·닫기 ----------
+function openOnboard(startStep){
+  OB.returning = S.usage.length>0 || !!S.profile;
+  OB.consent = {...((S.consent && S.consent.items) || {})};
+  OB.mine = myCards().map(c=>c.name);
+  OB.ans = {...((S.profile && S.profile.answers) || {})};
+  OB.q = SURVEY_FIRST; OB.qPath = [];
+  OB.step = startStep || (OB.returning ? "consent" : "welcome");
+  $("onboard").hidden=false;
+  document.body.classList.add("ob-open");   // 뒤쪽 화면이 스크롤되지 않게
+  renderOnboard();
+}
+function closeOnboard(){
+  $("onboard").hidden=true;
+  document.body.classList.remove("ob-open");
+  renderAll();
+}
+
+// ---------- 공통 틀 ----------
+// 위쪽 진행 표시(●●○○) + 뒤로 버튼 + 본문 + 아래 버튼
+function obFrame(body, actions, {back=true}={}){
+  const i=OB_STEPS.indexOf(OB.step);
+  const dots = i>=0 ? `<div class="ob-dots" aria-label="${i+1}/${OB_STEPS.length}단계">${OB_STEPS.map((s,k)=>`<span class="${k<=i?"on":""}"></span>`).join("")}</div>` : "";
+  return `<div class="ob-in">
+    <div class="ob-top">${back?`<button type="button" class="ob-back" id="ob-back" aria-label="뒤로">‹</button>`:"<span></span>"}${dots}</div>
+    ${body}
+    <div class="ob-actions">${actions}</div>
+  </div>`;
+}
+
+// ---------- 단계별 화면 ----------
+function renderOnboard(){
+  const el=$("onboard");
+  const s=OB.step;
+
+  // 1. 시작 화면
+  if(s==="welcome"){
+    el.innerHTML = obFrame(`
+      <div class="ob-hero"><img src="icons/icon-192.png" alt="" width="72" height="72" onerror="this.remove()"><h2>어떤 카드 낼까</h2>
+      <p>가진 카드 중에 <b>지금 결제에 가장 이득인 카드</b>를 알려드려요.</p></div>
+      <ul class="ob-list">
+        <li>🗣️ "PX 2만원"이라고 말하면 바로 추천</li>
+        <li>📒 결제 기록이 가계부로 쌓이고, 받을 캐시백 일정까지</li>
+        <li>🔒 기록은 내 폰에만 저장돼요</li>
+      </ul>`,
+      `<button type="button" class="ob-main" id="ob-next">시작하기</button>`, {back:false});
+    $("ob-next").onclick=()=>{ OB.step="consent"; renderOnboard(); };
+    return;
+  }
+
+  // 2. 동의
+  if(s==="consent"){
+    const all = CONSENT_ITEMS.every(i=>OB.consent[i.id]);
+    const ok  = CONSENT_ITEMS.filter(i=>i.required).every(i=>OB.consent[i.id]);
+    el.innerHTML = obFrame(`
+      <h2>${OB.returning ? "새로 생긴 동의를 확인해 주세요" : "시작하기 전에 확인해 주세요"}</h2>
+      ${OB.returning ? `<p class="ob-sub">지금까지의 기록과 설정은 그대로예요.</p>` : ""}
+      <label class="ob-all"><input type="checkbox" id="ob-all" ${all?"checked":""}> 모두 동의해요</label>
+      <div class="ob-consent">
+        ${CONSENT_ITEMS.map(i=>`
+          <div class="ob-ci">
+            <label><input type="checkbox" data-c="${i.id}" ${OB.consent[i.id]?"checked":""}> <span>${i.required?"<em>[필수]</em> ":"[선택] "}${esc(i.text)}</span></label>
+            ${i.doc?`<details><summary>보기</summary><div class="ob-doc">${LEGAL_DOCS[i.doc].body}</div></details>`:""}
+          </div>`).join("")}
+      </div>`,
+      `<button type="button" class="ob-main" id="ob-next" ${ok?"":"disabled"}>동의하고 계속</button>`, {back:!OB.returning});
+    // 개별 체크
+    el.querySelectorAll("[data-c]").forEach(c=>c.onchange=()=>{ OB.consent[c.dataset.c]=c.checked; renderOnboard(); });
+    // 모두 동의
+    $("ob-all").onchange=e=>{ CONSENT_ITEMS.forEach(i=>OB.consent[i.id]=e.target.checked); renderOnboard(); };
+    if($("ob-back")) $("ob-back").onclick=()=>{ OB.step="welcome"; renderOnboard(); };
+    $("ob-next").onclick=()=>{
+      // 동의 기록 저장: 버전, 시각, 항목 (나중에 "언제 무엇에 동의했는지" 확인용)
+      S.consent = { version:LEGAL_VERSION, at:new Date().toISOString(), items:{...OB.consent} };
+      save(); OB.step="cards"; renderOnboard();
+    };
+    return;
+  }
+
+  // 3. 내 카드
+  if(s==="cards"){
+    const has = n => OB.mine.includes(n);
+    el.innerHTML = obFrame(`
+      <h2>가진 카드를 골라 주세요</h2>
+      <p class="ob-sub">고른 카드끼리만 비교해서 추천해요. 나중에 설정에서 바꿀 수 있어요.</p>
+      ${ISSUERS.map(g=>`
+        <div class="ob-issuer"><div class="ob-iname">${esc(g.name)}</div>
+          ${g.cards.map(c=>`<label class="ob-card ${has(c.id)?"on":""}"><input type="checkbox" data-card="${esc(c.id)}" ${has(c.id)?"checked":""}> ${esc(c.label)}</label>`).join("")}
+        </div>`).join("")}
+      <p class="ob-sub">다른 카드사·신용카드는 준비 중이에요.</p>
+
+      <div class="ob-field"><label for="ob-salary">군 급여 받는 은행</label>
+        <select id="ob-salary">${[["KB","KB국민"],["하나","하나"],["신한","신한"],["IBK","IBK기업"],["","해당 없음·모르겠어요"]].map(([v,l])=>`<option value="${v}" ${S.salary===v?"selected":""}>${l}</option>`).join("")}</select>
+        <small>급여를 받는 은행의 카드는 실적 조건이 면제되는 혜택이 있어요.</small></div>
+
+      ${has("IBK 나라사랑")?`<label class="ob-check"><input type="checkbox" id="ob-ibk" ${S.ibkSoldier!==false?"checked":""}> IBK 현역병 인정 (IBK 장병내일준비적금 보유 또는 복무확인서 제출)</label>`:""}
+
+      ${OB.mine.length?`<div class="ob-field"><label>지난달 카드별 사용액 <small>(모르면 비워 두세요)</small></label>
+        <div class="rgrid">${OB.mine.map(n=>{ const c=CARDS.find(x=>x.name===n); return `<label>${esc(c.short)}<input type="number" inputmode="numeric" min="0" step="1000" data-last="${esc(n)}" value="${S.last[n]||""}" placeholder="0"></label>`; }).join("")}</div>
+        <small>카드사 앱의 "지난달 이용금액"을 보면 정확해요. 다음 달부터는 앱이 기록으로 자동 계산해요.</small></div>`:""}`,
+      `<button type="button" class="ob-main" id="ob-next" ${OB.mine.length?"":"disabled"}>다음</button>`);
+    el.querySelectorAll("[data-card]").forEach(c=>c.onchange=()=>{
+      OB.mine = c.checked ? [...new Set([...OB.mine, c.dataset.card])] : OB.mine.filter(n=>n!==c.dataset.card);
+      renderOnboard();
+    });
+    $("ob-back").onclick=()=>{ OB.step="consent"; renderOnboard(); };
+    $("ob-next").onclick=()=>{
+      // 고른 카드·급여 은행·실적을 실제 설정(S)에 반영
+      S.myCards = OB.mine.length===CARDS.length ? null : [...OB.mine];
+      S.salary = $("ob-salary").value;
+      if($("ob-ibk")) S.ibkSoldier = $("ob-ibk").checked;
+      el.querySelectorAll("[data-last]").forEach(i=>{ S.last[i.dataset.last]=Math.max(0, Math.round(+i.value||0)); });
+      if(!S.perfMonth) S.perfMonth = iso(today()).slice(0,7);   // 이번 달 실적으로 인정 (rollover.js)
+      recalcAll(); save();
+      OB.step="survey"; OB.q=SURVEY_FIRST; OB.qPath=[]; renderOnboard();
+    };
+    return;
+  }
+
+  // 4. 소비 유형 설문 (한 화면에 질문 하나)
+  if(s==="survey"){
+    const q=SURVEY[OB.q], n=OB.qPath.length+1;
+    el.innerHTML = obFrame(`
+      <p class="ob-qn">소비 유형 ${n}/4</p>
+      <h2>${esc(q.title)}</h2>
+      ${q.help?`<p class="ob-sub">${esc(q.help)}</p>`:""}
+      <div class="ob-opts">${q.options.map(o=>`<button type="button" class="ob-opt ${OB.ans[OB.q]===o.v?"on":""}" data-v="${o.v}">${esc(o.label)}</button>`).join("")}</div>
+      <p class="ob-sub">답에 따라 추천 기준이 조금씩 달라져요. 나중에 설정에서 다시 할 수 있어요.</p>`,
+      `<button type="button" class="ob-skip" id="ob-skip">건너뛰기</button>`);
+    el.querySelectorAll(".ob-opt").forEach(b=>b.onclick=()=>{
+      OB.ans[OB.q]=b.dataset.v;
+      const nx=q.next(b.dataset.v);
+      if(nx){ OB.qPath.push(OB.q); OB.q=nx; renderOnboard(); }
+      else {
+        // 지나온 질문의 답만 남기기 (가지가 바뀌었을 때 예전 가지의 답이 섞이지 않게)
+        const keep=[...OB.qPath, OB.q], ans={}; keep.forEach(k=>{ if(OB.ans[k]) ans[k]=OB.ans[k]; });
+        saveProfile(ans); save(); OB.step="done"; renderOnboard();
+      }
+    });
+    $("ob-back").onclick=()=>{ if(OB.qPath.length){ OB.q=OB.qPath.pop(); renderOnboard(); } else { OB.step="cards"; renderOnboard(); } };
+    $("ob-skip").onclick=()=>{ OB.step="done"; renderOnboard(); };
+    return;
+  }
+
+  // 5. 완료
+  if(s==="done"){
+    el.innerHTML = obFrame(`
+      <div class="ob-hero"><h2>준비 끝!</h2>
+      ${S.profile?`<p>당신은 <b>${esc(profileLabel())}</b>이에요.</p><p class="ob-sub">${esc(profileHint())}</p>`
+                 :`<p class="ob-sub">설문을 건너뛰어서 기본 기준으로 추천해요. 설정에서 언제든 할 수 있어요.</p>`}</div>
+      <ul class="ob-list">
+        <li>🗣️ 마이크를 누르고 "스벅 만오천원"처럼 말해 보세요.</li>
+        <li>📒 "어제 PX 2만원 IBK로 썼어"라고 하면 가계부에 바로 기록돼요.</li>
+        <li>💾 기록은 이 기기에만 있어요. 가끔 <b>백업 파일 저장</b>을 해 두세요.</li>
+      </ul>`,
+      `<button type="button" class="ob-main" id="ob-next">시작하기</button>`);
+    $("ob-back").onclick=()=>{ OB.step="survey"; renderOnboard(); };
+    $("ob-next").onclick=()=>{ S.onboardedAt=S.onboardedAt||iso(today()); save(); closeOnboard(); };
+    return;
+  }
+
+  // 설정의 "약관 보기": 문서만 보여주기
+  if(s==="docs"){
+    el.innerHTML = obFrame(Object.values(LEGAL_DOCS).map(d=>`<h2>${esc(d.title)}</h2><div class="ob-doc">${d.body}</div>`).join(""),
+      `<button type="button" class="ob-main" id="ob-next">닫기</button>`, {back:false});
+    $("ob-next").onclick=closeOnboard;
+  }
+}
+
+// 유형별로 추천이 어떻게 달라지는지 한 줄 설명
+function profileHint(){
+  const a=(S.profile&&S.profile.adj)||{}, msg=[];
+  if((a.point||0)+(a.partner||0) < -0.1) msg.push("포인트보다 바로 받는 혜택을 우선해요");
+  if((a.point||0)+(a.partner||0) >  0.1) msg.push("포인트 혜택도 현금처럼 챙겨요");
+  if((a.coupon||0) >=  0.1) msg.push("쿠폰·마이태그 혜택도 적극 추천해요");
+  if((a.coupon||0) <= -0.1) msg.push("미리 준비가 필요한 혜택은 덜 추천해요");
+  if((a.alpha||0)  >=  0.1) msg.push("월 횟수·한도를 아끼는 쪽으로 추천해요");
+  if((a.beta||0)   >=  0.1) msg.push("다음 달 통합한도를 올리는 결제를 챙겨요");
+  return msg.length ? msg.slice(0,2).join(", ")+"." : "기본 기준에 가깝게 추천해요.";
+}
