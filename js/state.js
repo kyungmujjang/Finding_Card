@@ -4,8 +4,10 @@
 // ---------- 상태 (기본값은 가상의 프로필) ----------
 const DEFAULT = {
   salary:"KB",
-  last:{"신한 나라사랑":0,"하나 나라사랑":0,"KB국민 나라사랑":0},
-  base:{"신한 나라사랑":0,"하나 나라사랑":0,"KB국민 나라사랑":0},
+  last:{"신한 나라사랑":0,"하나 나라사랑":0,"KB국민 나라사랑":0,"IBK 나라사랑":0},
+  base:{"신한 나라사랑":0,"하나 나라사랑":0,"KB국민 나라사랑":0,"IBK 나라사랑":0},
+  myCards:null,   // 가진 카드 (null이면 전부)
+  ibkSoldier:true, // IBK 현역병 인정 (장병내일준비적금 보유 또는 서류 제출)
   baseMonth:null, testDate:"", speak:true, budget:0, shinhanPay:"next20", usage:[]
 };
 let S = loadLocal();
@@ -40,3 +42,6 @@ function today(){
   if(S.testDate) return new Date(S.testDate+"T12:00:00");
   return new Date();
 }
+
+// 내가 가진 카드만 (설정에서 고르기)
+function myCards(){ const o=S.myCards; const l=CARDS.filter(c=>!o || o.includes(c.name)); return l.length?l:CARDS; }

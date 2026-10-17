@@ -25,7 +25,7 @@ function korToNum(run){
   return Math.round(total+cur);
 }
 // 이름에 숫자가 들어간 가게 (금액으로 오인 방지)
-const NUM_BRANDS=[[/gs\s*25(?!,\d)/gi,"GS25"],[/29\s*cm/gi,"29CM"],[/11\s*번가/g,"11번가"],[/(yes|예스)\s*24/gi,"YES24"]];
+const NUM_BRANDS=[[/gs\s*25(?!,\d)/gi,"GS25"],[/(이마트|emart)\s*24(?!,\d)/gi,"이마트24"],[/29\s*cm/gi,"29CM"],[/11\s*번가/g,"11번가"],[/(yes|예스)\s*24/gi,"YES24"]];
 function parseQuery(text){
   const keep=[];
   NUM_BRANDS.forEach(([rx,name])=>{ text=text.replace(rx,()=>{ keep.push(name); return " §"+"ABCDEFGHIJ"[keep.length-1]+"§ "; }); });
@@ -54,6 +54,7 @@ function intentOf(text){
   if(/신한/.test(text)) card="신한 나라사랑";
   else if(/하나카드|(^|\s)하나(으로|로)?(\s|$)/.test(text)) card="하나 나라사랑";
   else if(/kb|케이비|국민/i.test(text)) card="KB국민 나라사랑";
+  else if(/ibk|아이비케이|기업/i.test(text)) card="IBK 나라사랑";
   else if(/현금/.test(text)) card="현금";
   return {record, card};
 }
@@ -74,6 +75,7 @@ function payoutOf(b, date){
   const d=D(date), t=b.typ;
   if(["즉시할인","현장할인","할인","가격고정"].includes(t)) return {k:"instant"};
   if(t==="포인트적립") return {k:"point"};
+  if(b.card.startsWith("IBK")) return {k:"cash", how:"결제계좌로 청구할인 환급", eta:null};
   if(t==="청구할인"){ const end=new Date(d.getFullYear(), d.getMonth()+1, 0, 12); return {k:"cash", how:"후불교통 출금 때 차감", eta:iso(addBiz(end,3))}; }
   if(b.card.startsWith("하나")) return {k:"cash", how:"결제계좌로 캐시백", eta:iso(addBiz(d,3))};
   if(b.card.startsWith("KB")) return {k:"cash", how:"출금계좌로 환급", eta:iso(addBiz(d,3))};
@@ -103,7 +105,7 @@ const BRANDS = (()=>{ const set=new Set();
   DATA.benefits.forEach(b=>String(b.merch||"").replace(/\(.*?\)/g,"").split(/[,·]/).forEach(t=>{t=norm(t); if(t.length>=2) set.add(t);}));
   return [...set]; })();
 // "택시", "커피"처럼 업종만 말하면 특정 가맹점 전용 혜택(카카오T, 스타벅스 등)은 빼고 계산
-const GENERIC_CATS = new Set(["PX","대중교통","기차·버스","편의점","통신","운동","해외","군복지","교육"]);
+const GENERIC_CATS = new Set(["PX","대중교통","기차·버스","편의점","통신","운동","해외","군복지","교육","병원·약국"]);
 const genericOK = b => GENERIC_CATS.has(b.cat) || /업종/.test(String(b.merch||""));
 function findBenefits(place){
   const p = norm(place);
