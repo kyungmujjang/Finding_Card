@@ -43,7 +43,7 @@ function recommend(text){
     if(results.some(r=>r.event)) res.eventNote=true;
     const total=combo.reduce((t,x)=>t+x.value,0);
     const why = combo.length?"":[...new Set(results.map(r=>r.why).filter(Boolean))].join(" / ");
-    return {card:c,total,combo,why,list};
+    return {card:c,total,combo,why,list,results};   // results: 혜택별 계산 결과 (못 받은 이유 확인용)
   });
   // 동점이면 다음 달 혜택(통합한도)이 더 커지는 카드 우선
   const top = Math.max(...rank.map(r=>r.total));

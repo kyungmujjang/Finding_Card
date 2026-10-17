@@ -8,6 +8,11 @@ const DEFAULT = {
   base:{"신한 나라사랑":0,"하나 나라사랑":0,"KB국민 나라사랑":0,"IBK 나라사랑":0},
   myCards:null,   // 가진 카드 (null이면 전부)
   ibkSoldier:true,
+  // 지난달 실적 값이 어디서 왔는지 카드별로 기록 (rollover.js의 lastSrc 참고)
+  //   "user"   : 사용자가 직접 입력하거나 확인함 (가장 정확)
+  //   "record" : 앱 가계부 기록으로 추정 (기록을 다 안 넣었으면 실제보다 작을 수 있음)
+  //   "kept"   : 지난달 기록이 없어 그 전 값을 그대로 둠
+  lastSrc:{},
   scoreMode:"value", // 추천 기준: value(체감 가치) / amount(금액만)
   noPoints:false, // IBK 현역병 인정 (장병내일준비적금 보유 또는 서류 제출)
   baseMonth:null, testDate:"", speak:true, budget:0, shinhanPay:"next20", usage:[]

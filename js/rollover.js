@@ -1,5 +1,34 @@
-// 어떤 카드 낼까 — 매달 실적 자동 넘기기
-// 새 달이 되면 지난달 기록 합계로 "지난달 실적"을 자동으로 채우고, 사용자는 확인만 해요.
+/* =====================================================================
+ * 어떤 카드 낼까 — 지난달 실적 관리 (rollover.js)
+ * ---------------------------------------------------------------------
+ * 카드 혜택은 대부분 "지난달 실적"으로 정해져서, 이 숫자가 정확해야 추천이 맞아요.
+ * 그런데 사용자가 모든 결제를 앱에 기록하지는 않으니, 앱 기록 합계는 "추정값"일 뿐이에요.
+ *
+ * 그래서 이렇게 해요.
+ *   1. 새 달이 되면 지난달 앱 기록으로 값을 미리 채워요 (추정, lastSrc="record").
+ *   2. 첫 화면 맨 위에 "카드사 앱에서 확인해 넣어 주세요" 카드를 띄워요.
+ *   3. 사용자가 고치거나 "확인했어요"를 누르면 확정 (lastSrc="user").
+ *   4. 확정 전에는 이번 달 현황과 추천 결과에 "추정값"이라고 계속 알려줘요.
+ *
+ * 지난달 실적을 고치는 곳은 세 군데이고, 모두 setLast()를 거쳐요.
+ *   - 새 달 확인 카드 (이 파일)   - 이번 달 현황의 "고치기" (ui.js)   - 설정 (book.js)
+ * ===================================================================== */
+
+// ---------- 지난달 실적 값과 출처 ----------
+function lastSrc(card){ return (S.lastSrc||{})[card]; }
+function lastConfirmed(card){ return lastSrc(card)==="user"; }
+// 화면에 보여줄 출처 이름
+function lastBadge(card){
+  const s=lastSrc(card);
+  return s==="user" ? "확인됨" : s==="record" ? "앱 기록 추정" : s==="kept" ? "지난 값 유지" : "입력 전";
+}
+// 지난달 실적 바꾸기. 바꾼 값은 이번 달 기록(lastByMonth)에도 같이 남겨요.
+function setLast(card, value, src="user"){
+  S.last[card]=Math.max(0, Math.round(+value||0));
+  S.lastSrc=S.lastSrc||{}; S.lastSrc[card]=src;
+  S.lastByMonth=S.lastByMonth||{};
+  if(S.perfMonth) S.lastByMonth[S.perfMonth]={...S.last};
+}
 
 function ymOf(d){ return iso(d).slice(0,7); }
 function prevYm(m){ const [y,mo]=m.split("-").map(Number); return ymOf(new Date(y, mo-2, 15)); }
@@ -18,8 +47,9 @@ function checkRollover(){
     const recs=monthRecords(c.name, prev);
     const rec=recs.reduce((t,u)=>t+u.amount,0);
     const base = S.baseMonth===prev ? (S.base[c.name]||0) : 0;
-    if(recs.length || base){ next[c.name]=rec+base; detail[c.name]={n:recs.length, rec, base}; }
-    else detail[c.name]={n:0, rec:0, base:0, kept:true};      // 기록이 없으면 0으로 만들지 않고 지난 값 유지
+    S.lastSrc=S.lastSrc||{};
+    if(recs.length || base){ next[c.name]=rec+base; detail[c.name]={n:recs.length, rec, base}; S.lastSrc[c.name]="record"; }
+    else { detail[c.name]={n:0, rec:0, base:0, kept:true}; S.lastSrc[c.name]="kept"; }   // 기록이 없으면 0으로 만들지 않고 지난 값 유지
   }
   S.last=next; S.lastByMonth[cur]={...next};
   S.base=Object.fromEntries(CARDS.map(c=>[c.name,0])); S.baseMonth=cur;
@@ -39,15 +69,16 @@ function renderRollover(){
       : `<small>${pmo}월 기록 ${d.n}건${d.base?` + 기록 전 사용액 ${won(d.base)}원`:""}</small>`;
     return `<label>${esc(c.short)}<input type="number" inputmode="numeric" min="0" step="1000" data-roll="${esc(c.name)}" value="${S.last[c.name]||0}">${note}</label>`;
   }).join("");
-  box.innerHTML=`<b>📅 ${mo}월이 됐어요</b>
-    <p>${pmo}월 기록으로 이번 달 실적을 넣었어요. 이 숫자로 이번 달 혜택과 통합한도가 정해져요. 카드사 앱의 ${pmo}월 이용금액과 다르면 고쳐 주세요.</p>
+  box.innerHTML=`<b>📅 ${mo}월이 됐어요. ${pmo}월 실적을 확인해 주세요</b>
+    <p>이번 달 혜택과 통합한도는 <b>${pmo}월 실적</b>으로 정해져요. 카드사 앱에서 ${pmo}월 이용금액(실적)을 보고 넣어 주세요. 앱에 기록한 결제로 미리 채워 뒀지만, 기록하지 않은 결제가 있으면 실제보다 작아요.</p>
     <div class="rgrid">${rows}</div>
     <div class="ib"><button type="button" id="roll-ok">확인했어요</button><button type="button" class="ghost" id="roll-later">나중에</button></div>`;
   box.hidden=false;
-  box.querySelectorAll("[data-roll]").forEach(i=>i.onchange=()=>{
-    S.last[i.dataset.roll]=Math.max(0, Math.round(+i.value||0));
-    S.lastByMonth[r.month]={...S.last}; changed();
-  });
-  $("roll-ok").onclick=()=>{ r.confirmed=true; save(); renderRollover(); hint(`${mo}월 실적을 확정했어요.`); };
+  box.querySelectorAll("[data-roll]").forEach(i=>i.onchange=()=>{ setLast(i.dataset.roll, i.value, "user"); changed(); });
+  // "확인했어요": 보이는 숫자를 모두 사용자가 확인한 값으로 확정
+  $("roll-ok").onclick=()=>{
+    box.querySelectorAll("[data-roll]").forEach(i=>setLast(i.dataset.roll, i.value, "user"));
+    r.confirmed=true; changed(); hint(`${mo}월 실적을 확정했어요.`);
+  };
   $("roll-later").onclick=()=>{ rolloverLater=true; renderRollover(); };
 }

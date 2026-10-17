@@ -50,6 +50,12 @@ function renderResult(res){
     const names=[...new Set(res.branded.map(b=>`${(CARDS.find(c=>c.name===b.card)||{}).short} ${String(b.merch).replace(/\(.*?\)/g,"").split(/[,·]/)[0].trim()}${b.rate?" "+Math.round(b.rate*100)+"%":""}`))].slice(0,4);
     notes.push({t:`가맹점 이름을 말하면 혜택이 더 있을 수 있어요: ${names.join(", ")}`});
   }
+  // 1위 카드의 혜택이 지난달 실적에 달려 있는데 실적이 확정 전(추정·미입력)이면 알려주기
+  if(w && w.combo.some(x=>/\d+만원 이상/.test(String(x.b.perf||""))) && !lastConfirmed(w.card.name))
+    notes.push({t:`${w.card.short} 지난달 실적(${won(S.last[w.card.name]||0)}원)이 ${lastBadge(w.card.name)} 값이에요. 카드사 앱 숫자로 고치면 추천이 더 정확해져요. (이번 달 현황 → 고치기)`, warn:true});
+  // 다른 카드가 "지난달 실적 부족"으로 혜택이 빠졌는데, 그 실적이 확정 전이면 알려주기 (1개만)
+  const perfMiss = res.rank.slice(1).find(r=>!lastConfirmed(r.card.name) && (r.results||[]).some(x=>/^지난달 실적 .*\(기준/.test(x.why)));
+  if(perfMiss) notes.push({t:`${perfMiss.card.short}는 지난달 실적(${won(S.last[perfMiss.card.name]||0)}원, ${lastBadge(perfMiss.card.name)})이 기준보다 낮아 빠진 혜택이 있어요. 실제 실적이 더 많다면 고쳐 주세요.`, warn:true});
   if(res.eventNote) notes.push({t:"행사상품이나 주요품목(간편식·음료·아이스크림)이면 추가 할인이 있어요. 기록한 뒤 가계부에서 그 기록을 눌러 체크하면 반영돼요."});
   el.innerHTML = q+slab+payout+tie+(notes.length?`<ul class="notes">${notes.map(n=>`<li class="${n.warn?"warn":""}">${esc(n.t)}</li>`).join("")}</ul>`:"")+
     `<button class="pay" data-pay="${c.name}">${c.short} 카드로 결제했어요</button><div class="others">${others}</div><div class="rec"><button data-pay="현금">현금·다른 카드로 냈어요</button></div>`;
@@ -87,8 +93,21 @@ function renderMonth(){
     const next = t.nextAt ? `${man(t.nextAt-spend)} 더 쓰면 다음 달 통합한도 ${won(t.nextLimit)}원` : "다음 달도 최고 구간";
     return `<div class="c"><div class="h"><span>${c.name}</span><span>남은 한도 ${won(Math.max(lim-used,0))}원</span></div>
       <div class="bar" aria-hidden="true"><i style="width:${pct}%;background:${c.color}"></i></div>
-      <div class="s">이번 달 실적 ${man(spend)} · 지금 통합한도 ${won(lim)}원 중 ${won(used)}원 사용 · ${next}</div></div>`;
+      <div class="lastrow" data-lastrow="${esc(c.name)}">지난달 실적 <b>${won(S.last[c.name]||0)}원</b>
+        <span class="badge ${lastConfirmed(c.name)?"ok":"est"}">${lastBadge(c.name)}</span>
+        <button type="button" class="link" data-editlast="${esc(c.name)}">고치기</button></div>
+      <div class="s">이번 달 기록 ${man(spend)} (기록한 결제만) · 지금 통합한도 ${won(lim)}원 중 ${won(used)}원 사용 · ${next}</div></div>`;
   }).join("");
+  // "고치기": 그 자리에서 입력칸으로 바꾸기
+  $("month").querySelectorAll("[data-editlast]").forEach(b=>b.onclick=()=>{
+    const card=b.dataset.editlast, row=b.closest(".lastrow");
+    row.innerHTML=`지난달 실적 <input type="number" inputmode="numeric" min="0" step="1000" value="${S.last[card]||0}" aria-label="지난달 실적">원
+      <button type="button" class="link" data-savelast>저장</button>`;
+    const inp=row.querySelector("input"); inp.focus(); inp.select();
+    const done=()=>{ setLast(card, inp.value, "user"); changed(); hint(`${(CARDS.find(c=>c.name===card)||{}).short} 지난달 실적을 저장했어요.`); };
+    row.querySelector("[data-savelast]").onclick=done;
+    inp.onkeydown=e=>{ if(e.key==="Enter") done(); };
+  });
 }
 function entryRow(u){
   const d=new Date(u.date+"T12:00:00");
