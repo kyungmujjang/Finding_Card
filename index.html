@@ -8,6 +8,13 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<meta name="theme-color" content="#17213A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="카드 추천">
 </head>
 <body>
 <main>
@@ -17,6 +24,7 @@
     <button role="tab" id="t-book" aria-controls="tab-book" aria-selected="false">가계부</button>
   </nav>
   <section id="tab-reco" role="tabpanel" aria-labelledby="t-reco">
+  <div class="install" id="install" hidden></div>
   <h1>어디서 얼마 쓰세요?</h1>
 
   <form class="ask" id="ask" autocomplete="off">
@@ -49,6 +57,7 @@
     <h2>어디에 썼나</h2>
     <div id="cats"></div>
     <div class="cardsum" id="cardsum"></div>
+    <p class="remind" id="b-remind" hidden></p>
     <h2>내역</h2>
     <div id="list"></div>
     <button type="button" class="add" id="addEntry">직접 기록하기 (현금·다른 카드도 가능)</button>
@@ -56,6 +65,17 @@
 
   <details id="settings">
     <summary>내 정보 설정</summary>
+    <div class="backup">
+      <div class="head">기록 백업</div>
+      <p class="bs" id="b-status"></p>
+      <div class="btns">
+        <button type="button" id="b-export">백업 파일 저장</button>
+        <button type="button" id="b-import">백업 불러오기</button>
+        <button type="button" id="b-copy">텍스트로 복사</button>
+        <button type="button" id="b-csv">엑셀(CSV)로 저장</button>
+      </div>
+      <input type="file" id="b-file" accept=".json,application/json,text/plain" hidden>
+    </div>
     <div class="set" id="setform"></div>
     <div class="btns">
       <button type="button" id="speakToggle"></button>
@@ -63,6 +83,19 @@
       <button type="button" id="reset">기록 모두 지우기</button>
     </div>
   </details>
+  <dialog id="bdlg">
+    <h3>백업 불러오기</h3>
+    <p class="bs">백업 파일을 고르거나, 복사해 둔 백업 텍스트를 붙여넣어 주세요.</p>
+    <button type="button" id="b-pick">백업 파일 고르기</button>
+    <textarea id="b-text" rows="4" placeholder="또는 여기에 백업 텍스트 붙여넣기"></textarea>
+    <p class="bs" id="b-preview" aria-live="polite"></p>
+    <div class="btns">
+      <button type="button" id="b-merge" disabled>합치기</button>
+      <button type="button" id="b-replace" disabled>덮어쓰기</button>
+      <button type="button" id="b-cancel">취소</button>
+    </div>
+    <p class="bs"><b>합치기</b>: 지금 기록은 두고 없는 기록만 더해요. <b>덮어쓰기</b>: 기록과 설정을 백업 내용으로 바꿔요.</p>
+  </dialog>
   <dialog id="dlg">
     <form id="dform">
       <h3 id="dtitle">기록 고치기</h3>
@@ -96,6 +129,8 @@
 <script src="js/explain.js"></script>
 <script src="js/book.js"></script>
 <script src="js/voice.js"></script>
+<script src="js/backup.js"></script>
+<script src="js/install.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>
