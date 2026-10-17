@@ -30,14 +30,17 @@ function prepOf(b){
   if(/마이태그|인증|쿠폰|등록|외화 하나머니|해외겸용/.test(p)) return "once";
   return "none";
 }
+// 받는 형태 가중치. 기본값(SCORE)에 설문 결과(survey.js userWeights)를 더한 값을 써요.
 function formWeight(f){
-  let w=SCORE.form[f]??1;
+  const W=userWeights();
+  let w=W.form[f]??1;
   if(S.noPoints && (f==="point"||f==="partner")) w-=SCORE.noPointsCut;
   return w;
 }
 function itemWeight(b){
   const prep=prepOf(b);
-  return formWeight(formOf(b)) * (b.check?SCORE.check:1) * (prep==="each"?SCORE.effortEach:prep==="once"?SCORE.effortOnce:1);
+  const W=userWeights();   // 설문으로 조정된 수고 계수
+  return formWeight(formOf(b)) * (b.check?SCORE.check:1) * (prep==="each"?W.effortEach:prep==="once"?W.effortOnce:1);
 }
 
 // ---------- 한도 기회비용 ----------
@@ -111,7 +114,9 @@ function scoreCard(r, d){
     const o=oppCost(x,d); if(o.cost>0){ opp+=o.cost; oppInfo=o.info; }
   }
   const fut = (r.counts && r.nm && r.nm.gain>0) ? r.nm.gain*poolUseRate(r.card.name,d) : 0;
-  const score = eff - SCORE.alpha*opp + SCORE.beta*fut;
+  // α(기회비용 반영도)와 β(다음 달 가치 반영도)도 설문 결과로 사람마다 조금씩 달라요
+  const W=userWeights();
+  const score = eff - W.alpha*opp + W.beta*fut;
   return {score, eff, opp, oppInfo, fut, parts:nominalForms};
 }
 

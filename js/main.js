@@ -15,10 +15,13 @@ $("t-book").onclick=()=>showTab("book");
 $("mprev").onclick=()=>shiftMonth(-1);
 $("mnext").onclick=()=>shiftMonth(1);
 $("addEntry").onclick=()=>openEntry(null);
+$("legalBtn").onclick=()=>openOnboard("docs");   // 설정의 약관 보기
 $("reset").onclick=()=>{ if(confirm("결제 기록을 모두 지울까요? 한도와 실적 계산이 처음으로 돌아가요.")){ S.usage=[]; S.baseMonth=null; save(); renderAll(); renderResult(null);} };
 
 fixIds();
 checkRollover();
 recalcAll(); save();
 renderAll();
+// 약관 동의 전이면(처음 쓰는 사람, 또는 약관이 바뀐 뒤) 처음 화면을 띄워요
+if(!hasConsent()) openOnboard();
 connectDb();
