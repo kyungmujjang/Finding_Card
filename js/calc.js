@@ -32,6 +32,7 @@ function poolLimit(pool, last){
 function perfFor(card, d){
   const m=iso(d).slice(0,7);
   if(!d || m>=iso(today()).slice(0,7)) return S.last[card]||0;
+  const h=S.lastByMonth && S.lastByMonth[m]; if(h && h[card]!=null) return h[card];   // 그 달에 실제로 쓰던 값
   const p=new Date(d.getFullYear(), d.getMonth()-1, 15), pm=iso(p).slice(0,7);
   const recs=S.usage.filter(u=>u.card===card && u.date.startsWith(pm) && u.counts!==false);
   return recs.length ? recs.reduce((t,u)=>t+u.amount,0) : (S.last[card]||0);

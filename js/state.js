@@ -34,7 +34,7 @@ async function connectDb(){
     const id = await user.id(); if(!id) return;
     dbDoc = db.doc("data/users/"+id+"/state");
     const snap = await dbDoc.get();
-    if(snap.exists){ S = {...DEFAULT, ...snap.data()}; fixIds(); recalcAll(); save(); renderAll(); }
+    if(snap.exists){ S = {...DEFAULT, ...snap.data()}; fixIds(); checkRollover(); recalcAll(); save(); renderAll(); }
     else save();
     document.getElementById("sync").textContent="내 계정에 저장 중";
   }catch(e){ dbDoc=null; }

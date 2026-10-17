@@ -18,6 +18,7 @@ $("addEntry").onclick=()=>openEntry(null);
 $("reset").onclick=()=>{ if(confirm("결제 기록을 모두 지울까요? 한도와 실적 계산이 처음으로 돌아가요.")){ S.usage=[]; S.baseMonth=null; save(); renderAll(); renderResult(null);} };
 
 fixIds();
+checkRollover();
 recalcAll(); save();
 renderAll();
 connectDb();

@@ -98,7 +98,7 @@ function renderSettings(){
   <label class="full">추천 기준<select id="scoreMode"><option value="value" ${S.scoreMode!=="amount"?"selected":""}>체감 가치 (받는 형태·횟수 아끼기·다음 달 한도까지)</option><option value="amount" ${S.scoreMode==="amount"?"selected":""}>금액만</option></select></label>
   <label class="full chk"><span><input type="checkbox" id="noPoints" ${S.noPoints?"checked":""}> 포인트는 잘 안 써요</span></label>
   ${hasIBK?`<label class="full chk"><span><input type="checkbox" id="ibkSoldier" ${S.ibkSoldier!==false?"checked":""}> IBK 현역병 인정 (IBK 장병내일준비적금 보유, 또는 복무확인서 제출)</span></label>`:""}
-  <div class="head">지난달 실적 (이번 달 한도를 정해요)</div>
+  <div class="head">지난달 실적 (이번 달 한도를 정해요) <small class="muted">매달 1일 기록으로 자동으로 넘어가요</small></div>
   ${myCards().map(c=>`<label>${c.short}<input type="number" inputmode="numeric" step="10000" data-last="${c.name}" value="${S.last[c.name]||0}"></label>`).join("")}
   <div class="head">이번 달 지금까지 쓴 금액 (기록 전)</div>
   ${myCards().map(c=>`<label>${c.short}<input type="number" inputmode="numeric" step="10000" data-base="${c.name}" value="${S.base[c.name]||0}"></label>`).join("")}
@@ -126,7 +126,7 @@ function renderAll(){
   renderBook();
   const d=today(); const sp=SPECIAL.includes(iso(d).slice(5));
   $("today").textContent=`${d.getMonth()+1}월 ${d.getDate()}일${S.testDate?" (테스트 날짜)":""}${sp?" · 기념일 혜택일":""}`;
-  renderSettings(); renderMonth(); renderHist(); renderBackup(); renderInstall();
+  renderSettings(); renderMonth(); renderHist(); renderBackup(); renderInstall(); renderRollover();
 }
 
 function run(text, fromVoice){

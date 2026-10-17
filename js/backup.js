@@ -72,7 +72,7 @@ function applyImport(mode){
     S.usage=[...S.usage, ...add];
     if(S.baseMonth==null && d.baseMonth!=null) S.baseMonth=d.baseMonth;
   }
-  fixIds(); recalcAll(); save(); renderAll();
+  fixIds(); checkRollover(); recalcAll(); save(); renderAll();
   $("bdlg").close();
   hint(mode==="replace" ? "백업으로 바꿨어요." : "백업 기록을 합쳤어요.");
 }
