@@ -161,3 +161,22 @@ dialog .set{grid-template-columns:1fr 1fr}
 .why small{display:block;color:var(--muted)}
 .why small.warn{color:var(--warn)}
 .why .tip{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);color:var(--hana);font-weight:600}
+
+/* 홈 화면 추가 안내 · 백업 */
+.install{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--ink);border-radius:10px;padding:12px 14px;margin:10px 0 14px;font-size:14px;line-height:1.55}
+.install[hidden],.remind[hidden]{display:none}
+.install p{margin:6px 0 0;color:var(--muted)}
+.install p.warn{color:var(--warn)}
+.install .ib{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.install button,.backup button,#bdlg button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:8px 12px;font-size:14px;font-weight:600}
+.install button:first-child{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.install button.ghost{background:transparent;color:var(--muted);font-weight:400}
+.backup{margin:10px 0 4px}
+.backup .head{font-weight:600;font-size:13px;margin-bottom:4px}
+.bs{font-size:13px;color:var(--muted);margin:4px 0}
+.remind{background:var(--warnbg);color:var(--warn);border-radius:8px;padding:8px 12px;font-size:13px;margin:8px 0}
+.remind .link{background:none;border:none;color:inherit;text-decoration:underline;font-weight:600;padding:0 0 0 4px;font-size:13px}
+#bdlg textarea{width:100%;box-sizing:border-box;margin:8px 0 4px;border:1px solid var(--line);border-radius:8px;padding:8px;font-size:13px;background:var(--surface);color:var(--ink)}
+#bdlg .btns{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+#bdlg button:disabled{opacity:.45}
+#b-merge:not(:disabled){background:var(--ink);color:var(--bg);border-color:var(--ink)}
