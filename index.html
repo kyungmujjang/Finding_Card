@@ -17,6 +17,8 @@
 <meta name="apple-mobile-web-app-title" content="카드 추천">
 </head>
 <body>
+<!-- 처음 켤 때 보이는 화면 (js/onboard.js가 단계별로 그려요) -->
+<div class="onboard" id="onboard" hidden></div>
 <main>
   <div class="top"><span id="today"></span><span id="sync">이 기기에 저장 중</span></div>
   <nav class="tabs" role="tablist">
@@ -82,6 +84,7 @@
       <button type="button" id="speakToggle"></button>
       
       <button type="button" id="reset">기록 모두 지우기</button>
+      <button type="button" id="legalBtn">약관·개인정보 안내</button>
     </div>
   </details>
   <dialog id="bdlg">
@@ -125,6 +128,8 @@
 <script src="js/parse.js"></script>
 <script src="js/calc.js"></script>
 <script src="js/score.js"></script>
+<script src="js/legal.js"></script>
+<script src="js/survey.js"></script>
 <script src="js/recommend.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/explain.js"></script>
@@ -133,6 +138,7 @@
 <script src="js/rollover.js"></script>
 <script src="js/backup.js"></script>
 <script src="js/install.js"></script>
+<script src="js/onboard.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>
