@@ -63,6 +63,7 @@ function openEntry(id){
   $("f-value").value=u.value||0; $("f-memo").value=u.memo||"";
   $("f-ev").checked=!!u.cuEvent; syncEv();
   $("f-del").hidden=!editing;
+  renderWhy(editing);
   $("dlg").showModal();
 }
 function syncEv(){ $("f-ev-wrap").hidden = !(/cu|씨유|gs|지에스|이마트24|편의점/i.test($("f-place").value) || $("f-cat").value==="편의점"); }
