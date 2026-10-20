@@ -5,6 +5,7 @@
 
 - 배포 주소 (이 fork): https://card-for-me-fork1.netlify.app
 - 팀 원본 배포 주소: https://card-for-me.netlify.app (원본 레포: kyungmujjang/Finding_Card)
+- 변경 이력: [docs/CHANGELOG.md](docs/CHANGELOG.md) (엑셀: docs/변경이력.xlsx, 만드는 법: `python3 tools/changelog.py`)
 
 **지원 카드**: 나라사랑카드 4종(신한·하나·KB국민·IBK), KB국민카드 일반 카드 18종(체크 8, 신용 10). 다른 카드사는 준비 중.
 
