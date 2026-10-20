@@ -20,16 +20,17 @@
 <!-- 처음 켤 때 보이는 화면 (js/onboard.js가 단계별로 그려요) -->
 <div class="onboard" id="onboard" hidden></div>
 <main>
-  <div class="top"><span id="today"></span><span id="sync">이 기기에 저장 중</span></div>
+  <div class="top"><span id="today"></span><span class="topr"><span id="sync">이 기기에 저장 중</span><button type="button" class="tipbtn" id="tipBtn">💡 TIP</button></span></div>
   <nav class="tabs" role="tablist">
     <button role="tab" id="t-reco" aria-controls="tab-reco" aria-selected="true">카드 추천</button>
     <button role="tab" id="t-book" aria-controls="tab-book" aria-selected="false">가계부</button>
     <button role="tab" id="t-cards" aria-controls="tab-cards" aria-selected="false">내 카드</button>
   </nav>
+  <!-- 💡 TIP 버튼을 누르면 중요도 순서로 한 개씩 (js/alerts.js) -->
+  <div class="tipcard" id="tip" role="status" hidden></div>
   <section id="tab-reco" role="tabpanel" aria-labelledby="t-reco">
   <div class="install roll" id="rollover" hidden></div>
   <div class="install" id="install" hidden></div>
-  <div class="tipcard" id="tip" role="status" hidden></div>
   <h1>어디서 얼마 쓰세요?</h1>
 
   <form class="ask" id="ask" autocomplete="off">
@@ -106,6 +107,12 @@
       <button type="button" id="legalBtn">약관·개인정보 안내</button>
     </div>
   </details>
+  <dialog id="tipdlg">
+    <h3>💡 TIP 전체</h3>
+    <p class="bs">중요한 순서예요. 중요도 = 예상 금액 × 급한 정도 × 확실한 정도</p>
+    <div id="tiplist"></div>
+    <div class="btns"><button type="button" id="tipdlgClose">닫기</button></div>
+  </dialog>
   <dialog id="bdlg">
     <h3>백업 불러오기</h3>
     <p class="bs">백업 파일을 고르거나, 복사해 둔 백업 텍스트를 붙여넣어 주세요.</p>
