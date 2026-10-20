@@ -306,3 +306,13 @@ body.ob-open{overflow:hidden}
 .ob-main.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
 .set .mycards{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .set .mycards button{border:1px solid var(--ink);background:var(--surface);color:var(--ink);border-radius:8px;padding:6px 12px;font-size:13px;font-weight:600}
+
+/* 카드사 아이콘 (state.js issuerIcon): 공식 로고 대신 약자 원형 배지 */
+.iicon{width:32px;height:32px;flex:none;border-radius:50%;display:inline-grid;place-items:center;font-size:12.5px;font-weight:700;letter-spacing:-.3px;line-height:1;object-fit:contain}
+.iicon.s{font-size:10.5px}
+.ob-ih{display:flex;align-items:center;gap:8px}
+.ob-ih .iicon{width:24px;height:24px;font-size:10px}
+.ob-row.off .iicon{filter:grayscale(1)}
+.ob-row .iicon{flex:0 0 32px}   /* .ob-row span{flex:1} 이 아이콘까지 늘리지 않게 */
+.iicon{white-space:nowrap;overflow:hidden}
+.iicon.s{font-size:9px;letter-spacing:-.6px}
