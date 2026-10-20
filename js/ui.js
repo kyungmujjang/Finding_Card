@@ -43,11 +43,15 @@ function renderResult(res){
     else msg=`${c.short} 카드는 이미 최고 구간이에요.`;
     tie=`<div class="tie">${msg}</div>`;
   }
-  const others=res.rank.slice(1).map(r=>{
+  const otherRow=r=>{
     let sub = r.total>0 ? r.combo.map(x=>`${String(x.b.merch).replace(/\(.*?\)/g,"").trim()} ${x.b.rate?Math.round(x.b.rate*100)+"%":""}`).join(" + ") : (r.why||"해당 혜택 없음");
     if(S.scoreMode!=="amount" && r.total>0 && Math.abs(r.sc.score-r.total)>=Math.max(100,r.total*0.1)) sub+=` · 체감 ${won(Math.max(0,Math.round(r.sc.score)))}원`;
     return `<div class="row"><span class="sw" style="background:${r.card.color}"></span><div><div class="n">${r.card.name}</div><div class="r">${esc(sub)}</div></div><div><div class="v">${won(r.total)}원</div><button class="p" data-pay="${r.card.name}">이 카드로 결제</button></div></div>`;
-  }).join("");
+  };
+  // 2·3순위만 보이고, 나머지 카드는 접어 둬요
+  const rest=res.rank.slice(3);
+  const others=res.rank.slice(1,3).map(otherRow).join("")+
+    (rest.length?`<details class="fold"><summary>다른 카드 ${rest.length}장 더 보기</summary>${rest.map(otherRow).join("")}</details>`:"");
   if(res.branded && res.branded.length){
     const names=[...new Set(res.branded.map(b=>`${(CARDS.find(c=>c.name===b.card)||{}).short} ${String(b.merch).replace(/\(.*?\)/g,"").split(/[,·]/)[0].trim()}${b.rate?" "+Math.round(b.rate*100)+"%":""}`))].slice(0,4);
     notes.push({t:`가맹점 이름을 말하면 혜택이 더 있을 수 있어요: ${names.join(", ")}`});
@@ -63,8 +67,12 @@ function renderResult(res){
     appHint=`<div class="apphint"><span>${esc(h.app.name)}로 결제하면 <b>${esc(h.card.short)}</b> ${won(h.total)}원 (지금보다 ${won(h.more)}원 더)</span><button type="button" data-useapp="${h.app.id}">${esc(h.app.name)} 써요</button></div>`; }
   if(res.eventNote) notes.push({t:"행사상품이나 주요품목(간편식·음료·아이스크림)이면 추가 할인이 있어요. 기록한 뒤 가계부에서 그 기록을 눌러 체크하면 반영돼요."});
   { const seen=new Set(); notes=notes.filter(n=>!seen.has(n.t) && seen.add(n.t)); }   // 같은 안내 두 번 안 보이게
-  el.innerHTML = q+slab+payout+tie+appHint+(notes.length?`<ul class="notes">${notes.map(n=>`<li class="${n.warn?"warn":""}">${esc(n.t)}</li>`).join("")}</ul>`:"")+
-    `<button class="pay" data-pay="${c.name}">${c.short} 카드로 결제했어요</button><div class="others">${others}</div><div class="rec"><button data-pay="현금">현금·다른 카드로 냈어요</button></div>`;
+  // 한 화면에 경고 1줄 + 확인 1줄만 (alerts.js). 나머지 설명은 "자세히"에 접어 둬요.
+  const al=resultAlerts(res);
+  const alerts=(al.warn?`<div class="alert warn"><span aria-hidden="true">⚠️</span> ${esc(al.warn)}</div>`:"")+(al.ok?`<div class="alert ok"><span aria-hidden="true">✓</span> ${esc(al.ok)}</div>`:"");
+  const more=(tie||notes.length)?`<details class="fold"><summary>자세히</summary>${tie}${notes.length?`<ul class="notes">${notes.map(n=>`<li class="${n.warn?"warn":""}">${esc(n.t)}</li>`).join("")}</ul>`:""}</details>`:"";
+  el.innerHTML = q+slab+alerts+appHint+payout+
+    `<button class="pay" data-pay="${c.name}">${c.short} 카드로 결제했어요</button>${more}<div class="others">${others}</div><div class="rec"><button data-pay="현금">현금·다른 카드로 냈어요</button></div>`;
   el.querySelectorAll("[data-pay]").forEach(b=>b.onclick=()=>pay(b.dataset.pay));
   // "KB Pay 써요": 설정에 저장하고 바로 다시 추천 (설정 → 결제 앱에서 끌 수 있어요)
   el.querySelectorAll("[data-useapp]").forEach(b=>b.onclick=()=>{ S.payApps={...(S.payApps||{}), [b.dataset.useapp]:true}; hint(`${b.textContent.replace(/ 써요$/,"")}로 결제하는 걸로 설정했어요. 설정에서 바꿀 수 있어요.`); changed(); });
