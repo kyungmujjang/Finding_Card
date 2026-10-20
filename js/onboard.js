@@ -256,6 +256,7 @@ function renderCardsStep(el){
       ${nara?`<div class="ob-field"><label for="ob-salary">군 급여 받는 은행 (나라사랑카드)</label>
         <select id="ob-salary">${[["KB","KB국민"],["하나","하나"],["신한","신한"],["IBK","IBK기업"],["","해당 없음·모르겠어요"]].map(([v,l])=>`<option value="${v}" ${S.salary===v?"selected":""}>${l}</option>`).join("")}</select>
         <small>급여를 받는 은행의 나라사랑카드는 실적 조건이 면제되는 혜택이 있어요.</small></div>`:""}
+      ${PAY_APPS.filter(a=>DATA.benefits.some(b=>OB.mine.includes(b.card) && appOf(b)===a)).map(a=>`<label class="ob-check"><input type="checkbox" data-obapp="${a.id}" ${usesApp(a.id)?"checked":""}> ${a.name}로 결제해요 <small>(${a.name}로 내야 받는 혜택이 있어요)</small></label>`).join("")}
       ${OB.mine.includes("IBK 나라사랑")?`<label class="ob-check"><input type="checkbox" id="ob-ibk" ${S.ibkSoldier!==false?"checked":""}> IBK 현역병 인정 (IBK 장병내일준비적금 보유 또는 복무확인서 제출)</label>`:""}`,
       `<button type="button" class="ob-main" id="ob-next">${OB.only?"저장":"다음"}</button>`);
     $("ob-back").onclick=()=>{ P.view="issuers"; renderOnboard(); };
@@ -264,6 +265,7 @@ function renderCardsStep(el){
       S.myCards=[...OB.mine];
       S.salary = $("ob-salary") ? $("ob-salary").value : (nara ? S.salary : "");
       if($("ob-ibk")) S.ibkSoldier=$("ob-ibk").checked;
+      el.querySelectorAll("[data-obapp]").forEach(i=>{ S.payApps={...(S.payApps||{}), [i.dataset.obapp]:i.checked}; });
       if(!S.perfMonth) S.perfMonth=iso(today()).slice(0,7);   // 이번 달 실적으로 인정 (rollover.js)
       // 입력한 카드만 "직접 입력(확정)", 비워 둔 카드는 "입력 전"으로 남겨서 나중에 알려줘요
       el.querySelectorAll("[data-last]").forEach(i=>{ if(i.value!=="") setLast(i.dataset.last, i.value, "user"); });

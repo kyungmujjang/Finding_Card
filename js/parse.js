@@ -114,11 +114,26 @@ const BRANDS = (()=>{ const set=new Set();
 // "택시", "커피"처럼 업종만 말하면 특정 가맹점 전용 혜택(카카오T, 스타벅스 등)은 빼고 계산
 const GENERIC_CATS = new Set(["PX","대중교통","기차·버스","편의점","통신","운동","해외","군복지","교육","병원·약국"]);
 const genericOK = b => GENERIC_CATS.has(b.cat) || /업종/.test(String(b.merch||""));
-// 가맹점 목록에 이 이름이 있는지. 단, 뒤에 숫자가 붙은 다른 브랜드는 빼요.
-// 예: "이마트"를 찾을 때 "이마트24"(편의점)는 다른 가게라서 맞지 않는 걸로 봐요.
+// 이름이 짧은 브랜드로 시작하지만 다른 가게·서비스인 것들.
+// 예: "쿠팡"에서 산 건 "쿠팡이츠"(배달) 혜택이나 "쿠팡와우"(멤버십 요금) 혜택을 받지 않아요.
+// 새로 헷갈리는 이름이 생기면 여기에 추가해요 (띄어쓰기 없이, 소문자).
+const OTHER_BRANDS = ["쿠팡이츠","쿠팡와우","쿠팡로켓와우","이마트24"];
+// 가맹점 목록에 이 이름이 있는지. 단, 이름만 겹치는 다른 가게는 빼요.
+//  - 뒤에 숫자가 붙은 경우: "이마트" ≠ "이마트24"(편의점)
+//  - 영문 이름 앞뒤에 영문이 더 붙은 경우: "KT" ≠ "KTX"·"SKT"
+//  - OTHER_BRANDS에 적힌 다른 서비스: "쿠팡" ≠ "쿠팡이츠"
+// 한글은 뒤에 붙어도 같은 가게인 경우가 많아서(교보 → 교보문고, CU → CU편의점) 그대로 맞는 걸로 봐요.
 function merchHas(merch, w){
   const m=norm(merch); let i=m.indexOf(w);
-  while(i>=0){ const nx=m[i+w.length]; if(!(nx && /\d/.test(nx))) return true; i=m.indexOf(w,i+1); }
+  const latin=/[a-z]/;
+  while(i>=0){
+    const nx=m[i+w.length], pv=m[i-1];
+    const digitAfter = nx && /\d/.test(nx);
+    const latinGlued = (latin.test(w[0]) && pv && latin.test(pv)) || (latin.test(w[w.length-1]) && nx && latin.test(nx));
+    const other = OTHER_BRANDS.some(o=>o!==w && o.includes(w) && m.startsWith(o, i-o.indexOf(w)));
+    if(!digitAfter && !latinGlued && !other) return true;
+    i=m.indexOf(w,i+1);
+  }
   return false;
 }
 function findBenefits(place){

@@ -7,8 +7,9 @@ function monthSpend(card, d){
   const base = (S.baseMonth===null || S.baseMonth===m) ? (S.base[card]||0) : 0;
   return base + S.usage.filter(u=>u.card===card && u.date.startsWith(m) && u.counts!==false).reduce((t,u)=>t+u.amount,0);
 }
-function countsForPerf(card, list){ // KB는 후불교통 이용액이 실적에서 빠짐
-  return !(card==="KB국민 나라사랑" && list.some(b=>b.cat==="대중교통"));
+// 이 결제가 카드 실적에 들어가는지 (실적 제외 분류는 alerts.js의 PERF_EXCLUDE)
+function countsForPerf(card, list, cat){
+  return !(perfExcluded(card, cat) || list.some(b=>b.card===card && !b.all && perfExcluded(card, b.cat)));
 }
 function tierInfo(card, spend){
   const c=CARDS.find(x=>x.name===card); const tiers=DATA.pools[c.pool]||[];
@@ -22,8 +23,20 @@ function nextMonthGain(card, amount, d, counts){
   return {before, after, gain:b.limit-a.limit, limBefore:a.limit, limAfter:b.limit, gap: b.nextAt? b.nextAt-after : Infinity, nextAt:b.nextAt, nextLimit:b.nextLimit};
 }
 
+// 체감 점수 차이가 작으면(SCORE.band 안) 실제로 받는 금액이 큰 카드를 앞에 둬요.
+// 예: PX 8천원 — IBK 1,200원(조건 확인 필요라 체감 960원)이 신한 1,000원보다 뒤로 밀리지 않게.
+// 체감 점수는 "확실히 더 나은" 경우에만 금액 순서를 뒤집어요.
+function keepCloseByAmount(rank){
+  const close=(a,b)=> a.sc.score-b.sc.score < SCORE.band*Math.max(a.sc.score,b.sc.score,1);
+  for(let moved=true, guard=0; moved && guard<rank.length*rank.length; guard++){
+    moved=false;
+    for(let i=0;i+1<rank.length;i++){ const a=rank[i], b=rank[i+1];
+      if(b.total>a.total && close(a,b)){ rank[i]=b; rank[i+1]=a; moved=true; } }
+  }
+}
+
 // ---------- 추천 ----------
-let last=null, lastFromVoice=false;
+let last=null, lastFromVoice=false, _appProbe=false;
 function recommend(text){
   text=fixSpeech(text);
   const pd=parseDate(text, today());
@@ -38,7 +51,7 @@ function recommend(text){
   const rank = myCards().map(c=>{
     // 이 사용처에 맞는 혜택 + 카드의 기본 혜택(모든 가맹점 1% 등)
     const base=(found.list||[]).filter(b=>b.card===c.name);
-    const list=[...base, ...universalFor(c.name).filter(b=>!base.includes(b))];
+    const list=[...base, ...universalFor(c.name, res.cat).filter(b=>!base.includes(b))];
     if(!list.length) return {card:c, total:0, combo:[], why: found.list?"해당 혜택 없음":"", list};
     const results=list.map(b=>calc(b,amount,d,false));
     const combo=bestForCard(results,amount,d,false);
@@ -50,11 +63,39 @@ function recommend(text){
   // 동점이면 다음 달 혜택(통합한도)이 더 커지는 카드 우선
   const top = Math.max(...rank.map(r=>r.total));
   const tied = rank.filter(r=>r.total===top);
-  rank.forEach(r=>{ r.counts=countsForPerf(r.card.name, r.list); r.nm=nextMonthGain(r.card.name, amount, d, r.counts); r.sc=scoreCard(r,d); });
+  rank.forEach(r=>{ r.counts=countsForPerf(r.card.name, r.list, res.cat); r.nm=nextMonthGain(r.card.name, amount, d, r.counts); r.sc=scoreCard(r,d); });
   if(S.scoreMode==="amount") rank.sort((a,b)=> b.total-a.total || b.nm.gain-a.nm.gain || a.nm.gap-b.nm.gap);
-  else rank.sort((a,b)=> b.sc.score-a.sc.score || b.total-a.total || b.nm.gain-a.nm.gain || a.nm.gap-b.nm.gap);
+  else { rank.sort((a,b)=> b.sc.score-a.sc.score || b.total-a.total || b.nm.gain-a.nm.gain || a.nm.gap-b.nm.gap); keepCloseByAmount(rank); }
   if(tied.length>1 && rank[0].total===top && (S.scoreMode==="amount" || rank.filter(r=>r.total===top && Math.abs(r.sc.score-rank[0].sc.score)<0.5).length>1)) res.tie = tied.length;
   res.reason = S.scoreMode==="amount" ? "" : scoreReason(rank);
   res.rank=rank; res.top=rank[0].total;
+  // 결제 앱(KB Pay 등)을 쓰면 더 받는 경우 알려주기 — 1위는 바꾸지 않고 안내만 해요
+  if(!_appProbe){
+    for(const app of PAY_APPS){
+      if(usesApp(app.id) || !rank.some(r=>(r.results||[]).some(x=>x.needApp===app))) continue;
+      const keep=S.payApps; _appProbe=true;
+      try{ S.payApps={...(keep||{}), [app.id]:true}; const alt=recommend(text);
+        const a=alt.rank && alt.rank[0];
+        if(a && a.total>res.top) res.appHint={app, card:a.card, total:a.total, more:a.total-res.top};
+      } finally { S.payApps=keep; _appProbe=false; }
+    }
+  }
+  // 이번 결제로 1위 카드 혜택의 이번 달(분기·올해) 한도·횟수가 끝나는지: 결제했다고 치고 한 번 더 계산해 봐요
+  const w=rank[0];
+  if(!_appProbe && w && w.total>=100){
+    const keepU=S.usage; _appProbe=true;
+    try{
+      S.usage=[...keepU, {id:"_probe", date:iso(d), card:w.card.name, place:res.label, cat:res.cat, amount, value:w.total,
+        items:w.combo.map(x=>({id:x.b.id,pool:x.b.pool||null,value:x.value})), counts:w.counts}];
+      const alt=recommend(text), again=alt.rank && alt.rank.find(r=>r.card.name===w.card.name);
+      const main=w.combo[0], after=again && (again.results||[]).find(r=>r.b.id===main.b.id);
+      const why=after ? after.why : "";
+      if(again && again.total < w.total*0.5 && /이번 달|이번 분기|올해/.test(why)){
+        const when = /올해/.test(why) ? "올해" : /분기/.test(why) ? "이번 분기" : "이번 달";
+        const nx = alt.rank.find(r=>r.card.name!==w.card.name && r.total>0);
+        res.limitEnd={what: res.label, when, next: nx ? nx.card : null};
+      }
+    } finally { S.usage=keepU; _appProbe=false; }
+  }
   return res;
 }

@@ -7,11 +7,13 @@
 });
 $("speakToggle").onclick=()=>{ S.speak=!S.speak; save(); renderSettings(); };
 function showTab(n){
-  ["reco","book"].forEach(k=>{ $("tab-"+k).hidden = k!==n; $("t-"+k).setAttribute("aria-selected", String(k===n)); });
+  ["reco","book","cards"].forEach(k=>{ $("tab-"+k).hidden = k!==n; $("t-"+k).setAttribute("aria-selected", String(k===n)); });
   if(n==="book") renderBook();
+  if(n==="cards") renderMyCards();
 }
 $("t-reco").onclick=()=>showTab("reco");
 $("t-book").onclick=()=>showTab("book");
+$("t-cards").onclick=()=>showTab("cards");
 $("mprev").onclick=()=>shiftMonth(-1);
 $("mnext").onclick=()=>shiftMonth(1);
 $("addEntry").onclick=()=>openEntry(null);

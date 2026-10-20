@@ -47,7 +47,7 @@ h1{font-family:var(--display);font-weight:400;font-size:40px;line-height:1.1;mar
 .slab .name{font-weight:600;font-size:17px}
 .slab .amt{font-family:var(--display);font-size:58px;line-height:1;margin-top:auto}
 .slab .amt small{font-size:24px;margin-left:4px}
-.slab .why{font-size:14px;opacity:.92;margin-top:6px}
+.slab .what{font-size:14px;opacity:.92;margin-top:6px}
 .slab.none{background:var(--surface);border:2px dashed var(--line);color:var(--ink);aspect-ratio:auto;min-height:160px}
 .slab.none::before{display:none}
 .slab.none .amt{font-size:30px}
@@ -316,3 +316,77 @@ body.ob-open{overflow:hidden}
 .ob-row .iicon{flex:0 0 32px}   /* .ob-row span{flex:1} 이 아이콘까지 늘리지 않게 */
 .iicon{white-space:nowrap;overflow:hidden}
 .iicon.s{font-size:9px;letter-spacing:-.6px}
+
+/* 결제 앱(KB Pay 등)을 쓰면 더 받을 수 있을 때 안내 */
+.apphint{display:flex;align-items:center;gap:10px;justify-content:space-between;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0;font-size:14px}
+.apphint button{flex:none;font:inherit;font-size:13px;padding:7px 10px;border-radius:8px;border:1px solid var(--ink);background:transparent;color:var(--ink)}
+
+/* ---------- 내 카드 (js/cards.js) ---------- */
+.tabs button{margin-right:18px}
+.mc,.bscard{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.mch{display:flex;align-items:center;gap:8px;font-size:16px;margin-bottom:4px}
+.mcsw{width:10px;height:22px;border-radius:3px;flex:none}
+.mck{margin-left:auto;font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 8px}
+.themes{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 6px}
+.theme{font-size:13px;padding:3px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--line)}
+.themes .theme:first-child{border-color:var(--ink);font-weight:600}
+.mcs{display:flex;flex-direction:column;gap:2px;font-size:13px;color:var(--muted)}
+.mcs b{color:var(--ink)}
+.okc{color:var(--ink)} .warnc{color:var(--warn)}
+.mcopen{margin-top:10px;width:100%;border:1px solid var(--ink);background:transparent;color:var(--ink);border-radius:10px;padding:9px;font-size:14px}
+.bens{margin-top:8px}
+.mcpack{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);margin:4px 0 6px}
+.mcpack select{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:7px;font-size:14px;width:100%;min-width:0}
+.brow{border-top:1px solid var(--line);margin:0;padding:0}
+.brow summary::after,.brow[open] summary::after{content:none}
+.brow summary{font-family:inherit;font-size:inherit}
+.brow[open] .bt b{white-space:normal}
+.brow summary{list-style:none;display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:8px;padding:10px 0;cursor:pointer}
+.brow summary::-webkit-details-marker{display:none}
+.bi{font-size:20px;text-align:center}
+.bt{min-width:0} .bt b{display:block;font-weight:600;font-size:15px;overflow-wrap:anywhere}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
+.tags i{font-style:normal;font-size:12px;color:var(--muted);background:var(--bg);border-radius:6px;padding:1px 6px}
+.tags i.off{color:var(--warn);background:var(--warnbg)} .tags i.warn{color:var(--warn)} .tags i.app{outline:1px dashed var(--line)}
+.bv{font-family:var(--display);font-size:22px;white-space:nowrap;text-align:right}
+.brow.off .bi,.brow.off .bt b,.brow.off .bv{opacity:.45}
+.bfull{font-size:13px;color:var(--muted);padding:0 0 10px 36px}
+.bfull p{margin:2px 0}
+.bnote{font-size:12px;color:var(--muted);margin:10px 0 0}
+.bshead{margin:12px 0 4px;font-size:15px}
+.bscard.off{opacity:.8}
+.bany{font-size:14px;margin:10px 0;padding:10px 12px;border:1px dashed var(--line);border-radius:12px}
+.bany small{color:var(--muted)}
+#bsout:empty{display:none}
+
+/* ---------- 경고 · 확인 · 팁 (js/alerts.js) ---------- */
+.alert{display:flex;gap:8px;align-items:flex-start;border-radius:10px;padding:9px 12px;margin:10px 0 0;font-size:14px;line-height:1.45}
+.alert.warn{background:var(--warnbg);color:var(--warn)}
+.alert.ok{background:var(--surface);border:1px solid var(--line);color:var(--ink)}
+.tipcard{display:flex;align-items:flex-start;flex-wrap:wrap;gap:6px 8px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 8px 8px 12px;margin:-4px 0 16px;font-size:14px;line-height:1.45}
+.tipcard[hidden]{display:none}
+.tipt{flex:1;min-width:0}
+.tipt small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.tipnav{display:flex;gap:2px;width:100%;justify-content:flex-end;order:9}
+.tipbtn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:5px 11px;font-size:14px;white-space:nowrap}
+.tipbtn.hi{border-color:var(--warn);color:var(--warn)}
+.tipbtn b{font-weight:600}
+.lv{flex:none;font-size:11px;font-weight:600;border-radius:6px;padding:2px 6px;margin-top:2px}
+.lv.hi{background:var(--warnbg);color:var(--warn)} .lv.mid{background:var(--bg);color:var(--ink);border:1px solid var(--line)} .lv.lo{background:var(--bg);color:var(--muted)}
+.tl{list-style:none;margin:8px 0 0;padding:0}
+.tli{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:start;padding:10px 0;border-top:1px solid var(--line)}
+.tli p{margin:0;font-size:14px;line-height:1.45} .tli small{color:var(--muted);font-size:12px}
+.tli.off p{color:var(--muted)}
+#tipdlg{max-height:85vh;overflow:auto}
+.tipb{flex:none;border:none;background:transparent;color:var(--muted);font-size:13px;padding:4px 6px}
+#tipOff{font-size:18px;line-height:1}
+details.fold{margin:10px 0 0;border-top:none;padding-top:0}
+details.fold>summary{font-family:inherit;font-size:14px;color:var(--muted);padding:8px 0}
+details.fold>summary::after{content:" ▾"}
+details.fold[open]>summary::after{content:" ▴"}
+.pbar{height:6px;border-radius:3px;background:var(--bg);overflow:hidden;margin:6px 0 2px}
+.pbar i{display:block;height:100%;border-radius:3px}
+.top{align-items:center}
+.topr{display:flex;align-items:center;gap:10px}
+@media (max-width:420px){#sync{display:none}}   /* 좁은 화면에선 저장 상태 대신 TIP 버튼 */
+.tli .lv{min-width:52px;text-align:center}
