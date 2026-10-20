@@ -13,6 +13,7 @@ const SCORE = {
   alpha: 0.5,          // 한도 기회비용 반영도
   beta: 0.3,           // 다음 달 실적 가치 반영도
   noPointsCut: 0.15,   // "포인트 잘 안 써요" 선택 시 포인트 가중치 감소
+  band: 0.15,          // 체감 점수 차이가 이 비율 안이면 금액이 큰 카드를 앞에 (recommend.js keepCloseByAmount)
 };
 
 // ---------- 혜택 분류 (엑셀에 열이 생기면 b.form / b.prep 값을 우선 사용) ----------
