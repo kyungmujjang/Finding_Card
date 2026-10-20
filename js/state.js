@@ -51,4 +51,35 @@ function today(){
 }
 
 // 내가 가진 카드만 (설정에서 고르기)
-function myCards(){ const o=S.myCards; const l=CARDS.filter(c=>!o || o.includes(c.name)); return l.length?l:CARDS; }
+// S.myCards가 비어 있으면(예전 사용자) 나라사랑카드 4장을 가진 것으로 봐요.
+// 카드가 22장으로 늘어서 "전부"를 기본값으로 두면 안 가진 카드까지 비교하게 되거든요.
+const DEFAULT_MINE = CARDS.filter(c=>c.group==="나라사랑").map(c=>c.name);
+function myCards(){ const o=S.myCards || DEFAULT_MINE; const l=CARDS.filter(c=>o.includes(c.name)); return l.length?l:CARDS.filter(c=>DEFAULT_MINE.includes(c.name)); }
+
+// ---------- 카드사별 카드 고르기 (onboard.js 처음 화면, book.js 설정에서 같이 써요) ----------
+// 카드사마다 묶고, 그 안에서 나라사랑카드 → 체크카드 → 신용카드 순서로 보여줘요.
+// 일반 카드가 많은 카드사(KB국민카드 18종)는 접어 두고, 고른 개수만 보여줘요.
+//   mine   : 지금 고른 카드 이름 목록
+//   attr   : 체크박스에 붙일 속성 이름 (처음 화면 "data-card", 설정 "data-mine")
+function cardPickerHTML(mine, attr){
+  const has=n=>mine.includes(n), groups={};
+  CARDS.forEach(c=>{ (groups[c.issuer]=groups[c.issuer]||[]).push(c); });
+  const item=c=>{
+    const label = c.group==="나라사랑" ? "나라사랑카드 (체크)" : `${c.short} (${c.kind}${c.fee?` · 연회비 ${won(c.fee)}원`:""})`;
+    // 서비스팩을 골라 쓰는 카드는 고른 경우에만 팩 선택칸을 보여줘요
+    const pack = (c.packs && has(c.name)) ? `<select class="pk" data-pack="${esc(c.name)}" aria-label="${esc(c.short)} 서비스팩">${c.packs.map(p=>`<option value="${esc(p.id)}" ${packOf(c.name)===p.id?"selected":""}>${esc(p.label)}</option>`).join("")}</select>` : "";
+    return `<label class="ob-card ${has(c.name)?"on":""}"><input type="checkbox" ${attr}="${esc(c.name)}" ${has(c.name)?"checked":""}> <span>${esc(label)}${c.note?`<small>${esc(c.note)}</small>`:""}</span></label>${pack}`;
+  };
+  return Object.entries(groups).map(([issuer,list])=>{
+    const nara=list.filter(c=>c.group==="나라사랑"), rest=list.filter(c=>c.group!=="나라사랑");
+    const sub=(kind)=>rest.filter(c=>c.kind===kind);
+    const picked=rest.filter(c=>has(c.name)).length;
+    const restHTML = rest.length ? `<details class="ob-more" ${picked?"open":""}><summary>${esc(issuer)} 일반 카드 ${rest.length}종${picked?` · ${picked}장 고름`:""}</summary>
+        ${["체크","신용"].map(k=>sub(k).length?`<div class="ob-kind">${k}카드</div>${sub(k).map(item).join("")}`:"").join("")}</details>` : "";
+    return `<div class="ob-issuer"><div class="ob-iname">${esc(issuer)}</div>${nara.map(item).join("")}${restHTML}</div>`;
+  }).join("");
+}
+// 팩 선택 저장
+function bindPackSelects(root){
+  root.querySelectorAll("[data-pack]").forEach(sel=>sel.onchange=()=>{ S.packs=S.packs||{}; S.packs[sel.dataset.pack]=sel.value; changed(); });
+}

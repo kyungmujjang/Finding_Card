@@ -26,7 +26,7 @@ function formOf(b){
 function prepOf(b){
   if(b.prep) return b.prep;
   const p=String(b.pay||"");
-  if(/메가오더/.test(p)) return "each";
+  if(/메가오더|KB Pay/.test(p)) return "each";   // 매번 특정 앱(메가오더·KB Pay)으로 결제해야 하는 혜택
   if(/마이태그|인증|쿠폰|등록|외화 하나머니|해외겸용/.test(p)) return "once";
   return "none";
 }

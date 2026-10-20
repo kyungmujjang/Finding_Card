@@ -15,14 +15,7 @@
  * 나중에 로그인을 붙이면 5단계 앞에 "계정 만들기(선택)" 단계를 넣을 자리예요.
  * ===================================================================== */
 
-// 카드사(은행사)별 카드 목록. 새 카드사·카드가 생기면 여기에 추가해요.
-// cards 의 이름은 data.js CARDS 의 name 과 같아야 해요.
-const ISSUERS = [
-  { name:"신한카드",     cards:[{id:"신한 나라사랑",     label:"나라사랑카드 (체크)"}] },
-  { name:"하나카드",     cards:[{id:"하나 나라사랑",     label:"나라사랑카드 (체크)"}] },
-  { name:"KB국민카드",   cards:[{id:"KB국민 나라사랑",   label:"나라사랑카드 (체크)"}] },
-  { name:"IBK기업은행",  cards:[{id:"IBK 나라사랑",      label:"나라사랑카드 (체크)"}] },
-];
+// 카드사별 카드 목록은 data.js CARDS의 issuer·kind·group으로 자동으로 묶어요 (state.js cardPickerHTML).
 
 // 진행 상태 (화면을 닫으면 사라지는 임시 값)
 const OB = {
@@ -122,11 +115,8 @@ function renderOnboard(){
     el.innerHTML = obFrame(`
       <h2>가진 카드를 골라 주세요</h2>
       <p class="ob-sub">고른 카드끼리만 비교해서 추천해요. 나중에 설정에서 바꿀 수 있어요.</p>
-      ${ISSUERS.map(g=>`
-        <div class="ob-issuer"><div class="ob-iname">${esc(g.name)}</div>
-          ${g.cards.map(c=>`<label class="ob-card ${has(c.id)?"on":""}"><input type="checkbox" data-card="${esc(c.id)}" ${has(c.id)?"checked":""}> ${esc(c.label)}</label>`).join("")}
-        </div>`).join("")}
-      <p class="ob-sub">다른 카드사·신용카드는 준비 중이에요.</p>
+      ${cardPickerHTML(OB.mine, "data-card")}
+      <p class="ob-sub">다른 카드사의 일반 카드는 준비 중이에요.</p>
 
       <div class="ob-field"><label for="ob-salary">군 급여 받는 은행</label>
         <select id="ob-salary">${[["KB","KB국민"],["하나","하나"],["신한","신한"],["IBK","IBK기업"],["","해당 없음·모르겠어요"]].map(([v,l])=>`<option value="${v}" ${S.salary===v?"selected":""}>${l}</option>`).join("")}</select>
@@ -138,6 +128,7 @@ function renderOnboard(){
         <div class="rgrid">${OB.mine.map(n=>{ const c=CARDS.find(x=>x.name===n); return `<label>${esc(c.short)}<input type="number" inputmode="numeric" min="0" step="1000" data-last="${esc(n)}" value="${S.last[n]||""}" placeholder="0"></label>`; }).join("")}</div>
         <small>카드사 앱의 "지난달 이용금액"을 보면 정확해요. 다음 달부터는 앱이 기록으로 자동 계산해요.</small></div>`:""}`,
       `<button type="button" class="ob-main" id="ob-next" ${OB.mine.length?"":"disabled"}>다음</button>`);
+    bindPackSelects(el);   // 서비스팩 고르기 (YOU Prime 일상팩/가족팩 등)
     el.querySelectorAll("[data-card]").forEach(c=>c.onchange=()=>{
       OB.mine = c.checked ? [...new Set([...OB.mine, c.dataset.card])] : OB.mine.filter(n=>n!==c.dataset.card);
       renderOnboard();

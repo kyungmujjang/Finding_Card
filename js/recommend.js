@@ -36,7 +36,9 @@ function recommend(text){
   res.unknown = !found.list && !found.known;
   res.branded = (found.branded||[]).filter(b=>myCards().some(c=>c.name===b.card));
   const rank = myCards().map(c=>{
-    const list=(found.list||[]).filter(b=>b.card===c.name);
+    // 이 사용처에 맞는 혜택 + 카드의 기본 혜택(모든 가맹점 1% 등)
+    const base=(found.list||[]).filter(b=>b.card===c.name);
+    const list=[...base, ...universalFor(c.name).filter(b=>!base.includes(b))];
     if(!list.length) return {card:c, total:0, combo:[], why: found.list?"해당 혜택 없음":"", list};
     const results=list.map(b=>calc(b,amount,d,false));
     const combo=bestForCard(results,amount,d,false);
