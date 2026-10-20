@@ -158,7 +158,11 @@ function renderMyCards(){
   el.innerHTML = mine.map(c=>{
     const th=cardThemes(c), perf=cardPerfOf(c);
     const have=S.last[c.name]||0, need=perf?+perf.match(/(\d+)만원/)[1]*10000:0;
-    const perfLine = perf ? `<span class="${have>=need?"okc":"warnc"}">${perfShort(perf)} · 지난달 ${man(have)} ${have>=need?"✓":`(${man(need-have)} 부족)`}</span>` : `<span>실적 조건 없는 혜택 위주</span>`;
+    // 이번 달 실적 막대 하나 (기록 기준 추정이라 "약"). 지난달 실적은 부족할 때만 한 줄.
+    const ps=perfStatus(c.name,d);
+    const perfLine = (ps ? `<div class="pbar" aria-hidden="true"><i style="width:${Math.min(100,ps.spend/(ps.next||ps.max)*100)}%;background:${c.color}"></i></div>
+      <span>${ps.done ? `이번 달 실적 ✓ 다 채웠어요` : `이번 달 실적 약 ${man(ps.spend)} / ${man(ps.next)} · <b>${man(ps.gap)} 남음</b>`}</span>` : "")
+      + (perf && have<need ? `<span class="warnc">지난달 실적 부족 · 이번 달 일부 혜택 없음</span>` : "");
     let poolLine="";
     if(c.pool){ const lim=poolLimit(c.pool,have), used=usedOf("pool",c.pool,"month",d)[0];
       poolLine = lim ? `<span>이번 달 남은 한도 <b>${won(Math.max(lim-used,0))}원</b> / ${won(lim)}원</span>` : ""; }

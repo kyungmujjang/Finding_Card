@@ -358,3 +358,19 @@ body.ob-open{overflow:hidden}
 .bany{font-size:14px;margin:10px 0;padding:10px 12px;border:1px dashed var(--line);border-radius:12px}
 .bany small{color:var(--muted)}
 #bsout:empty{display:none}
+
+/* ---------- 경고 · 확인 · 팁 (js/alerts.js) ---------- */
+.alert{display:flex;gap:8px;align-items:flex-start;border-radius:10px;padding:9px 12px;margin:10px 0 0;font-size:14px;line-height:1.45}
+.alert.warn{background:var(--warnbg);color:var(--warn)}
+.alert.ok{background:var(--surface);border:1px solid var(--line);color:var(--ink)}
+.tipcard{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 10px 10px 12px;margin:0 0 14px;font-size:14px;line-height:1.45}
+.tipcard[hidden]{display:none}
+.tipt{flex:1;min-width:0}
+.tipb{flex:none;border:none;background:transparent;color:var(--muted);font-size:13px;padding:4px 6px}
+#tipOff{font-size:18px;line-height:1}
+details.fold{margin:10px 0 0;border-top:none;padding-top:0}
+details.fold>summary{font-family:inherit;font-size:14px;color:var(--muted);padding:8px 0}
+details.fold>summary::after{content:" ▾"}
+details.fold[open]>summary::after{content:" ▴"}
+.pbar{height:6px;border-radius:3px;background:var(--bg);overflow:hidden;margin:6px 0 2px}
+.pbar i{display:block;height:100%;border-radius:3px}
