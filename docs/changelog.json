@@ -1,0 +1,72 @@
+{
+  "_설명": "변경 이력 원본이에요. PR마다 사람이 쓰는 부분(제목·무엇이 바뀌었나·앱에서 달라진 점)만 여기에 적어요. 합친 시각, 바뀐 파일·줄 수, 커밋 목록은 tools/changelog.py가 git에서 자동으로 채워요. 새 PR을 만들 때 맨 아래에 한 줄 추가하고 python3 tools/changelog.py 를 실행해요.",
+  "repo": "https://github.com/Darlcber/Finding_Card_forkVer",
+  "start_commit": "62fb121",
+  "start_note": "출발점: 경무님 레포를 fork한 시점 (kyungmujjang 'Add files via upload')",
+  "upstream_note": "팀 원본 레포(kyungmujjang/Finding_Card)에는 아직 합치지 않았어요.",
+  "file_roles": {
+    "css/style.css": "화면 모양(색·여백·글자)",
+    "index.html": "화면 뼈대(탭·버튼 자리)",
+    "js/book.js": "가계부·설정 화면",
+    "js/calc.js": "혜택 한 건 계산(한도·실적·조건)",
+    "js/onboard.js": "처음 화면(카드 고르기)",
+    "js/parse.js": "입력 해석·가맹점 찾기",
+    "js/recommend.js": "카드 순위 매기기",
+    "js/score.js": "체감 가치 점수",
+    "js/state.js": "설정·기록 저장",
+    "js/ui.js": "추천 결과 화면",
+    "js/cards.js": "내 카드 탭(테마·혜택 보기·검색)",
+    "js/main.js": "탭 전환·시작",
+    "js/alerts.js": "경고·확인·팁·TIP 버튼",
+    "js/data.js": "카드·혜택 데이터",
+    "README.md": "레포 소개 문서",
+    "docs/changelog.json": "변경 이력 원본 (사람이 쓰는 요약)",
+    "docs/CHANGELOG.md": "변경 이력 (GitHub에서 읽는 용)",
+    "docs/변경이력.xlsx": "변경 이력 (엑셀)",
+    "tools/changelog.py": "변경 이력 만드는 스크립트"
+  },
+  "prs": [
+    {
+      "pr": 1,
+      "branch": "fix/reco-logic",
+      "title": "추천 로직 수정: KB Pay 조건, 가맹점 오매칭, PX 순위, 화면 문구",
+      "what": "KB Pay 전용 혜택은 설정에서 켰을 때만 계산 · 오프라인 전용 혜택은 온라인 업종에서 제외 · 쿠팡≠쿠팡이츠, KT≠KTX 매칭 · 체감 점수 차이 15% 안이면 금액 큰 카드 우선 · 안 보이던 문구 CSS 수정",
+      "app": "결과 화면에 'KB Pay로 결제하면 +N원' 안내와 'KB Pay 써요' 버튼 · 설정에 KB Pay 체크박스"
+    },
+    {
+      "pr": 2,
+      "branch": "chore/fork-url",
+      "title": "README 배포 주소를 fork용 Netlify 주소로 변경",
+      "what": "README 배포 주소를 card-for-me-fork1.netlify.app으로 (팀 원본 주소는 참고로 남김)",
+      "app": "앱 화면 변화 없음"
+    },
+    {
+      "pr": 3,
+      "branch": "feature/my-cards",
+      "title": "내 카드 탭: 카드별 테마, 혜택 한눈에 보기, 혜택 찾기",
+      "what": "새 파일 js/cards.js · 혜택 데이터로 카드 테마 자동 계산(혜택 크기 × 드문 정도) · 같은 가맹점 혜택을 한 줄로 합치기 · 검색(카페·스타벅스·여행)",
+      "app": "세 번째 탭 '내 카드' · 테마 칩 · '혜택 보기' 버튼 · 혜택 찾기 검색창"
+    },
+    {
+      "pr": 4,
+      "branch": "feature/alerts-tips",
+      "title": "짧은 경고·확인·팁 (정보 표시 원칙 MVP)",
+      "what": "새 파일 js/alerts.js · 결과 화면 경고 1줄(결제 방법·실적 제외·한도 소진·확인 필요) + 확인 1줄(실적 달성·날짜 혜택) · 실적 제외 표(PERF_EXCLUDE)",
+      "app": "결과 화면이 짧아짐(자세히·더 보기로 접기) · 추천 탭 맨 위 팁 카드 · 내 카드 탭 이번 달 실적 막대"
+    },
+    {
+      "pr": 5,
+      "branch": "feature/tip-button",
+      "title": "TIP 버튼: 중요도 순서로 하나씩 + 전체 목록",
+      "what": "중요도 = 금액 점수 × 긴급도 × 확실도 (0~100) · 팁 2종 추가(월말 남은 한도, 지난달 실적 추정치)",
+      "app": "맨 위 '💡 TIP N' 버튼 · 누를 때마다 다음 팁 · '전체 보기' 목록과 '그만 보기'"
+    },
+    {
+      "pr": 6,
+      "branch": "docs/changelog",
+      "title": "변경 이력 문서와 자동 생성 스크립트",
+      "what": "docs/changelog.json(요약 원본) + tools/changelog.py → docs/변경이력.xlsx, docs/CHANGELOG.md · 줄 수·커밋·합친 시각은 git에서 자동",
+      "app": "앱 화면 변화 없음"
+    }
+  ]
+}
