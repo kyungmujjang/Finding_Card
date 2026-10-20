@@ -185,6 +185,7 @@ function renderAll(){
   const d=today(); const sp=SPECIAL.includes(iso(d).slice(5));
   $("today").textContent=`${d.getMonth()+1}월 ${d.getDate()}일${S.testDate?" (테스트 날짜)":""}${sp?" · 기념일 혜택일":""}`;
   renderSettings(); renderMonth(); renderHist(); renderBackup(); renderInstall(); renderRollover();
+  if(!$("tab-cards").hidden) renderMyCards();
 }
 
 function run(text, fromVoice){
