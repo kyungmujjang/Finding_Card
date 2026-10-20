@@ -51,7 +51,12 @@ function parseQuery(text){
 function intentOf(text){
   const record=/(썼|냈|샀|긁었|결제했|계산했)/.test(text);
   let card=null;
-  if(/신한/.test(text)) card="신한 나라사랑";
+  // 1) 가진 카드의 이름이 들어 있으면 그 카드 ("KB ALL로 썼어", "첵첵으로 냈어")
+  const t=norm(text);
+  const named=myCards().filter(c=>c.group!=="나라사랑" && norm(c.short).length>=2 && t.includes(norm(c.short))).sort((a,b)=>b.short.length-a.short.length)[0];
+  if(named) card=named.name;
+  // 2) 은행 이름만 말하면 나라사랑카드
+  else if(/신한/.test(text)) card="신한 나라사랑";
   else if(/하나카드|(^|\s)하나(으로|로)?(\s|$)/.test(text)) card="하나 나라사랑";
   else if(/kb|케이비|국민/i.test(text)) card="KB국민 나라사랑";
   else if(/ibk|아이비케이|기업/i.test(text)) card="IBK 나라사랑";
@@ -76,6 +81,8 @@ function payoutOf(b, date){
   if(["즉시할인","현장할인","할인","가격고정"].includes(t)) return {k:"instant"};
   if(t==="포인트적립") return {k:"point"};
   if(b.card.startsWith("IBK")) return {k:"cash", how:"결제계좌로 청구할인 환급", eta:null};
+  const cc=CARDS.find(x=>x.name===b.card);
+  if(cc && cc.kind==="신용") return {k:"cash", how:"다음 카드 대금에서 차감", eta:null};
   if(t==="청구할인"){ const end=new Date(d.getFullYear(), d.getMonth()+1, 0, 12); return {k:"cash", how:"후불교통 출금 때 차감", eta:iso(addBiz(end,3))}; }
   if(b.card.startsWith("하나")) return {k:"cash", how:"결제계좌로 캐시백", eta:iso(addBiz(d,3))};
   if(b.card.startsWith("KB")) return {k:"cash", how:"출금계좌로 환급", eta:iso(addBiz(d,3))};
@@ -107,6 +114,13 @@ const BRANDS = (()=>{ const set=new Set();
 // "택시", "커피"처럼 업종만 말하면 특정 가맹점 전용 혜택(카카오T, 스타벅스 등)은 빼고 계산
 const GENERIC_CATS = new Set(["PX","대중교통","기차·버스","편의점","통신","운동","해외","군복지","교육","병원·약국"]);
 const genericOK = b => GENERIC_CATS.has(b.cat) || /업종/.test(String(b.merch||""));
+// 가맹점 목록에 이 이름이 있는지. 단, 뒤에 숫자가 붙은 다른 브랜드는 빼요.
+// 예: "이마트"를 찾을 때 "이마트24"(편의점)는 다른 가게라서 맞지 않는 걸로 봐요.
+function merchHas(merch, w){
+  const m=norm(merch); let i=m.indexOf(w);
+  while(i>=0){ const nx=m[i+w.length]; if(!(nx && /\d/.test(nx))) return true; i=m.indexOf(w,i+1); }
+  return false;
+}
 function findBenefits(place){
   const p = norm(place);
   if(!p) return {list:null,label:""};
@@ -120,8 +134,13 @@ function findBenefits(place){
   const cat = DATA.categories[w];
   if(cat && norm(cat)===w) return catResult(cat);
   const pxSaid = /해군마트|px|군마트|피엑스/.test(p);
-  const brand = DATA.benefits.filter(b=>norm(b.merch).includes(w) && (b.cat!=="PX" || pxSaid));
-  if(brand.length) return {list:brand, label:aliasHit?aliasHit[1]:(keys[0]?displayOf(k):place), mode:"brand"};
+  const brand = DATA.benefits.filter(b=>merchHas(b.merch,w) && (b.cat!=="PX" || pxSaid));
+  if(brand.length){
+    // 스타벅스는 "커피전문점 업종"이기도 하니까, 같은 분류의 업종 혜택도 함께 계산해요
+    const cats=new Set(brand.map(b=>b.cat));
+    const byIndustry=DATA.benefits.filter(b=>cats.has(b.cat) && /업종/.test(String(b.merch)) && !brand.includes(b) && (b.cat!=="PX" || pxSaid));
+    return {list:[...brand, ...byIndustry], label:aliasHit?aliasHit[1]:(keys[0]?displayOf(k):place), mode:"brand"};
+  }
   if(cat) return catResult(cat);
   return {list:null, label:place, known: !!cat};
 }

@@ -1,5 +1,14 @@
-// 어떤 카드 낼까 — 가계부
-// 월별 지출, 들어올 돈, 분류별 집계, 기록 고치기 창이에요.
+/* =====================================================================
+ * 어떤 카드 낼까 — 가계부 (book.js)
+ * ---------------------------------------------------------------------
+ * 화면 순서 (위 → 아래)
+ *   1. 이번 달 받을 수 있는 혜택   plan.js renderBookBenefits
+ *   2. 이 달에 쓴 돈·아낀 돈·예산
+ *   3. 가계부 달력                renderBookCal   날짜마다 쓴 금액과 🎯💰⏳ 표시
+ *   4. 고른 날의 상세             renderBookDay   그날 기록, 그날 혜택, "이 날 기록 추가"
+ *   5. 받는 방식별 합계, 들어올 돈, 분류별·카드별 합계
+ *   6. 이 달 전체 내역 (접어 둠), 직접 기록하기, 설정
+ * ===================================================================== */
 
 // ---------- 가계부 ----------
 let viewMonth=null;
@@ -40,11 +49,55 @@ function renderBook(){
   $("cats").innerHTML = cats.length ? cats.map(([c,v])=>`<div class="ct"><span>${esc(c)}</span><div class="bar"><i style="width:${v/max*100}%"></i></div><span>${won(v)}원</span></div>`).join("") : `<p class="empty">기록이 쌓이면 분류별로 보여드려요.</p>`;
   const byCard={}; list.forEach(u=>{ byCard[u.card]=byCard[u.card]||{a:0,v:0}; byCard[u.card].a+=u.amount; byCard[u.card].v+=u.value||0; });
   $("cardsum").innerHTML=Object.entries(byCard).sort((a,b)=>b[1].a-a[1].a).map(([n,o])=>`<span><i style="background:${payColor(n)}"></i>${esc(payName(n))} ${won(o.a)}원${o.v?` · 혜택 ${won(o.v)}원`:""}</span>`).join("");
-  // 날짜별 내역
+  // 이번 달 혜택 상자와 달력
+  renderBookBenefits(m);
+  renderBookCal(m, list);
+  // 이 달 전체 내역 (접어 둔 목록)
   let html="", lastDay="";
   list.forEach(u=>{ if(u.date!==lastDay){ const d=new Date(u.date+"T12:00:00"); html+=`<div class="day">${d.getMonth()+1}월 ${d.getDate()}일 (${DOW[d.getDay()]})</div>`; lastDay=u.date; } html+=entryRow(u); });
   $("list").innerHTML = html || `<p class="empty">카드 추천 탭에서 "결제했어요"를 누르거나, 아래 버튼으로 직접 기록해 보세요.</p>`;
   bindEdit($("list"));
+}
+// ---------- 가계부 달력 ----------
+let bkDay=null;   // 달력에서 고른 날 "YYYY-MM-DD"
+// 달력 칸에 짧게 쓰는 금액: 12,500 → "1.3만", 8,000 → "8천"
+function shortWon(n){
+  if(n>=10000) return (Math.round(n/1000)/10).toString().replace(/\.0$/,"")+"만";
+  if(n>=1000) return Math.round(n/1000)+"천";
+  return String(n);
+}
+function renderBookCal(m, list){
+  const [y,mo]=m.split("-").map(Number), d=today();
+  // 고른 날이 이 달이 아니면: 이번 달은 오늘, 지난 달은 선택 없음
+  if(!bkDay || !bkDay.startsWith(m)) bkDay = m===ymOf(d) ? iso(d) : null;
+  const ev=planEvents(m);                       // 🎯 혜택 날 · 💰 입금 · ⏳ 끝나는 날
+  const byDay={}; list.forEach(u=>{ byDay[u.date]=(byDay[u.date]||0)+u.amount; });
+  const first=new Date(y,mo-1,1), dim=new Date(y,mo,0).getDate();
+  let cells=""; for(let i=0;i<first.getDay();i++) cells+=`<span class="cd empty"></span>`;
+  for(let dd=1; dd<=dim; dd++){
+    const day=iso(new Date(y,mo-1,dd)), es=ev[day]||[], spent=byDay[day]||0;
+    const cls=["cd", day===iso(d)?"today":"", day===bkDay?"sel":"", (es.length||spent)?"has":""].join(" ");
+    cells+=`<button type="button" class="${cls}" data-bday="${day}" aria-label="${mo}월 ${dd}일${spent?`, ${won(spent)}원 씀`:""}${es.length?`, 일정 ${es.length}개`:""}">
+      <span>${dd}</span><em>${spent?shortWon(spent):""}</em><i>${[...new Set(es.map(e=>e.icon))].join("")}</i></button>`;
+  }
+  $("bk-cal").innerHTML=`<div class="cal">${"일월화수목금토".split("").map(w=>`<span class="wd">${w}</span>`).join("")}${cells}</div>
+    <p class="legend">숫자: 그날 쓴 돈 · 🎯 혜택 있는 날 · 💰 캐시백 입금 · ⏳ 혜택 끝남</p>`;
+  $("bk-cal").querySelectorAll("[data-bday]").forEach(b=>b.onclick=()=>{ bkDay = bkDay===b.dataset.bday ? null : b.dataset.bday; renderBookCal(m, list); });
+  renderBookDay(ev);
+}
+// 고른 날의 상세: 그날 혜택 일정 + 그날 기록 + 기록 추가 버튼
+function renderBookDay(ev){
+  const box=$("bk-day");
+  if(!bkDay){ box.innerHTML=`<p class="empty">달력에서 날짜를 누르면 그날 기록과 혜택을 볼 수 있어요.</p>`; return; }
+  const dt=new Date(bkDay+"T12:00:00"), es=ev[bkDay]||[];
+  const recs=S.usage.filter(u=>u.date===bkDay);
+  const sum=recs.reduce((t,u)=>t+u.amount,0), saved=recs.reduce((t,u)=>t+(u.value||0),0);
+  box.innerHTML=`<div class="bdh"><b>${dt.getMonth()+1}월 ${dt.getDate()}일 (${DOW[dt.getDay()]})</b>${recs.length?`<span>${won(sum)}원 · 혜택 ${won(saved)}원</span>`:""}</div>
+    ${es.length?`<div class="bdev">${es.map(e=>`<div>${e.icon} ${esc(e.text)}</div>`).join("")}</div>`:""}
+    <div class="bdlist">${recs.length?recs.map(entryRow).join(""):`<p class="empty">이 날은 기록이 없어요.</p>`}</div>
+    <button type="button" class="add" id="bk-add">+ 이 날 기록 추가</button>`;
+  bindEdit(box);
+  $("bk-add").onclick=()=>openEntry(null, bkDay);
 }
 function shiftMonth(n){
   const cur=iso(today()).slice(0,7); const [y,m]=(viewMonth||cur).split("-").map(Number);
@@ -53,9 +106,10 @@ function shiftMonth(n){
 
 // ---------- 기록 고치기 ----------
 let editing=null;
-function openEntry(id){
+// id가 있으면 그 기록 고치기, 없으면 새로 기록 (date를 주면 그 날짜로 시작)
+function openEntry(id, date){
   editing = id ? S.usage.find(u=>u.id===id) : null;
-  const u = editing || {date:iso(today()), place:"", amount:"", cat:"기타", card:"현금", value:0, memo:""};
+  const u = editing || {date:date||iso(today()), place:"", amount:"", cat:"기타", card:"현금", value:0, memo:""};
   $("dtitle").textContent = editing ? "기록 고치기" : "직접 기록하기";
   $("f-date").value=u.date; $("f-amount").value=u.amount; $("f-place").value=u.place;
   $("f-cat").innerHTML=CAT_LIST.map(c=>`<option ${c===(u.cat||inferCat(u.place))?"selected":""}>${esc(c)}</option>`).join("");
@@ -93,8 +147,8 @@ function renderSettings(){
   const f=$("setform");
   const mine=myCards().map(c=>c.name), hasIBK=mine.includes("IBK 나라사랑");
   f.innerHTML=`<div class="head">내가 가진 카드</div>
-  ${CARDS.map(c=>`<label class="chk"><span><input type="checkbox" data-mine="${c.name}" ${mine.includes(c.name)?"checked":""}> ${c.short}</span></label>`).join("")}
-  <label class="full">군 급여 받는 은행<select id="salary">${[["KB","KB"],["하나","하나"],["신한","신한"],["IBK","IBK"],["","해당 없음"]].map(([v,l])=>`<option value="${v}" ${S.salary===v?"selected":""}>${l}</option>`).join("")}</select></label>
+  <div class="full mycards">${myCards().map(c=>`<span>${esc(c.short)}</span>`).join("")}<button type="button" id="pickCards">카드 고르기</button></div>
+  ${myCards().some(c=>c.group==="나라사랑")?`<label class="full">군 급여 받는 은행 (나라사랑카드)<select id="salary">${[["KB","KB"],["하나","하나"],["신한","신한"],["IBK","IBK"],["","해당 없음"]].map(([v,l])=>`<option value="${v}" ${S.salary===v?"selected":""}>${l}</option>`).join("")}</select></label>`:""}
   <div class="full prof"><span>소비 유형: <b>${esc(profileLabel())}</b></span><button type="button" id="redoSurvey">${S.profile?"설문 다시 하기":"설문 하기"}</button></div>
   <label class="full">추천 기준<select id="scoreMode"><option value="value" ${S.scoreMode!=="amount"?"selected":""}>체감 가치 (받는 형태·횟수 아끼기·다음 달 한도까지)</option><option value="amount" ${S.scoreMode==="amount"?"selected":""}>금액만</option></select></label>
   <label class="full chk"><span><input type="checkbox" id="noPoints" ${S.noPoints?"checked":""}> 포인트는 잘 안 써요</span></label>
@@ -108,11 +162,9 @@ function renderSettings(){
     <option value="3biz" ${S.shinhanPay==="3biz"?"selected":""}>결제 후 3영업일 안</option>
     <option value="next20" ${S.shinhanPay==="next20"?"selected":""}>다음 달 20일 (주말이면 다음 영업일)</option></select></label>
   <label class="full">날짜 바꿔서 테스트 (비우면 오늘)<input type="date" id="testDate" value="${S.testDate||""}"></label>`;
-  $("salary").onchange=e=>{S.salary=e.target.value;changed();};
-  f.querySelectorAll("[data-mine]").forEach(i=>i.onchange=()=>{
-    const sel=[...f.querySelectorAll("[data-mine]")].filter(x=>x.checked).map(x=>x.dataset.mine);
-    if(!sel.length){ i.checked=true; return; }
-    S.myCards = sel.length===CARDS.length ? null : sel; changed(); renderSettings(); });
+  if($("salary")) $("salary").onchange=e=>{S.salary=e.target.value;changed();};
+  // 카드 고르기: 처음 화면과 같은 "카드사 → 종류 → 카드" 화면을 열어요
+  $("pickCards").onclick=()=>openOnboard("cardsOnly");
   $("scoreMode").onchange=e=>{S.scoreMode=e.target.value;changed();};
   // 설문만 다시 하기 (처음 화면의 설문 단계부터)
   $("redoSurvey").onclick=()=>{ openOnboard("survey"); };

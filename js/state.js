@@ -51,4 +51,21 @@ function today(){
 }
 
 // 내가 가진 카드만 (설정에서 고르기)
-function myCards(){ const o=S.myCards; const l=CARDS.filter(c=>!o || o.includes(c.name)); return l.length?l:CARDS; }
+// S.myCards가 비어 있으면(예전 사용자) 나라사랑카드 4장을 가진 것으로 봐요.
+// 카드가 22장으로 늘어서 "전부"를 기본값으로 두면 안 가진 카드까지 비교하게 되거든요.
+const DEFAULT_MINE = CARDS.filter(c=>c.group==="나라사랑").map(c=>c.name);
+function myCards(){ const o=S.myCards || DEFAULT_MINE; const l=CARDS.filter(c=>o.includes(c.name)); return l.length?l:CARDS.filter(c=>DEFAULT_MINE.includes(c.name)); }
+
+// ---------- 카드사 · 카드 종류 (처음 화면의 카드 고르기에서 써요) ----------
+// 지원하는 카드사: data.js CARDS의 issuer 순서대로
+function issuers(){ return [...new Set(CARDS.map(c=>c.issuer))]; }
+// 아직 카드 데이터가 없는 카드사 (목록에 "준비 중"으로 보여줘요)
+const PENDING_ISSUERS = ["삼성카드","현대카드","롯데카드","우리카드","NH농협카드","BC카드"];
+// 카드사·종류(체크/신용)에 해당하는 카드 목록
+function cardsOf(issuer, kind){ return CARDS.filter(c=>c.issuer===issuer && (!kind || c.kind===kind)); }
+// 카드 목록에 보여줄 이름: 나라사랑카드는 "나라사랑카드", 나머지는 짧은 이름
+function pickLabel(c){ return c.group==="나라사랑" ? "나라사랑카드" : c.short; }
+// 팩 선택 저장
+function bindPackSelects(root){
+  root.querySelectorAll("[data-pack]").forEach(sel=>sel.onchange=()=>{ S.packs=S.packs||{}; S.packs[sel.dataset.pack]=sel.value; changed(); });
+}

@@ -12,8 +12,19 @@ function inPeriod(date, period, d){
 function usedOf(key,val,period,d){
   let sum=0,cnt=0;
   for(const u of S.usage){ if(!inPeriod(u.date,period,d)) continue;
-    for(const it of (u.items||[])){ if(it[key]===val){ sum+=it.value; cnt++; } } }
+    for(const it of (u.items||[])){
+      // 통합한도는 혜택 정보(BMAP)에서 pool·pool2를 다시 확인해요.
+      // 그래야 혜택 하나가 두 개의 한도(영역별 + 카드 전체)를 같이 쓸 때도 정확해요.
+      const hit = key==="pool" ? (it.pool===val || (BMAP[it.id] && (BMAP[it.id].pool===val || BMAP[it.id].pool2===val))) : it[key]===val;
+      if(hit){ sum+=it.value; cnt++; } } }
   return [sum,cnt];
+}
+// 모든 가맹점에 적용되는 기본 혜택 (예: KB ALL 국내 1%, YOU Wish KB Pay 10%)
+function universalFor(cardName){ return DATA.benefits.filter(b=>b.all && b.card===cardName); }
+// 서비스팩을 골라 쓰는 카드에서 지금 고른 팩 (안 골랐으면 첫 번째 팩)
+function packOf(cardName){
+  const c=CARDS.find(x=>x.name===cardName); if(!c || !c.packs) return null;
+  return (S.packs && S.packs[cardName]) || c.packs[0].id;
 }
 // 여러 혜택이 횟수를 같이 쓰는 경우 (예: IBK PX 3만원 이상 구간 전체 월 2회)
 function countIds(ids, period, d){
@@ -46,7 +57,8 @@ function checkPerf(b,d){
     return [ok, ok?"":`군 급여이체를 ${S.salary}로 받고 있어서 대상 아님`]; }
   const m=perf.match(/(\d+)만원 이상/);
   if(m){ const need=+m[1]*10000, have=perfFor(b.card,d);
-    if(b.perf_below && have>=b.perf_below) return [false, `지난달 실적 ${man(b.perf_below)} 이상이라 All in One으로 대신 받아요`];
+    // perf_below: 실적이 이 금액 이상이면 이 줄 대신 더 높은 구간(또는 다른 서비스)의 혜택을 받아요
+    if(b.perf_below && have>=b.perf_below) return [false, `지난달 실적 ${man(b.perf_below)} 이상이라 다른 구간 혜택으로 받아요`];
     if(have>=need) return [true,""];
     if(b.perf_sal_free && salaryAt(b)) return [true,""];
     return [false, `지난달 실적 ${man(have)} (기준 ${man(need)})`]; }
@@ -68,6 +80,8 @@ const isEventItem = b => /행사|주요품목/.test(String(b.merch||""));
 function calc(b, amount, d, ev){
   const r={b, value:0, why:"", notes:[]};
   if(isEventItem(b) && !ev){ r.why="행사상품일 때만"; r.event=true; return r; }
+  // 서비스팩 카드: 고르지 않은 팩의 혜택은 계산하지 않아요
+  if(b.pack && b.pack!==packOf(b.card)){ r.why="선택하지 않은 서비스팩"; return r; }
   const [ok,why]=checkPerf(b,d);
   if(!ok){ r.why=why; return r; }
   if(why) r.notes.push({t:why,warn:true});
@@ -88,6 +102,8 @@ function calc(b, amount, d, ev){
   if(b.mon_lim) caps.push(b.mon_lim-usedOf("id",b.id,"month",d)[0]);
   if(b.pool){ const lim=poolLimit(b.pool,perfFor(b.card,d)); const left=lim-usedOf("pool",b.pool,"month",d)[0]; caps.push(left);
     r.poolLeft=Math.max(left,0); }
+  // 두 번째 통합한도 (예: 첵첵은 영역별 한도 + 카드 전체 한도를 함께 지켜야 해요)
+  if(b.pool2){ const lim2=poolLimit(b.pool2,perfFor(b.card,d)); caps.push(lim2-usedOf("pool",b.pool2,"month",d)[0]); }
   if(caps.length) v=Math.min(v,Math.max(Math.min(...caps),0));
   r.value=Math.floor(v);
   if(r.value===0) r.why="이번 달 한도 다 씀";
@@ -109,7 +125,8 @@ function bestForCard(results, amount, d, ev){
   // 동시 적용 (예: IBK PX 기본할인 + 특별할인은 같은 결제에 둘 다)
   for(const s of results){
     if(s.value>0 && /동시 적용/.test(String(s.b.stack||""))){
-      const o = results.filter(r=>r.b.id!==s.b.id && r.value>0).reduce((a,b)=>(!a||b.value>a.value)?b:a, null);
+      // nostack: 동시 적용이 안 되는 분류 (예: YOU Wish up KB Pay 10%는 통신·구독 할인과는 같이 안 돼요)
+      const o = results.filter(r=>r.b.id!==s.b.id && r.value>0 && !(s.b.nostack||[]).includes(r.b.cat)).reduce((a,b)=>(!a||b.value>a.value)?b:a, null);
       const total = s.value + (o?o.value:0);
       if(total > combo.reduce((t,c)=>t+c.value,0)) combo = [s, ...(o?[o]:[])];
     }
@@ -122,6 +139,7 @@ function entryBenefits(u){
   if(u.card==="현금") return {items:[], value:0};
   const f=findBenefits(u.place);
   let list=(f.list||DATA.benefits.filter(b=>b.cat===u.cat && genericOK(b))).filter(b=>b.card===u.card);
+  list=[...list, ...universalFor(u.card).filter(b=>!list.includes(b))];   // 모든 가맹점 기본 혜택
   if(!list.length) return {items:[], value:0};
   const d=D(u.date), results=list.map(b=>calc(b,u.amount,d,u.cuEvent));
   const combo=bestForCard(results,u.amount,d,u.cuEvent);

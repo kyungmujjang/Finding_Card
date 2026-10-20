@@ -87,16 +87,17 @@ function pay(cardName, quiet){
 function renderMonth(){
   const d=today();
   $("month").innerHTML=myCards().map(c=>{
-    const lim=poolLimit(c.pool,S.last[c.name]||0), used=usedOf("pool",c.pool,"month",d)[0];
+    // 통합한도가 없는 카드(영역별 한도만 있는 카드)는 한도 대신 실적만 보여줘요
+    const lim=c.pool?poolLimit(c.pool,S.last[c.name]||0):0, used=c.pool?usedOf("pool",c.pool,"month",d)[0]:0;
     const spend=monthSpend(c.name,d), t=tierInfo(c.name,spend);
     const pct = t.nextAt ? Math.min(100, spend/t.nextAt*100) : 100;
     const next = t.nextAt ? `${man(t.nextAt-spend)} 더 쓰면 다음 달 통합한도 ${won(t.nextLimit)}원` : "다음 달도 최고 구간";
-    return `<div class="c"><div class="h"><span>${c.name}</span><span>남은 한도 ${won(Math.max(lim-used,0))}원</span></div>
+    return `<div class="c"><div class="h"><span>${c.name}</span><span>${c.pool?`남은 한도 ${won(Math.max(lim-used,0))}원`:"영역별 한도"}</span></div>
       <div class="bar" aria-hidden="true"><i style="width:${pct}%;background:${c.color}"></i></div>
       <div class="lastrow" data-lastrow="${esc(c.name)}">지난달 실적 <b>${won(S.last[c.name]||0)}원</b>
         <span class="badge ${lastConfirmed(c.name)?"ok":"est"}">${lastBadge(c.name)}</span>
         <button type="button" class="link" data-editlast="${esc(c.name)}">고치기</button></div>
-      <div class="s">이번 달 기록 ${man(spend)} (기록한 결제만) · 지금 통합한도 ${won(lim)}원 중 ${won(used)}원 사용 · ${next}</div></div>`;
+      <div class="s">이번 달 기록 ${man(spend)} (기록한 결제만)${c.pool?` · 지금 통합한도 ${won(lim)}원 중 ${won(used)}원 사용 · ${next}`:""}</div></div>`;
   }).join("");
   // "고치기": 그 자리에서 입력칸으로 바꾸기
   $("month").querySelectorAll("[data-editlast]").forEach(b=>b.onclick=()=>{
