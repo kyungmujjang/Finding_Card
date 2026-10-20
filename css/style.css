@@ -320,3 +320,41 @@ body.ob-open{overflow:hidden}
 /* 결제 앱(KB Pay 등)을 쓰면 더 받을 수 있을 때 안내 */
 .apphint{display:flex;align-items:center;gap:10px;justify-content:space-between;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0;font-size:14px}
 .apphint button{flex:none;font:inherit;font-size:13px;padding:7px 10px;border-radius:8px;border:1px solid var(--ink);background:transparent;color:var(--ink)}
+
+/* ---------- 내 카드 (js/cards.js) ---------- */
+.tabs button{margin-right:18px}
+.mc,.bscard{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.mch{display:flex;align-items:center;gap:8px;font-size:16px;margin-bottom:4px}
+.mcsw{width:10px;height:22px;border-radius:3px;flex:none}
+.mck{margin-left:auto;font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 8px}
+.themes{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 6px}
+.theme{font-size:13px;padding:3px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--line)}
+.themes .theme:first-child{border-color:var(--ink);font-weight:600}
+.mcs{display:flex;flex-direction:column;gap:2px;font-size:13px;color:var(--muted)}
+.mcs b{color:var(--ink)}
+.okc{color:var(--ink)} .warnc{color:var(--warn)}
+.mcopen{margin-top:10px;width:100%;border:1px solid var(--ink);background:transparent;color:var(--ink);border-radius:10px;padding:9px;font-size:14px}
+.bens{margin-top:8px}
+.mcpack{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);margin:4px 0 6px}
+.mcpack select{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:7px;font-size:14px;width:100%;min-width:0}
+.brow{border-top:1px solid var(--line);margin:0;padding:0}
+.brow summary::after,.brow[open] summary::after{content:none}
+.brow summary{font-family:inherit;font-size:inherit}
+.brow[open] .bt b{white-space:normal}
+.brow summary{list-style:none;display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:8px;padding:10px 0;cursor:pointer}
+.brow summary::-webkit-details-marker{display:none}
+.bi{font-size:20px;text-align:center}
+.bt{min-width:0} .bt b{display:block;font-weight:600;font-size:15px;overflow-wrap:anywhere}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
+.tags i{font-style:normal;font-size:12px;color:var(--muted);background:var(--bg);border-radius:6px;padding:1px 6px}
+.tags i.off{color:var(--warn);background:var(--warnbg)} .tags i.warn{color:var(--warn)} .tags i.app{outline:1px dashed var(--line)}
+.bv{font-family:var(--display);font-size:22px;white-space:nowrap;text-align:right}
+.brow.off .bi,.brow.off .bt b,.brow.off .bv{opacity:.45}
+.bfull{font-size:13px;color:var(--muted);padding:0 0 10px 36px}
+.bfull p{margin:2px 0}
+.bnote{font-size:12px;color:var(--muted);margin:10px 0 0}
+.bshead{margin:12px 0 4px;font-size:15px}
+.bscard.off{opacity:.8}
+.bany{font-size:14px;margin:10px 0;padding:10px 12px;border:1px dashed var(--line);border-radius:12px}
+.bany small{color:var(--muted)}
+#bsout:empty{display:none}
