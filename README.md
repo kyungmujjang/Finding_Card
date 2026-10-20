@@ -3,7 +3,8 @@
 가진 카드 중 **지금 결제에 가장 혜택이 큰 카드**를 알려주는 웹앱입니다.
 "스벅 1만5천원"처럼 말하거나 입력하면 카드별 혜택을 계산해 추천하고, 결제 기록은 가계부로 쌓입니다.
 
-- 배포 주소: https://card-for-me.netlify.app
+- 배포 주소 (이 fork): https://card-for-me-fork1.netlify.app
+- 팀 원본 배포 주소: https://card-for-me.netlify.app (원본 레포: kyungmujjang/Finding_Card)
 
 **지원 카드**: 나라사랑카드 4종(신한·하나·KB국민·IBK), KB국민카드 일반 카드 18종(체크 8, 신용 10). 다른 카드사는 준비 중.
 
