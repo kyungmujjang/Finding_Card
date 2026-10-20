@@ -72,53 +72,146 @@ function resultAlerts(res){
 }
 const dateLabel = t => String(t).replace(/\(.*?\)/g,"").trim();
 
-// ---------- 💡 팁 (추천 탭 맨 위, 한 번에 1개) ----------
-function tipsList(){
-  const d=today(), day=d.getDate(), mine=myCards(), T=[];
-  const ym=iso(d).slice(0,7);
-  // ① 오늘 날짜 혜택 (매월 10일, 기념일, 주말)
+// ---------- 💡 팁: 중요도 계산 ----------
+// 중요도(0~100) = 금액 점수 × 긴급도 × 확실도
+//  - 금액 점수: 이 팁을 따르면 얻는(또는 지키는) 돈. 10배마다 25점 (100원 25 · 1천원 50 · 1만원 75 · 10만원 100)
+//    금액은 log로 줄여요. 그래야 큰 금액 팁 하나가 늘 1등이 되지 않고, 오늘만 있는 혜택 같은 급한 팁도 올라와요.
+//  - 긴급도 1.0~1.6: 오늘만(1.5), 월말이 가까울수록(마지막 10일 동안 1.0→1.6), 종료일이 가까울수록
+//  - 확실도 0.6~1.0: 추정이 많이 들어갈수록 낮게 (예: 실적까지 70% 왔으면 0.85, 다 왔으면 1.0)
+// 결과: 70점 이상 "중요", 45점 이상 "알아두기", 그 아래 "참고"
+// 가정: 혜택 금액 추정은 그 업종에서 내가 평소 쓴 금액(최근 90일 중간값, 없으면 1만5천원) 기준이에요.
+const TIP_LEVELS=[[70,"중요","hi"],[45,"알아두기","mid"],[0,"참고","lo"]];
+function tipScore(impact, urgency, certainty){
+  const money=Math.max(0,(Math.log10(Math.max(impact,1))-1)*25);
+  return Math.max(0, Math.min(100, Math.round(money*urgency*certainty)));
+}
+const levelOf = s => TIP_LEVELS.find(([min])=>s>=min);
+function daysLeftInMonth(d){ return new Date(d.getFullYear(), d.getMonth()+1, 0).getDate()-d.getDate()+1; }
+const monthUrgency = d => 1 + Math.max(0, 10-daysLeftInMonth(d))/10*0.6;
+// 이 업종에서 평소 한 번에 쓰는 금액 (최근 90일 중간값)
+function typicalAmount(cat, d){
+  const from=new Date(d); from.setDate(from.getDate()-90); const f=iso(from);
+  const a=S.usage.filter(u=>u.cat===cat && u.date>=f).map(u=>u.amount).sort((x,y)=>x-y);
+  return a.length ? a[Math.floor(a.length/2)] : 15000;
+}
+// 혜택 한 번 받을 때 대략 얼마인지
+function oneUseValue(b, d){
+  const amt=Math.max(typicalAmount(b.cat,d), b.min||0);
+  let v = b.rate ? amt*b.rate : (b.fixed||0);
+  if(b.per_max) v=Math.min(v,b.per_max);
+  if(b.mon_lim) v=Math.min(v,b.mon_lim);
+  return v;
+}
+// 이번 달 실적 t를 넘기면 다음 달에 더 받을 수 있는 금액 (추정)
+//  = 통합한도가 오르는 만큼 + 그 실적이 조건인 혜택들(한 달 2번 쓴다고 가정)
+//  × 평소 한도를 쓰는 비율(score.js poolUseRate, 기록이 없으면 0.6)
+function thresholdValue(cardName, t, d){
+  const c=CARDS.find(x=>x.name===cardName); let v=0;
+  if(c && c.pool) v += Math.max(0, poolLimit(c.pool,t)-poolLimit(c.pool,t-1));
+  const need=DATA.benefits.filter(b=>b.card===cardName && !b.pool && (!b.pack||b.pack===packOf(cardName)) && String(b.perf||"").startsWith(t/10000+"만원 이상"));
+  for(const g of groupBenefits(need)) v += Math.min(Math.max(...g.map(b=>oneUseValue(b,d)))*2, g[0].mon_lim||Infinity);
+  return v*poolUseRate(cardName,d);
+}
+
+// ---------- 💡 팁 목록 (중요도 순) ----------
+// 각 팁: {k: 고유키, t: 한 줄 문구, why: 중요도 근거 한 줄, impact, score, level}
+function tipsList(withHidden){
+  const d=today(), mine=myCards(), T=[];
+  const ym=iso(d).slice(0,7), left=daysLeftInMonth(d), mu=monthUrgency(d);
+  const add=(k,t,impact,urg,cert,why)=>{ const score=tipScore(impact,urg,cert); T.push({k,t,why,impact,score,level:levelOf(score)}); };
+  // ① 오늘만 있는 날짜 혜택 (매월 10일, 기념일, 주말)
   for(const c of mine){
     const b=DATA.benefits.find(b=>b.card===c.name && b.date && !/외$/.test(b.date) && b.date!=="평일" && checkDate(b,d) && stateOf(b).ok);
-    if(b) T.push({k:"date:"+b.id, t:`오늘은 ${dateLabel(b.date)} · ${c.short} ${targetOf(b)} ${valueText([b])}`});
+    if(b){ const v=oneUseValue(b,d);
+      add("date:"+b.id, `오늘은 ${dateLabel(b.date)} · ${c.short} ${targetOf(b)} ${valueText([b])}`, v, 1.5, 0.9, `오늘만 · 한 번에 약 ${won(v)}원`); }
   }
   const st=mine.map(c=>({c, s:perfStatus(c.name,d)})).filter(x=>x.s);
   const data=hasMonthData(d);
-  // ② 실적이 조금 모자람 (다음 기준의 70% 이상) — 가장 가까운 카드 1장
   if(data){
-    const near=st.filter(x=>!x.s.done && x.s.spend>=x.s.next*0.7).sort((a,b)=>a.s.gap-b.s.gap)[0];
-    if(near) T.push({k:"near:"+near.c.name+":"+near.s.next, t:`${near.c.short} 실적 ${man(near.s.next)}까지 약 ${man(near.s.gap)} · 쓸 일이 있으면 ${josa(near.c.short,"으로","로")}`});
-  }
-  // ③ 실적을 다 채운 카드가 있고, 아직 못 채운 카드가 있음
-  if(data){
+    // ② 실적이 조금 모자람 (다음 기준의 60% 이상) — 카드마다
+    for(const x of st.filter(x=>!x.s.done && x.s.spend>=x.s.next*0.6)){
+      const v=thresholdValue(x.c.name,x.s.next,d), p=x.s.spend/x.s.next;
+      add("near:"+x.c.name+":"+x.s.next, `${x.c.short} 실적 ${man(x.s.next)}까지 약 ${man(x.s.gap)} · 쓸 일이 있으면 ${josa(x.c.short,"으로","로")}`,
+        v, mu, 0.5+0.5*p, `다음 달 혜택 약 ${won(v)}원 · 이번 달 ${left}일 남음`);
+    }
+    // ③ 실적을 다 채운 카드 → 아직 못 채운 카드로 넘기기
     const full=st.find(x=>x.s.done && x.s.spend>0), todo=st.filter(x=>!x.s.done).sort((a,b)=>a.s.gap-b.s.gap)[0];
-    if(full && todo) T.push({k:"full:"+full.c.name, t:`${josa(full.c.short,"은","는")} 이번 달 실적을 다 채웠어요 · 이제 ${josa(todo.c.short,"으로","로")}`});
+    if(full && todo){ const v=thresholdValue(todo.c.name,todo.s.next,d)*0.5;
+      add("full:"+full.c.name, `${josa(full.c.short,"은","는")} 이번 달 실적을 다 채웠어요 · 이제 ${josa(todo.c.short,"으로","로")}`, v, mu, 0.8, `${todo.c.short} 실적 ${man(todo.s.gap)} 남음`); }
+    // ④ 실적이 많이 모자람 (20일 이후, 첫 기준의 30% 미만) — 무리해서 채우지 않게
+    if(d.getDate()>=20) for(const x of st.filter(x=>x.s.spend < x.s.th[0]*0.3 && x.s.spend>0)){
+      const v=thresholdValue(x.c.name,x.s.th[0],d)*0.5;
+      add("far:"+x.c.name, `${x.c.short} 실적 ${josa(man(x.s.th[0]),"은","는")} 이번 달 어려워 보여요 · 원래 쓸 돈은 다른 카드로`, v, mu, 0.7, `${left}일 동안 ${man(x.s.th[0]-x.s.spend)} 더 써야 해요`);
+    }
+    // ⑤ 이번 달 통합한도가 남은 채 월말 (마지막 10일, 이번 달에 그 카드를 쓴 경우만)
+    if(left<=10) for(const c of mine.filter(c=>c.pool)){
+      const lim=poolLimit(c.pool, S.last[c.name]||0), used=usedOf("pool",c.pool,"month",d)[0], rest=lim-used;
+      if(used>0 && rest>0) add("pool:"+c.name+":"+ym, `${c.short} 이번 달 한도 ${won(rest)}원 남음 · 쓸 일이 있으면 ${josa(c.short,"으로","로")}`, rest*0.5, mu, 0.7, `말일이 지나면 사라져요 · ${left}일 남음`);
+    }
   }
-  // ④ 실적이 많이 모자람 (20일 이후, 첫 기준의 30% 미만) — 무리해서 채우지 않게
-  if(data && day>=20){
-    const far=st.find(x=>x.s.spend < x.s.th[0]*0.3 && x.s.spend>0);
-    if(far) T.push({k:"far:"+far.c.name, t:`${far.c.short} 실적 ${josa(man(far.s.th[0]),"은","는")} 이번 달 어려워 보여요 · 원래 쓸 돈은 다른 카드로`});
-  }
-  // ⑤ 혜택 종료 예정 (30일 안)
+  // ⑥ 혜택 종료 예정 (30일 안)
   const soon=new Date(d); soon.setDate(soon.getDate()+30); const soonS=iso(soon), todayS=iso(d);
   for(const c of mine){
     const ends=DATA.benefits.filter(b=>b.card===c.name && b.until && b.until>=todayS && b.until<=soonS && (!b.pack || b.pack===packOf(c.name)));
     if(!ends.length) continue;
-    const u=ends.map(b=>b.until).sort()[0];
-    T.push({k:"end:"+c.name+":"+u, t: ends.length===1 ? `${c.short} ${targetOf(ends[0])} 혜택 ${md(u)} 종료` : `${c.short} 혜택 ${ends.length}개 ${md(u)} 종료`});
+    const u=ends.map(b=>b.until).sort()[0], dd=Math.round((D(u)-D(todayS))/864e5);
+    const v=Math.min(ends.reduce((t,b)=>t+oneUseValue(b,d),0), 20000);
+    add("end:"+c.name+":"+u, ends.length===1 ? `${c.short} ${targetOf(ends[0])} 혜택 ${md(u)} 종료` : `${c.short} 혜택 ${ends.length}개 ${md(u)} 종료`,
+      v, 1+Math.max(0,14-dd)/14*0.6, 1, `${dd}일 남음 · 그 전에 쓰면 약 ${won(v)}원`);
   }
+  // ⑦ 지난달 실적이 추정치라 추천이 틀릴 수 있음 (실적 조건 혜택이 있는 카드만, 1개로 묶어서)
+  const est=mine.filter(c=>perfThresholds(c.name).length && !lastConfirmed(c.name));
+  if(est.length) add("last:"+ym, `${est.length===1?est[0].short:`${est[0].short} 외 ${est.length-1}장`} 지난달 실적을 카드사 앱 숫자로 넣으면 추천이 정확해져요`,
+    1000, 1, 0.8, `지금은 ${lastBadge(est[0].name)} 값으로 계산 중`);
+
   const off=(S.tipOff||{})[ym]||[];
-  return T.filter(x=>!off.includes(x.k));
+  T.forEach(x=>x.off=off.includes(x.k));
+  T.sort((a,b)=>b.score-a.score || b.impact-a.impact);
+  return withHidden ? T : T.filter(x=>!x.off);
 }
-let tipIdx=0;
-function renderTip(){
-  const el=$("tip"); if(!el) return;
-  const T=tipsList();
-  if(!T.length){ el.hidden=true; el.innerHTML=""; return; }
-  tipIdx%=T.length; const x=T[tipIdx];
+
+// ---------- 💡 TIP 버튼 · 팁 카드 · 전체 목록 ----------
+// TIP 버튼을 누를 때마다 중요도 순서로 다음 팁을 보여줘요. (처음 누르면 1등)
+// 앱을 열었을 때 "중요" 팁이 있으면 하루에 한 번만 저절로 보여줘요.
+let tipIdx=-1;
+function updateTipButton(){
+  const b=$("tipBtn"); if(!b) return;
+  const T=tipsList(), hi=T.some(x=>x.level[2]==="hi");
+  b.innerHTML=`💡 TIP${T.length?` <b>${T.length}</b>`:""}`;
+  b.classList.toggle("hi", hi);
+  b.setAttribute("aria-label", T.length ? `팁 ${T.length}개 보기` : "팁 없음");
+  if(!$("tip").hidden) showTip(tipIdx);   // 열려 있으면 내용 갱신
+  const t=iso(today());
+  if(hi && S.tipAuto!==t && $("tip").hidden){ S.tipAuto=t; save(); showTip(0); }
+}
+function showTip(i){
+  const el=$("tip"), T=tipsList();
+  if(!T.length){ el.hidden=false; el.innerHTML=`<span class="tipt">지금은 알려드릴 팁이 없어요 👍</span><button type="button" class="tipb" id="tipAll">전체 보기</button><button type="button" class="tipb" id="tipClose" aria-label="닫기">×</button>`; bindTip(); return; }
+  tipIdx=((i%T.length)+T.length)%T.length; const x=T[tipIdx];
   el.hidden=false;
-  el.innerHTML=`<span class="tipi" aria-hidden="true">💡</span><span class="tipt">${esc(x.t)}</span>
-    ${T.length>1?`<button type="button" class="tipb" id="tipNext" aria-label="다음 팁">${tipIdx+1}/${T.length} ›</button>`:""}
-    <button type="button" class="tipb" id="tipOff" aria-label="이 팁 닫기">×</button>`;
-  if($("tipNext")) $("tipNext").onclick=()=>{ tipIdx++; renderTip(); };
-  $("tipOff").onclick=()=>{ const ym=iso(today()).slice(0,7); S.tipOff={[ym]:[...(((S.tipOff||{})[ym])||[]), x.k]}; save(); renderTip(); };
+  el.innerHTML=`<span class="lv ${x.level[2]}">${x.level[1]}</span>
+    <span class="tipt">${esc(x.t)}<small>${esc(x.why)}</small></span>
+    <span class="tipnav"><button type="button" class="tipb" id="tipNext" aria-label="다음 팁">${tipIdx+1}/${T.length} ›</button>
+    <button type="button" class="tipb" id="tipAll">전체 보기</button></span>
+    <button type="button" class="tipb" id="tipClose" aria-label="닫기">×</button>`;
+  bindTip();
 }
+function bindTip(){
+  if($("tipNext")) $("tipNext").onclick=()=>showTip(tipIdx+1);
+  $("tipAll").onclick=openTipList;
+  $("tipClose").onclick=()=>{ $("tip").hidden=true; };
+}
+function openTipList(){
+  const all=tipsList(true), on=all.filter(x=>!x.off), off=all.filter(x=>x.off);
+  const item=(x,i)=>`<li class="tli${x.off?" off":""}"><span class="lv ${x.level[2]}">${x.level[1]}</span>
+    <div><p>${esc(x.t)}</p><small>${esc(x.why)} · 중요도 ${x.score}</small></div>
+    <button type="button" class="tipb" data-tipk="${esc(x.k)}">${x.off?"다시 보기":"그만 보기"}</button></li>`;
+  $("tiplist").innerHTML = (on.length ? `<ol class="tl">${on.map(item).join("")}</ol>` : `<p class="bs">지금은 알려드릴 팁이 없어요.</p>`)+
+    (off.length ? `<details class="fold"><summary>이번 달 그만 본 팁 ${off.length}개</summary><ol class="tl">${off.map(item).join("")}</ol></details>` : "");
+  $("tiplist").querySelectorAll("[data-tipk]").forEach(b=>b.onclick=()=>{
+    const ym=iso(today()).slice(0,7), k=b.dataset.tipk, cur=((S.tipOff||{})[ym])||[];
+    S.tipOff={[ym]: cur.includes(k) ? cur.filter(x=>x!==k) : [...cur,k]}; save(); openTipList(); updateTipButton(); });
+  if(!$("tipdlg").open) $("tipdlg").showModal();
+}
+$("tipBtn").onclick=()=>showTip($("tip").hidden ? 0 : tipIdx+1);
+$("tipdlgClose").onclick=()=>$("tipdlg").close();

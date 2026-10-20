@@ -186,7 +186,7 @@ function renderAll(){
   $("today").textContent=`${d.getMonth()+1}월 ${d.getDate()}일${S.testDate?" (테스트 날짜)":""}${sp?" · 기념일 혜택일":""}`;
   renderSettings(); renderMonth(); renderHist(); renderBackup(); renderInstall(); renderRollover();
   if(!$("tab-cards").hidden) renderMyCards();
-  renderTip();
+  updateTipButton();
 }
 
 function run(text, fromVoice){
