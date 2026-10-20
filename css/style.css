@@ -243,3 +243,53 @@ body.ob-open{overflow:hidden}
 .badge{font-size:11.5px;border-radius:999px;padding:1px 8px;border:1px solid var(--line)}
 .badge.ok{color:var(--hana);border-color:var(--hana)}
 .badge.est{color:var(--warn);border-color:var(--warn);background:var(--warnbg)}
+
+/* ===== 이번 달 탭: 혜택 달력과 남은 혜택 (plan.js) ===== */
+#plancal .mnav{margin:6px 0 8px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal .wd{font-size:11.5px;color:var(--muted);text-align:center;padding-bottom:2px}
+.cal .cd{aspect-ratio:1/1;border:1px solid transparent;border-radius:10px;background:var(--surface);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0;font-size:14px}
+.cal .cd.empty{background:transparent}
+.cal .cd i{font-style:normal;font-size:10px;line-height:1;min-height:10px}
+.cal .cd.has{border-color:var(--line)}
+.cal .cd.today span{background:var(--ink);color:var(--bg);border-radius:999px;padding:0 6px}
+.cal .cd.sel{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.calnote{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 0 4px;font-size:14px;line-height:1.6}
+.calnote .muted{color:var(--muted)}
+.legend{font-size:12px;color:var(--muted);margin:4px 0 8px}
+.sub{font-size:13px;color:var(--muted);margin:-6px 0 8px}
+.plist .pl{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.plist .pl b{font-size:14.5px;font-weight:600;display:block}
+.plist .pl small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px;line-height:1.4}
+.plist .pl>span{font-size:13px;font-weight:600;white-space:nowrap}
+.plist details summary{font-size:13px;color:var(--muted);padding:8px 0;cursor:pointer}
+.plist .empty{font-size:13px;color:var(--muted)}
+#planendwrap[hidden]{display:none}
+
+/* ===== 가계부 달력과 "이번 달 받을 수 있는 혜택" (book.js, plan.js) ===== */
+.bkben{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:6px 0 14px}
+.bkben[hidden]{display:none}
+.bbh b{display:block;font-size:16px}
+.bbh small{color:var(--muted);font-size:12.5px}
+.bbsoon{margin:8px 0 2px;font-size:13.5px;line-height:1.7}
+.bbend{font-size:13px;color:var(--muted);margin:8px 0 0}
+.bkben details summary{font-size:13px;color:var(--muted);padding:8px 0;cursor:pointer}
+#bk-cal{margin:14px 0 6px}
+.cal .cd em{font-style:normal;font-size:10.5px;color:var(--warn);line-height:1;min-height:11px;font-weight:600}
+.bkday{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:6px 0 16px}
+.bdh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.bdh span{font-size:13px;color:var(--muted)}
+.bdev{font-size:13.5px;margin:8px 0;line-height:1.7}
+.bdlist{margin-top:4px}
+.bkday .add{margin-top:10px}
+.alllist summary{font-size:15px;font-weight:600;padding:12px 0;cursor:pointer}
+
+/* 카드사별 카드 고르기 (처음 화면·설정 공통) */
+.ob-card span small{display:block;color:var(--muted);font-size:12px;font-weight:400}
+.ob-card{margin:6px 0}
+.ob-more{margin:6px 0}
+.ob-more summary{font-size:14px;color:var(--ink);padding:10px 12px;border:1px dashed var(--line);border-radius:10px;cursor:pointer;background:var(--surface)}
+.ob-kind{font-size:12.5px;color:var(--muted);margin:10px 2px 2px;font-weight:600}
+.pk{margin:0 0 8px 30px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:7px;font-size:13.5px;max-width:calc(100% - 30px)}
+.set .picker .ob-card{font-size:14px;padding:9px 10px}
+.set .picker .ob-iname{color:var(--ink)}
