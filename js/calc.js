@@ -19,8 +19,21 @@ function usedOf(key,val,period,d){
       if(hit){ sum+=it.value; cnt++; } } }
   return [sum,cnt];
 }
+// ---------- 결제 앱 조건 (예: "KB Pay로 결제"해야 받는 혜택) ----------
+// 카드를 실물로 내거나 다른 앱(삼성페이 등)으로 내면 못 받아요.
+// 사용자가 그 앱으로 결제한다고 설정해야 계산에 넣어요. (기본값: 안 씀 → 받을지 모르는 혜택을 1위로 올리지 않기)
+const PAY_APPS = [{id:"kbpay", name:"KB Pay", re:/KB\s*Pay/i}];
+function appOf(b){ const p=String(b.pay||""); return PAY_APPS.find(a=>a.re.test(p)) || null; }
+function usesApp(id){ return !!(S.payApps && S.payApps[id]); }
+// 내 카드 중에 이 결제 앱이 있어야 받는 혜택이 있는지 (설정 화면에 체크박스를 보여줄지)
+function appsInMine(){ const mine=new Set(myCards().map(c=>c.name));
+  return PAY_APPS.filter(a=>DATA.benefits.some(b=>mine.has(b.card) && appOf(b)===a)); }
 // 모든 가맹점에 적용되는 기본 혜택 (예: KB ALL 국내 1%, YOU Wish KB Pay 10%)
-function universalFor(cardName){ return DATA.benefits.filter(b=>b.all && b.card===cardName); }
+// cat을 주면, 온라인으로만 결제하는 업종(배달앱·OTT 등)에서는 "오프라인 결제" 전용 기본 혜택을 빼요.
+// 예: 노리2 "KB Pay 오프라인 결제 2%"는 배달의민족 앱 결제에는 안 들어가요.
+const ONLINE_CATS = new Set(["배달","OTT","온라인쇼핑","앱스토어","콘텐츠","음악","멤버십","홈쇼핑"]);
+const offlineOnly = b => { const t=String(b.merch||"")+" "+String(b.pay||""); return /오프라인/.test(t) && !/온·오프|온라인|또는 오프라인|오프라인 제외/.test(t); };
+function universalFor(cardName, cat){ return DATA.benefits.filter(b=>b.all && b.card===cardName && !(ONLINE_CATS.has(cat) && offlineOnly(b))); }
 // 서비스팩을 골라 쓰는 카드에서 지금 고른 팩 (안 골랐으면 첫 번째 팩)
 function packOf(cardName){
   const c=CARDS.find(x=>x.name===cardName); if(!c || !c.packs) return null;
@@ -107,6 +120,9 @@ function calc(b, amount, d, ev){
   if(caps.length) v=Math.min(v,Math.max(Math.min(...caps),0));
   r.value=Math.floor(v);
   if(r.value===0) r.why="이번 달 한도 다 씀";
+  // 결제 앱을 안 쓰면 계산은 해 두되(아래 안내용) 받는 금액은 0원
+  const app=appOf(b);
+  if(app && !usesApp(app.id) && r.value>0){ r.potential=r.value; r.needApp=app; r.value=0; r.why=`${app.name}로 결제할 때만`; return r; }
   if(b.pay) r.notes.push({t:b.pay});
   if(b.check) r.notes.push({t:"확인 필요: "+b.check,warn:true});
   return r;
@@ -139,7 +155,7 @@ function entryBenefits(u){
   if(u.card==="현금") return {items:[], value:0};
   const f=findBenefits(u.place);
   let list=(f.list||DATA.benefits.filter(b=>b.cat===u.cat && genericOK(b))).filter(b=>b.card===u.card);
-  list=[...list, ...universalFor(u.card).filter(b=>!list.includes(b))];   // 모든 가맹점 기본 혜택
+  list=[...list, ...universalFor(u.card, u.cat).filter(b=>!list.includes(b))];   // 모든 가맹점 기본 혜택
   if(!list.length) return {items:[], value:0};
   const d=D(u.date), results=list.map(b=>calc(b,u.amount,d,u.cuEvent));
   const combo=bestForCard(results,u.amount,d,u.cuEvent);

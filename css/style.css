@@ -47,7 +47,7 @@ h1{font-family:var(--display);font-weight:400;font-size:40px;line-height:1.1;mar
 .slab .name{font-weight:600;font-size:17px}
 .slab .amt{font-family:var(--display);font-size:58px;line-height:1;margin-top:auto}
 .slab .amt small{font-size:24px;margin-left:4px}
-.slab .why{font-size:14px;opacity:.92;margin-top:6px}
+.slab .what{font-size:14px;opacity:.92;margin-top:6px}
 .slab.none{background:var(--surface);border:2px dashed var(--line);color:var(--ink);aspect-ratio:auto;min-height:160px}
 .slab.none::before{display:none}
 .slab.none .amt{font-size:30px}
@@ -316,3 +316,7 @@ body.ob-open{overflow:hidden}
 .ob-row .iicon{flex:0 0 32px}   /* .ob-row span{flex:1} 이 아이콘까지 늘리지 않게 */
 .iicon{white-space:nowrap;overflow:hidden}
 .iicon.s{font-size:9px;letter-spacing:-.6px}
+
+/* 결제 앱(KB Pay 등)을 쓰면 더 받을 수 있을 때 안내 */
+.apphint{display:flex;align-items:center;gap:10px;justify-content:space-between;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0;font-size:14px}
+.apphint button{flex:none;font:inherit;font-size:13px;padding:7px 10px;border-radius:8px;border:1px solid var(--ink);background:transparent;color:var(--ink)}
