@@ -363,9 +363,21 @@ body.ob-open{overflow:hidden}
 .alert{display:flex;gap:8px;align-items:flex-start;border-radius:10px;padding:9px 12px;margin:10px 0 0;font-size:14px;line-height:1.45}
 .alert.warn{background:var(--warnbg);color:var(--warn)}
 .alert.ok{background:var(--surface);border:1px solid var(--line);color:var(--ink)}
-.tipcard{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 10px 10px 12px;margin:0 0 14px;font-size:14px;line-height:1.45}
+.tipcard{display:flex;align-items:flex-start;flex-wrap:wrap;gap:6px 8px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 8px 8px 12px;margin:-4px 0 16px;font-size:14px;line-height:1.45}
 .tipcard[hidden]{display:none}
 .tipt{flex:1;min-width:0}
+.tipt small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.tipnav{display:flex;gap:2px;width:100%;justify-content:flex-end;order:9}
+.tipbtn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:5px 11px;font-size:14px;white-space:nowrap}
+.tipbtn.hi{border-color:var(--warn);color:var(--warn)}
+.tipbtn b{font-weight:600}
+.lv{flex:none;font-size:11px;font-weight:600;border-radius:6px;padding:2px 6px;margin-top:2px}
+.lv.hi{background:var(--warnbg);color:var(--warn)} .lv.mid{background:var(--bg);color:var(--ink);border:1px solid var(--line)} .lv.lo{background:var(--bg);color:var(--muted)}
+.tl{list-style:none;margin:8px 0 0;padding:0}
+.tli{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:start;padding:10px 0;border-top:1px solid var(--line)}
+.tli p{margin:0;font-size:14px;line-height:1.45} .tli small{color:var(--muted);font-size:12px}
+.tli.off p{color:var(--muted)}
+#tipdlg{max-height:85vh;overflow:auto}
 .tipb{flex:none;border:none;background:transparent;color:var(--muted);font-size:13px;padding:4px 6px}
 #tipOff{font-size:18px;line-height:1}
 details.fold{margin:10px 0 0;border-top:none;padding-top:0}
@@ -374,3 +386,7 @@ details.fold>summary::after{content:" ▾"}
 details.fold[open]>summary::after{content:" ▴"}
 .pbar{height:6px;border-radius:3px;background:var(--bg);overflow:hidden;margin:6px 0 2px}
 .pbar i{display:block;height:100%;border-radius:3px}
+.top{align-items:center}
+.topr{display:flex;align-items:center;gap:10px}
+@media (max-width:420px){#sync{display:none}}   /* 좁은 화면에선 저장 상태 대신 TIP 버튼 */
+.tli .lv{min-width:52px;text-align:center}
