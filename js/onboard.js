@@ -196,8 +196,11 @@ function renderCardsStep(el){
       <p class="ob-sub">카드사를 누르고 가진 카드를 골라 주세요. 여러 카드사를 골라도 돼요.</p>
       ${chips}
       <div class="ob-list2">
-        ${issuers().map(is=>{ const n=nPicked(cardsOf(is)); return `<button type="button" class="ob-row" data-issuer="${esc(is)}"><span>${esc(is)}</span><em>${n?`${n}장 고름`:`${cardsOf(is).length}종`}</em><b>›</b></button>`; }).join("")}
-        ${PENDING_ISSUERS.map(is=>`<div class="ob-row off"><span>${esc(is)}</span><em>준비 중</em></div>`).join("")}
+        ${issuers().map(is=>{
+          // 카드 데이터가 있는 카드사는 누를 수 있고, 없는 카드사는 "준비 중"
+          if(!is.ready) return `<div class="ob-row off">${issuerIcon(is.name)}<span>${esc(is.name)}</span><em>준비 중</em></div>`;
+          const n=nPicked(cardsOf(is.name));
+          return `<button type="button" class="ob-row" data-issuer="${esc(is.name)}">${issuerIcon(is.name)}<span>${esc(is.name)}</span><em>${n?`${n}장 고름`:`${cardsOf(is.name).length}종`}</em><b>›</b></button>`; }).join("")}
       </div>`,
       `<button type="button" class="ob-main" id="ob-next" ${OB.mine.length?"":"disabled"}>${OB.mine.length?`${OB.mine.length}장 골랐어요 · 다음`:"카드를 골라 주세요"}</button>`, {back:!OB.only});
     el.querySelectorAll("[data-issuer]").forEach(b=>b.onclick=()=>{ P.issuer=b.dataset.issuer; P.view="kinds"; renderOnboard(); });
@@ -209,7 +212,7 @@ function renderCardsStep(el){
   // ② 카드 종류 (체크 / 신용)
   if(P.view==="kinds"){
     el.innerHTML = obFrame(`
-      <p class="ob-qn">${esc(P.issuer)}</p>
+      <p class="ob-qn ob-ih">${issuerIcon(P.issuer)}${esc(P.issuer)}</p>
       <h2>카드 종류를 골라 주세요</h2>
       <div class="ob-list2">
         ${["체크","신용"].map(k=>{ const list=cardsOf(P.issuer,k), n=nPicked(list);
@@ -226,7 +229,7 @@ function renderCardsStep(el){
   if(P.view==="cards"){
     const list=cardsOf(P.issuer,P.kind);
     el.innerHTML = obFrame(`
-      <p class="ob-qn">${esc(P.issuer)} · ${esc(P.kind)}카드</p>
+      <p class="ob-qn ob-ih">${issuerIcon(P.issuer)}${esc(P.issuer)} · ${esc(P.kind)}카드</p>
       <h2>가진 카드를 골라 주세요</h2>
       ${list.map(c=>`
         <label class="ob-card ${has(c.name)?"on":""}"><input type="checkbox" data-card="${esc(c.name)}" ${has(c.name)?"checked":""}>

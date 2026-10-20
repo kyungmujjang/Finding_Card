@@ -592,3 +592,36 @@ const ALIASES = {
   "엔페이": "네이버페이", "npay": "네이버페이", "메가mgc커피": "메가커피", "야놀자": "NOL(야놀자)", "지니": "지니뮤직", "교보": "교보문고", "socar": "쏘카", "네이버플러스": "네이버플러스멤버십", "네플멤": "네이버플러스멤버십",
   "트레이더스": "트레이더스", "온더고": "On the Go", "sk에너지": "SK에너지", "gs칼텍스": "GS칼텍스", "리브엠": "Liiv M", "와이페이모어": "와이페이모어"
 };
+
+// 카드를 발급하는 국내 카드사·은행 목록 (2026년 10월 기준)
+//   kr    : 가나다 순으로 정렬할 때 쓰는 읽는 법 (영문 이름도 한글 발음으로: KB → 케이비)
+//   badge : 아이콘에 들어갈 짧은 글자, color/ink : 아이콘 배경색·글자색
+//   logo  : 공식 로고 이미지 경로. 은행 로고는 상표라서 사용 허락을 받은 뒤에만 넣어요.
+//           비워 두면 badge 글자로 만든 원형 아이콘을 보여줘요.
+// 카드 데이터(CARDS)가 있는 카드사는 고를 수 있고, 없는 카드사는 "준비 중"으로 보여줘요.
+const ISSUER_INFO = [
+  {"name": "경남은행", "kr": "경남은행", "badge": "경남", "color": "#E4002B", "ink": "#fff", "logo": ""},
+  {"name": "광주은행", "kr": "광주은행", "badge": "광주", "color": "#00519E", "ink": "#fff", "logo": ""},
+  {"name": "롯데카드", "kr": "롯데카드", "badge": "롯데", "color": "#E60012", "ink": "#fff", "logo": ""},
+  {"name": "부산은행", "kr": "부산은행", "badge": "부산", "color": "#D7192A", "ink": "#fff", "logo": ""},
+  {"name": "BC카드", "kr": "비씨카드", "badge": "BC", "color": "#F04E3E", "ink": "#fff", "logo": ""},
+  {"name": "삼성카드", "kr": "삼성카드", "badge": "삼성", "color": "#1428A0", "ink": "#fff", "logo": ""},
+  {"name": "새마을금고", "kr": "새마을금고", "badge": "MG", "color": "#0088CE", "ink": "#fff", "logo": ""},
+  {"name": "수협은행", "kr": "수협은행", "badge": "수협", "color": "#0072BC", "ink": "#fff", "logo": ""},
+  {"name": "신한카드", "kr": "신한카드", "badge": "신한", "color": "#0046FF", "ink": "#fff", "logo": ""},
+  {"name": "신협", "kr": "신협", "badge": "신협", "color": "#0067B1", "ink": "#fff", "logo": ""},
+  {"name": "IBK기업은행", "kr": "아이비케이기업은행", "badge": "IBK", "color": "#0A5BB4", "ink": "#fff", "logo": ""},
+  {"name": "iM뱅크", "kr": "아이엠뱅크", "badge": "iM", "color": "#00A29A", "ink": "#fff", "logo": ""},
+  {"name": "SC제일은행", "kr": "에스씨제일은행", "badge": "SC", "color": "#0473EA", "ink": "#fff", "logo": ""},
+  {"name": "NH농협카드", "kr": "엔에이치농협카드", "badge": "NH", "color": "#00A54F", "ink": "#fff", "logo": ""},
+  {"name": "우리카드", "kr": "우리카드", "badge": "우리", "color": "#0067AC", "ink": "#fff", "logo": ""},
+  {"name": "우체국", "kr": "우체국", "badge": "우체국", "color": "#E8380D", "ink": "#fff", "logo": ""},
+  {"name": "전북은행", "kr": "전북은행", "badge": "전북", "color": "#003D7C", "ink": "#fff", "logo": ""},
+  {"name": "제주은행", "kr": "제주은행", "badge": "제주", "color": "#2E5BD9", "ink": "#fff", "logo": ""},
+  {"name": "카카오뱅크", "kr": "카카오뱅크", "badge": "kakao", "color": "#FFE300", "ink": "#191919", "logo": ""},
+  {"name": "케이뱅크", "kr": "케이뱅크", "badge": "K", "color": "#2B2BD9", "ink": "#fff", "logo": ""},
+  {"name": "KB국민카드", "kr": "케이비국민카드", "badge": "KB", "color": "#FFBC00", "ink": "#17213A", "logo": ""},
+  {"name": "토스뱅크", "kr": "토스뱅크", "badge": "toss", "color": "#0064FF", "ink": "#fff", "logo": ""},
+  {"name": "하나카드", "kr": "하나카드", "badge": "하나", "color": "#008C83", "ink": "#fff", "logo": ""},
+  {"name": "현대카드", "kr": "현대카드", "badge": "현대", "color": "#111111", "ink": "#fff", "logo": ""}
+].sort((a,b)=>a.kr.localeCompare(b.kr,"ko"));
