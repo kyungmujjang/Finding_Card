@@ -51,9 +51,14 @@
 
   <section id="tab-book" role="tabpanel" aria-labelledby="t-book" hidden>
     <div class="mnav"><button type="button" id="mprev" aria-label="이전 달">‹</button><b id="mlabel"></b><button type="button" id="mnext" aria-label="다음 달">›</button></div>
+    <!-- 이번 달 받을 수 있는 혜택 (js/plan.js) -->
+    <div class="bkben" id="bk-benefits"></div>
     <div class="big" id="spent"></div>
     <p class="saved" id="saved"></p>
     <div class="budget" id="budget"></div>
+    <!-- 가계부 달력: 날짜를 누르면 아래에 그날 기록과 혜택이 나와요 (js/book.js) -->
+    <div id="bk-cal"></div>
+    <div class="bkday" id="bk-day"></div>
     <div class="grid4" id="grid4"></div>
     <h2>들어올 돈</h2>
     <div class="up" id="upcoming"></div>
@@ -61,8 +66,7 @@
     <div id="cats"></div>
     <div class="cardsum" id="cardsum"></div>
     <p class="remind" id="b-remind" hidden></p>
-    <h2>내역</h2>
-    <div id="list"></div>
+    <details class="alllist"><summary>이 달 전체 내역 보기</summary><div id="list"></div></details>
     <button type="button" class="add" id="addEntry">직접 기록하기 (현금·다른 카드도 가능)</button>
   </section>
 
@@ -136,6 +140,7 @@
 <script src="js/book.js"></script>
 <script src="js/voice.js"></script>
 <script src="js/rollover.js"></script>
+<script src="js/plan.js"></script>
 <script src="js/backup.js"></script>
 <script src="js/install.js"></script>
 <script src="js/onboard.js"></script>
