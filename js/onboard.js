@@ -5,7 +5,8 @@
  *
  *   1. 시작 화면      앱 소개
  *   2. 동의           필수 동의 4개 (legal.js)
- *   3. 내 카드        카드사별로 가진 카드 고르기 + 급여 은행 + 지난달 실적
+ *   3. 내 카드        카드사 선택 → 카드 종류(체크·신용) → 카드 선택, 그다음 지난달 실적
+ *                    (나라사랑카드를 고른 경우에만 군 급여 은행·IBK 현역병 질문)
  *   4. 소비 유형 설문  4문항, 건너뛰기 가능 (survey.js)
  *   5. 완료           유형 결과 보여주고 시작
  *
@@ -15,7 +16,7 @@
  * 나중에 로그인을 붙이면 5단계 앞에 "계정 만들기(선택)" 단계를 넣을 자리예요.
  * ===================================================================== */
 
-// 카드사별 카드 목록은 data.js CARDS의 issuer·kind·group으로 자동으로 묶어요 (state.js cardPickerHTML).
+// 카드사·종류별 카드 목록은 data.js CARDS의 issuer·kind로 자동으로 만들어요 (state.js issuers, cardsOf).
 
 // 진행 상태 (화면을 닫으면 사라지는 임시 값)
 const OB = {
@@ -26,15 +27,22 @@ const OB = {
   q: SURVEY_FIRST,     // 지금 보여주는 설문 질문 id
   qPath: [],           // 지나온 질문 id (뒤로 가기용)
   returning: false,    // 이미 기록이 있는 사용자인지
+  // 카드 고르기 안의 화면: issuers(카드사 목록) → kinds(체크/신용) → cards(카드 목록) → info(실적 입력)
+  pick: { view:"issuers", issuer:null, kind:null },
+  only: false,         // 설정에서 "카드 고르기"만 열었을 때 true (끝나면 바로 닫기)
 };
 
 const OB_STEPS = ["consent","cards","survey","done"];   // 위쪽 진행 표시에 쓰는 순서
 
 // ---------- 열기·닫기 ----------
 function openOnboard(startStep){
-  OB.returning = S.usage.length>0 || !!S.profile;
+  OB.returning = S.usage.length>0 || !!S.profile || !!S.myCards;
+  OB.only = startStep==="cardsOnly";
+  if(OB.only) startStep="cards";
+  OB.pick = { view:"issuers", issuer:null, kind:null };
   OB.consent = {...((S.consent && S.consent.items) || {})};
-  OB.mine = myCards().map(c=>c.name);
+  // 처음 쓰는 사람은 빈 상태에서 직접 고르고, 이미 쓰던 사람은 지금 카드가 골라진 상태로 시작
+  OB.mine = OB.returning ? myCards().map(c=>c.name) : [];
   OB.ans = {...((S.profile && S.profile.answers) || {})};
   OB.q = SURVEY_FIRST; OB.qPath = [];
   OB.step = startStep || (OB.returning ? "consent" : "welcome");
@@ -71,7 +79,7 @@ function renderOnboard(){
       <div class="ob-hero"><img src="icons/icon-192.png" alt="" width="72" height="72" onerror="this.remove()"><h2>어떤 카드 낼까</h2>
       <p>가진 카드 중에 <b>지금 결제에 가장 이득인 카드</b>를 알려드려요.</p></div>
       <ul class="ob-list">
-        <li>🗣️ "PX 2만원"이라고 말하면 바로 추천</li>
+        <li>🗣️ "스타벅스 만오천원"이라고 말하면 바로 추천</li>
         <li>📒 결제 기록이 가계부로 쌓이고, 받을 캐시백 일정까지</li>
         <li>🔒 기록은 내 폰에만 저장돼요</li>
       </ul>`,
@@ -109,44 +117,8 @@ function renderOnboard(){
     return;
   }
 
-  // 3. 내 카드
-  if(s==="cards"){
-    const has = n => OB.mine.includes(n);
-    el.innerHTML = obFrame(`
-      <h2>가진 카드를 골라 주세요</h2>
-      <p class="ob-sub">고른 카드끼리만 비교해서 추천해요. 나중에 설정에서 바꿀 수 있어요.</p>
-      ${cardPickerHTML(OB.mine, "data-card")}
-      <p class="ob-sub">다른 카드사의 일반 카드는 준비 중이에요.</p>
-
-      <div class="ob-field"><label for="ob-salary">군 급여 받는 은행</label>
-        <select id="ob-salary">${[["KB","KB국민"],["하나","하나"],["신한","신한"],["IBK","IBK기업"],["","해당 없음·모르겠어요"]].map(([v,l])=>`<option value="${v}" ${S.salary===v?"selected":""}>${l}</option>`).join("")}</select>
-        <small>급여를 받는 은행의 카드는 실적 조건이 면제되는 혜택이 있어요.</small></div>
-
-      ${has("IBK 나라사랑")?`<label class="ob-check"><input type="checkbox" id="ob-ibk" ${S.ibkSoldier!==false?"checked":""}> IBK 현역병 인정 (IBK 장병내일준비적금 보유 또는 복무확인서 제출)</label>`:""}
-
-      ${OB.mine.length?`<div class="ob-field"><label>지난달 카드별 사용액 <small>(모르면 비워 두세요)</small></label>
-        <div class="rgrid">${OB.mine.map(n=>{ const c=CARDS.find(x=>x.name===n); return `<label>${esc(c.short)}<input type="number" inputmode="numeric" min="0" step="1000" data-last="${esc(n)}" value="${S.last[n]||""}" placeholder="0"></label>`; }).join("")}</div>
-        <small>카드사 앱의 "지난달 이용금액"을 보면 정확해요. 다음 달부터는 앱이 기록으로 자동 계산해요.</small></div>`:""}`,
-      `<button type="button" class="ob-main" id="ob-next" ${OB.mine.length?"":"disabled"}>다음</button>`);
-    bindPackSelects(el);   // 서비스팩 고르기 (YOU Prime 일상팩/가족팩 등)
-    el.querySelectorAll("[data-card]").forEach(c=>c.onchange=()=>{
-      OB.mine = c.checked ? [...new Set([...OB.mine, c.dataset.card])] : OB.mine.filter(n=>n!==c.dataset.card);
-      renderOnboard();
-    });
-    $("ob-back").onclick=()=>{ OB.step="consent"; renderOnboard(); };
-    $("ob-next").onclick=()=>{
-      // 고른 카드·급여 은행·실적을 실제 설정(S)에 반영
-      S.myCards = OB.mine.length===CARDS.length ? null : [...OB.mine];
-      S.salary = $("ob-salary").value;
-      if($("ob-ibk")) S.ibkSoldier = $("ob-ibk").checked;
-      if(!S.perfMonth) S.perfMonth = iso(today()).slice(0,7);   // 이번 달 실적으로 인정 (rollover.js)
-      // 지난달 사용액: 입력한 카드만 "직접 입력(확정)", 비워 둔 카드는 "입력 전"으로 남겨서 나중에 알려줘요
-      el.querySelectorAll("[data-last]").forEach(i=>{ if(i.value!=="") setLast(i.dataset.last, i.value, "user"); });
-      recalcAll(); save();
-      OB.step="survey"; OB.q=SURVEY_FIRST; OB.qPath=[]; renderOnboard();
-    };
-    return;
-  }
+  // 3. 내 카드: 카드사 → 종류 → 카드 → 실적 입력
+  if(s==="cards"){ renderCardsStep(el); return; }
 
   // 4. 소비 유형 설문 (한 화면에 질문 하나)
   if(s==="survey"){
@@ -181,7 +153,7 @@ function renderOnboard(){
                  :`<p class="ob-sub">설문을 건너뛰어서 기본 기준으로 추천해요. 설정에서 언제든 할 수 있어요.</p>`}</div>
       <ul class="ob-list">
         <li>🗣️ 마이크를 누르고 "스벅 만오천원"처럼 말해 보세요.</li>
-        <li>📒 "어제 PX 2만원 IBK로 썼어"라고 하면 가계부에 바로 기록돼요.</li>
+        <li>📒 "어제 편의점 4천원 KB ALL로 썼어"라고 하면 가계부에 바로 기록돼요.</li>
         <li>💾 기록은 이 기기에만 있어요. 가끔 <b>백업 파일 저장</b>을 해 두세요.</li>
       </ul>`,
       `<button type="button" class="ob-main" id="ob-next">시작하기</button>`);
@@ -208,4 +180,93 @@ function profileHint(){
   if((a.alpha||0)  >=  0.1) msg.push("월 횟수·한도를 아끼는 쪽으로 추천해요");
   if((a.beta||0)   >=  0.1) msg.push("다음 달 통합한도를 올리는 결제를 챙겨요");
   return msg.length ? msg.slice(0,2).join(", ")+"." : "기본 기준에 가깝게 추천해요.";
+}
+
+// ---------- 3단계 "내 카드" 화면들 ----------
+function renderCardsStep(el){
+  const P=OB.pick, has=n=>OB.mine.includes(n);
+  const nPicked=list=>list.filter(c=>has(c.name)).length;
+  // 고른 카드 요약 (칩)
+  const chips = OB.mine.length ? `<div class="ob-chips">${OB.mine.map(n=>{ const c=CARDS.find(x=>x.name===n); return c?`<span>${esc(c.short)}</span>`:""; }).join("")}</div>` : "";
+
+  // ① 카드사 목록
+  if(P.view==="issuers"){
+    el.innerHTML = obFrame(`
+      <h2>어느 카드사 카드를 쓰세요?</h2>
+      <p class="ob-sub">카드사를 누르고 가진 카드를 골라 주세요. 여러 카드사를 골라도 돼요.</p>
+      ${chips}
+      <div class="ob-list2">
+        ${issuers().map(is=>{ const n=nPicked(cardsOf(is)); return `<button type="button" class="ob-row" data-issuer="${esc(is)}"><span>${esc(is)}</span><em>${n?`${n}장 고름`:`${cardsOf(is).length}종`}</em><b>›</b></button>`; }).join("")}
+        ${PENDING_ISSUERS.map(is=>`<div class="ob-row off"><span>${esc(is)}</span><em>준비 중</em></div>`).join("")}
+      </div>`,
+      `<button type="button" class="ob-main" id="ob-next" ${OB.mine.length?"":"disabled"}>${OB.mine.length?`${OB.mine.length}장 골랐어요 · 다음`:"카드를 골라 주세요"}</button>`, {back:!OB.only});
+    el.querySelectorAll("[data-issuer]").forEach(b=>b.onclick=()=>{ P.issuer=b.dataset.issuer; P.view="kinds"; renderOnboard(); });
+    if($("ob-back")) $("ob-back").onclick=()=>{ OB.step="consent"; renderOnboard(); };
+    $("ob-next").onclick=()=>{ P.view="info"; renderOnboard(); };
+    return;
+  }
+
+  // ② 카드 종류 (체크 / 신용)
+  if(P.view==="kinds"){
+    el.innerHTML = obFrame(`
+      <p class="ob-qn">${esc(P.issuer)}</p>
+      <h2>카드 종류를 골라 주세요</h2>
+      <div class="ob-list2">
+        ${["체크","신용"].map(k=>{ const list=cardsOf(P.issuer,k), n=nPicked(list);
+          return list.length ? `<button type="button" class="ob-row" data-kind="${k}"><span>${k}카드</span><em>${n?`${n}장 고름`:`${list.length}종`}</em><b>›</b></button>`
+                             : `<div class="ob-row off"><span>${k}카드</span><em>준비 중</em></div>`; }).join("")}
+      </div>`,
+      `<button type="button" class="ob-main ghost" id="ob-next">카드사 목록으로</button>`);
+    el.querySelectorAll("[data-kind]").forEach(b=>b.onclick=()=>{ P.kind=b.dataset.kind; P.view="cards"; renderOnboard(); });
+    $("ob-back").onclick=$("ob-next").onclick=()=>{ P.view="issuers"; renderOnboard(); };
+    return;
+  }
+
+  // ③ 카드 목록 (체크박스, 서비스팩 카드는 팩 고르기)
+  if(P.view==="cards"){
+    const list=cardsOf(P.issuer,P.kind);
+    el.innerHTML = obFrame(`
+      <p class="ob-qn">${esc(P.issuer)} · ${esc(P.kind)}카드</p>
+      <h2>가진 카드를 골라 주세요</h2>
+      ${list.map(c=>`
+        <label class="ob-card ${has(c.name)?"on":""}"><input type="checkbox" data-card="${esc(c.name)}" ${has(c.name)?"checked":""}>
+          <span>${esc(pickLabel(c))}<small>${[c.fee?`연회비 ${won(c.fee)}원`:"",c.note||""].filter(Boolean).map(esc).join(" · ")}</small></span></label>
+        ${(c.packs && has(c.name)) ? `<select class="pk" data-pack="${esc(c.name)}" aria-label="${esc(c.short)} 서비스팩">${c.packs.map(p=>`<option value="${esc(p.id)}" ${packOf(c.name)===p.id?"selected":""}>${esc(p.label)}</option>`).join("")}</select>` : ""}`).join("")}`,
+      `<button type="button" class="ob-main" id="ob-next">선택 완료</button>`);
+    bindPackSelects(el);
+    el.querySelectorAll("[data-card]").forEach(c=>c.onchange=()=>{
+      OB.mine = c.checked ? [...new Set([...OB.mine, c.dataset.card])] : OB.mine.filter(n=>n!==c.dataset.card);
+      renderOnboard();
+    });
+    $("ob-back").onclick=()=>{ P.view="kinds"; renderOnboard(); };
+    $("ob-next").onclick=()=>{ P.view="issuers"; P.kind=null; renderOnboard(); };
+    return;
+  }
+
+  // ④ 고른 카드의 지난달 실적 (+ 나라사랑카드 사용자만 군 급여 은행·IBK 현역병)
+  if(P.view==="info"){
+    const nara=OB.mine.some(n=>(CARDS.find(c=>c.name===n)||{}).group==="나라사랑");
+    el.innerHTML = obFrame(`
+      <h2>지난달에 카드별로 얼마 썼어요?</h2>
+      <p class="ob-sub">대부분의 혜택은 지난달 사용액(실적)으로 정해져요. 카드사 앱의 "지난달 이용금액"을 보면 정확해요. 모르면 비워 두고 나중에 넣어도 돼요.</p>
+      <div class="rgrid">${OB.mine.map(n=>{ const c=CARDS.find(x=>x.name===n); return `<label>${esc(c.short)}<input type="number" inputmode="numeric" min="0" step="1000" data-last="${esc(n)}" value="${S.last[n]||""}" placeholder="0"></label>`; }).join("")}</div>
+      ${nara?`<div class="ob-field"><label for="ob-salary">군 급여 받는 은행 (나라사랑카드)</label>
+        <select id="ob-salary">${[["KB","KB국민"],["하나","하나"],["신한","신한"],["IBK","IBK기업"],["","해당 없음·모르겠어요"]].map(([v,l])=>`<option value="${v}" ${S.salary===v?"selected":""}>${l}</option>`).join("")}</select>
+        <small>급여를 받는 은행의 나라사랑카드는 실적 조건이 면제되는 혜택이 있어요.</small></div>`:""}
+      ${OB.mine.includes("IBK 나라사랑")?`<label class="ob-check"><input type="checkbox" id="ob-ibk" ${S.ibkSoldier!==false?"checked":""}> IBK 현역병 인정 (IBK 장병내일준비적금 보유 또는 복무확인서 제출)</label>`:""}`,
+      `<button type="button" class="ob-main" id="ob-next">${OB.only?"저장":"다음"}</button>`);
+    $("ob-back").onclick=()=>{ P.view="issuers"; renderOnboard(); };
+    $("ob-next").onclick=()=>{
+      // 고른 카드·실적·급여 은행을 실제 설정(S)에 반영
+      S.myCards=[...OB.mine];
+      S.salary = $("ob-salary") ? $("ob-salary").value : (nara ? S.salary : "");
+      if($("ob-ibk")) S.ibkSoldier=$("ob-ibk").checked;
+      if(!S.perfMonth) S.perfMonth=iso(today()).slice(0,7);   // 이번 달 실적으로 인정 (rollover.js)
+      // 입력한 카드만 "직접 입력(확정)", 비워 둔 카드는 "입력 전"으로 남겨서 나중에 알려줘요
+      el.querySelectorAll("[data-last]").forEach(i=>{ if(i.value!=="") setLast(i.dataset.last, i.value, "user"); });
+      recalcAll(); save();
+      if(OB.only){ closeOnboard(); return; }
+      OB.step="survey"; OB.q=SURVEY_FIRST; OB.qPath=[]; renderOnboard();
+    };
+  }
 }

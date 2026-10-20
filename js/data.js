@@ -555,10 +555,10 @@ const DATA = {
 //   fee    : 연회비(원, 일반카드 기준) / note : 참고 문구
 //   packs  : 서비스팩을 골라 쓰는 카드의 팩 목록 (혜택의 pack 값과 같은 id)
 const CARDS = [
-  {name:"신한 나라사랑", short:"신한", color:"var(--shinhan)", ink:"#fff", pool:"신한_Life", bank:"신한", issuer:"신한카드", kind:"체크", group:"나라사랑"},
-  {name:"하나 나라사랑", short:"하나", color:"var(--hana)", ink:"#fff", pool:"하나_Basic", bank:"하나", issuer:"하나카드", kind:"체크", group:"나라사랑"},
-  {name:"KB국민 나라사랑", short:"KB국민", color:"var(--kb)", ink:"#17213A", pool:"KB_통합", bank:"KB", issuer:"KB국민카드", kind:"체크", group:"나라사랑"},
-  {name:"IBK 나라사랑", short:"IBK", color:"var(--ibk)", ink:"#fff", pool:"IBK_AllinOne", bank:"IBK", issuer:"IBK기업은행", kind:"체크", group:"나라사랑"},
+  {name:"신한 나라사랑", short:"신한 나라사랑", color:"var(--shinhan)", ink:"#fff", pool:"신한_Life", bank:"신한", issuer:"신한카드", kind:"체크", group:"나라사랑"},
+  {name:"하나 나라사랑", short:"하나 나라사랑", color:"var(--hana)", ink:"#fff", pool:"하나_Basic", bank:"하나", issuer:"하나카드", kind:"체크", group:"나라사랑"},
+  {name:"KB국민 나라사랑", short:"KB 나라사랑", color:"var(--kb)", ink:"#17213A", pool:"KB_통합", bank:"KB", issuer:"KB국민카드", kind:"체크", group:"나라사랑"},
+  {name:"IBK 나라사랑", short:"IBK 나라사랑", color:"var(--ibk)", ink:"#fff", pool:"IBK_AllinOne", bank:"IBK", issuer:"IBK기업은행", kind:"체크", group:"나라사랑"},
   // ----- KB국민카드 일반 카드 (상품설명서 기준, 2026-10 정리) -----
   {"name": "KB On the Go 체크", "short": "On the Go", "color": "var(--kb)", "ink": "#17213A", "pool": "OTG", "issuer": "KB국민카드", "kind": "체크", "fee": 0},
   {"name": "KB 노리2 학생증 체크", "short": "노리2 학생증", "color": "var(--kb)", "ink": "#17213A", "pool": "NORI", "issuer": "KB국민카드", "kind": "체크", "fee": 0},

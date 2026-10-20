@@ -147,8 +147,8 @@ function renderSettings(){
   const f=$("setform");
   const mine=myCards().map(c=>c.name), hasIBK=mine.includes("IBK 나라사랑");
   f.innerHTML=`<div class="head">내가 가진 카드</div>
-  <div class="full picker">${cardPickerHTML(mine, "data-mine")}</div>
-  <label class="full">군 급여 받는 은행<select id="salary">${[["KB","KB"],["하나","하나"],["신한","신한"],["IBK","IBK"],["","해당 없음"]].map(([v,l])=>`<option value="${v}" ${S.salary===v?"selected":""}>${l}</option>`).join("")}</select></label>
+  <div class="full mycards">${myCards().map(c=>`<span>${esc(c.short)}</span>`).join("")}<button type="button" id="pickCards">카드 고르기</button></div>
+  ${myCards().some(c=>c.group==="나라사랑")?`<label class="full">군 급여 받는 은행 (나라사랑카드)<select id="salary">${[["KB","KB"],["하나","하나"],["신한","신한"],["IBK","IBK"],["","해당 없음"]].map(([v,l])=>`<option value="${v}" ${S.salary===v?"selected":""}>${l}</option>`).join("")}</select></label>`:""}
   <div class="full prof"><span>소비 유형: <b>${esc(profileLabel())}</b></span><button type="button" id="redoSurvey">${S.profile?"설문 다시 하기":"설문 하기"}</button></div>
   <label class="full">추천 기준<select id="scoreMode"><option value="value" ${S.scoreMode!=="amount"?"selected":""}>체감 가치 (받는 형태·횟수 아끼기·다음 달 한도까지)</option><option value="amount" ${S.scoreMode==="amount"?"selected":""}>금액만</option></select></label>
   <label class="full chk"><span><input type="checkbox" id="noPoints" ${S.noPoints?"checked":""}> 포인트는 잘 안 써요</span></label>
@@ -162,12 +162,9 @@ function renderSettings(){
     <option value="3biz" ${S.shinhanPay==="3biz"?"selected":""}>결제 후 3영업일 안</option>
     <option value="next20" ${S.shinhanPay==="next20"?"selected":""}>다음 달 20일 (주말이면 다음 영업일)</option></select></label>
   <label class="full">날짜 바꿔서 테스트 (비우면 오늘)<input type="date" id="testDate" value="${S.testDate||""}"></label>`;
-  $("salary").onchange=e=>{S.salary=e.target.value;changed();};
-  f.querySelectorAll("[data-mine]").forEach(i=>i.onchange=()=>{
-    const sel=[...f.querySelectorAll("[data-mine]")].filter(x=>x.checked).map(x=>x.dataset.mine);
-    if(!sel.length){ i.checked=true; return; }
-    S.myCards = sel; changed(); renderSettings(); });
-  bindPackSelects(f);
+  if($("salary")) $("salary").onchange=e=>{S.salary=e.target.value;changed();};
+  // 카드 고르기: 처음 화면과 같은 "카드사 → 종류 → 카드" 화면을 열어요
+  $("pickCards").onclick=()=>openOnboard("cardsOnly");
   $("scoreMode").onchange=e=>{S.scoreMode=e.target.value;changed();};
   // 설문만 다시 하기 (처음 화면의 설문 단계부터)
   $("redoSurvey").onclick=()=>{ openOnboard("survey"); };
