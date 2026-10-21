@@ -1,0 +1,17 @@
+[
+  {"cards":["kb-k-pass-check"], "say":"버스 1500원", "best":"kb-k-pass-check", "value":150, "why":"대중교통 10%"},
+  {"cards":["hana-jade-classic","hana-atomy-any-plus"], "say":"쿠팡 3만원", "best":"hana-atomy-any-plus", "value":510, "why":"애터미 온라인 1.7% > JADE 1.2%"},
+  {"cards":["hana-jade-classic"], "say":"관리비 20만원", "value":0, "why":"JADE 기본 적립에서 관리비(생활요금) 제외 (ex_cats)"},
+  {"cards":["hana-jade-classic","hana-the-next-members"], "say":"관리비 20만원", "best":"hana-the-next-members", "value":5000, "why":"더넥스트 SAVING 10%, 실적 50~100만원 구간 한도 5천"},
+  {"cards":["hana-jade-classic","hana-narasarang","kb-narasarang"], "say":"스벅 1만원", "best":"hana-jade-classic", "value":5000, "why":"JADE 스타벅스 50%, 월 5천 한도"},
+  {"cards":["hana-club-sk","hana-jade-classic"], "say":"SK에너지 5만원", "best":"hana-club-sk", "value":2900, "why":"CLUB SK 실적 40~70만원 구간 5.8% 환산"},
+  {"cards":["hana-club-sk"], "say":"아웃백 5만원", "value":2500, "why":"하나페이 앱 설정 꺼짐 → 5%. '아웃백'의 '백'을 숫자로 읽으면 안 됨"},
+  {"cards":["hana-club-sk"], "say":"아웃백 5만원", "apps":{"hanapay":true}, "value":5000, "why":"하나페이 앱 설치 → 10%, 월 5천 한도"},
+  {"cards":["kb-all","hana-jade-classic"], "say":"동네 세탁소 3만원", "value":300, "why":"목록에 없는 곳도 모든 가맹점 1% 계산"},
+  {"cards":["hana-atomy-any-plus","hana-jade-classic"], "say":"해외 10만원", "best":"hana-atomy-any-plus", "value":1700, "why":"애터미 해외 1.7%, 국내 0.7%는 해외에 안 붙음"},
+  {"cards":["shinhan-narasarang","hana-narasarang","kb-narasarang","ibk-narasarang"], "say":"CU 5천원", "best":"shinhan-narasarang", "value":1000},
+  {"cards":["shinhan-narasarang","hana-narasarang","kb-narasarang","ibk-narasarang"], "say":"넷플릭스 13500원", "best":"shinhan-narasarang", "value":1350},
+  {"cards":["kb-k-pass-check"], "say":"편의점 5천원", "value":0, "why":"생활서비스는 건당 1만원 이상"},
+  {"cards":["kb-k-pass-check"], "say":"편의점 1만2천원", "value":120},
+  {"cards":["hana-jade-classic"], "say":"택시 1만원", "last":300000, "value":100, "why":"지난달 30만원이면 택시 50% 대신 기본 1%"}
+]

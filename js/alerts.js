@@ -16,12 +16,10 @@ function josa(w, a, b){
 // ---------- 실적에서 빠지는 결제 ----------
 // 카드별로 실적에 안 들어가는 분류(cat). 데이터에 근거가 있는 것만 적어요.
 // 새 카드의 상품설명서에 "실적 제외" 항목이 있으면 여기에 추가해요.
-//   cats : 실적에서 빠지는 분류   re : 사용처·가맹점 이름으로 판단하는 경우 (예: CLUB SK는 SK 계열 결제만 빠져요)
-const PERF_EXCLUDE = {
-  "KB국민 나라사랑": {cats:["대중교통"], src:"KB-06 비고: 후불교통 이용액은 전월실적에서 제외"},
-  "KB 국민 K-패스 체크": {cats:["대중교통"], src:"상품설명서: 후불교통요금은 전월 이용실적 제외"},
-  "하나 CLUB SK": {cats:[], re:/sk\s*텔레콤|skt|sk\s*에너지|sk\s*주유|sk\s*가스|sk\s*충전/i, src:"상품설명서: SK텔레콤 통신요금, SK 주유소·충전소 이용금액은 지난달 실적에서 제외"},
-};
+// 카드별 규칙은 data/cards/의 각 카드 파일(perf_exclude)에 있고, data.js의 CARD_PERF_EXCLUDE로 들어와요.
+//   cats : 실적에서 빠지는 분류   re : 사용처·가맹점 이름으로 판단하는 규칙 (문자열 → 여기서 정규식으로 바꿔요)
+const PERF_EXCLUDE = Object.fromEntries(Object.entries(CARD_PERF_EXCLUDE).map(([name,e])=>
+  [name, {cats:e.cats||[], re:e.re ? new RegExp(e.re,"i") : null, src:e.why||""}]));
 // text: 사용처나 가맹점 이름 (re가 있는 카드만 써요)
 function perfExcluded(cardName, cat, text){ const e=PERF_EXCLUDE[cardName];
   return !!(e && (e.cats.includes(cat) || (e.re && text && e.re.test(text)))); }

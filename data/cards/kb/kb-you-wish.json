@@ -1,0 +1,37 @@
+{
+  "id": "kb-you-wish",
+  "order": 170,
+  "status": "공개",
+  "name": "KB YOU Wish",
+  "short": "YOU Wish",
+  "color": "var(--kb)",
+  "ink": "#17213A",
+  "pool": null,
+  "issuer": "KB국민카드",
+  "kind": "신용",
+  "fee": 0,
+  "packs": [{"id": "배달", "label": "배달·커피 5%"}, {"id": "일상", "label": "택시·커피 5%, 영화관 30%"}, {"id": "관리", "label": "미용실·스포츠·온라인서점·올리브영 5%"}],
+  "source": {"text": "KB국민카드 상품설명서 (2026-10 확인)", "checked_at": null, "checked_by": null},
+  "pools": {
+    "YW_COMM": [[400000, null, 5000]],
+    "YW_DAY": [[400000, null, 5000]],
+    "YW_FOOD": [[400000, null, 5000]],
+    "YW_DLV": [[400000, null, 5000]],
+    "YW_CARE": [[400000, null, 10000]]
+  },
+  "benefits": [
+    {"id": "YW-01", "grp": "위시 베이직", "cat": "간편결제", "merch": "KB Pay 국내 결제", "typ": "청구할인", "rate": 0.1, "per_max": 2500, "mon_lim": 5000, "perf": "40만원 이상", "all": true, "stack": "다른 할인과 동시 적용", "pay": "KB Pay로 결제"},
+    {"id": "YW-02", "grp": "위시 베이직", "cat": "외식", "merch": "음식점 업종(한식·일식·중식·양식·뷔페·패밀리레스토랑)", "typ": "청구할인", "rate": 0.1, "per_max": 2500, "pool": "YW_FOOD", "perf": "40만원 이상"},
+    {"id": "YW-09", "grp": "위시 베이직", "cat": "편의점", "merch": "GS25, CU (오프라인)", "typ": "청구할인", "rate": 0.1, "per_max": 2500, "pool": "YW_FOOD", "perf": "40만원 이상"},
+    {"id": "YW-03", "grp": "위시 베이직", "cat": "통신", "merch": "SKT, KT, LG U+, Liiv M 자동납부", "typ": "청구할인", "rate": 0.1, "per_max": 2500, "pool": "YW_COMM", "perf": "40만원 이상"},
+    {"id": "YW-04", "grp": "위시 베이직", "cat": "OTT", "merch": "넷플릭스, 유튜브프리미엄, 웨이브, 티빙, 디즈니플러스", "typ": "청구할인", "rate": 0.3, "per_max": 2500, "pool": "YW_COMM", "perf": "40만원 이상", "pay": "공식 홈페이지 정기결제"},
+    {"id": "YW-05", "grp": "위시 픽", "cat": "배달", "merch": "배달의민족, 요기요, 마켓컬리", "typ": "청구할인", "rate": 0.05, "pool": "YW_DLV", "perf": "40만원 이상", "pack": "배달"},
+    {"id": "YW-10", "grp": "위시 픽", "cat": "커피", "merch": "커피·음료전문점 업종", "typ": "청구할인", "rate": 0.05, "pool": "YW_DLV", "perf": "40만원 이상", "pack": "배달"},
+    {"id": "YW-06", "grp": "위시 픽", "cat": "택시", "merch": "택시 업종", "typ": "청구할인", "rate": 0.05, "pool": "YW_DAY", "perf": "40만원 이상", "pack": "일상"},
+    {"id": "YW-11", "grp": "위시 픽", "cat": "커피", "merch": "커피·음료전문점 업종", "typ": "청구할인", "rate": 0.05, "pool": "YW_DAY", "perf": "40만원 이상", "pack": "일상"},
+    {"id": "YW-07", "grp": "위시 픽", "cat": "영화", "merch": "CGV, 롯데시네마, 메가박스", "typ": "청구할인", "rate": 0.3, "pool": "YW_DAY", "perf": "40만원 이상", "pack": "일상"},
+    {"id": "YW-08", "grp": "위시 픽", "cat": "뷰티", "merch": "미용실 업종, 올리브영", "typ": "청구할인", "rate": 0.05, "pool": "YW_CARE", "perf": "40만원 이상", "pack": "관리"},
+    {"id": "YW-12", "grp": "위시 픽", "cat": "운동", "merch": "스포츠 업종(헬스·수영장·골프연습장 등)", "typ": "청구할인", "rate": 0.05, "pool": "YW_CARE", "perf": "40만원 이상", "pack": "관리"},
+    {"id": "YW-13", "grp": "위시 픽", "cat": "도서", "merch": "교보문고, YES24 (온라인)", "typ": "청구할인", "rate": 0.05, "pool": "YW_CARE", "perf": "40만원 이상", "pack": "관리"}
+  ]
+}

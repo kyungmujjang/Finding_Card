@@ -1,0 +1,30 @@
+{
+  "id": "kb-nori2-student-check",
+  "order": 60,
+  "status": "공개",
+  "name": "KB 노리2 학생증 체크",
+  "short": "노리2 학생증",
+  "color": "var(--kb)",
+  "ink": "#17213A",
+  "pool": "NORI",
+  "issuer": "KB국민카드",
+  "kind": "체크",
+  "fee": 0,
+  "source": {"text": "KB국민카드 상품설명서 (2026-10 확인)", "checked_at": null, "checked_by": null},
+  "pools": {
+    "NORI": [[0, 200000, 3000], [200000, 400000, 20000], [400000, 600000, 30000], [600000, 800000, 40000], [800000, null, 50000]]
+  },
+  "benefits": [
+    {"id": "NR-01", "grp": "일상 혜택", "cat": "커피", "merch": "스타벅스(사이렌오더 포함), 커피빈", "typ": "환급할인", "rate": 0.1, "mon_lim": 3000, "perf": "없음", "pool": "NORI", "etc": "월 3만원 이용분까지. 전월 실적 없어도 제공"},
+    {"id": "NR-02", "grp": "일상 혜택", "cat": "앱스토어", "merch": "구글플레이스토어, 앱스토어", "typ": "환급할인", "rate": 0.1, "mon_lim": 5000, "perf": "20만원 이상", "pool": "NORI"},
+    {"id": "NR-03", "grp": "일상 혜택", "cat": "콘텐츠", "merch": "인터파크티켓", "typ": "환급할인", "rate": 0.1, "mon_lim": 7000, "perf": "20만원 이상", "pool": "NORI", "pay": "공연 티켓 예매"},
+    {"id": "NR-04", "grp": "일상 혜택", "cat": "뷰티", "merch": "올리브영, 미용실 업종", "typ": "환급할인", "rate": 0.05, "mon_lim": 2000, "perf": "20만원 이상", "pool": "NORI"},
+    {"id": "NR-05", "grp": "일상 혜택", "cat": "편의점", "merch": "GS25, CU", "typ": "환급할인", "rate": 0.05, "mon_lim": 2000, "perf": "20만원 이상", "pool": "NORI"},
+    {"id": "NR-06", "grp": "일상 혜택", "cat": "OTT", "merch": "넷플릭스, 유튜브프리미엄", "typ": "환급할인", "fixed": 1000, "min": 10000, "mon_cnt": 2, "perf": "20만원 이상", "pool": "NORI"},
+    {"id": "NR-07", "grp": "일상 혜택", "cat": "배달", "merch": "배달의민족, 요기요", "typ": "환급할인", "fixed": 1000, "min": 10000, "mon_cnt": 1, "perf": "20만원 이상", "pool": "NORI"},
+    {"id": "NR-08", "grp": "일상 혜택", "cat": "통신", "merch": "SKT, KT, LG U+, Liiv M 자동납부", "typ": "환급할인", "fixed": 2500, "min": 50000, "mon_cnt": 1, "perf": "20만원 이상", "pool": "NORI"},
+    {"id": "NR-09", "grp": "일상 혜택", "cat": "영화", "merch": "CGV", "typ": "환급할인", "fixed": 4000, "min": 10000, "mon_cnt": 2, "perf": "20만원 이상", "pool": "NORI", "pay": "현장·공식 홈페이지·앱 결제"},
+    {"id": "NR-10", "grp": "일상 혜택", "cat": "놀이공원", "merch": "에버랜드, 롯데월드", "typ": "환급할인", "fixed": 15000, "min": 30000, "mon_cnt": 1, "perf": "20만원 이상", "pool": "NORI", "pay": "티켓 요금 결제"},
+    {"id": "NR-11", "grp": "KB Pay 혜택", "cat": "간편결제", "merch": "KB Pay 오프라인 결제", "typ": "환급할인", "rate": 0.02, "mon_lim": 3000, "perf": "30만원 이상", "pool": "NORI", "all": true, "stack": "일상 혜택과 동시 적용", "pay": "KB Pay로 오프라인 결제", "etc": "월 15만원 이용분까지"}
+  ]
+}

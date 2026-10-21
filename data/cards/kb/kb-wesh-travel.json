@@ -1,0 +1,29 @@
+{
+  "id": "kb-wesh-travel",
+  "order": 130,
+  "status": "공개",
+  "name": "KB WE:SH Travel",
+  "short": "WE:SH Travel",
+  "color": "var(--kb)",
+  "ink": "#17213A",
+  "pool": "WESH",
+  "issuer": "KB국민카드",
+  "kind": "신용",
+  "fee": 0,
+  "source": {"text": "KB국민카드 상품설명서 (2026-10 확인)", "checked_at": null, "checked_by": null},
+  "pools": {
+    "WESH": [[300000, 700000, 10000], [700000, 1200000, 20000], [1200000, null, 30000]]
+  },
+  "benefits": [
+    {"id": "WT-01", "grp": "일상 할인", "cat": "온라인쇼핑", "merch": "11번가, G마켓, SSG.COM", "typ": "청구할인", "rate": 0.1, "per_max": 10000, "pool": "WESH", "perf": "30만원 이상", "pay": "KB Pay로 결제"},
+    {"id": "WT-02", "grp": "일상 할인", "cat": "패션", "merch": "무신사, W컨셉, 지그재그, 29CM", "typ": "청구할인", "rate": 0.1, "per_max": 10000, "pool": "WESH", "perf": "30만원 이상", "pay": "KB Pay로 결제"},
+    {"id": "WT-03", "grp": "일상 할인", "cat": "커피", "merch": "커피전문점 업종, 스타벅스 사이렌오더, 커피빈 퍼플오더, 메가커피 메가오더", "typ": "청구할인", "rate": 0.1, "per_max": 10000, "pool": "WESH", "perf": "30만원 이상", "pay": "KB Pay로 결제"},
+    {"id": "WT-04", "grp": "일상 할인", "cat": "편의점", "merch": "GS25, CU", "typ": "청구할인", "rate": 0.1, "per_max": 10000, "pool": "WESH", "perf": "30만원 이상", "pay": "KB Pay로 결제"},
+    {"id": "WT-05", "grp": "일상 할인", "cat": "영화", "merch": "롯데시네마, CGV, 메가박스", "typ": "청구할인", "rate": 0.1, "per_max": 10000, "pool": "WESH", "perf": "30만원 이상", "pay": "KB Pay로 결제"},
+    {"id": "WT-06", "grp": "여행 할인", "cat": "여행·레저", "merch": "대한항공, 아시아나 (온라인)", "typ": "청구할인", "rate": 0.05, "mon_lim": 20000, "perf": "30만원 이상", "pay": "공식 홈페이지·앱에서 KB Pay로 결제", "etc": "면세점과 합쳐 월 2만원, 연 8만원"},
+    {"id": "WT-07", "grp": "여행 할인", "cat": "면세점", "merch": "롯데면세점, 신라면세점, 신세계면세점, 현대백화점 면세점 (온라인)", "typ": "청구할인", "rate": 0.05, "mon_lim": 20000, "perf": "30만원 이상", "pay": "공식 홈페이지·앱에서 KB Pay로 결제"},
+    {"id": "WT-08", "grp": "여행 할인", "cat": "보험", "merch": "KB손해보험 다이렉트 여행자보험", "typ": "청구할인", "rate": 0.1, "mon_lim": 5000, "perf": "30만원 이상", "pay": "KB Pay로 결제"},
+    {"id": "WT-09", "grp": "여행 할인", "cat": "기차·버스", "merch": "철도(KTX·SRT)·고속·시외버스 업종", "typ": "청구할인", "rate": 0.1, "mon_lim": 10000, "perf": "30만원 이상", "etc": "연 6만원"},
+    {"id": "WT-10", "grp": "해외", "cat": "해외", "merch": "해외 결제", "typ": "수수료면제", "perf": "없음", "etc": "해외 수수료 면제, 환율 우대 100%(USD), 공항 라운지 연 2회(실적 30만원)"}
+  ]
+}

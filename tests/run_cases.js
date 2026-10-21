@@ -1,0 +1,45 @@
+// 정답 테스트 — tests/cases.json의 문장을 앱 계산 코드로 돌려서, 1위 카드와 받는 금액이 기대와 같은지 확인해요.
+// 실행: node tests/run_cases.js   (GitHub Actions가 PR마다 실행해요)
+// 브라우저 없이 돌리려고 화면(DOM)·저장소(localStorage)는 빈 흉내만 내요. 계산 파일만 읽어요.
+const fs = require("fs"), path = require("path"), vm = require("vm");
+const ROOT = path.join(__dirname, "..");
+const store = {};
+const fakeEl = new Proxy(function(){}, {get:(t,k)=> k===Symbol.toPrimitive ? ()=>"" : fakeEl, apply:()=>fakeEl, set:()=>true});
+const ctx = {
+  console, Date, Math, JSON, Intl, structuredClone, setTimeout:()=>0, clearTimeout:()=>{},
+  localStorage:{getItem:k=>store[k]??null, setItem:(k,v)=>{store[k]=String(v)}, removeItem:k=>{delete store[k]}},
+  document:fakeEl, window:{}, navigator:{userAgent:"node"}, location:{search:"",hash:""},
+};
+ctx.window = ctx; vm.createContext(ctx);
+// 계산에 필요한 파일만, index.html과 같은 순서로
+for (const f of ["data","util","state","parse","calc","score","legal","survey","recommend","alerts"]) {
+  // const/let은 vm 전역에 안 남아서 var로 바꿔 읽어요 (테스트에서만)
+  const src = fs.readFileSync(path.join(ROOT,"js",f+".js"),"utf8").replace(/^(const|let) /gm,"var ");
+  try { vm.runInContext(src, ctx, {filename:f+".js"}); }
+  catch(e){ console.error(`✗ js/${f}.js를 읽다가 오류:`, e.message); process.exit(1); }
+}
+const cases = JSON.parse(fs.readFileSync(path.join(__dirname,"cases.json"),"utf8"));
+const byId = Object.fromEntries(ctx.CARDS.map(c=>[c.name,c]));
+// 카드 id(data/cards 파일 이름) → 카드 이름
+const ids = {};
+(function walk(d){ for (const f of fs.readdirSync(d,{withFileTypes:true})) {
+  const p=path.join(d,f.name); if (f.isDirectory()) walk(p);
+  else if (f.name.endsWith(".json")) { const c=JSON.parse(fs.readFileSync(p,"utf8")); ids[c.id]=c.name; } } })(path.join(ROOT,"data","cards"));
+let fail=0;
+for (const t of cases) {
+  // 카드는 data/cards의 카드 id로 적어요 → 카드 이름으로 바꿔서 상태에 넣어요
+  const names = t.cards.map(id=>ids[id]);
+  if (names.some(n=>!n || !byId[n])) { console.log(`✗ ${t.say}: 모르는 카드 id ${t.cards}`); fail++; continue; }
+  vm.runInContext(`S.myCards=${JSON.stringify(names)}; S.usage=[]; S.payApps=${JSON.stringify(t.apps||{})};
+    S.last={}; S.lastSrc={}; ${JSON.stringify(names)}.forEach(n=>{S.last[n]=${t.last ?? 600000}; S.lastSrc[n]="user";});`, ctx);
+  ctx.__q = t.say;
+  const r = vm.runInContext(`(()=>{ const res=recommend(__q); const w=res.rank&&res.rank[0];
+    return {card:w?w.card.name:null, value:w?w.total:0, top:res.top||0}; })()`, ctx);
+  const want = t.best ? ids[t.best] : undefined;
+  const okCard = t.best===undefined || r.card===want || (t.best===null && !r.top);
+  const okVal = t.value===undefined || r.top===t.value;
+  if (okCard && okVal) console.log(`✓ ${t.say} → ${r.card} ${r.top}원`);
+  else { fail++; console.log(`✗ ${t.say}: 기대 ${want??"-"} ${t.value??""}원 → 실제 ${r.card} ${r.top}원${t.why?`  (${t.why})`:""}`); }
+}
+console.log(`\n정답 테스트 ${cases.length}개 중 실패 ${fail}개`);
+process.exit(fail?1:0);

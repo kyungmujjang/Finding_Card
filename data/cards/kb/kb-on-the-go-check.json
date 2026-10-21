@@ -1,0 +1,28 @@
+{
+  "id": "kb-on-the-go-check",
+  "order": 50,
+  "status": "공개",
+  "name": "KB On the Go 체크",
+  "short": "On the Go",
+  "color": "var(--kb)",
+  "ink": "#17213A",
+  "pool": "OTG",
+  "issuer": "KB국민카드",
+  "kind": "체크",
+  "fee": 0,
+  "source": {"text": "KB국민카드 상품설명서 (2026-10 확인)", "checked_at": null, "checked_by": null},
+  "pools": {
+    "OTG_주유": [[300000, 600000, 3000], [600000, null, 6000]],
+    "OTG_음료": [[300000, 600000, 3000], [600000, null, 6000]],
+    "OTG_푸드": [[300000, 600000, 3000], [600000, null, 6000]],
+    "OTG": [[300000, 600000, 10000], [600000, null, 20000]]
+  },
+  "benefits": [
+    {"id": "OTG-01", "grp": "On the Go 할인", "cat": "주유", "merch": "주유소 업종", "typ": "환급할인", "rate": 0.03, "pool": "OTG_주유", "pool2": "OTG", "perf": "30만원 이상", "per_max": 3000, "etc": "건당 10만원 이용금액까지"},
+    {"id": "OTG-02", "grp": "On the Go 할인", "cat": "커피", "merch": "커피·음료전문점 업종", "typ": "환급할인", "rate": 0.03, "pool": "OTG_음료", "pool2": "OTG", "perf": "30만원 이상"},
+    {"id": "OTG-03", "grp": "On the Go 할인", "cat": "패스트푸드", "merch": "패스트푸드 업종", "typ": "환급할인", "rate": 0.03, "pool": "OTG_푸드", "pool2": "OTG", "perf": "30만원 이상"},
+    {"id": "OTG-04", "grp": "On the Go 할인", "cat": "통신", "merch": "Liiv M(리브엠) 이동통신 자동납부", "typ": "환급할인", "fixed": 3000, "min": 30000, "mon_cnt": 1, "perf": "30만원 이상", "pool2": "OTG"},
+    {"id": "OTG-05", "grp": "On the Go 할인", "cat": "통신", "merch": "SKT, KT, LG U+ 이동통신 자동납부", "typ": "환급할인", "fixed": 2000, "min": 50000, "mon_cnt": 1, "perf": "30만원 이상", "pool2": "OTG"},
+    {"id": "OTG-06", "grp": "On the Go 할인", "cat": "보험", "merch": "KB손해보험", "typ": "환급할인", "fixed": 10000, "min": 100000, "yr_cnt": 1, "perf": "30만원 이상", "etc": "통합할인한도와 별도"}
+  ]
+}
