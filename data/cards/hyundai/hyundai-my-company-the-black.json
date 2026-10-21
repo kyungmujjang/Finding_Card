@@ -1,0 +1,20 @@
+{
+  "id": "hyundai-my-company-the-black",
+  "order": 1680,
+  "status": "AI 초안",
+  "name": "현대 MY COMPANY the Black",
+  "short": "the Black 법인",
+  "color": "var(--hyundai)",
+  "ink": "#fff",
+  "pool": null,
+  "issuer": "현대카드",
+  "kind": "신용",
+  "fee": 3000000,
+  "note": "법인카드. 법인 리워드 0.5% 또는 3천원당 1 대한항공 마일리지",
+  "source": {"text": "현대카드 상품설명서 PDF (data/현대카드/MY COMPANY the Black.pdf, 2024-09-25 출시)", "checked_at": null, "checked_by": null},
+  "perf_rules": ["일시불·할부 이용 금액만 실적에 들어가요"],
+  "pools": {},
+  "benefits": [
+    {"id": "HMCB-01", "grp": "기본 혜택", "cat": "전체", "merch": "국내외 가맹점", "typ": "포인트적립", "rate": 0.005, "perf": "50만원 이상", "all": true, "etc": "법인 리워드형. 대한항공 마일리지형(3천원당 1마일)을 고르면 이 적립 대신 마일리지. 신규 발급 시 카드 수령 등록월 다음 달 이용 건까지는 실적 미달이어도 혜택 제공"}
+  ]
+}

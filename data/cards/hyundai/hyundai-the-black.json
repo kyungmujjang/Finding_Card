@@ -1,0 +1,24 @@
+{
+  "id": "hyundai-the-black",
+  "order": 1690,
+  "status": "AI 초안",
+  "name": "현대 the Black",
+  "short": "the Black",
+  "color": "var(--hyundai)",
+  "ink": "#fff",
+  "pool": null,
+  "issuer": "현대카드",
+  "kind": "신용",
+  "fee": 3000000,
+  "say": ["더블랙"],
+  "note": "M포인트 1.5% 또는 1천원당 1 대한항공 마일리지",
+  "source": {"text": "현대카드 상품설명서 PDF (data/현대카드/the Black.pdf, 2024-09-25 출시)", "checked_at": null, "checked_by": null},
+  "perf_rules": ["일시불·할부 이용 금액만 실적에 들어가요"],
+  "pools": {},
+  "benefits": [
+    {"id": "HBLK-01", "grp": "기본 혜택", "cat": "전체", "merch": "국내외 가맹점", "typ": "포인트적립", "rate": 0.015, "perf": "50만원 이상", "all": true, "etc": "M포인트형. 대한항공 마일리지형(1천원당 1마일)을 고르면 이 적립 대신 마일리지. 신규 발급 시 카드 수령 등록월 다음 달 이용 건까지는 실적 미달이어도 혜택 제공"},
+    {"id": "HBLK-02", "grp": "연간 보너스", "cat": "바우처", "merch": "50만원권 바우처 4매 (국내 Luxury/Gourmet)", "typ": "무료제공", "perf": "첫해 누적 1,000만원, 이후 직전 1년 6,000만원 이용", "yr_cnt": 1, "etc": "개인 카드 본인 회원만"},
+    {"id": "HBLK-03", "grp": "우대 서비스", "cat": "여행·레저", "merch": "마티나 골드 라운지 (인천국제공항 제2여객터미널)", "typ": "무료제공", "perf": "50만원 이상", "etc": "본인 회원, 실물 카드 제시"},
+    {"id": "HBLK-04", "grp": "우대 서비스", "cat": "주차", "merch": "인천국제공항·특급호텔 발레파킹", "typ": "무료제공", "perf": "50만원 이상", "etc": "본인 회원, 실물 카드 제시"}
+  ]
+}
