@@ -24,45 +24,35 @@
   <nav class="tabs" role="tablist">
     <button role="tab" id="t-reco" aria-controls="tab-reco" aria-selected="true">카드 추천</button>
     <button role="tab" id="t-book" aria-controls="tab-book" aria-selected="false">가계부</button>
-    <button role="tab" id="t-cards" aria-controls="tab-cards" aria-selected="false">내 카드</button>
   </nav>
   <!-- 💡 TIP 버튼을 누르면 중요도 순서로 한 개씩 (js/alerts.js) -->
   <div class="tipcard" id="tip" role="status" hidden></div>
   <section id="tab-reco" role="tabpanel" aria-labelledby="t-reco">
   <div class="install roll" id="rollover" hidden></div>
   <div class="install" id="install" hidden></div>
-  <h1>어디서 얼마 쓰세요?</h1>
+  <h1>어디서 쓰세요?</h1>
 
   <form class="ask" id="ask" autocomplete="off">
     <label class="sr" for="q">사용처와 금액</label>
-    <span class="field"><input id="q" placeholder="예: 스벅 1만5천원" enterkeyhint="search"><button type="button" class="clr" id="clr" aria-label="입력 지우기" hidden>×</button></span>
+    <span class="field"><input id="q" placeholder="예: 스벅 1만5천원, 카페" enterkeyhint="search"><button type="button" class="clr" id="clr" aria-label="입력 지우기" hidden>×</button></span>
     <button type="button" class="mic" id="mic" aria-label="말로 입력하기">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
     </button>
   </form>
-  <p class="hint" id="hint" aria-live="polite">"스타벅스 만오천원"이라고 물어보거나, "어제 편의점 4천원 하나로 썼어"처럼 날짜와 함께 기록해 보세요.</p>
-  <div class="chips" id="chips"></div>
+  <p class="hint" id="hint" aria-live="polite">금액까지 말하면 한 장 골라 드리고, 금액 없이 말하면("카페", "여행") 혜택을 모아 보여줘요.</p>
+  <!-- 혜택 모아 보기: 내 카드들의 테마 (js/cards.js) -->
+  <div class="chips" id="bschips" aria-label="분야별 혜택 모아 보기"></div>
+  <!-- 금액까지 넣은 예시 -->
+  <div class="chips ex" id="chips" aria-label="예시"></div>
 
   <section id="result" aria-live="polite"></section>
 
-  <h2>이번 달 현황</h2>
-  <div class="month" id="month"></div>
+  <!-- 내 카드: 실적·남은 한도·지난달 실적 + 카드별 혜택 전체 (js/cards.js) -->
+  <h2>내 카드</h2>
+  <div id="mycards"></div>
 
   <h2>최근 기록</h2>
   <div id="hist"></div>
-  </section>
-
-  <!-- 내 카드: 혜택 찾기 + 카드별 테마·혜택 (js/cards.js) -->
-  <section id="tab-cards" role="tabpanel" aria-labelledby="t-cards" hidden>
-    <form class="ask bsform" id="bsform" autocomplete="off" role="search">
-      <label class="sr" for="bsq">혜택 찾기</label>
-      <span class="field"><input id="bsq" placeholder="혜택 찾기: 카페, 여행, 스타벅스" enterkeyhint="search"></span>
-      <button type="submit" class="mic" aria-label="찾기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg></button>
-    </form>
-    <div class="chips" id="bschips"></div>
-    <section id="bsout" aria-live="polite"></section>
-    <h2>내 카드</h2>
-    <div id="mycards"></div>
   </section>
 
   <section id="tab-book" role="tabpanel" aria-labelledby="t-book" hidden>
