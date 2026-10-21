@@ -46,10 +46,11 @@ const ONLINE_CATS = new Set(["배달","OTT","온라인쇼핑","앱스토어","�
 const offlineOnly = b => { const t=String(b.merch||"")+" "+String(b.pay||""); return /오프라인/.test(t) && !/온·오프|온라인|또는 오프라인|오프라인 제외/.test(t); };
 //   - online:true 인 기본 혜택(예: 애터미 온라인 1.7%)은 온라인 업종에서만
 //   - 가맹점이 "국내…"로 시작하는 기본 혜택은 해외 결제에서 빼요 (해외는 해외 혜택으로 따로 계산)
+//     단, "국내외 가맹점"(예: 현대 the Green 1.5%)은 해외도 포함이라 빼지 않아요. 그래서 "국내" 뒤에 "외"가 오면 제외해요.
 function universalFor(cardName, cat){ return DATA.benefits.filter(b=>b.all && b.card===cardName
   && !(ONLINE_CATS.has(cat) && offlineOnly(b))
   && !(b.online && !ONLINE_CATS.has(cat))
-  && !(cat==="해외" && /^국내/.test(String(b.merch||"")))
+  && !(cat==="해외" && /^국내(?!외)/.test(String(b.merch||"")))
   && !(b.ex_cats||[]).includes(cat)); }   // ex_cats: 기본 혜택에서 빠지는 분류 (예: 관리비·공과금)
 // 같은 혜택의 "조건을 채우면 더 큰" 버전이 있고, 그 조건을 켜 둔 경우 (예: CLUB SK 하나페이 앱 10% vs 미설치 5%)
 // → 작은 쪽은 목록·달력에서 빼요. KB Pay 추가적립처럼 "동시 적용"되는 건 대신하는 게 아니라서 그대로 둬요.
