@@ -4,13 +4,15 @@
 
 `tools/changelog.py`가 `docs/changelog.json`과 git 기록으로 만드는 문서예요. 엑셀 버전: `docs/변경이력.xlsx`
 
-- PR 12개 · 바뀐 파일 304개(중복 포함) · +5,129 / −318 줄 (순증 4,811)
+- PR 14개 · 바뀐 파일 531개(중복 포함) · +6,280 / −398 줄 (순증 5,882)
 - 출발점: 경무님 레포를 fork한 시점 (kyungmujjang 'Add files via upload') (`62fb121`)
-- fork의 작업은 팀 #10(추천·내 카드·팁)과 팀 #11(fork main)로 팀 레포에 합쳐졌어요.
+- fork의 작업은 팀 #10·#11·#14로 팀 레포에 합쳐졌어요.
 
 | PR | 제목 | 상태 | 합친 시각 | 파일 | +줄 | −줄 |
 |---|---|---|---|---:|---:|---:|
-| [#8](https://github.com/Darlcber/Finding_Card_forkVer/pull/8) | 한글 파일 이름 통일 · README 배포 주소 · 여행 검색 이름표 | 열림 | - | 194 | 165 | 35 |
+| [#9](https://github.com/Darlcber/Finding_Card_forkVer/pull/9) | 삼성카드 1차 20장 (AI 초안) + 조합 팩·요일 범위·간편결제 조건 | 열림 | - | 33 | 986 | 45 |
+| [팀 #14](https://github.com/kyungmujjang/Finding_Card/pull/14) | fork main 합치기 (한글 파일 이름 통일 등) | 합쳐짐 | 2026-10-21 19:58 | 194 | 165 | 35 |
+| [#8](https://github.com/Darlcber/Finding_Card_forkVer/pull/8) | 한글 파일 이름 통일 · README 배포 주소 · 여행 검색 이름표 | 합쳐짐 | 2026-10-21 19:54 | 194 | 165 | 35 |
 | [팀 #13](https://github.com/kyungmujjang/Finding_Card/pull/13) | 카드 데이터를 카드별 JSON 파일로 (경무) | 합쳐짐 | 2026-10-21 15:17 | 48 | 2,590 | 50 |
 | [팀 #12](https://github.com/kyungmujjang/Finding_Card/pull/12) | 화면 정리 (경무) | 합쳐짐 | 2026-10-21 10:32 | 17 | 382 | 147 |
 | [#7](https://github.com/Darlcber/Finding_Card_forkVer/pull/7) | README·변경 이력을 팀 레포와 공용으로 | 닫힘 | - | 0 | 0 | 0 |
@@ -23,11 +25,69 @@
 | [#2](https://github.com/Darlcber/Finding_Card_forkVer/pull/2) | README 배포 주소를 fork용 Netlify 주소로 변경 | 합쳐짐 | 2026-10-20 18:41 | 1 | 2 | 1 |
 | [#1](https://github.com/Darlcber/Finding_Card_forkVer/pull/1) | 추천 로직 수정: KB Pay 조건, 가맹점 오매칭, PX 순위, 화면 문구 | 합쳐짐 | 2026-10-20 18:41 | 9 | 88 | 15 |
 
+## #9 삼성카드 1차 20장 (AI 초안) + 조합 팩·요일 범위·간편결제 조건
+
+- **무엇이 바뀌었나**: data/cards/samsung/ 20장 (iD SELECT ALL·ON·UP, iD ONE, iD 해외 3.5, iD ROAD·STATION(SK), 스타벅스 신용·체크, 삼성체크 & CASHBACK·& POINT·& YOUNG, K-패스 체크, 기후동행, 무신사, 토스, KTX, 라이온즈, 이글스, 모니모페이), 혜택 175줄, status 'AI 초안' · pack에 여러 팩 목록 허용(calc.js packOK) · date에 요일 범위 '월~목'·'금~일' 추가, 모르는 날짜 문구는 검사 오류 · PAY_APPS에 삼성페이·토스페이·모니모페이 · 정답 테스트가 공개 전 카드를 건너뛰고 날짜·팩을 지정할 수 있게 · --samsung 색
+- **앱에서 달라진 점**: 앱 화면 변화 없음 (삼성카드는 'AI 초안'이라 사람이 PDF와 대조해 '공개'로 바꾸기 전까지 안 보여요). 공개되면 서비스팩 4개 선택, 금~일 주말 할인, '삼성페이·토스페이·모니모페이 써요' 설정이 생겨요
+- **상태**: 열림 · 브랜치 `data/samsung-1`
+
+| 파일 | 구분 | +줄 | −줄 |
+|---|---|---:|---:|
+| `CLAUDE.md` | 수정 | 3 | 3 |
+| `css/style.css` | 수정 | 3 | 3 |
+| `data/README.md` | 수정 | 3 | 3 |
+| `data/나라사랑카드_혜택데이터.xlsx` | 수정 | 0 | 0 |
+| `docs/changelog.json` | 수정 | 20 | 3 |
+| `js/alerts.js` | 수정 | 3 | 3 |
+| `js/calc.js` | 수정 | 35 | 3 |
+| `js/cards.js` | 수정 | 5 | 5 |
+| `js/plan.js` | 수정 | 1 | 1 |
+| `tests/cases.json` | 수정 | 241 | 15 |
+| `tests/run_cases.js` | 수정 | 8 | 3 |
+| `tools/check_data.py` | 수정 | 9 | 2 |
+| `tools/export_sql.py` | 수정 | 2 | 1 |
+| `data/cards/samsung/samsung-check-cashback.json` | 새 파일 | 27 | 0 |
+| `data/cards/samsung/samsung-check-point.json` | 새 파일 | 27 | 0 |
+| `data/cards/samsung/samsung-check-young.json` | 새 파일 | 27 | 0 |
+| `data/cards/samsung/samsung-climate.json` | 새 파일 | 41 | 0 |
+| `data/cards/samsung/samsung-eagles.json` | 새 파일 | 40 | 0 |
+| `data/cards/samsung/samsung-id-one.json` | 새 파일 | 34 | 0 |
+| `data/cards/samsung/samsung-id-overseas-35.json` | 새 파일 | 23 | 0 |
+| `data/cards/samsung/samsung-id-road-sk.json` | 새 파일 | 31 | 0 |
+| `data/cards/samsung/samsung-id-select-all.json` | 새 파일 | 48 | 0 |
+| `data/cards/samsung/samsung-id-select-on.json` | 새 파일 | 46 | 0 |
+| `data/cards/samsung/samsung-id-select-up.json` | 새 파일 | 41 | 0 |
+| `data/cards/samsung/samsung-id-station-sk.json` | 새 파일 | 31 | 0 |
+| `data/cards/samsung/samsung-k-pass-check.json` | 새 파일 | 29 | 0 |
+| `data/cards/samsung/samsung-ktx.json` | 새 파일 | 29 | 0 |
+| `data/cards/samsung/samsung-lions.json` | 새 파일 | 43 | 0 |
+| `data/cards/samsung/samsung-monimo-pay.json` | 새 파일 | 28 | 0 |
+| `data/cards/samsung/samsung-musinsa.json` | 새 파일 | 24 | 0 |
+| `data/cards/samsung/samsung-starbucks-check.json` | 새 파일 | 26 | 0 |
+| `data/cards/samsung/samsung-starbucks.json` | 새 파일 | 25 | 0 |
+| `data/cards/samsung/samsung-toss.json` | 새 파일 | 33 | 0 |
+
+## 팀 #14 fork main 합치기 (한글 파일 이름 통일 등)
+
+- **무엇이 바뀌었나**: fork #8 내용을 팀 레포로
+- **앱에서 달라진 점**: fork #8과 같아요
+- **상태**: 합쳐짐 · 2026-10-21 19:58 · 브랜치 `main`
+
+| 파일 | 구분 | +줄 | −줄 |
+|---|---|---:|---:|
+| `README.md` | 수정 | 2 | 2 |
+| `docs/changelog.json` | 수정 | 67 | 3 |
+| `docs/변경이력.xlsx (자모 풀린 이름)` | 삭제 | 0 | 0 |
+| `js/cards.js` | 수정 | 17 | 8 |
+| `tools/changelog.py` | 수정 | 51 | 22 |
+| `tools/check_data.py` | 수정 | 28 | 0 |
+| (파일 188개 이름만 바꿈 — 목록은 엑셀 '파일별 변경') | 이름 변경 | 0 | 0 |
+
 ## #8 한글 파일 이름 통일 · README 배포 주소 · 여행 검색 이름표
 
 - **무엇이 바뀌었나**: 맥 방식(NFD)으로 저장된 한글 파일 이름 189개를 NFC로 통일, 중복 docs/변경이력.xlsx 1개 삭제 · check_data.py에 파일 이름 검사 추가 · README 배포 주소를 팀 주소 기준으로 · 가맹점 이름표에서 업종 외 가맹점도 '외 N곳'으로 표시, 테마 검색 때 다른 테마 가맹점은 이름표에서 빼기 · changelog.py가 fork·팀 PR을 번호+브랜치로 구분
 - **앱에서 달라진 점**: '여행' 검색에서 IBK 혜택이 'PC방 전체' 대신 'NOL·쏘카'로 보여요
-- **상태**: 열림 · 브랜치 `fix/korean-filenames-readme`
+- **상태**: 합쳐짐 · 2026-10-21 19:54 · 브랜치 `fix/korean-filenames-readme`
 
 | 파일 | 구분 | +줄 | −줄 |
 |---|---|---:|---:|
@@ -249,6 +309,9 @@
 
 | 시각 | 커밋 | 작성자 | 메시지 |
 |---|---|---|---|
+| 2026-10-21 19:58 | [`f9187e7`](https://github.com/Darlcber/Finding_Card_forkVer/commit/f9187e7) | kyungmujjang | Merge pull request #14 from Darlcber/main |
+| 2026-10-21 19:54 | [`9cb56c8`](https://github.com/Darlcber/Finding_Card_forkVer/commit/9cb56c8) | Darlcber | Merge pull request #8 from Darlcber/fix/korean-filenames-readme |
+| 2026-10-21 19:49 | [`cdbf95e`](https://github.com/Darlcber/Finding_Card_forkVer/commit/cdbf95e) | Claude | 한글 파일 이름 통일 · README 배포 주소 · 여행 검색 이름표 |
 | 2026-10-21 15:30 | [`629c1cc`](https://github.com/Darlcber/Finding_Card_forkVer/commit/629c1cc) | kyungmujjang | Add files via upload |
 | 2026-10-21 15:30 | [`eeb5b6b`](https://github.com/Darlcber/Finding_Card_forkVer/commit/eeb5b6b) | kyungmujjang | Add files via upload |
 | 2026-10-21 15:29 | [`3194422`](https://github.com/Darlcber/Finding_Card_forkVer/commit/3194422) | kyungmujjang | Add files via upload |

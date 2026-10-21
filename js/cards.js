@@ -55,7 +55,7 @@ function groupBenefits(list){
 // 지금 이 혜택을 받을 수 있는 상태인지 (실적·팩·기간). 못 받으면 짧은 이유.
 function stateOf(b){
   const d=today();
-  if(b.pack && b.pack!==packOf(b.card)) return {ok:false, why:"선택 안 한 팩"};
+  if(!packOK(b)) return {ok:false, why:"선택 안 한 팩"};
   if(b.until && iso(d)>b.until) return {ok:false, why:"기간 끝남"};
   if(b.from && iso(d)<b.from) return {ok:false, why:"기간 전"};
   const [ok,why]=checkPerf(b,d);
@@ -138,7 +138,7 @@ function benefitRow(vs, cardPerf, theme){
 //  - 드문 정도: 거의 모든 카드에 있는 테마(통신·구독 등)는 낮게, 일부 카드만 주는 테마(군 복지·여행)는 높게.
 //    그래서 "이 카드만의 특징"이 테마로 떠요. (검색에서 쓰는 TF-IDF와 같은 생각)
 function themeRaw(c){
-  const groups=groupBenefits(DATA.benefits.filter(b=>b.card===c.name && (!b.pack || b.pack===packOf(c.name))));
+  const groups=groupBenefits(DATA.benefits.filter(b=>b.card===c.name && packOK(b)));
   const sc=new Map();
   for(const g of groups){ const t=themeOf(g[0]); if(t===THEME_ETC) continue;
     // 모든 가맹점 1%는 어디서나 받으니 10배로 쳐요 (1% → 10점)
@@ -163,7 +163,7 @@ function cardThemes(c){
 }
 // 카드 전체에 공통인 실적 조건 (가장 많은 혜택이 쓰는 것). 줄마다 반복하지 않으려고요.
 function cardPerfOf(c){
-  const cnt={}; DATA.benefits.filter(b=>b.card===c.name && (!b.pack || b.pack===packOf(c.name))).forEach(b=>{ const p=String(b.perf||"없음"); cnt[p]=(cnt[p]||0)+1; });
+  const cnt={}; DATA.benefits.filter(b=>b.card===c.name && packOK(b)).forEach(b=>{ const p=String(b.perf||"없음"); cnt[p]=(cnt[p]||0)+1; });
   const best=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];
   return best && /\d+만원 이상/.test(best[0]) ? best[0] : null;
 }
@@ -189,7 +189,7 @@ function renderMyCards(){
         <span class="badge ${lastConfirmed(c.name)?"ok":"est"}">${lastBadge(c.name)}</span>
         <button type="button" class="link" data-editlast="${esc(c.name)}">고치기</button></div>`;
     const open=MC.open.has(c.name);
-    const groups=groupBenefits(DATA.benefits.filter(b=>b.card===c.name && (!b.pack || b.pack===packOf(c.name))));
+    const groups=groupBenefits(DATA.benefits.filter(b=>b.card===c.name && packOK(b)));
     // 테마 순서대로 줄 정렬: 카드의 대표 테마 먼저, "기타"는 맨 뒤
     const order=t=>{ if(t===THEME_ETC) return 99; const i=th.indexOf(t); return i<0 ? 10+THEMES.indexOf(t) : i; };
     groups.sort((a,b)=>order(themeOf(a[0]))-order(themeOf(b[0])));
@@ -240,7 +240,7 @@ function searchBenefits(q){
     if(!f.list && !f.known) return {label:q, cards:[], unknown:true, anywhere:anywhere(mine,inferCat(q))};
     list=[...(f.list||[]), ...(f.branded||[])]; label=f.label||q; cat=inferCat(q);
   }
-  list=list.filter(b=>mine.has(b.card) && !b.all && (!b.pack || b.pack===packOf(b.card)));
+  list=list.filter(b=>mine.has(b.card) && !b.all && packOK(b));
   const by=new Map(); for(const b of list){ if(!by.has(b.card)) by.set(b.card,[]); by.get(b.card).push(b); }
   // 지금 받을 수 있는 혜택이 있는 카드 먼저, 그다음 혜택이 큰 순서 (2만원 결제 기준으로 대충 비교)
   const cards=[...by.entries()].map(([name,vs])=>({c:CARDS.find(x=>x.name===name), groups:groupBenefits(vs), live:vs.some(b=>stateOf(b).ok), s:Math.max(...vs.map(benefitSize))}))

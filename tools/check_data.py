@@ -35,6 +35,8 @@ PERF_RE = re.compile(r"^\d+만원 이상\*?$")
 # 앱이 따로 처리하는 실적 조건 (calc.js checkPerf: 군 급여이체·현역병)
 PERF_SPECIAL = re.compile(r"급여이체|현역")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+# calc.js checkDate가 계산할 수 있는 날짜 조건
+DATE_OK = re.compile(r"^(주말|평일|[월화수목금토일]\s*~\s*[월화수목금토일](요일)?|[월화수목금토일]([·,]\s*[월화수목금토일])*\s*요일|.*10일.*|.*국군의날.*)$")
 norm = lambda s: re.sub(r"[\s·,./()\-]", "", str(s or "")).lower()
 
 
@@ -172,8 +174,13 @@ def check(cards, issuers, dic, r):
             for x in b.get("cnt_ids") or []:
                 if x not in ids_here:
                     r.e(bw, f"cnt_ids의 '{x}'가 이 카드 혜택에 없어요")
-            if b.get("pack") and b["pack"] not in packs:
-                r.e(bw, f"pack '{b['pack']}'가 카드 packs에 없어요")
+            # pack: 팩 id 하나 또는 여러 개(목록). 여러 개는 "선택 1 × 선택 2" 조합 팩을 쓰는 카드용 (calc.js packOK)
+            for pk in (b["pack"] if isinstance(b.get("pack"), list) else [b["pack"]] if b.get("pack") else []):
+                if pk not in packs:
+                    r.e(bw, f"pack '{pk}'가 카드 packs에 없어요")
+            # date: 앱(calc.js checkDate)이 알아듣는 형식만. 모르는 문구는 "항상 적용"으로 계산돼서 위험해요
+            if b.get("date") and not DATE_OK.match(str(b["date"])):
+                r.e(bw, f"date '{b['date']}'를 앱이 몰라요 (주말·평일·월~목·금~일·수요일·매월 10일·10일 외·국군의날(10/1)·현충일(6/6) 형식)")
             for k in ("from", "until"):
                 if b.get(k) and not DATE_RE.match(str(b[k])):
                     r.e(bw, f"{k}는 2026-12-31 형식이에요")
