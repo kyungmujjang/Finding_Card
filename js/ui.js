@@ -6,7 +6,8 @@ function renderResult(res){
   if(!res){ el.innerHTML=""; return; }
   if(res.error){ el.innerHTML=`<p class="hint err">${res.error}</p>`; return; }
   const q=`<div class="query">${iso(res.d)!==iso(today())?md(iso(res.d))+" · ":""}${esc(res.label)} ${won(res.amount)}원${res.assumed?" (금액을 못 들어서 1만원으로 계산)":""}</div>`;
-  if(res.unknown){
+  // 목록에 없는 곳이라도 "모든 가맹점" 기본 혜택(KB ALL 1%, JADE 1% 등)을 주는 카드가 있으면 그대로 추천해요
+  if(res.unknown && !(res.rank && res.top>0)){
     el.innerHTML=q+`<div class="slab none"><div class="name">"${esc(res.place)}"은(는) 혜택 목록에 없는 곳이에요</div><div class="amt">혜택 없음</div><div class="what">가진 카드 모두 할인이 없어요. 가계부에는 '기타'로 기록할 수 있어요.</div></div>
       <div class="rec">${[...myCards().map(c=>c.name),"현금"].map(n=>`<button data-pay="${n}">${payName(n)}로 기록</button>`).join("")}</div>`;
     el.querySelectorAll("[data-pay]").forEach(b=>b.onclick=()=>pay(b.dataset.pay));
@@ -15,7 +16,7 @@ function renderResult(res){
   const w=res.rank[0], c=w.card;
   let slab, notes=[], tie="";
   if(res.top>0){
-    const names=w.combo.map(x=>`${String(x.b.merch).replace(/\(.*?\)/g,"").trim()} ${x.b.rate?Math.round(x.b.rate*100)+"%":""} ${x.b.typ}`).join(" + ");
+    const names=w.combo.map(x=>`${String(x.b.merch).replace(/\(.*?\)/g,"").trim()} ${x.b.rate?pct(x.b.rate):""} ${x.b.typ}`).join(" + ");
     slab=`<div class="slab" style="background:${c.color};color:${c.ink}"><div class="name">${c.name}</div><div class="amt">${won(res.top)}<small>원 혜택</small></div><div class="what">${esc(names)}</div></div>`;
     w.combo.forEach(x=>x.notes.forEach(n=>notes.push(n)));
     w.combo.forEach(x=>{ if(x.poolLeft!=null) notes.push({t:`통합한도 남은 금액 ${won(x.poolLeft)}원 (이번 결제 전)`}); });
@@ -29,7 +30,7 @@ function renderResult(res){
     if(o.instant) rows.push(`<div><span>결제할 때 바로 할인</span><span>${won(o.instant)}원<small>실제 결제 금액 ${won(res.amount-o.instant)}원</small></span></div>`);
     // 입금일: 신용카드는 대금 청구 때 빠지고, 신한 체크만 설정에서 고를 수 있어요
     o.cash.forEach(c=>rows.push(`<div><span>${c.how}</span><span>${won(c.value)}원<small>${c.eta?md(c.eta)+"쯤 입금 예정":/대금/.test(c.how)?"카드 대금 청구 때 반영":"입금일 미확인 · 설정에서 선택"}</small></span></div>`));
-    if(o.point) rows.push(`<div><span>포인트 적립</span><span>${won(o.point)}P<small>마이신한포인트</small></span></div>`);
+    if(o.point) rows.push(`<div><span>포인트 적립</span><span>${won(o.point)}P<small>${esc(o.pointNames.join("·"))}</small></span></div>`);
     payout=`<div class="payout">${rows.join("")}</div>`;
   }
   if(res.reason) tie=`<div class="tie">${esc(res.reason)}</div>`;
@@ -44,7 +45,7 @@ function renderResult(res){
     tie=`<div class="tie">${msg}</div>`;
   }
   const otherRow=r=>{
-    let sub = r.total>0 ? r.combo.map(x=>`${String(x.b.merch).replace(/\(.*?\)/g,"").trim()} ${x.b.rate?Math.round(x.b.rate*100)+"%":""}`).join(" + ") : (r.why||"해당 혜택 없음");
+    let sub = r.total>0 ? r.combo.map(x=>`${String(x.b.merch).replace(/\(.*?\)/g,"").trim()} ${x.b.rate?pct(x.b.rate):""}`).join(" + ") : (r.why||"해당 혜택 없음");
     if(S.scoreMode!=="amount" && r.total>0 && Math.abs(r.sc.score-r.total)>=Math.max(100,r.total*0.1)) sub+=` · 체감 ${won(Math.max(0,Math.round(r.sc.score)))}원`;
     return `<div class="row"><span class="sw" style="background:${r.card.color}"></span><div><div class="n">${r.card.name}</div><div class="r">${esc(sub)}</div></div><div><div class="v">${won(r.total)}원</div><button class="p" data-pay="${r.card.name}">이 카드로 결제</button></div></div>`;
   };
@@ -53,29 +54,34 @@ function renderResult(res){
   const others=res.rank.slice(1,3).map(otherRow).join("")+
     (rest.length?`<details class="fold"><summary>다른 카드 ${rest.length}장 더 보기</summary>${rest.map(otherRow).join("")}</details>`:"");
   if(res.branded && res.branded.length){
-    const names=[...new Set(res.branded.map(b=>`${(CARDS.find(c=>c.name===b.card)||{}).short} ${String(b.merch).replace(/\(.*?\)/g,"").split(/[,·]/)[0].trim()}${b.rate?" "+Math.round(b.rate*100)+"%":""}`))].slice(0,4);
+    const names=[...new Set(res.branded.map(b=>`${(CARDS.find(c=>c.name===b.card)||{}).short} ${String(b.merch).replace(/\(.*?\)/g,"").split(/[,·]/)[0].trim()}${b.rate?" "+pct(b.rate):""}`))].slice(0,4);
     notes.push({t:`가맹점 이름을 말하면 혜택이 더 있을 수 있어요: ${names.join(", ")}`});
   }
   // 1위 카드의 혜택이 지난달 실적에 달려 있는데 실적이 확정 전(추정·미입력)이면 알려주기
   if(w && w.combo.some(x=>/\d+만원 이상/.test(String(x.b.perf||""))) && !lastConfirmed(w.card.name))
-    notes.push({t:`${w.card.short} 지난달 실적(${won(S.last[w.card.name]||0)}원)이 ${lastBadge(w.card.name)} 값이에요. 카드사 앱 숫자로 고치면 추천이 더 정확해져요. (이번 달 현황 → 고치기)`, warn:true});
+    notes.push({t:`${w.card.short} 지난달 실적(${won(S.last[w.card.name]||0)}원)이 ${lastBadge(w.card.name)} 값이에요. 카드사 앱 숫자로 고치면 추천이 더 정확해져요. (아래 내 카드 → 고치기)`, warn:true});
   // 다른 카드가 "지난달 실적 부족"으로 혜택이 빠졌는데, 그 실적이 확정 전이면 알려주기 (1개만)
   const perfMiss = res.rank.slice(1).find(r=>!lastConfirmed(r.card.name) && (r.results||[]).some(x=>/^지난달 실적 .*\(기준/.test(x.why)));
   if(perfMiss) notes.push({t:`${perfMiss.card.short}는 지난달 실적(${won(S.last[perfMiss.card.name]||0)}원, ${lastBadge(perfMiss.card.name)})이 기준보다 낮아 빠진 혜택이 있어요. 실제 실적이 더 많다면 고쳐 주세요.`, warn:true});
   let appHint="";
   if(res.appHint){ const h=res.appHint;
-    appHint=`<div class="apphint"><span>${esc(h.app.name)}로 결제하면 <b>${esc(h.card.short)}</b> ${won(h.total)}원 (지금보다 ${won(h.more)}원 더)</span><button type="button" data-useapp="${h.app.id}">${esc(h.app.name)} 써요</button></div>`; }
+    appHint=`<div class="apphint"><span>${esc(h.app.gain)} <b>${esc(h.card.short)}</b> ${won(h.total)}원 (지금보다 ${won(h.more)}원 더)</span><button type="button" data-useapp="${h.app.id}">${esc(h.app.btn)}</button></div>`; }
+  if(res.unknown) notes.push({t:"혜택 목록에 없는 곳이라 모든 가맹점에 주는 기본 혜택만 계산했어요."});
   if(res.eventNote) notes.push({t:"행사상품이나 주요품목(간편식·음료·아이스크림)이면 추가 할인이 있어요. 기록한 뒤 가계부에서 그 기록을 눌러 체크하면 반영돼요."});
   { const seen=new Set(); notes=notes.filter(n=>!seen.has(n.t) && seen.add(n.t)); }   // 같은 안내 두 번 안 보이게
   // 한 화면에 경고 1줄 + 확인 1줄만 (alerts.js). 나머지 설명은 "자세히"에 접어 둬요.
   const al=resultAlerts(res);
   const alerts=(al.warn?`<div class="alert warn"><span aria-hidden="true">⚠️</span> ${esc(al.warn)}</div>`:"")+(al.ok?`<div class="alert ok"><span aria-hidden="true">✓</span> ${esc(al.ok)}</div>`:"");
   const more=(tie||notes.length)?`<details class="fold"><summary>자세히</summary>${tie}${notes.length?`<ul class="notes">${notes.map(n=>`<li class="${n.warn?"warn":""}">${esc(n.t)}</li>`).join("")}</ul>`:""}</details>`:"";
+  // 이 사용처에서 내 카드들이 주는 혜택 조건 전체 (예전 "내 카드" 탭의 혜택 찾기)
+  const sr=searchBenefits(res.label), sh=sr?searchHTML(sr):{n:0};
+  const all = sh.n ? `<details class="fold"><summary>${esc(sr.label)} 혜택 조건 모두 보기 (내 카드 ${sh.n}장)</summary>${sh.html}</details>` : "";
   el.innerHTML = q+slab+alerts+appHint+payout+
-    `<button class="pay" data-pay="${c.name}">${c.short} 카드로 결제했어요</button>${more}<div class="others">${others}</div><div class="rec"><button data-pay="현금">현금·다른 카드로 냈어요</button></div>`;
+    `<button class="pay" data-pay="${c.name}">${c.short} 카드로 결제했어요</button>${more}<div class="others">${others}</div>${all}<div class="rec"><button data-pay="현금">현금·다른 카드로 냈어요</button></div>`;
   el.querySelectorAll("[data-pay]").forEach(b=>b.onclick=()=>pay(b.dataset.pay));
   // "KB Pay 써요": 설정에 저장하고 바로 다시 추천 (설정 → 결제 앱에서 끌 수 있어요)
-  el.querySelectorAll("[data-useapp]").forEach(b=>b.onclick=()=>{ S.payApps={...(S.payApps||{}), [b.dataset.useapp]:true}; hint(`${b.textContent.replace(/ 써요$/,"")}로 결제하는 걸로 설정했어요. 설정에서 바꿀 수 있어요.`); changed(); });
+  el.querySelectorAll("[data-useapp]").forEach(b=>b.onclick=()=>{ const app=PAY_APPS.find(a=>a.id===b.dataset.useapp)||{setting:""};
+    S.payApps={...(S.payApps||{}), [b.dataset.useapp]:true}; hint(`설정에서 '${app.setting.replace(/\s*\(.*\)$/,"")}'를 켰어요. 언제든 끌 수 있어요.`); changed(); });
 }
 function esc(s){ return String(s).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m])); }
 
@@ -100,32 +106,8 @@ function pay(cardName, quiet){
   $("q").value=""; syncClr();
 }
 
-function renderMonth(){
-  const d=today();
-  $("month").innerHTML=myCards().map(c=>{
-    // 통합한도가 없는 카드(영역별 한도만 있는 카드)는 한도 대신 실적만 보여줘요
-    const lim=c.pool?poolLimit(c.pool,S.last[c.name]||0):0, used=c.pool?usedOf("pool",c.pool,"month",d)[0]:0;
-    const spend=monthSpend(c.name,d), t=tierInfo(c.name,spend);
-    const pct = t.nextAt ? Math.min(100, spend/t.nextAt*100) : 100;
-    const next = t.nextAt ? `${man(t.nextAt-spend)} 더 쓰면 다음 달 통합한도 ${won(t.nextLimit)}원` : "다음 달도 최고 구간";
-    return `<div class="c"><div class="h"><span>${c.name}</span><span>${c.pool?`남은 한도 ${won(Math.max(lim-used,0))}원`:"영역별 한도"}</span></div>
-      <div class="bar" aria-hidden="true"><i style="width:${pct}%;background:${c.color}"></i></div>
-      <div class="lastrow" data-lastrow="${esc(c.name)}">지난달 실적 <b>${won(S.last[c.name]||0)}원</b>
-        <span class="badge ${lastConfirmed(c.name)?"ok":"est"}">${lastBadge(c.name)}</span>
-        <button type="button" class="link" data-editlast="${esc(c.name)}">고치기</button></div>
-      <div class="s">이번 달 기록 ${man(spend)} (기록한 결제만)${c.pool?` · 지금 통합한도 ${won(lim)}원 중 ${won(used)}원 사용 · ${next}`:""}</div></div>`;
-  }).join("");
-  // "고치기": 그 자리에서 입력칸으로 바꾸기
-  $("month").querySelectorAll("[data-editlast]").forEach(b=>b.onclick=()=>{
-    const card=b.dataset.editlast, row=b.closest(".lastrow");
-    row.innerHTML=`지난달 실적 <input type="number" inputmode="numeric" min="0" step="1000" value="${S.last[card]||0}" aria-label="지난달 실적">원
-      <button type="button" class="link" data-savelast>저장</button>`;
-    const inp=row.querySelector("input"); inp.focus(); inp.select();
-    const done=()=>{ setLast(card, inp.value, "user"); changed(); hint(`${(CARDS.find(c=>c.name===card)||{}).short} 지난달 실적을 저장했어요.`); };
-    row.querySelector("[data-savelast]").onclick=done;
-    inp.onkeydown=e=>{ if(e.key==="Enter") done(); };
-  });
-}
+// "이번 달 현황"은 아래 "내 카드"(cards.js renderMyCards)와 합쳤어요. 예전 이름으로 불러도 같은 화면을 그려요.
+function renderMonth(){ renderMyCards(); }
 function entryRow(u){
   const d=new Date(u.date+"T12:00:00");
   return `<button type="button" class="entry" data-edit="${u.id}"><span class="sw" style="background:${payColor(u.card)}"></span>

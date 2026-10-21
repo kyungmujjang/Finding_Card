@@ -21,7 +21,9 @@ const PLAN_END_DAYS=90;         // "곧 끝나는 혜택"에 넣을 기간 (오�
 function planEligible(b, d){
   if(!myCards().some(c=>c.name===b.card)) return false;
   if(NOT_CALC.has(b.typ) || isEventItem(b)) return false;
-  if(b.pack && b.pack!==packOf(b.card)) return false;                      // 고르지 않은 서비스팩      // 금액 계산이 없거나 품목 조건(행사상품 등)이 있는 혜택은 제외
+  if(b.pack && b.pack!==packOf(b.card)) return false;
+  const app=appOf(b); if(app && !usesApp(app.id)) return false;                // KB Pay·하나페이 등 조건을 안 켠 혜택
+  if(supersededByApp(b)) return false;                                        // 조건을 켜서 더 큰 버전을 받는 혜택의 작은 쪽                      // 고르지 않은 서비스팩      // 금액 계산이 없거나 품목 조건(행사상품 등)이 있는 혜택은 제외
   if(b.until && iso(d)>b.until) return false;
   if(b.from && iso(d)<b.from) return false;
   return checkPerf(b,d)[0];
@@ -69,7 +71,7 @@ function planUsual(b){
 function planName(b){
   const card=(CARDS.find(c=>c.name===b.card)||{short:b.card}).short;
   const merch=String(b.merch).replace(/\(.*?\)/g,"").split(/,\s*/).slice(0,3).join(", ").trim();
-  const amt = b.fixed ? `${won(b.fixed)}원` : b.rate ? `${Math.round(b.rate*100)}%` : "";
+  const amt = b.fixed ? `${won(b.fixed)}원` : b.rate ? pct(b.rate) : "";
   return `${card} · ${merch} ${amt}`.trim();
 }
 // 조건 한 줄: "3천원 이상 결제 · 마이태그 필요"

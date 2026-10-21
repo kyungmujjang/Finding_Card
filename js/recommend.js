@@ -8,8 +8,11 @@ function monthSpend(card, d){
   return base + S.usage.filter(u=>u.card===card && u.date.startsWith(m) && u.counts!==false).reduce((t,u)=>t+u.amount,0);
 }
 // 이 결제가 카드 실적에 들어가는지 (실적 제외 분류는 alerts.js의 PERF_EXCLUDE)
-function countsForPerf(card, list, cat){
-  return !(perfExcluded(card, cat) || list.some(b=>b.card===card && !b.all && perfExcluded(card, b.cat)));
+//   place : 사용처 이름, combo : 이 결제에서 받는 혜택 (noperf 혜택을 받으면 실적에서 빠져요. 예: 더넥스트 특화 서비스)
+function countsForPerf(card, list, cat, place, combo){
+  if(perfExcluded(card, cat, place)) return false;
+  if(list.some(b=>b.card===card && !b.all && perfExcluded(card, b.cat, b.merch))) return false;
+  return !(combo||[]).some(x=>x.b.noperf && x.value>0);
 }
 function tierInfo(card, spend){
   const c=CARDS.find(x=>x.name===card); const tiers=DATA.pools[c.pool]||[];
@@ -63,7 +66,7 @@ function recommend(text){
   // 동점이면 다음 달 혜택(통합한도)이 더 커지는 카드 우선
   const top = Math.max(...rank.map(r=>r.total));
   const tied = rank.filter(r=>r.total===top);
-  rank.forEach(r=>{ r.counts=countsForPerf(r.card.name, r.list, res.cat); r.nm=nextMonthGain(r.card.name, amount, d, r.counts); r.sc=scoreCard(r,d); });
+  rank.forEach(r=>{ r.counts=countsForPerf(r.card.name, r.list, res.cat, res.place, r.combo); r.nm=nextMonthGain(r.card.name, amount, d, r.counts); r.sc=scoreCard(r,d); });
   if(S.scoreMode==="amount") rank.sort((a,b)=> b.total-a.total || b.nm.gain-a.nm.gain || a.nm.gap-b.nm.gap);
   else { rank.sort((a,b)=> b.sc.score-a.sc.score || b.total-a.total || b.nm.gain-a.nm.gain || a.nm.gap-b.nm.gap); keepCloseByAmount(rank); }
   if(tied.length>1 && rank[0].total===top && (S.scoreMode==="amount" || rank.filter(r=>r.total===top && Math.abs(r.sc.score-rank[0].sc.score)<0.5).length>1)) res.tie = tied.length;

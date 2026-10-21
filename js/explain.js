@@ -3,7 +3,7 @@
 
 function benefitName(b){
   const card=(CARDS.find(c=>c.name===b.card)||{short:b.card}).short;
-  const amt = b.rate ? `${Math.round(b.rate*100)}%` : b.fixed ? `${won(b.fixed)}원` : "";
+  const amt = b.rate ? pct(b.rate) : b.fixed ? `${won(b.fixed)}원` : "";
   const merch = String(b.merch||"").replace(/\(.*?\)/g,"").trim();
   return `${card} ${b.grp} · ${merch} ${amt}`.trim();
 }

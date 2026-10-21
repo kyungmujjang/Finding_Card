@@ -32,15 +32,19 @@ function parseQuery(text){
   const re = /[0-9일이삼사오육칠팔구십백천만.,\s]+원?/g;
   let best=null, m;
   while((m=re.exec(text))){
-    const run=m[0], end=m.index+run.length, next=text[end];
+    let run=m[0], start=m.index; const end=start+run.length, next=text[end];
+    // 가게 이름 끝 글자가 숫자 말로 읽히는 경우: "아웃백 5만원"의 "백", "파리바게뜨 삼천원"… → 이름 쪽 글자는 떼어 내요
+    const glued=run.match(/^([일이삼사오육칠팔구십백천만]+)\s/);
+    if(glued && /[가-힣]/.test(text[start-1]||"")){ run=run.slice(glued[1].length); start+=glued[1].length; }
     const core=run.replace(/원$/,"").trim();
     if(!core) continue;
     const hasUnit=/[0-9]/.test(core) || /[만천백]/.test(core);
     const boundary = run.endsWith("원") || next===undefined || /\s/.test(next) || /[에으로]/.test(next||"");
-    if(hasUnit && boundary && !/^[일이삼사오육칠팔구]+$/.test(core)) best={start:m.index,run};
+    if(hasUnit && boundary && !/^[일이삼사오육칠팔구]+$/.test(core)) best={start,run};
   }
   let amount=null, place=text;
   if(best){ amount=korToNum(best.run); place=text.slice(0,best.start)+" "+text.slice(best.start+best.run.length); }
+  place = place.replace(CARD_SAY_RE," ");   // "제이드로", "첵첵 카드로" 같은 카드 이름
   place = place.replace(/(신한카드|하나카드|국민카드|kb카드|신한|국민|케이비|kb|현금)(으로|로)?/gi," ").replace(/(^|\s)하나(으로|로)?(?=\s|$)/g," ");
   place = place.replace(/(썼어요|썼어|썼다|썼음|냈어|샀어|긁었어|결제했어|계산했어|했어요|했어)/g," ");
   place = place.replace(/(에서|으로|결제|할게요|할게|할거야|할 거야|쓸거야|쓸 거야|사용|살거야|하려고|어떤 카드|무슨 카드|카드)/g," ").replace(/\s+/g," ").trim();
@@ -48,18 +52,30 @@ function parseQuery(text){
   return {place, amount: amount>0?amount:null};
 }
 
+// 카드를 부르는 이름들 (짧은 이름 + data.js CARDS의 say). 나라사랑카드는 은행 이름으로 불러서 빼요.
+function cardSayings(c){ return c.group==="나라사랑" ? [] : [c.short, ...(c.say||[])].filter(a=>norm(a).length>=2); }
+const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+// "○○로 썼어"처럼 카드 이름 뒤에 로/으로가 붙은 경우만 사용처에서 지워요 (가게 이름과 겹치지 않게)
+const CARD_SAY_RE = new RegExp("("+CARDS.flatMap(cardSayings).sort((a,b)=>b.length-a.length)
+  .map(a=>a.split(/\s+/).map(reEsc).join("\\s*")).join("|")+")\\s*(카드)?\\s*(으로|로)(?=\\s|$)","gi");
+// 카드사 이름만 말했을 때 ("하나로 썼어"): 그 카드사 카드가 한 장이면 그 카드, 여러 장이면 나라사랑카드, 아니면 모름
+function cardOfIssuer(issuer){
+  const l=myCards().filter(c=>c.issuer===issuer);
+  return (l.find(c=>c.group==="나라사랑") || (l.length===1 ? l[0] : null) || {}).name || null;
+}
 function intentOf(text){
   const record=/(썼|냈|샀|긁었|결제했|계산했)/.test(text);
   let card=null;
   // 1) 가진 카드의 이름이 들어 있으면 그 카드 ("KB ALL로 썼어", "첵첵으로 냈어")
   const t=norm(text);
-  const named=myCards().filter(c=>c.group!=="나라사랑" && norm(c.short).length>=2 && t.includes(norm(c.short))).sort((a,b)=>b.short.length-a.short.length)[0];
-  if(named) card=named.name;
-  // 2) 은행 이름만 말하면 나라사랑카드
-  else if(/신한/.test(text)) card="신한 나라사랑";
-  else if(/하나카드|(^|\s)하나(으로|로)?(\s|$)/.test(text)) card="하나 나라사랑";
-  else if(/kb|케이비|국민/i.test(text)) card="KB국민 나라사랑";
-  else if(/ibk|아이비케이|기업/i.test(text)) card="IBK 나라사랑";
+  const hit=c=>Math.max(0,...cardSayings(c).map(a=>t.includes(norm(a))?norm(a).length:0));
+  const named=myCards().map(c=>[c,hit(c)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1])[0];
+  if(named) card=named[0].name;
+  // 2) 카드사 이름만 말하면 그 카드사의 내 카드 (여러 장이면 나라사랑카드, 그래도 모르면 물어봐요)
+  else if(/신한/.test(text)) card=cardOfIssuer("신한카드");
+  else if(/하나카드|(^|\s)하나(으로|로)?(\s|$)/.test(text)) card=cardOfIssuer("하나카드");
+  else if(/kb|케이비|국민/i.test(text)) card=cardOfIssuer("KB국민카드");
+  else if(/ibk|아이비케이|기업/i.test(text)) card=cardOfIssuer("IBK기업은행");
   else if(/현금/.test(text)) card="현금";
   return {record, card};
 }
@@ -80,24 +96,34 @@ function payoutOf(b, date){
   const d=D(date), t=b.typ;
   if(["즉시할인","현장할인","할인","가격고정"].includes(t)) return {k:"instant"};
   if(t==="포인트적립") return {k:"point"};
-  if(b.card.startsWith("IBK")) return {k:"cash", how:"결제계좌로 청구할인 환급", eta:null};
-  const cc=CARDS.find(x=>x.name===b.card);
-  if(cc && cc.kind==="신용") return {k:"cash", how:"다음 카드 대금에서 차감", eta:null};
+  // 카드 이름이 아니라 카드사(issuer)로 나눠요 ("두산베어스 KB체크"처럼 이름이 KB로 시작하지 않는 카드도 있어서)
+  const cc=CARDS.find(x=>x.name===b.card)||{}, is=cc.issuer||"";
+  if(is==="IBK기업은행") return {k:"cash", how:"결제계좌로 청구할인 환급", eta:null};
+  if(cc.kind==="신용") return {k:"cash", how:"다음 카드 대금에서 차감", eta:null};
   if(t==="청구할인"){ const end=new Date(d.getFullYear(), d.getMonth()+1, 0, 12); return {k:"cash", how:"후불교통 출금 때 차감", eta:iso(addBiz(end,3))}; }
-  if(b.card.startsWith("하나")) return {k:"cash", how:"결제계좌로 캐시백", eta:iso(addBiz(d,3))};
-  if(b.card.startsWith("KB")) return {k:"cash", how:"출금계좌로 환급", eta:iso(addBiz(d,3))};
+  if(is==="하나카드") return {k:"cash", how:"결제계좌로 캐시백", eta:iso(addBiz(d,3))};
+  if(is==="KB국민카드") return {k:"cash", how:"출금계좌로 환급", eta:iso(addBiz(d,3))};
   const r=S.shinhanPay;
   const eta = r==="3biz" ? iso(addBiz(d,3)) : r==="next20" ? iso((x=>{ while(x.getDay()===0||x.getDay()===6) x.setDate(x.getDate()+1); return x; })(new Date(d.getFullYear(), d.getMonth()+1, 20, 12))) : null;
   return {k:"cash", how:"연결계좌로 캐시백", eta};
 }
+// 포인트 이름 (카드사마다 달라요)
+const POINT_NAME = {"신한카드":"마이신한포인트", "하나카드":"하나머니", "KB국민카드":"포인트리"};
+function pointName(b){
+  if(/npay|네이버/i.test(String(b.grp)+String(b.merch))) return "네이버페이 포인트";
+  if(/NOL|야놀자/.test(String(b.merch))) return "NOL 포인트";
+  return POINT_NAME[(CARDS.find(c=>c.name===b.card)||{}).issuer] || "카드 포인트";
+}
 // [{b, value}] 목록을 받는 방식별로 나누기
 function breakdown(parts, date){
-  const o={instant:0, point:0, cash:[], other:0};
+  const o={instant:0, point:0, pointNames:[], cash:[], other:0};
   parts.forEach(({b,value})=>{
     if(!value) return;
     if(!b){ o.other+=value; return; }
     const p=payoutOf(b,date);
-    if(p.k==="instant") o.instant+=value; else if(p.k==="point") o.point+=value; else o.cash.push({value, eta:p.eta, how:p.how});
+    if(p.k==="instant") o.instant+=value;
+    else if(p.k==="point"){ o.point+=value; const n=pointName(b); if(!o.pointNames.includes(n)) o.pointNames.push(n); }
+    else o.cash.push({value, eta:p.eta, how:p.how});
   });
   return o;
 }

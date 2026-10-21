@@ -128,7 +128,7 @@ $("dform").onsubmit=e=>{
   const v={date:$("f-date").value, amount:+$("f-amount").value||0, place:$("f-place").value.trim()||"기타", cat:$("f-cat").value, card:$("f-card").value, value:+$("f-value").value||0, memo:$("f-memo").value.trim()};
   v.cuEvent=$("f-ev").checked;
   v.catManual = v.cat!==inferCat(v.place);
-  v.counts = v.card!=="현금" && !(v.card==="KB국민 나라사랑" && v.cat==="대중교통");
+  v.counts = v.card!=="현금" && countsForPerf(v.card, [], v.cat, v.place);   // 저장 뒤 recalcAll에서 받은 혜택까지 보고 다시 정해요
   if(editing){
     const valueTyped = v.value!==editing.value && v.card===editing.card && v.amount===editing.amount && v.date===editing.date && v.place===editing.place && v.cuEvent===!!editing.cuEvent;
     v.manual = valueTyped ? true : (editing.manual && v.card===editing.card && v.amount===editing.amount ? true : false);
@@ -152,7 +152,7 @@ function renderSettings(){
   <div class="full prof"><span>소비 유형: <b>${esc(profileLabel())}</b></span><button type="button" id="redoSurvey">${S.profile?"설문 다시 하기":"설문 하기"}</button></div>
   <label class="full">추천 기준<select id="scoreMode"><option value="value" ${S.scoreMode!=="amount"?"selected":""}>체감 가치 (받는 형태·횟수 아끼기·다음 달 한도까지)</option><option value="amount" ${S.scoreMode==="amount"?"selected":""}>금액만</option></select></label>
   <label class="full chk"><span><input type="checkbox" id="noPoints" ${S.noPoints?"checked":""}> 포인트는 잘 안 써요</span></label>
-  ${appsInMine().map(a=>`<label class="full chk"><span><input type="checkbox" data-app="${a.id}" ${usesApp(a.id)?"checked":""}> ${a.name}로 결제해요 (${a.name} 전용 혜택도 계산)</span></label>`).join("")}
+  ${appsInMine().map(a=>`<label class="full chk"><span><input type="checkbox" data-app="${a.id}" ${usesApp(a.id)?"checked":""}> ${esc(a.setting)}</span></label>`).join("")}
   ${hasIBK?`<label class="full chk"><span><input type="checkbox" id="ibkSoldier" ${S.ibkSoldier!==false?"checked":""}> IBK 현역병 인정 (IBK 장병내일준비적금 보유, 또는 복무확인서 제출)</span></label>`:""}
   <div class="head">지난달 실적 (이번 달 한도를 정해요) <small class="muted">매달 1일 기록으로 자동으로 넘어가요</small></div>
   ${myCards().map(c=>`<label>${c.short}<input type="number" inputmode="numeric" step="10000" data-last="${c.name}" value="${S.last[c.name]||0}"></label>`).join("")}
@@ -179,19 +179,38 @@ function renderSettings(){
   $("testDate").onchange=e=>{S.testDate=e.target.value;changed();};
   $("speakToggle").textContent = S.speak ? "결과 읽어주기 켜짐" : "결과 읽어주기 꺼짐";
 }
-function changed(){ recalcAll(); save(); renderAll(); if(last) run(last.text,false); }
+function changed(){ recalcAll(); save(); renderAll(); if(last) run(last.text,false); else if(lastSearch) renderSearch(lastSearch); }
 function renderAll(){
   renderBook();
   const d=today(); const sp=SPECIAL.includes(iso(d).slice(5));
   $("today").textContent=`${d.getMonth()+1}월 ${d.getDate()}일${S.testDate?" (테스트 날짜)":""}${sp?" · 기념일 혜택일":""}`;
-  renderSettings(); renderMonth(); renderHist(); renderBackup(); renderInstall(); renderRollover();
-  if(!$("tab-cards").hidden) renderMyCards();
+  renderSettings(); renderMyCards(); renderHist(); renderBackup(); renderInstall(); renderRollover();
   updateTipButton();
 }
 
+// 입력 하나로 두 가지를 해요 (예전 "카드 추천" + "내 카드 혜택 찾기"를 합쳤어요)
+//   금액이 있으면  → 카드별로 받을 금액을 계산해서 한 장 추천 (recommend.js, ui.js)
+//   금액이 없으면  → 그곳·그 분야에서 내 카드들이 주는 혜택 모아 보기 (cards.js renderSearch)
+let lastSearch=null;
 function run(text, fromVoice){
   text=fixSpeech(text); if(!text) return;
   const it=intentOf(text);
+  const pd=parseDate(text, today()), pq=parseQuery(pd.rest);
+  if(pq.amount==null){
+    last=null;
+    if(it.record){ renderResult(null); lastSearch=null;
+      hint("얼마였는지도 알려주세요. 예: 어제 편의점 4천원 썼어", true);
+      if(fromVoice && S.speak) say("얼마였는지도 말해 주세요"); return; }
+    if(!pq.place){ renderResult({error:"어디서 쓰는지 알려주세요. 예: 스타벅스, 카페, 여행"}); return; }
+    lastSearch=pq.place;
+    const r=renderSearch(pq.place);
+    if(fromVoice && S.speak && r){
+      const names=r.cards.filter(x=>x.live).map(x=>x.c.short).slice(0,3);
+      say(names.length ? `${r.label} 혜택은 ${names.join(", ")} 카드에 있어요. 금액도 말하면 한 장 골라 드려요.` : `${r.label}에서 지금 받을 수 있는 전용 혜택은 없어요.`);
+    }
+    return;
+  }
+  lastSearch=null;
   const res=recommend(text); renderResult(res);
   if(it.record && res.rank){
     if(it.card){ pay(it.card, fromVoice); return; }

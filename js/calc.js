@@ -19,10 +19,21 @@ function usedOf(key,val,period,d){
       if(hit){ sum+=it.value; cnt++; } } }
   return [sum,cnt];
 }
-// ---------- 결제 앱 조건 (예: "KB Pay로 결제"해야 받는 혜택) ----------
+// ---------- 사용자 조건 (예: "KB Pay로 결제", "하나페이 앱 설치", "하나은행 결제계좌"여야 받는 혜택) ----------
 // 카드를 실물로 내거나 다른 앱(삼성페이 등)으로 내면 못 받아요.
-// 사용자가 그 앱으로 결제한다고 설정해야 계산에 넣어요. (기본값: 안 씀 → 받을지 모르는 혜택을 1위로 올리지 않기)
-const PAY_APPS = [{id:"kbpay", name:"KB Pay", re:/KB\s*Pay/i}];
+// 사용자가 설정에서 켜야 계산에 넣어요. (기본값: 꺼짐 → 받을지 모르는 혜택을 1위로 올리지 않기)
+//   re      : 혜택의 pay 문구에서 이 조건을 찾는 규칙
+//   tag     : 혜택 줄에 붙는 짧은 태그        need : 경고 한 줄
+//   gain    : "○○하면 N원 더" 안내 앞부분    btn  : 그 자리에서 켜는 버튼
+//   setting : 설정 화면 체크박스 문구
+const PAY_APPS = [
+  {id:"kbpay", name:"KB Pay", re:/KB\s*Pay/i, tag:"KB Pay 결제 시", need:"KB Pay로 결제해야 받아요",
+   gain:"KB Pay로 결제하면", btn:"KB Pay 써요", setting:"KB Pay로 결제해요 (KB Pay 전용 혜택도 계산)"},
+  {id:"hanapay", name:"하나페이", re:/하나페이 앱 설치/, tag:"하나페이 앱 설치 시", need:"하나페이 앱이 설치돼 있어야 받아요",
+   gain:"하나페이 앱을 설치해 두면", btn:"하나페이 앱 있어요", setting:"하나페이(하나Pay) 앱을 설치했어요 (CLUB SK 생활 할인이 2배)"},
+  {id:"hanabank", name:"하나은행 결제계좌", re:/하나은행 결제계좌/, tag:"하나은행 결제계좌 시", need:"카드 대금을 하나은행 계좌에서 내야 받아요",
+   gain:"카드 대금을 하나은행 계좌에서 내면", btn:"하나은행 계좌예요", setting:"하나카드 대금을 하나은행 계좌에서 내요 (CLUB SK 프리미엄 할인 10%)"},
+];
 function appOf(b){ const p=String(b.pay||""); return PAY_APPS.find(a=>a.re.test(p)) || null; }
 function usesApp(id){ return !!(S.payApps && S.payApps[id]); }
 // 내 카드 중에 이 결제 앱이 있어야 받는 혜택이 있는지 (설정 화면에 체크박스를 보여줄지)
@@ -33,7 +44,19 @@ function appsInMine(){ const mine=new Set(myCards().map(c=>c.name));
 // 예: 노리2 "KB Pay 오프라인 결제 2%"는 배달의민족 앱 결제에는 안 들어가요.
 const ONLINE_CATS = new Set(["배달","OTT","온라인쇼핑","앱스토어","콘텐츠","음악","멤버십","홈쇼핑"]);
 const offlineOnly = b => { const t=String(b.merch||"")+" "+String(b.pay||""); return /오프라인/.test(t) && !/온·오프|온라인|또는 오프라인|오프라인 제외/.test(t); };
-function universalFor(cardName, cat){ return DATA.benefits.filter(b=>b.all && b.card===cardName && !(ONLINE_CATS.has(cat) && offlineOnly(b))); }
+//   - online:true 인 기본 혜택(예: 애터미 온라인 1.7%)은 온라인 업종에서만
+//   - 가맹점이 "국내…"로 시작하는 기본 혜택은 해외 결제에서 빼요 (해외는 해외 혜택으로 따로 계산)
+function universalFor(cardName, cat){ return DATA.benefits.filter(b=>b.all && b.card===cardName
+  && !(ONLINE_CATS.has(cat) && offlineOnly(b))
+  && !(b.online && !ONLINE_CATS.has(cat))
+  && !(cat==="해외" && /^국내/.test(String(b.merch||"")))
+  && !(b.ex_cats||[]).includes(cat)); }   // ex_cats: 기본 혜택에서 빠지는 분류 (예: 관리비·공과금)
+// 같은 혜택의 "조건을 채우면 더 큰" 버전이 있고, 그 조건을 켜 둔 경우 (예: CLUB SK 하나페이 앱 10% vs 미설치 5%)
+// → 작은 쪽은 목록·달력에서 빼요. KB Pay 추가적립처럼 "동시 적용"되는 건 대신하는 게 아니라서 그대로 둬요.
+function supersededByApp(b){
+  if(appOf(b)) return false;
+  return DATA.benefits.some(x=>x!==b && x.card===b.card && x.cat===b.cat && x.merch===b.merch && !x.stack && appOf(x) && usesApp(appOf(x).id));
+}
 // 서비스팩을 골라 쓰는 카드에서 지금 고른 팩 (안 골랐으면 첫 번째 팩)
 function packOf(cardName){
   const c=CARDS.find(x=>x.name===cardName); if(!c || !c.packs) return null;
@@ -122,7 +145,7 @@ function calc(b, amount, d, ev){
   if(r.value===0) r.why="이번 달 한도 다 씀";
   // 결제 앱을 안 쓰면 계산은 해 두되(아래 안내용) 받는 금액은 0원
   const app=appOf(b);
-  if(app && !usesApp(app.id) && r.value>0){ r.potential=r.value; r.needApp=app; r.value=0; r.why=`${app.name}로 결제할 때만`; return r; }
+  if(app && !usesApp(app.id) && r.value>0){ r.potential=r.value; r.needApp=app; r.value=0; r.why=`${app.tag}만`; return r; }
   if(b.pay) r.notes.push({t:b.pay});
   if(b.check) r.notes.push({t:"확인 필요: "+b.check,warn:true});
   return r;
@@ -152,14 +175,15 @@ function bestForCard(results, amount, d, ev){
 
 // 기록을 날짜 순서대로 다시 계산 (설정·기록이 바뀔 때)
 function entryBenefits(u){
-  if(u.card==="현금") return {items:[], value:0};
+  if(u.card==="현금") return {items:[], value:0, counts:false};
   const f=findBenefits(u.place);
   let list=(f.list||DATA.benefits.filter(b=>b.cat===u.cat && genericOK(b))).filter(b=>b.card===u.card);
   list=[...list, ...universalFor(u.card, u.cat).filter(b=>!list.includes(b))];   // 모든 가맹점 기본 혜택
-  if(!list.length) return {items:[], value:0};
+  if(!list.length) return {items:[], value:0, counts:countsForPerf(u.card, list, u.cat, u.place)};
   const d=D(u.date), results=list.map(b=>calc(b,u.amount,d,u.cuEvent));
   const combo=bestForCard(results,u.amount,d,u.cuEvent);
-  return {items:combo.map(x=>({id:x.b.id,pool:x.b.pool||null,value:x.value})), value:combo.reduce((t,x)=>t+x.value,0)};
+  return {items:combo.map(x=>({id:x.b.id,pool:x.b.pool||null,value:x.value})), value:combo.reduce((t,x)=>t+x.value,0),
+    counts:countsForPerf(u.card, list, u.cat, u.place, combo)};   // 실적에 들어가는지 (실적 제외 업종·noperf 혜택)
 }
 function recalcAll(){
   const all=S.usage;
@@ -168,7 +192,8 @@ function recalcAll(){
   try{
     for(const u of order){
       if(!u.catManual){ const c=inferCat(u.place); if(c!=="기타" || !u.cat) u.cat=c; }
-      if(!u.manual){ const r=entryBenefits(u); u.items=r.items; u.value=r.value; }
+      const r=entryBenefits(u); u.counts=r.counts;
+      if(!u.manual){ u.items=r.items; u.value=r.value; }
       S.usage.push(u);
     }
   } finally { S.usage=all; }
