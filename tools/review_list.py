@@ -14,6 +14,14 @@ import glob
 import json
 import os
 import re
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+try:
+    # PDF 자동 대조 결과도 같이 보여줘요. pdfplumber·pdftotext가 없는 컴퓨터면 대조 없이 목록만 만들어요.
+    from verify_pdf import verify_card
+except Exception:          # noqa: BLE001 — 대조 도구가 없어도 목록은 만들 수 있게
+    verify_card = None
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "docs", "검수목록.md")
@@ -49,12 +57,27 @@ def main():
             cards.append(c)
     cards.sort(key=lambda c: (c.get("order") or 0))
     n_check = sum(1 for c in cards for b in c.get("benefits", []) if b.get("check"))
+    # 카드별 PDF 자동 대조 (tools/verify_pdf.py). 실패하면 빈 결과로 두고 목록은 계속 만들어요.
+    ver = {}
+    if verify_card:
+        for c in cards:
+            try:
+                ver[c["id"]] = verify_card(c)
+            except Exception as ex:  # noqa: BLE001
+                ver[c["id"]] = {"error": f"대조 실패: {ex}", "lines": {}}
+    cnt = {"✅": 0, "⚠️": 0, "❌": 0}
+    for r in ver.values():
+        for v in r["lines"].values():
+            cnt[v["status"]] += 1
 
     L = ["# 검수 목록 (자동 생성 — 직접 고치지 마세요)", "",
          "`python3 tools/review_list.py`가 공개 전 카드 파일에서 만들어요. 검수가 끝나면 카드 파일의 `check`를 지우거나 고치고, "
          "`status`를 `공개`로 바꾼 뒤 이 도구를 다시 돌리면 목록에서 빠져요.", "",
          f"- 공개 전 카드 **{len(cards)}장**, 확인이 필요한 줄(`check`) **{n_check}개**",
-         "- 순서: 카드 파일을 PDF와 나란히 놓고 → 아래 '확인 필요'부터 → 그다음 '혜택 숫자' 표의 할인율·한도·실적을 대조해요.", "",
+         (f"- PDF 자동 대조(`tools/verify_pdf.py`): ✅ {cnt['✅']}줄 · ⚠️ {cnt['⚠️']}줄(가맹점 이름이 PDF와 다름) · ❌ {cnt['❌']}줄(PDF에 없는 숫자)"
+          if ver else "- PDF 자동 대조: 이 컴퓨터에 pdfplumber·pdftotext가 없어서 건너뛰었어요"),
+         "- 순서: ① 아래 '확인 필요' → ② '자동 대조에서 걸린 줄'(❌ 먼저) → ③ 나머지 ✅ 줄은 숫자표를 훑어보기",
+         "- ✅는 '그 숫자·이름이 PDF 어딘가에 있다'는 뜻이에요. 그 숫자가 그 가맹점의 것인지까지는 사람이 봐야 해요.", "",
          "## 1. 확인 필요(`check`)가 있는 카드", ""]
     for c in cards:
         checks = [b for b in c.get("benefits", []) if b.get("check")]
@@ -67,17 +90,39 @@ def main():
             L.append(f"- [ ] **{b['id']}** {b.get('merch', '')} ({rule_of(b)}) — {b['check']}")
         L.append("")
 
-    L += ["## 2. 모든 공개 전 카드의 혜택 숫자 (PDF 대조용)", "",
-          "| 카드 | 상태 | 연회비 | 혜택 줄 | 확인 필요 |", "|---|---|---:|---:|---:|"]
+    if ver:
+        L += ["## 2. 자동 대조에서 걸린 줄", "",
+              "❌는 카드 파일의 숫자가 PDF에서 안 보인다는 뜻이에요 (환산한 값이거나 잘못 옮긴 값). "
+              "⚠️는 가맹점 이름이 PDF와 다르게 적혔다는 뜻이에요 (줄임말·띄어쓰기·PDF 오타 등).", ""]
+        for mark in ("❌", "⚠️"):
+            for c in cards:
+                r = ver.get(c["id"]) or {}
+                for b in c.get("benefits", []):
+                    v = (r.get("lines") or {}).get(b["id"])
+                    if v and v["status"] == mark:
+                        why = "; ".join(v["num"] + [f"이름 '{n}'" for n in v["name"]])
+                        L.append(f"- [ ] {mark} **{c['name']}** {b['id']} {b.get('merch', '')} — 못 찾음: {why}")
+        errs = [(c, ver[c["id"]]["error"]) for c in cards if ver.get(c["id"], {}).get("error")]
+        for c, e in errs:
+            L.append(f"- [ ] ✗ **{c['name']}** — {e}")
+        L.append("")
+
+    L += ["## 3. 모든 공개 전 카드의 혜택 숫자 (PDF 대조용)", "",
+          "| 카드 | 상태 | 연회비 | 혜택 줄 | 확인 필요 | 자동 대조 |", "|---|---|---:|---:|---:|---|"]
     for c in cards:
         bs = c.get("benefits", [])
-        L.append(f"| {c['name']} | {c.get('status')} | {c.get('fee') or 0:,}원 | {len(bs)} | {sum(1 for b in bs if b.get('check'))} |")
+        r = ver.get(c["id"]) or {"lines": {}}
+        auto = r.get("error") and "✗ PDF 못 읽음" or " ".join(f"{m}{sum(1 for v in r['lines'].values() if v['status'] == m)}"
+                                                          for m in ("✅", "⚠️", "❌") if any(v["status"] == m for v in r["lines"].values()))
+        L.append(f"| {c['name']} | {c.get('status')} | {c.get('fee') or 0:,}원 | {len(bs)} | {sum(1 for b in bs if b.get('check'))} | {auto or '-'} |")
     L.append("")
     for c in cards:
+        r = ver.get(c["id"]) or {"lines": {}}
         L.append(f"<details><summary>{c['name']} — 혜택 {len(c.get('benefits', []))}줄</summary>")
         L.append("")
         for b in c.get("benefits", []):
-            L.append(f"- [ ] {b['id']} · {b.get('cat')} · {b.get('merch')} · {rule_of(b)}")
+            mark = (r["lines"].get(b["id"]) or {}).get("status", "")
+            L.append(f"- [ ] {mark} {b['id']} · {b.get('cat')} · {b.get('merch')} · {rule_of(b)}")
         L += ["", "</details>", ""]
 
     open(OUT, "w", encoding="utf-8").write("\n".join(L))
