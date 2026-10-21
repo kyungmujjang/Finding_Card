@@ -92,11 +92,12 @@ function recommend(text){
         items:w.combo.map(x=>({id:x.b.id,pool:x.b.pool||null,value:x.value})), counts:w.counts}];
       const alt=recommend(text), again=alt.rank && alt.rank.find(r=>r.card.name===w.card.name);
       const main=w.combo[0], after=again && (again.results||[]).find(r=>r.b.id===main.b.id);
-      const why=after ? after.why : "";
-      if(again && again.total < w.total*0.5 && /이번 달|이번 분기|올해/.test(why)){
-        const when = /올해/.test(why) ? "올해" : /분기/.test(why) ? "이번 분기" : "이번 달";
+      // 같은 결제를 한 번 더 하면 이 카드가 절반도 못 받는지 (한도·횟수 때문에). 0원이면 "끝나요", 아니면 "N원만 남아요"
+      const lim = after && after.limit;
+      if(again && again.total < w.total*0.5 && lim && lim.used>0){
         const nx = alt.rank.find(r=>r.card.name!==w.card.name && r.total>0);
-        res.limitEnd={what: res.label, when, next: nx ? nx.card : null};
+        res.limitEnd={what: res.label, when: PERIOD_WORD[lim.period]||"이번 달", left: again.total,
+          next: nx && nx.total>again.total ? nx.card : null, nextTotal: nx ? nx.total : 0, reset: resetDay(lim.period, d)};
       }
     } finally { S.usage=keepU; _appProbe=false; }
   }

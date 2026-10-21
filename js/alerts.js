@@ -57,7 +57,9 @@ function resultAlerts(res){
   if(!w.counts) warns.push(`${josa(res.label,"은","는")} ${c.short} 실적에 안 들어가요`);
   // 3) 이번 결제로 한도가 끝남
   if(res.limitEnd){ const L=res.limitEnd;
-    warns.push(`이번 결제로 ${c.short} ${L.what} 혜택이 ${L.when} 끝나요${L.next?` · 다음엔 ${L.next.short}`:""}`); }
+    warns.push(L.left>0
+      ? `이번 결제 후 ${c.short} ${L.what} 혜택은 ${L.when} ${won(L.left)}원어치만 남아요${L.next?` · 다음엔 ${josa(L.next.short,"이","가")} 나아요`:""}`
+      : `이번 결제로 ${c.short} ${L.what} 혜택이 ${L.when} 끝나요 (${md(iso(L.reset))} 다시)${L.next?` · 다음엔 ${L.next.short}`:""}`); }
   // 4) 조건 확인 필요
   const chk=w.combo.find(x=>x.b.check); if(chk) warns.push(`확인 필요: ${chk.b.check}`);
   out.warn=warns[0]||null;

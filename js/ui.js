@@ -46,6 +46,9 @@ function renderResult(res){
   }
   const otherRow=r=>{
     let sub = r.total>0 ? r.combo.map(x=>`${String(x.b.merch).replace(/\(.*?\)/g,"").trim()} ${x.b.rate?pct(x.b.rate):""}`).join(" + ") : (r.why||"해당 혜택 없음");
+    // 한도·횟수 때문에 덜 받는 카드는 얼마나 썼는지, 언제 다시 생기는지 같이 보여줘요
+    const L=limitedBy(r);
+    if(L) sub=(r.total>0?sub+" · ":"")+limitText(L, res.d);
     if(S.scoreMode!=="amount" && r.total>0 && Math.abs(r.sc.score-r.total)>=Math.max(100,r.total*0.1)) sub+=` · 체감 ${won(Math.max(0,Math.round(r.sc.score)))}원`;
     return `<div class="row"><span class="sw" style="background:${r.card.color}"></span><div><div class="n">${r.card.name}</div><div class="r">${esc(sub)}</div></div><div><div class="v">${won(r.total)}원</div><button class="p" data-pay="${r.card.name}">이 카드로 결제</button></div></div>`;
   };
@@ -76,12 +79,31 @@ function renderResult(res){
   // 이 사용처에서 내 카드들이 주는 혜택 조건 전체 (예전 "내 카드" 탭의 혜택 찾기)
   const sr=searchBenefits(res.label), sh=sr?searchHTML(sr):{n:0};
   const all = sh.n ? `<details class="fold"><summary>${esc(sr.label)} 혜택 조건 모두 보기 (내 카드 ${sh.n}장)</summary>${sh.html}</details>` : "";
-  el.innerHTML = q+slab+alerts+appHint+payout+
+  el.innerHTML = q+slab+switchWhy(res)+alerts+appHint+payout+
     `<button class="pay" data-pay="${c.name}">${c.short} 카드로 결제했어요</button>${more}<div class="others">${others}</div>${all}<div class="rec"><button data-pay="현금">현금·다른 카드로 냈어요</button></div>`;
   el.querySelectorAll("[data-pay]").forEach(b=>b.onclick=()=>pay(b.dataset.pay));
   // "KB Pay 써요": 설정에 저장하고 바로 다시 추천 (설정 → 결제 앱에서 끌 수 있어요)
   el.querySelectorAll("[data-useapp]").forEach(b=>b.onclick=()=>{ const app=PAY_APPS.find(a=>a.id===b.dataset.useapp)||{setting:""};
     S.payApps={...(S.payApps||{}), [b.dataset.useapp]:true}; hint(`설정에서 '${app.setting.replace(/\s*\(.*\)$/,"")}'를 켰어요. 언제든 끌 수 있어요.`); changed(); });
+}
+// 한도 사정을 짧게 (다른 카드 줄): "이번 달 한도 4,500/5,000원 받음 · 11/1 다시" / "오늘 1회 다 씀 · 10/22 다시"
+function limitText(L, d){
+  const when=PERIOD_WORD[L.period]||"이번 달", again=md(iso(resetDay(L.period, d)));
+  return L.kind==="cnt" ? `${when} ${L.label} 다 씀 · ${again} 다시` : `${when} 한도 ${won(L.used)}/${won(L.lim)}원 받음 · ${again} 다시`;
+}
+// "왜 평소 카드가 아니죠?" — 한도·횟수만 아니면 1위였을 카드가 있으면, 그 이유를 결과 바로 아래에 보여줘요.
+// 예: 하나 PX 5천원 결제를 반복하면 하나 월 한도 5천원이 차서 신한이 1위가 돼요.
+function switchWhy(res){
+  const w=res.rank && res.rank[0]; if(!w) return "";
+  const cand=res.rank.slice(1).map(r=>({r, L:limitedBy(r)})).filter(x=>x.L && x.L.raw>w.total)
+    .sort((a,b)=>b.L.raw-a.L.raw)[0];
+  if(!cand) return "";
+  const {r,L}=cand, b=L.r.b, when=PERIOD_WORD[L.period]||"이번 달", again=md(iso(resetDay(L.period, res.d)));
+  const what=`${String(b.merch).replace(/\(.*?\)/g,"").split(/[,·]/)[0].trim()} ${b.rate?pct(b.rate):won(b.fixed||0)+"원"}`;
+  const used = L.kind==="cnt" ? `${when} ${L.label}를 이미 다 써서` : (L.used>=L.lim ? `${when} ${L.label}을 이미 다 받아서` : `${when} ${L.label} 중 ${won(L.used)}원을 이미 받아서`);
+  const now = L.now>0 ? `지금은 ${won(L.now)}원만 받아요` : `지금은 못 받아요`;
+  return `<div class="alert why"><span aria-hidden="true">🔄</span><span><b>${esc(josa(r.card.short,"이","가"))} 아닌 이유</b><br>`+
+    `원래 ${won(L.raw)}원(${esc(what)})을 받는 카드지만, ${esc(used)} ${now}. ${again}부터 다시 받을 수 있어요.</span></div>`;
 }
 function esc(s){ return String(s).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m])); }
 

@@ -131,16 +131,21 @@ function calc(b, amount, d, ev){
   for(const [period,f,lab,when] of [["day","day_cnt","일","오늘"],["month","mon_cnt","월","이번 달"],["quarter","q_cnt","분기","이번 분기"],["year","yr_cnt","연","올해"]]){
     let lim=b[f]; if(sal && b[f+"_sal"]!=null) lim=b[f+"_sal"];
     if(lim){ const c = b.cnt_ids ? countIds(b.cnt_ids,period,d) : usedOf("id",b.id,period,d)[1];
-      if(c>=lim){ r.why=`${when} 횟수(${lab} ${lim}회) 다 씀`; return r; } }
+      if(c>=lim){ r.why=`${when} 횟수(${lab} ${lim}회) 다 씀`;
+        r.limit={kind:"cnt", raw:Math.floor(v), lim, used:c, period, label:`${lim}회`}; return r; } }
   }
+  // 한도: 어떤 한도에 걸렸는지도 기억해 둬요 (r.limit). 화면에서 "왜 이 카드가 아닌지" 설명할 때 써요.
+  //   raw : 한도가 없었다면 받을 금액, lim : 한도, used : 이미 받은 금액, period : 다시 채워지는 단위
   const caps=[];
-  if(b.day_lim) caps.push(b.day_lim-usedOf("id",b.id,"day",d)[0]);
-  if(b.mon_lim) caps.push(b.mon_lim-usedOf("id",b.id,"month",d)[0]);
-  if(b.pool){ const lim=poolLimit(b.pool,perfFor(b.card,d)); const left=lim-usedOf("pool",b.pool,"month",d)[0]; caps.push(left);
-    r.poolLeft=Math.max(left,0); }
+  if(b.day_lim){ const u=usedOf("id",b.id,"day",d)[0]; caps.push({left:b.day_lim-u, lim:b.day_lim, used:u, period:"day", label:`하루 한도 ${won(b.day_lim)}원`}); }
+  if(b.mon_lim){ const u=usedOf("id",b.id,"month",d)[0]; caps.push({left:b.mon_lim-u, lim:b.mon_lim, used:u, period:"month", label:`한도 ${won(b.mon_lim)}원`}); }
+  if(b.pool){ const lim=poolLimit(b.pool,perfFor(b.card,d)), u=usedOf("pool",b.pool,"month",d)[0]; caps.push({left:lim-u, lim, used:u, period:"month", label:`${poolLabel(b.pool)} ${won(lim)}원`, pool:true});
+    r.poolLeft=Math.max(lim-u,0); }
   // 두 번째 통합한도 (예: 첵첵은 영역별 한도 + 카드 전체 한도를 함께 지켜야 해요)
-  if(b.pool2){ const lim2=poolLimit(b.pool2,perfFor(b.card,d)); caps.push(lim2-usedOf("pool",b.pool2,"month",d)[0]); }
-  if(caps.length) v=Math.min(v,Math.max(Math.min(...caps),0));
+  if(b.pool2){ const lim2=poolLimit(b.pool2,perfFor(b.card,d)), u=usedOf("pool",b.pool2,"month",d)[0]; caps.push({left:lim2-u, lim:lim2, used:u, period:"month", label:`${poolLabel(b.pool2)} ${won(lim2)}원`, pool:true}); }
+  if(caps.length){ const m=caps.reduce((a,c)=>c.left<a.left?c:a);
+    if(m.left<v) r.limit={kind:"lim", raw:Math.floor(v), lim:m.lim, used:m.used, period:m.period, label:m.label, pool:!!m.pool};
+    v=Math.min(v,Math.max(m.left,0)); }
   r.value=Math.floor(v);
   if(r.value===0) r.why="이번 달 한도 다 씀";
   // 결제 앱을 안 쓰면 계산은 해 두되(아래 안내용) 받는 금액은 0원
@@ -149,6 +154,24 @@ function calc(b, amount, d, ev){
   if(b.pay) r.notes.push({t:b.pay});
   if(b.check) r.notes.push({t:"확인 필요: "+b.check,warn:true});
   return r;
+}
+// 통합한도 이름을 사람이 읽는 말로: "하나_Basic" → "Basic 통합한도", "KP_LIFE" → "LIFE 통합한도"
+function poolLabel(p){ return String(p).replace(/^[^_]+_/,"").replace(/_/g," ")+" 통합한도"; }
+// 한도·횟수가 다시 생기는 날 (하루 → 내일, 월 → 다음 달 1일, 분기 → 다음 분기 첫날, 연 → 내년 1월 1일)
+function resetDay(period, d){
+  if(period==="day") return new Date(d.getFullYear(), d.getMonth(), d.getDate()+1, 12);
+  if(period==="month") return new Date(d.getFullYear(), d.getMonth()+1, 1, 12);
+  if(period==="quarter") return new Date(d.getFullYear(), Math.floor(d.getMonth()/3)*3+3, 1, 12);
+  return new Date(d.getFullYear()+1, 0, 1, 12);
+}
+const PERIOD_WORD = {day:"오늘", month:"이번 달", quarter:"이번 분기", year:"올해"};
+// 한 카드가 "한도·횟수 때문에" 덜 받는지: 그 카드에서 한도가 없었으면 가장 컸을 혜택과 그 사정
+//   반환: {r(혜택 계산 결과), raw(원래 금액), now(지금 금액), ...r.limit} 또는 null
+function limitedBy(rankItem){
+  const xs=(rankItem.results||[]).filter(x=>x.limit && x.limit.raw>rankItem.total && x.limit.used>0);
+  if(!xs.length) return null;
+  const x=xs.reduce((a,b)=>b.limit.raw>a.limit.raw?b:a);
+  return {...x.limit, r:x, now:rankItem.total};
 }
 function bestForCard(results, amount, d, ev){
   const best = results.reduce((a,b)=>b.value>a.value?b:a, results[0]);
