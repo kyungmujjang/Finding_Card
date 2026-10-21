@@ -80,10 +80,18 @@ JS 파일은 `index.html`에 적힌 순서대로 불러와야 해요. 새 기능
 
 - 출처: 각 카드사 앱 혜택 화면(IBK는 앱 카드 상세), 상품설명서(KB 2026-04 심의, 하나 2025-12 심의), 신한카드 홈페이지 프로모션
 - 정리 기준일: 2026년 10월
-- 엑셀 시트: 안내 / 혜택목록 / 통합한도 / 실적제외 / 카테고리사전
-- 노란 칸(확인필요)은 카드사 확인이 필요한 조건입니다.
+- 원본: `data/cards/<카드사>/<카드 id>.json` (카드 1장 = 파일 1개). 형식은 `data/README.md`
+- `js/data.js`와 엑셀(안내 / 카드목록 / 혜택목록 / 통합한도 / 실적제외 / 카테고리사전)은 `tools/build_data.py`가 자동으로 만들어요. 직접 고치지 마세요.
+- 엑셀의 노란 칸(확인필요)은 카드사 확인이 필요한 조건입니다.
 
-혜택 데이터를 고치면 엑셀과 `js/data.js`를 함께 바꿔야 합니다.
+```bash
+python3 tools/check_data.py      # 카드 파일 검사
+python3 tools/build_data.py      # js/data.js + 엑셀 만들기
+node tests/run_cases.js          # 정답 테스트
+python3 tools/export_sql.py      # SQL(build/cards.sqlite)로 옮겨지는지 확인
+```
+
+PR을 올리면 GitHub Actions(`.github/workflows/data-check.yml`)가 위 네 가지를 자동으로 확인해요.
 
 ## Python 추천기 사용법
 
