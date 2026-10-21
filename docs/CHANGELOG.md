@@ -4,13 +4,14 @@
 
 `tools/changelog.py`가 `docs/changelog.json`과 git 기록으로 만드는 문서예요. 엑셀 버전: `docs/변경이력.xlsx`
 
-- PR 12개 · 바뀐 파일 304개(중복 포함) · +5,129 / −318 줄 (순증 4,811)
+- PR 13개 · 바뀐 파일 413개(중복 포함) · +9,326 / −322 줄 (순증 9,004)
 - 출발점: 경무님 레포를 fork한 시점 (kyungmujjang 'Add files via upload') (`62fb121`)
 - fork의 작업은 팀 #10(추천·내 카드·팁)과 팀 #11(fork main)로 팀 레포에 합쳐졌어요.
 
 | PR | 제목 | 상태 | 합친 시각 | 파일 | +줄 | −줄 |
 |---|---|---|---|---:|---:|---:|
-| [#8](https://github.com/Darlcber/Finding_Card_forkVer/pull/8) | 한글 파일 이름 통일 · README 배포 주소 · 여행 검색 이름표 | 열림 | - | 194 | 165 | 35 |
+| [팀 #15](https://github.com/kyungmujjang/Finding_Card/pull/15) | 현대카드 상품설명서 100장 → 카드 파일 (AI 초안) | 열림 | - | 109 | 4,197 | 4 |
+| [#8](https://github.com/Darlcber/Finding_Card_forkVer/pull/8) | 한글 파일 이름 통일 · README 배포 주소 · 여행 검색 이름표 | 합쳐짐 | 2026-10-21 19:54 | 194 | 165 | 35 |
 | [팀 #13](https://github.com/kyungmujjang/Finding_Card/pull/13) | 카드 데이터를 카드별 JSON 파일로 (경무) | 합쳐짐 | 2026-10-21 15:17 | 48 | 2,590 | 50 |
 | [팀 #12](https://github.com/kyungmujjang/Finding_Card/pull/12) | 화면 정리 (경무) | 합쳐짐 | 2026-10-21 10:32 | 17 | 382 | 147 |
 | [#7](https://github.com/Darlcber/Finding_Card_forkVer/pull/7) | README·변경 이력을 팀 레포와 공용으로 | 닫힘 | - | 0 | 0 | 0 |
@@ -23,11 +24,129 @@
 | [#2](https://github.com/Darlcber/Finding_Card_forkVer/pull/2) | README 배포 주소를 fork용 Netlify 주소로 변경 | 합쳐짐 | 2026-10-20 18:41 | 1 | 2 | 1 |
 | [#1](https://github.com/Darlcber/Finding_Card_forkVer/pull/1) | 추천 로직 수정: KB Pay 조건, 가맹점 오매칭, PX 순위, 화면 문구 | 합쳐짐 | 2026-10-20 18:41 | 9 | 88 | 15 |
 
+## 팀 #15 현대카드 상품설명서 100장 → 카드 파일 (AI 초안)
+
+- **무엇이 바뀌었나**: data/cards/hyundai/ 카드 파일 100개(status AI 초안) · calc.js '국내외 가맹점' 기본 혜택이 해외에서 빠지던 문제 수정 · PAY_APPS에 Apple Pay 추가 · 사전 별칭(지마켓, 네이버쇼핑) · tools/review_list.py → docs/검수목록.md (확인 필요 90개)
+- **앱에서 달라진 점**: 현대카드는 아직 앱에 안 보여요(검수 후 공개). JADE Classic·가온 올포인트 해외 결제에 기본 적립이 계산돼요
+- **상태**: 열림 · 브랜치 `claude/hyundai-card-conversion-jw9dw1`
+
+| 파일 | 구분 | +줄 | −줄 |
+|---|---|---:|---:|
+| `CLAUDE.md` | 수정 | 1 | 0 |
+| `css/style.css` | 수정 | 1 | 1 |
+| `data/cards/hyundai/hyundai-3-body-a.json` | 새 파일 | 26 | 0 |
+| `data/cards/hyundai/hyundai-alphabet-b.json` | 새 파일 | 32 | 0 |
+| `data/cards/hyundai/hyundai-alphabet-d-bold.json` | 새 파일 | 34 | 0 |
+| `data/cards/hyundai/hyundai-alphabet-d.json` | 새 파일 | 31 | 0 |
+| `data/cards/hyundai/hyundai-alphabet-h.json` | 새 파일 | 29 | 0 |
+| `data/cards/hyundai/hyundai-alphabet-o.json` | 새 파일 | 30 | 0 |
+| `data/cards/hyundai/hyundai-alphabet-p.json` | 새 파일 | 29 | 0 |
+| `data/cards/hyundai/hyundai-alphabet-r.json` | 새 파일 | 33 | 0 |
+| `data/cards/hyundai/hyundai-alphabet-s-bold.json` | 새 파일 | 38 | 0 |
+| `data/cards/hyundai/hyundai-alphabet-s.json` | 새 파일 | 33 | 0 |
+| `data/cards/hyundai/hyundai-alphabet-t-bold.json` | 새 파일 | 26 | 0 |
+| `data/cards/hyundai/hyundai-alphabet-t.json` | 새 파일 | 23 | 0 |
+| `data/cards/hyundai/hyundai-amway.json` | 새 파일 | 22 | 0 |
+| `data/cards/hyundai/hyundai-baemin-gopbaegi.json` | 새 파일 | 27 | 0 |
+| `data/cards/hyundai/hyundai-baemin-hangeureut-hybrid.json` | 새 파일 | 27 | 0 |
+| `data/cards/hyundai/hyundai-baemin-hangeureut.json` | 새 파일 | 28 | 0 |
+| `data/cards/hyundai/hyundai-bodyfriend.json` | 새 파일 | 23 | 0 |
+| `data/cards/hyundai/hyundai-boutique-copper.json` | 새 파일 | 32 | 0 |
+| `data/cards/hyundai/hyundai-boutique-satin.json` | 새 파일 | 32 | 0 |
+| `data/cards/hyundai/hyundai-boutique-velvet.json` | 새 파일 | 31 | 0 |
+| `data/cards/hyundai/hyundai-cashnote-business.json` | 새 파일 | 39 | 0 |
+| `data/cards/hyundai/hyundai-centurion.json` | 새 파일 | 24 | 0 |
+| `data/cards/hyundai/hyundai-ceragem.json` | 새 파일 | 23 | 0 |
+| `data/cards/hyundai/hyundai-chungho-nais.json` | 새 파일 | 24 | 0 |
+| `data/cards/hyundai/hyundai-coway.json` | 새 파일 | 23 | 0 |
+| `data/cards/hyundai/hyundai-cuckoo.json` | 새 파일 | 23 | 0 |
+| `data/cards/hyundai/hyundai-cuming.json` | 새 파일 | 24 | 0 |
+| `data/cards/hyundai/hyundai-db-insurance.json` | 새 파일 | 23 | 0 |
+| `data/cards/hyundai/hyundai-emart-e-basic-staff.json` | 새 파일 | 21 | 0 |
+| `data/cards/hyundai/hyundai-emart-e-basic.json` | 새 파일 | 22 | 0 |
+| `data/cards/hyundai/hyundai-emart-e-plus-staff.json` | 새 파일 | 24 | 0 |
+| `data/cards/hyundai/hyundai-emart-e-plus.json` | 새 파일 | 24 | 0 |
+| `data/cards/hyundai/hyundai-energyplus.json` | 새 파일 | 28 | 0 |
+| `data/cards/hyundai/hyundai-genesis-honors.json` | 새 파일 | 36 | 0 |
+| `data/cards/hyundai/hyundai-genesis.json` | 새 파일 | 32 | 0 |
+| `data/cards/hyundai/hyundai-gmarket.json` | 새 파일 | 22 | 0 |
+| `data/cards/hyundai/hyundai-happiness.json` | 새 파일 | 30 | 0 |
+| `data/cards/hyundai/hyundai-hi-insurance.json` | 새 파일 | 23 | 0 |
+| `data/cards/hyundai/hyundai-hmall-ed2.json` | 새 파일 | 22 | 0 |
+| `data/cards/hyundai/hyundai-hybrid-applepay.json` | 새 파일 | 23 | 0 |
+| `data/cards/hyundai/hyundai-hybrid-cashback.json` | 새 파일 | 26 | 0 |
+| `data/cards/hyundai/hyundai-hybrid-point.json` | 새 파일 | 26 | 0 |
+| `data/cards/hyundai/hyundai-im-m.json` | 새 파일 | 25 | 0 |
+| `data/cards/hyundai/hyundai-kakaobank-business-prime.json` | 새 파일 | 33 | 0 |
+| `data/cards/hyundai/hyundai-kakaobank-business.json` | 새 파일 | 26 | 0 |
+| `data/cards/hyundai/hyundai-kbank-business.json` | 새 파일 | 26 | 0 |
+| `data/cards/hyundai/hyundai-kbank-z-family-ed2.json` | 새 파일 | 33 | 0 |
+| `data/cards/hyundai/hyundai-kbank-z-play.json` | 새 파일 | 33 | 0 |
+| `data/cards/hyundai/hyundai-kbank-z-work-ed2.json` | 새 파일 | 33 | 0 |
+| `data/cards/hyundai/hyundai-kyowon-wells.json` | 새 파일 | 24 | 0 |
+| `data/cards/hyundai/hyundai-lg-electronics.json` | 새 파일 | 23 | 0 |
+| `data/cards/hyundai/hyundai-lotte-gold.json` | 새 파일 | 27 | 0 |
+| `data/cards/hyundai/hyundai-lotte-silver.json` | 새 파일 | 25 | 0 |
+| `data/cards/hyundai/hyundai-mb-m-eseller.json` | 새 파일 | 27 | 0 |
+| `data/cards/hyundai/hyundai-mb-m-fnb.json` | 새 파일 | 25 | 0 |
+| `data/cards/hyundai/hyundai-mb-m-retail.json` | 새 파일 | 27 | 0 |
+| `data/cards/hyundai/hyundai-mb-summit.json` | 새 파일 | 34 | 0 |
+| `data/cards/hyundai/hyundai-mb-the-orange.json` | 새 파일 | 40 | 0 |
+| `data/cards/hyundai/hyundai-mb-x-eseller.json` | 새 파일 | 29 | 0 |
+| `data/cards/hyundai/hyundai-mb-x-fnb.json` | 새 파일 | 27 | 0 |
+| `data/cards/hyundai/hyundai-mb-x-retail.json` | 새 파일 | 29 | 0 |
+| `data/cards/hyundai/hyundai-mb-zero-ed3-discount.json` | 새 파일 | 20 | 0 |
+| `data/cards/hyundai/hyundai-mb-zero-ed3-point.json` | 새 파일 | 20 | 0 |
+| `data/cards/hyundai/hyundai-mb-zero-up-discount.json` | 새 파일 | 27 | 0 |
+| `data/cards/hyundai/hyundai-mb-zero-up-point.json` | 새 파일 | 27 | 0 |
+| `data/cards/hyundai/hyundai-mx-black-ed2.json` | 새 파일 | 35 | 0 |
+| `data/cards/hyundai/hyundai-my-company-global.json` | 새 파일 | 22 | 0 |
+| `data/cards/hyundai/hyundai-my-company-the-black.json` | 새 파일 | 20 | 0 |
+| `data/cards/hyundai/hyundai-naver-ed2.json` | 새 파일 | 21 | 0 |
+| `data/cards/hyundai/hyundai-naver-ed3.json` | 새 파일 | 22 | 0 |
+| `data/cards/hyundai/hyundai-nexen-tire.json` | 새 파일 | 24 | 0 |
+| `data/cards/hyundai/hyundai-nexon-ed2.json` | 새 파일 | 32 | 0 |
+| `data/cards/hyundai/hyundai-oliveyoung-plus.json` | 새 파일 | 24 | 0 |
+| `data/cards/hyundai/hyundai-oliveyoung.json` | 새 파일 | 22 | 0 |
+| `data/cards/hyundai/hyundai-sc-korean-air-060.json` | 새 파일 | 26 | 0 |
+| `data/cards/hyundai/hyundai-sc-m.json` | 새 파일 | 26 | 0 |
+| `data/cards/hyundai/hyundai-sc-mb-zero-ed3-discount.json` | 새 파일 | 21 | 0 |
+| `data/cards/hyundai/hyundai-sc-mb-zero-ed3-point.json` | 새 파일 | 21 | 0 |
+| `data/cards/hyundai/hyundai-sc-the-red-stripe-ed2.json` | 새 파일 | 25 | 0 |
+| `data/cards/hyundai/hyundai-sc-the-red.json` | 새 파일 | 24 | 0 |
+| `data/cards/hyundai/hyundai-sc-zero-ed3-discount.json` | 새 파일 | 21 | 0 |
+| `data/cards/hyundai/hyundai-sc-zero-ed3-point.json` | 새 파일 | 21 | 0 |
+| `data/cards/hyundai/hyundai-sk-intellix.json` | 새 파일 | 23 | 0 |
+| `data/cards/hyundai/hyundai-summit-ce.json` | 새 파일 | 30 | 0 |
+| `data/cards/hyundai/hyundai-sunshine-loan.json` | 새 파일 | 28 | 0 |
+| `data/cards/hyundai/hyundai-teens.json` | 새 파일 | 27 | 0 |
+| `data/cards/hyundai/hyundai-the-black.json` | 새 파일 | 24 | 0 |
+| `data/cards/hyundai/hyundai-the-green-ed3.json` | 새 파일 | 25 | 0 |
+| `data/cards/hyundai/hyundai-the-green-ed4.json` | 새 파일 | 30 | 0 |
+| `data/cards/hyundai/hyundai-the-orange.json` | 새 파일 | 36 | 0 |
+| `data/cards/hyundai/hyundai-the-pink-ed2.json` | 새 파일 | 24 | 0 |
+| `data/cards/hyundai/hyundai-the-pink-ed3.json` | 새 파일 | 30 | 0 |
+| `data/cards/hyundai/hyundai-the-purple.json` | 새 파일 | 25 | 0 |
+| `data/cards/hyundai/hyundai-the-red-stripe-ed2.json` | 새 파일 | 24 | 0 |
+| `data/cards/hyundai/hyundai-the-red.json` | 새 파일 | 23 | 0 |
+| `data/cards/hyundai/hyundai-x-cut.json` | 새 파일 | 28 | 0 |
+| `data/cards/hyundai/hyundai-x-save.json` | 새 파일 | 26 | 0 |
+| `data/cards/hyundai/hyundai-z-everyday.json` | 새 파일 | 35 | 0 |
+| `data/cards/hyundai/hyundai-zero-up-discount.json` | 새 파일 | 25 | 0 |
+| `data/cards/hyundai/hyundai-zero-up-point.json` | 새 파일 | 25 | 0 |
+| `data/dictionary.json` | 수정 | 4 | 1 |
+| `data/나라사랑카드_혜택데이터.xlsx` | 수정 | 0 | 0 |
+| `docs/changelog.json` | 수정 | 8 | 0 |
+| `docs/검수목록.md` | 새 파일 | 1402 | 0 |
+| `js/calc.js` | 수정 | 6 | 1 |
+| `js/data.js` | 수정 | 4 | 1 |
+| `tools/review_list.py` | 새 파일 | 88 | 0 |
+
 ## #8 한글 파일 이름 통일 · README 배포 주소 · 여행 검색 이름표
 
 - **무엇이 바뀌었나**: 맥 방식(NFD)으로 저장된 한글 파일 이름 189개를 NFC로 통일, 중복 docs/변경이력.xlsx 1개 삭제 · check_data.py에 파일 이름 검사 추가 · README 배포 주소를 팀 주소 기준으로 · 가맹점 이름표에서 업종 외 가맹점도 '외 N곳'으로 표시, 테마 검색 때 다른 테마 가맹점은 이름표에서 빼기 · changelog.py가 fork·팀 PR을 번호+브랜치로 구분
 - **앱에서 달라진 점**: '여행' 검색에서 IBK 혜택이 'PC방 전체' 대신 'NOL·쏘카'로 보여요
-- **상태**: 열림 · 브랜치 `fix/korean-filenames-readme`
+- **상태**: 합쳐짐 · 2026-10-21 19:54 · 브랜치 `fix/korean-filenames-readme`
 
 | 파일 | 구분 | +줄 | −줄 |
 |---|---|---:|---:|
@@ -249,6 +368,16 @@
 
 | 시각 | 커밋 | 작성자 | 메시지 |
 |---|---|---|---|
+| 2026-10-21 11:44 | [`c157142`](https://github.com/Darlcber/Finding_Card_forkVer/commit/c157142) | Claude | 검수 목록 도구 추가: 애매한 부분을 docs/검수목록.md에 모아 두기 |
+| 2026-10-21 11:35 | [`1f68e00`](https://github.com/Darlcber/Finding_Card_forkVer/commit/1f68e00) | Claude | 현대카드 AI 초안 6차: 남은 17장 (80·83~88·91~100번) — 100장 완료 |
+| 2026-10-21 11:32 | [`7eecde2`](https://github.com/Darlcber/Finding_Card_forkVer/commit/7eecde2) | Claude | 현대카드 AI 초안 5차: 출시일 순 63~79번 + ZERO Edition3 계열 (21장) |
+| 2026-10-21 11:30 | [`64b24ee`](https://github.com/Darlcber/Finding_Card_forkVer/commit/64b24ee) | Claude | 현대카드 AI 초안 4차: 출시일 순 52~62번 (11장) |
+| 2026-10-21 11:28 | [`7e9b918`](https://github.com/Darlcber/Finding_Card_forkVer/commit/7e9b918) | Claude | 현대카드 AI 초안 3차: 출시일 순 38~51번 (14장) |
+| 2026-10-21 11:25 | [`d4647b6`](https://github.com/Darlcber/Finding_Card_forkVer/commit/d4647b6) | Claude | 현대카드 AI 초안 2차: 출시일 순 14~32번 (19장) |
+| 2026-10-21 11:20 | [`a158808`](https://github.com/Darlcber/Finding_Card_forkVer/commit/a158808) | Claude | 현대카드 AI 초안 1차: 출시일 순 1~13번 + 렌탈 제휴카드 5장 (18장) |
+| 2026-10-21 19:58 | [`f9187e7`](https://github.com/Darlcber/Finding_Card_forkVer/commit/f9187e7) | kyungmujjang | Merge pull request #14 from Darlcber/main |
+| 2026-10-21 19:54 | [`9cb56c8`](https://github.com/Darlcber/Finding_Card_forkVer/commit/9cb56c8) | Darlcber | Merge pull request #8 from Darlcber/fix/korean-filenames-readme |
+| 2026-10-21 19:49 | [`cdbf95e`](https://github.com/Darlcber/Finding_Card_forkVer/commit/cdbf95e) | Claude | 한글 파일 이름 통일 · README 배포 주소 · 여행 검색 이름표 |
 | 2026-10-21 15:30 | [`629c1cc`](https://github.com/Darlcber/Finding_Card_forkVer/commit/629c1cc) | kyungmujjang | Add files via upload |
 | 2026-10-21 15:30 | [`eeb5b6b`](https://github.com/Darlcber/Finding_Card_forkVer/commit/eeb5b6b) | kyungmujjang | Add files via upload |
 | 2026-10-21 15:29 | [`3194422`](https://github.com/Darlcber/Finding_Card_forkVer/commit/3194422) | kyungmujjang | Add files via upload |
