@@ -28,7 +28,7 @@ function perfExcluded(cardName, cat, text){ const e=PERF_EXCLUDE[cardName];
 // 다음 달 혜택을 정하는 기준 금액들 (예: 첵첵 30만·60만, 통합한도 구간)
 function perfThresholds(cardName){
   const c=CARDS.find(x=>x.name===cardName); const set=new Set();
-  DATA.benefits.filter(b=>b.card===cardName && (!b.pack || b.pack===packOf(cardName))).forEach(b=>{
+  DATA.benefits.filter(b=>b.card===cardName && packOK(b)).forEach(b=>{
     const m=String(b.perf||"").match(/^(\d+)만원 이상/); if(m) set.add(+m[1]*10000); });
   if(c && c.pool) (DATA.pools[c.pool]||[]).forEach(([lo])=>{ if(lo>0) set.add(lo); });
   return [...set].sort((a,b)=>a-b);
@@ -113,7 +113,7 @@ function oneUseValue(b, d){
 function thresholdValue(cardName, t, d){
   const c=CARDS.find(x=>x.name===cardName); let v=0;
   if(c && c.pool) v += Math.max(0, poolLimit(c.pool,t)-poolLimit(c.pool,t-1));
-  const need=DATA.benefits.filter(b=>b.card===cardName && !b.pool && (!b.pack||b.pack===packOf(cardName)) && String(b.perf||"").startsWith(t/10000+"만원 이상"));
+  const need=DATA.benefits.filter(b=>b.card===cardName && !b.pool && packOK(b) && String(b.perf||"").startsWith(t/10000+"만원 이상"));
   for(const g of groupBenefits(need)) v += Math.min(Math.max(...g.map(b=>oneUseValue(b,d)))*2, g[0].mon_lim||Infinity);
   return v*poolUseRate(cardName,d);
 }
@@ -157,7 +157,7 @@ function tipsList(withHidden){
   // ⑥ 혜택 종료 예정 (30일 안)
   const soon=new Date(d); soon.setDate(soon.getDate()+30); const soonS=iso(soon), todayS=iso(d);
   for(const c of mine){
-    const ends=DATA.benefits.filter(b=>b.card===c.name && b.until && b.until>=todayS && b.until<=soonS && (!b.pack || b.pack===packOf(c.name)));
+    const ends=DATA.benefits.filter(b=>b.card===c.name && b.until && b.until>=todayS && b.until<=soonS && packOK(b));
     if(!ends.length) continue;
     const u=ends.map(b=>b.until).sort()[0], dd=Math.round((D(u)-D(todayS))/864e5);
     const v=Math.min(ends.reduce((t,b)=>t+oneUseValue(b,d),0), 20000);

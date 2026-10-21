@@ -25,12 +25,17 @@ const ids = {};
 (function walk(d){ for (const f of fs.readdirSync(d,{withFileTypes:true})) {
   const p=path.join(d,f.name); if (f.isDirectory()) walk(p);
   else if (f.name.endsWith(".json")) { const c=JSON.parse(fs.readFileSync(p,"utf8")); ids[c.id]=c.name; } } })(path.join(ROOT,"data","cards"));
-let fail=0;
+let fail=0, skip=0;
 for (const t of cases) {
   // 카드는 data/cards의 카드 id로 적어요 → 카드 이름으로 바꿔서 상태에 넣어요
   const names = t.cards.map(id=>ids[id]);
-  if (names.some(n=>!n || !byId[n])) { console.log(`✗ ${t.say}: 모르는 카드 id ${t.cards}`); fail++; continue; }
+  if (names.some(n=>!n)) { console.log(`✗ ${t.say}: 모르는 카드 id ${t.cards}`); fail++; continue; }
+  // 아직 공개 전(AI 초안·검수 중)인 카드는 앱 데이터(js/data.js)에 없어서 건너뛰어요. 공개로 바꾸면 자동으로 검사돼요.
+  if (names.some(n=>!byId[n])) { console.log(`· ${t.say}: 공개 전 카드가 있어서 건너뜀 (${t.cards.filter(id=>!byId[ids[id]]).join(", ")})`); skip++; continue; }
+  // packs: {카드 id: 팩 id} (서비스팩 카드), date: "2026-10-23"처럼 날짜를 고정해야 하는 경우(요일·10일 혜택)
+  const packs = Object.fromEntries(Object.entries(t.packs||{}).map(([id,pk])=>[ids[id],pk]));
   vm.runInContext(`S.myCards=${JSON.stringify(names)}; S.usage=[]; S.payApps=${JSON.stringify(t.apps||{})};
+    S.packs=${JSON.stringify(packs)}; S.testDate=${JSON.stringify(t.date||"")};
     S.last={}; S.lastSrc={}; ${JSON.stringify(names)}.forEach(n=>{S.last[n]=${t.last ?? 600000}; S.lastSrc[n]="user";});`, ctx);
   ctx.__q = t.say;
   const r = vm.runInContext(`(()=>{ const res=recommend(__q); const w=res.rank&&res.rank[0];
@@ -41,5 +46,5 @@ for (const t of cases) {
   if (okCard && okVal) console.log(`✓ ${t.say} → ${r.card} ${r.top}원`);
   else { fail++; console.log(`✗ ${t.say}: 기대 ${want??"-"} ${t.value??""}원 → 실제 ${r.card} ${r.top}원${t.why?`  (${t.why})`:""}`); }
 }
-console.log(`\n정답 테스트 ${cases.length}개 중 실패 ${fail}개`);
+console.log(`\n정답 테스트 ${cases.length}개 중 실패 ${fail}개${skip?` · 공개 전 카드라 건너뜀 ${skip}개`:""}`);
 process.exit(fail?1:0);
