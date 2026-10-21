@@ -1,0 +1,22 @@
+{
+  "id": "hyundai-hmall-ed2",
+  "order": 1400,
+  "status": "AI 초안",
+  "name": "현대홈쇼핑 현대카드 Edition2",
+  "short": "현대홈쇼핑 Ed2",
+  "color": "var(--hyundai)",
+  "ink": "#fff",
+  "pool": null,
+  "issuer": "현대카드",
+  "kind": "신용",
+  "fee": 20000,
+  "say": ["현대홈쇼핑카드", "hmall카드"],
+  "note": "현대홈쇼핑 Hmall 7% 할인, 그 밖에 1% Hmall 적립금",
+  "source": {"text": "현대카드 상품설명서 PDF (data/현대카드/현대홈쇼핑 현대카드 Edition2.pdf, 2025-12-24 출시)", "checked_at": null, "checked_by": null},
+  "perf_rules": ["무이자 할부 이용 금액"],
+  "pools": {},
+  "benefits": [
+    {"id": "HHMS-01", "grp": "기본 혜택", "cat": "전체", "merch": "국내외 가맹점 (현대홈쇼핑 Hmall 제외)", "typ": "포인트적립", "rate": 0.01, "perf": "40만원 이상", "all": true, "etc": "Hmall 적립금. 한도 없음. 신규 발급 시 카드 수령 등록월 다음 달 이용 건까지는 실적 미달이어도 혜택 제공"},
+    {"id": "HHMS-02", "grp": "추가 혜택", "cat": "홈쇼핑", "merch": "현대홈쇼핑, 현대Hmall", "typ": "청구할인", "rate": 0.07, "mon_lim": 30000, "perf": "40만원 이상", "etc": "월 3만원. 한도 넘으면 할인 없음. 네이버페이 등 간편결제·PG로 승인되면 제외", "check": "앱은 한도를 다 쓰면 기본 1% 적립으로 계산하지만, Hmall 결제는 기본 혜택 대상이 아니에요"}
+  ]
+}

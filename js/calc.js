@@ -33,6 +33,10 @@ const PAY_APPS = [
    gain:"하나페이 앱을 설치해 두면", btn:"하나페이 앱 있어요", setting:"하나페이(하나Pay) 앱을 설치했어요 (CLUB SK 생활 할인이 2배)"},
   {id:"hanabank", name:"하나은행 결제계좌", re:/하나은행 결제계좌/, tag:"하나은행 결제계좌 시", need:"카드 대금을 하나은행 계좌에서 내야 받아요",
    gain:"카드 대금을 하나은행 계좌에서 내면", btn:"하나은행 계좌예요", setting:"하나카드 대금을 하나은행 계좌에서 내요 (CLUB SK 프리미엄 할인 10%)"},
+  // 현대카드 하이브리드(Apple Pay Rewards)처럼 "Apple Pay로 결제"해야 받는 혜택.
+  // 혜택 줄의 pay 문구가 정확히 "Apple Pay로 결제…"일 때만 잡아요. (알파벳카드P처럼 가맹점 목록에 Apple Pay가 들어 있는 건 조건이 아니라서 안 잡혀요)
+  {id:"applepay", name:"Apple Pay", re:/Apple\s*Pay로 결제/i, tag:"Apple Pay 결제 시", need:"Apple Pay로 결제해야 받아요",
+   gain:"Apple Pay로 결제하면", btn:"Apple Pay 써요", setting:"Apple Pay로 결제해요 (Apple Pay 전용 혜택도 계산)"},
 ];
 function appOf(b){ const p=String(b.pay||""); return PAY_APPS.find(a=>a.re.test(p)) || null; }
 function usesApp(id){ return !!(S.payApps && S.payApps[id]); }
@@ -46,10 +50,11 @@ const ONLINE_CATS = new Set(["배달","OTT","온라인쇼핑","앱스토어","�
 const offlineOnly = b => { const t=String(b.merch||"")+" "+String(b.pay||""); return /오프라인/.test(t) && !/온·오프|온라인|또는 오프라인|오프라인 제외/.test(t); };
 //   - online:true 인 기본 혜택(예: 애터미 온라인 1.7%)은 온라인 업종에서만
 //   - 가맹점이 "국내…"로 시작하는 기본 혜택은 해외 결제에서 빼요 (해외는 해외 혜택으로 따로 계산)
+//     단, "국내외 가맹점"(예: 현대 the Green 1.5%)은 해외도 포함이라 빼지 않아요. 그래서 "국내" 뒤에 "외"가 오면 제외해요.
 function universalFor(cardName, cat){ return DATA.benefits.filter(b=>b.all && b.card===cardName
   && !(ONLINE_CATS.has(cat) && offlineOnly(b))
   && !(b.online && !ONLINE_CATS.has(cat))
-  && !(cat==="해외" && /^국내/.test(String(b.merch||"")))
+  && !(cat==="해외" && /^국내(?!외)/.test(String(b.merch||"")))
   && !(b.ex_cats||[]).includes(cat)); }   // ex_cats: 기본 혜택에서 빠지는 분류 (예: 관리비·공과금)
 // 같은 혜택의 "조건을 채우면 더 큰" 버전이 있고, 그 조건을 켜 둔 경우 (예: CLUB SK 하나페이 앱 10% vs 미설치 5%)
 // → 작은 쪽은 목록·달력에서 빼요. KB Pay 추가적립처럼 "동시 적용"되는 건 대신하는 게 아니라서 그대로 둬요.

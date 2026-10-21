@@ -1,0 +1,26 @@
+{
+  "id": "hyundai-x-save",
+  "order": 1540,
+  "status": "AI 초안",
+  "name": "현대카드 X Save",
+  "short": "X Save",
+  "color": "var(--hyundai)",
+  "ink": "#fff",
+  "pool": null,
+  "issuer": "현대카드",
+  "kind": "신용",
+  "fee": 30000,
+  "say": ["xsave"],
+  "note": "기본 1%, 온라인몰·교육·병원 5% (실적 100만원 이상)",
+  "source": {"text": "현대카드 상품설명서 PDF (data/현대카드/현대카드 X Save.pdf, 2025-04-11 출시)", "checked_at": null, "checked_by": null},
+  "perf_rules": ["일시불·할부 이용 금액만 실적에 들어가요"],
+  "pools": {
+    "HXS_ALL": [[1000000, null, 10000]]
+  },
+  "benefits": [
+    {"id": "HXS-01", "grp": "기본 혜택", "cat": "전체", "merch": "국내외 가맹점", "typ": "청구할인", "rate": 0.01, "perf": "50만원 이상", "all": true, "etc": "한도 없음. 신규 발급 시 카드 수령 등록월 다음 달 이용 건까지는 실적 미달이어도 혜택 제공"},
+    {"id": "HXS-02", "grp": "추가 혜택", "cat": "온라인쇼핑", "merch": "네이버플러스 스토어, 쿠팡, 컬리", "typ": "청구할인", "rate": 0.05, "pool": "HXS_ALL", "perf": "100만원 이상", "etc": "대상점 통합 월 1만원, 넘으면 기본 1%"},
+    {"id": "HXS-03", "grp": "추가 혜택", "cat": "교육", "merch": "학원, 유치원 업종", "typ": "청구할인", "rate": 0.05, "pool": "HXS_ALL", "perf": "100만원 이상", "etc": "대상점 통합 월 1만원, 넘으면 기본 1%"},
+    {"id": "HXS-04", "grp": "추가 혜택", "cat": "병원·약국", "merch": "병원, 약국 업종", "typ": "청구할인", "rate": 0.05, "pool": "HXS_ALL", "perf": "100만원 이상", "etc": "대상점 통합 월 1만원, 넘으면 기본 1%"}
+  ]
+}

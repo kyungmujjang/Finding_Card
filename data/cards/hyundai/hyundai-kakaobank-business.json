@@ -1,0 +1,26 @@
+{
+  "id": "hyundai-kakaobank-business",
+  "order": 1960,
+  "status": "AI 초안",
+  "name": "카카오뱅크 BUSINESS 현대카드",
+  "short": "카카오뱅크 BIZ",
+  "color": "var(--hyundai)",
+  "ink": "#fff",
+  "pool": null,
+  "issuer": "현대카드",
+  "kind": "신용",
+  "fee": 30000,
+  "note": "사업자 카드. 사업성 경비 5% (실적 50만원 이상)",
+  "source": {"text": "현대카드 상품설명서 PDF (data/현대카드/카카오뱅크 BUSINESS 현대카드.pdf, 2024-06-12 출시)", "checked_at": null, "checked_by": null},
+  "perf_rules": ["추가 혜택이 적용된 결제", "일시불·할부 이용 금액만 실적에 들어가요"],
+  "pools": {
+    "HKKB_BIZ": [[500000, null, 30000]]
+  },
+  "benefits": [
+    {"id": "HKKB-01", "grp": "기본 혜택", "cat": "전체", "merch": "국내외 가맹점", "typ": "포인트적립", "rate": 0.01, "perf": "50만원 이상", "all": true, "etc": "M포인트. 한도 없음. 신규 발급 시 카드 수령 등록월 다음 달 이용 건까지는 실적 미달이어도 혜택 제공"},
+    {"id": "HKKB-02", "grp": "사업성 경비", "cat": "온라인쇼핑", "merch": "네이버쇼핑(네이버플러스스토어), 쿠팡, G마켓, 옥션, SSG.COM", "typ": "포인트적립", "rate": 0.05, "pool": "HKKB_BIZ", "perf": "50만원 이상", "noperf": true, "etc": "M포인트. 통합 월 3만, 넘으면 기본 1%. 추가 혜택 받은 결제는 실적에서 빠져요"},
+    {"id": "HKKB-03", "grp": "사업성 경비", "cat": "해외", "merch": "해외 온·오프라인 가맹점", "typ": "포인트적립", "rate": 0.05, "pool": "HKKB_BIZ", "perf": "50만원 이상", "noperf": true, "etc": "M포인트. 통합 월 3만, 넘으면 기본 1%. 추가 혜택 받은 결제는 실적에서 빠져요"},
+    {"id": "HKKB-04", "grp": "사업성 경비", "cat": "생활요금", "merch": "전기 요금, 도시가스 요금", "typ": "포인트적립", "rate": 0.05, "pool": "HKKB_BIZ", "perf": "50만원 이상", "noperf": true, "etc": "M포인트. 통합 월 3만, 넘으면 기본 1%. 추가 혜택 받은 결제는 실적에서 빠져요"},
+    {"id": "HKKB-05", "grp": "사업성 경비", "cat": "보험", "merch": "4대 보험(건강보험·국민연금·고용보험·산재보험)", "typ": "포인트적립", "rate": 0.05, "pool": "HKKB_BIZ", "perf": "50만원 이상", "noperf": true, "etc": "M포인트. 통합 월 3만, 넘으면 기본 1%. 추가 혜택 받은 결제는 실적에서 빠져요"}
+  ]
+}
