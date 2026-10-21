@@ -15,7 +15,7 @@
 가정: 자동으로 만드는 docs/CHANGELOG.md, docs/변경이력.xlsx 는 줄 수에서 빼요 (스스로를 세면 숫자가 계속 바뀌어서요).
 엑셀의 합계는 수식이라 엑셀·구글 시트에서 열 때 계산돼요.
 """
-import json, os, subprocess, sys
+import json, os, re, subprocess, sys, unicodedata
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -27,7 +27,8 @@ ENV = {**os.environ, "TZ": "Asia/Seoul"}
 
 
 def git(*args):
-    return subprocess.run(["git", *args], cwd=ROOT, env=ENV, capture_output=True, text=True, check=True).stdout
+    # core.quotepath=false: 한글 파일 이름을 "\353\263\200…" 대신 글자 그대로 받아요
+    return subprocess.run(["git", "-c", "core.quotepath=false", *args], cwd=ROOT, env=ENV, capture_output=True, text=True, check=True).stdout
 
 
 def ref_exists(ref):
@@ -41,14 +42,18 @@ def numstat(*args):
     status = {}
     for line in git("diff", "--name-status", "-M", *args).splitlines():
         p = line.split("\t")
-        status[p[-1]] = "새 파일" if p[0].startswith("A") else "삭제" if p[0].startswith("D") else "수정"
+        status[p[-1]] = "새 파일" if p[0].startswith("A") else "삭제" if p[0].startswith("D") else "이름 변경" if p[0].startswith("R") and p[0][1:] == "100" else "수정"
     for line in out.splitlines():
         a, d, f = line.split("\t", 2)
-        if "=>" in f:  # 이름 바뀜: "old => new"
-            f = f.split("=>")[-1].strip().strip("{}")
+        if "=>" in f:  # 이름 바뀜: "old => new" 또는 "data/{old => new}.pdf"
+            m = re.match(r"^(.*)\{(.*) => (.*)\}(.*)$", f)
+            f = (m.group(1) + m.group(3) + m.group(4)).replace("//", "/") if m else f.split("=>")[-1].strip()
         if f in GENERATED:
             continue
-        rows.append((f, 0 if a == "-" else int(a), 0 if d == "-" else int(d), status.get(f, "수정")))
+        st = status.get(f, "수정")
+        if not unicodedata.is_normalized("NFC", f):   # 맥 방식(자모가 풀린) 한글 이름이면 표시해 둬요
+            f = unicodedata.normalize("NFC", f) + " (자모 풀린 이름)"
+        rows.append((f, 0 if a == "-" else int(a), 0 if d == "-" else int(d), st))
     return rows
 
 
@@ -69,17 +74,23 @@ def collect(cfg):
     main = "origin/main" if ref_exists("origin/main") else "main"
     current = git("rev-parse", "--abbrev-ref", "HEAD").strip()
     log = git("log", "--all", "--format=%h%x09%H%x09%ad%x09%an%x09%s", "--date=format:%Y-%m-%d %H:%M").splitlines()
+    # "Merge pull request #12 from kyungmujjang/feature/new1021" → (12, "feature/new1021")
+    # 번호만으로 찾으면 안 돼요. fork PR과 팀 레포 PR이 같은 기록 안에 섞여 있어서 번호가 겹칠 수 있거든요.
+    # (예: fork #10과 팀 #10). 그래서 번호 + 브랜치 이름이 둘 다 맞는 merge 커밋을 찾아요.
     merges = {}
     for line in log:
         h, full, date, author, subj = line.split("\t", 4)
-        if subj.startswith("Merge pull request #"):
-            n = int(subj.split("#")[1].split()[0])
-            merges.setdefault(n, (h, full, date))
+        m = re.match(r"Merge pull request #(\d+) from [^/\s]+/(\S+)", subj)
+        if m:
+            merges.setdefault((int(m.group(1)), m.group(2)), (h, full, date))
     prs = []
     for p in cfg["prs"]:
-        n = p["pr"]
-        if n in merges:
-            h, full, date = merges[n]
+        if p.get("closed"):   # 합치지 않고 닫은 PR: 기록만 남겨요
+            prs.append({**p, "status": "닫힘", "merged": "", "files": []})
+            continue
+        key = (p["pr"], p.get("branch", ""))
+        if key in merges:
+            h, full, date = merges[key]
             files = numstat(f"{full}^1", full)
             prs.append({**p, "status": "합쳐짐", "merged": date, "files": files})
             continue
@@ -100,6 +111,16 @@ def collect(cfg):
         if kind == "출발점":
             break
     return prs, commits
+
+
+def pr_label(p):
+    """fork PR은 "#3", 팀 레포 PR은 "팀 #12"처럼 보여줘요."""
+    return f"팀 #{p['pr']}" if p.get("repo") == "team" else f"#{p['pr']}"
+
+
+def pr_url(cfg, p):
+    base = cfg.get("team_repo") if p.get("repo") == "team" else cfg["repo"]
+    return f"{base}/pull/{p['pr']}"
 
 
 def write_xlsx(cfg, prs, commits):
@@ -131,19 +152,21 @@ def write_xlsx(cfg, prs, commits):
     ws = wb.active; ws.title = "변경 이력"
     ws["A1"] = "어떤 카드 낼까 · 변경 이력"; ws["A1"].font = Font(name=F, bold=True, size=14)
     ws["A2"] = f"레포: {REPO} · 시각은 한국 시간 · tools/changelog.py 로 만들어요"; ws["A2"].font = muted
+    if cfg.get("scope_note"):
+        ws["A3"] = cfg["scope_note"]; ws["A3"].font = muted
     header(ws, ["PR", "제목", "무엇이 바뀌었나", "앱에서 달라진 점", "상태", "합친 시각", "바뀐 파일 수", "추가 줄", "삭제 줄", "순증 줄", "브랜치", "링크"],
-           [6, 30, 46, 34, 9, 16, 10, 9, 9, 9, 20, 12], row=4)
+           [8, 30, 46, 34, 9, 16, 10, 9, 9, 9, 20, 12], row=4)
     r0 = 5
     for i, p in enumerate(prs):
         r = r0 + i
         add = sum(f[1] for f in p["files"]); dele = sum(f[2] for f in p["files"])
-        put(ws, r, [f"#{p['pr']}", p["title"], p["what"], p["app"], p["status"], p["merged"] or "-",
+        put(ws, r, [pr_label(p), p["title"], p["what"], p["app"], p["status"], p["merged"] or "-",
                     len(p["files"]), add, dele, f"=H{r}-I{r}", p.get("branch", ""), "PR 열기"])
         for c in (7, 8, 9, 10):
             ws.cell(row=r, column=c).number_format = "#,##0"; ws.cell(row=r, column=c).alignment = num
         if p["status"] != "합쳐짐":
             ws.cell(row=r, column=5).font = Font(name=F, bold=True, color="8A5A00")
-        x = ws.cell(row=r, column=12); x.hyperlink = f"{REPO}/pull/{p['pr']}"; x.font = link
+        x = ws.cell(row=r, column=12); x.hyperlink = pr_url(cfg, p); x.font = link
     rt = r0 + len(prs)
     ws.cell(row=rt, column=1, value="합계").font = bold
     ws.cell(row=rt, column=2, value=f'=COUNTA(A{r0}:A{rt-1})&"개 PR"').font = bold
@@ -157,11 +180,11 @@ def write_xlsx(cfg, prs, commits):
     # 2) 파일별 변경
     roles = cfg.get("file_roles", {})
     ws2 = wb.create_sheet("파일별 변경")
-    header(ws2, ["PR", "파일", "구분", "추가 줄", "삭제 줄", "이 파일이 하는 일"], [6, 24, 9, 9, 9, 46])
+    header(ws2, ["PR", "파일", "구분", "추가 줄", "삭제 줄", "이 파일이 하는 일"], [8, 24, 9, 9, 9, 46])
     r = 2
     for p in prs:
         for f, a, d, s in p["files"]:
-            put(ws2, r, [f"#{p['pr']}", f, s, a, d, roles.get(f, "")])
+            put(ws2, r, [pr_label(p), f, s, a, d, roles.get(f, "")])
             if s == "새 파일":
                 ws2.cell(row=r, column=3).font = Font(name=F, bold=True, color="1D7A4F")
             r += 1
@@ -201,19 +224,25 @@ def write_xlsx(cfg, prs, commits):
 def write_md(cfg, prs, commits):
     REPO = cfg["repo"]
     tot_f = sum(len(p["files"]) for p in prs); tot_a = sum(sum(f[1] for f in p["files"]) for p in prs); tot_d = sum(sum(f[2] for f in p["files"]) for p in prs)
-    L = ["# 변경 이력", "",
+    L = ["# 변경 이력", ""] + ([f"> {cfg['scope_note']}", ""] if cfg.get("scope_note") else []) + [
          f"`tools/changelog.py`가 `docs/changelog.json`과 git 기록으로 만드는 문서예요. 엑셀 버전: `docs/변경이력.xlsx`", "",
          f"- PR {len(prs)}개 · 바뀐 파일 {tot_f}개(중복 포함) · +{tot_a:,} / −{tot_d:,} 줄 (순증 {tot_a - tot_d:,})",
          f"- {cfg['start_note']} (`{cfg['start_commit']}`)", f"- {cfg['upstream_note']}", "",
          "| PR | 제목 | 상태 | 합친 시각 | 파일 | +줄 | −줄 |", "|---|---|---|---|---:|---:|---:|"]
     for p in reversed(prs):
-        L.append(f"| [#{p['pr']}]({REPO}/pull/{p['pr']}) | {p['title']} | {p['status']} | {p['merged'] or '-'} | {len(p['files'])} | {sum(f[1] for f in p['files']):,} | {sum(f[2] for f in p['files']):,} |")
+        L.append(f"| [{pr_label(p)}]({pr_url(cfg, p)}) | {p['title']} | {p['status']} | {p['merged'] or '-'} | {len(p['files'])} | {sum(f[1] for f in p['files']):,} | {sum(f[2] for f in p['files']):,} |")
     L.append("")
     for p in reversed(prs):
-        L += [f"## #{p['pr']} {p['title']}", "", f"- **무엇이 바뀌었나**: {p['what']}", f"- **앱에서 달라진 점**: {p['app']}",
+        L += [f"## {pr_label(p)} {p['title']}", "", f"- **무엇이 바뀌었나**: {p['what']}", f"- **앱에서 달라진 점**: {p['app']}",
               f"- **상태**: {p['status']}{' · ' + p['merged'] if p['merged'] else ''} · 브랜치 `{p.get('branch', '')}`", ""]
         if p["files"]:
-            L += ["| 파일 | 구분 | +줄 | −줄 |", "|---|---|---:|---:|"] + [f"| `{f}` | {s} | {a} | {d} |" for f, a, d, s in p["files"]] + [""]
+            # 이름만 바뀐 파일이 많으면(예: 한글 파일 이름 통일) 한 줄로 줄여요. 엑셀에는 다 있어요.
+            ren = [f for f in p["files"] if f[3] == "이름 변경"]
+            rows = [f for f in p["files"] if f[3] != "이름 변경"] if len(ren) > 10 else p["files"]
+            L += ["| 파일 | 구분 | +줄 | −줄 |", "|---|---|---:|---:|"] + [f"| `{f}` | {s} | {a} | {d} |" for f, a, d, s in rows]
+            if len(ren) > 10:
+                L.append(f"| (파일 {len(ren)}개 이름만 바꿈 — 목록은 엑셀 '파일별 변경') | 이름 변경 | 0 | 0 |")
+            L.append("")
     L += ["## 커밋 기록 (최신순)", "", "| 시각 | 커밋 | 작성자 | 메시지 |", "|---|---|---|---|"]
     L += [f"| {d} | [`{h}`]({REPO}/commit/{h}) | {a} | {s} |" for d, h, a, s, k in commits]
     OUT_MD.write_text("\n".join(L) + "\n", encoding="utf-8")
@@ -225,7 +254,7 @@ def main():
     write_xlsx(cfg, prs, commits)
     write_md(cfg, prs, commits)
     for p in prs:
-        print(f"#{p['pr']:<3} {p['status']:<4} 파일 {len(p['files']):>2} +{sum(f[1] for f in p['files']):>4} -{sum(f[2] for f in p['files']):>4}  {p['title']}")
+        print(f"{pr_label(p):<6} {p['status']:<4} 파일 {len(p['files']):>2} +{sum(f[1] for f in p['files']):>4} -{sum(f[2] for f in p['files']):>4}  {p['title']}")
     print(f"완성: {OUT_XLSX.relative_to(ROOT)}, {OUT_MD.relative_to(ROOT)} (커밋 {len(commits)}개)")
 
 

@@ -94,19 +94,28 @@ function tagsOf(vs, cardPerf){
 }
 const perfShort = p => { const m=String(p).match(/(\d+)만원 이상/); return m ? `실적 ${m[1]}만↑` : String(p).replace(/\(.*?\)/,"").trim(); };
 // 가맹점 이름을 짧게: "스타벅스, 이디야, 메가커피 …" → "스타벅스·이디야 외 5곳", "커피전문점 업종" → "커피전문점 전체"
-function targetOf(b){
+// theme(선택): 테마로 검색했을 때 그 테마와 상관없는 가맹점은 이름에서 빼요.
+//   예) IBK "PC방 업종, NOL(야놀자), 쏘카" 혜택을 "여행"으로 찾으면 "PC방 전체"가 아니라 "NOL·쏘카"로 보여줘요.
+//   PC방은 THEME_BY_MERCH 기준으로 "문화·여가"라서요. 줄을 누르면 원래 가맹점 목록이 다 나와요.
+function targetOf(b, theme){
   if(b.all) return String(b.merch||"모든 가맹점").replace(/\(.*?\)/g,"").trim();   // "국내 전 가맹점", "국내 온라인 가맹점"
-  const items=String(b.merch||"").replace(/\(.*?\)/g,"").split(",").map(s=>s.trim()).filter(Boolean)
+  let items=String(b.merch||"").replace(/\(.*?\)/g,"").split(",").map(s=>s.trim()).filter(Boolean)
     .map(s=>/업종/.test(s) ? s.replace(/\s*업종.*/,"")+" 전체" : s);
-  // 업종 전체가 들어 있으면 나머지 가맹점은 그 안에 포함되니 업종만 보여줘요 ("커피전문점 전체")
-  const whole=items.find(s=>/ 전체$/.test(s)); if(whole) return whole;
+  if(theme){
+    const other=s=>THEME_BY_MERCH.some(([re,id])=>re.test(s) && id!==theme.id);
+    const keep=items.filter(s=>!other(s)); if(keep.length) items=keep;
+  }
+  // 업종 전체가 들어 있으면 그 업종을 앞에 둬요 ("커피전문점 전체"). 다른 가맹점이 더 있으면 "외 N곳"을 붙여요.
+  // (예전에는 업종만 보여줬는데, "PC방 업종, NOL, 쏘카"처럼 다른 가게가 섞인 혜택에서 NOL·쏘카가 안 보였어요)
+  const whole=items.find(s=>/ 전체$/.test(s));
+  if(whole){ const rest=items.length-1; return rest ? `${whole} 외 ${rest}곳` : whole; }
   if(items.length<=2) return items.join("·");
   return items.slice(0,2).join("·")+` 외 ${items.length-2}곳`;
 }
 // 혜택 크기 대충 비교 (2만원 결제 기준). 정렬과 "실적 채우면 더 큰 구간" 판단에 써요.
 const benefitSize = b => NOT_CALC.has(b.typ) ? 0 : b.rate ? Math.min(Math.max(20000,b.min||0)*b.rate, b.per_max||Infinity) : (b.fixed||0);
 // 한 줄(그룹) = 아이콘 · 가맹점 · 큰 숫자 · 태그 3개. 누르면 원래 설명.
-function benefitRow(vs, cardPerf){
+function benefitRow(vs, cardPerf, theme){
   const live=vs.filter(b=>stateOf(b).ok), show=live.length?live:vs.filter(b=>!stateOf(b).higher);
   const use=show.length?show:vs, b=use[0], st=live.length?{ok:true}:stateOf(b);
   // 실적을 더 채우면 받는 "더 큰" 구간만 (예: 첵첵 60만원↑이면 2,000원). 더 작은 혜택을 "이면"으로 보여주지 않아요.
@@ -118,7 +127,7 @@ function benefitRow(vs, cardPerf){
   const full=[...new Set(vs.map(x=>[x.merch, x.pay, x.etc, x.check?("확인 필요: "+x.check):"", x.stack].filter(Boolean).join(" · ")))];
   return `<details class="brow${st.ok?"":" off"}"><summary>
     <span class="bi" aria-hidden="true">${iconOf(b)}</span>
-    <span class="bt"><b>${esc(targetOf(b))}</b><span class="tags">${tags.slice(0,4).map(x=>`<i class="${x.off?"off":x.warn?"warn":x.app?"app":""}">${esc(x.t)}</i>`).join("")}</span></span>
+    <span class="bt"><b>${esc(targetOf(b, theme))}</b><span class="tags">${tags.slice(0,4).map(x=>`<i class="${x.off?"off":x.warn?"warn":x.app?"app":""}">${esc(x.t)}</i>`).join("")}</span></span>
     <span class="bv">${esc(valueText(use))}</span></summary>
     <div class="bfull">${full.map(x=>`<p>${esc(x)}</p>`).join("")}</div></details>`;
 }
@@ -236,7 +245,7 @@ function searchBenefits(q){
   // 지금 받을 수 있는 혜택이 있는 카드 먼저, 그다음 혜택이 큰 순서 (2만원 결제 기준으로 대충 비교)
   const cards=[...by.entries()].map(([name,vs])=>({c:CARDS.find(x=>x.name===name), groups:groupBenefits(vs), live:vs.some(b=>stateOf(b).ok), s:Math.max(...vs.map(benefitSize))}))
     .filter(x=>x.groups.length).sort((a,b)=>(b.live-a.live)||(b.s-a.s));
-  return {label, cards, theme:!!theme && theme.id!=="전 가맹점", anywhere:anywhere(mine,cat)};
+  return {label, cards, theme:!!theme && theme.id!=="전 가맹점", themeObj: theme && theme.id!=="전 가맹점" ? theme : null, anywhere:anywhere(mine,cat)};
 }
 // 어디서나 받는 기본 혜택 (전 가맹점 1% 등)은 카드마다 반복하지 않고 아래에 한 줄로
 function anywhere(mine, cat){
@@ -247,7 +256,7 @@ function searchHTML(r){
   const any = r.anywhere.length ? `<div class="bany">💳 어디서나: ${r.anywhere.map(b=>`${esc((CARDS.find(c=>c.name===b.card)||{}).short)} ${valueText([b])}${appOf(b)?` <small>(${esc(appOf(b).tag)})</small>`:""}`).join(" · ")}</div>` : "";
   if(r.unknown || !r.cards.length) return {html:any, n:0};
   return {n:r.cards.length, html: r.cards.map(x=>{ const perf=cardPerfOf(x.c);
-      return `<div class="bscard${x.live?"":" off"}"><div class="mch"><span class="mcsw" style="background:${x.c.color}"></span><b>${esc(x.c.short)}</b></div>${x.groups.map(g=>benefitRow(g,perf)).join("")}</div>`; }).join("")+any};
+      return `<div class="bscard${x.live?"":" off"}"><div class="mch"><span class="mcsw" style="background:${x.c.color}"></span><b>${esc(x.c.short)}</b></div>${x.groups.map(g=>benefitRow(g,perf,r.themeObj)).join("")}</div>`; }).join("")+any};
 }
 // 금액 없이 물어봤을 때 "카드 추천" 결과 자리에 보여줘요. 금액 버튼을 누르면 바로 계산 추천으로 넘어가요.
 function renderSearch(q, el){
