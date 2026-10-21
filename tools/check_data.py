@@ -205,10 +205,38 @@ def check(cards, issuers, dic, r):
             r.e(f"categories '{word}'", "단어는 소문자로 적어요 (앱이 소문자로 바꿔서 찾아요)")
 
 
+def check_filenames(r):
+    """한글 파일 이름이 한 가지 방식(NFC)으로 저장됐는지 검사해요.
+
+    왜 필요한가요?
+      맥에서 GitHub 웹으로 올리면 한글 이름이 'ㄴ+ㅏ+ㄹ…'처럼 자모가 풀린 방식(NFD)으로 저장될 때가 있어요.
+      눈으로는 같은 이름이지만 컴퓨터에는 다른 이름이라서,
+        - 같은 이름 파일이 두 개 생기거나 (예전 docs/변경이력.xlsx)
+        - build_data.py가 엑셀을 만들 때마다 새 파일이 하나 더 생기거나
+        - 압축·전송 중에 '#U1102…'처럼 이름이 깨져요.
+      그래서 레포의 모든 파일 이름은 NFC로 맞춰요. 고치는 법: git mv "옛 이름" "새 이름"
+    """
+    import subprocess, unicodedata
+    try:
+        out = subprocess.run(["git", "ls-files", "-z"], cwd=ROOT, capture_output=True, text=True, check=True).stdout
+        files = [f for f in out.split("\0") if f]
+    except (OSError, subprocess.CalledProcessError):
+        return   # git이 없는 곳(압축 파일 등)에서는 건너뛰어요
+    seen = {}
+    for f in files:
+        nfc = unicodedata.normalize("NFC", f)
+        if f != nfc:
+            r.e(f"파일 이름 '{nfc}'", "한글이 자모로 풀린 방식(NFD)으로 저장돼 있어요. NFC 이름으로 git mv 해 주세요")
+        if nfc in seen and seen[nfc] != f:
+            r.e(f"파일 이름 '{nfc}'", "눈으로는 같은 이름인 파일이 두 개 있어요. 하나만 남겨 주세요")
+        seen[nfc] = f
+
+
 def main():
     cards, issuers, dic = load_all()
     r = Report()
     check(cards, issuers, dic, r)
+    check_filenames(r)
     for m in r.warn:
         print(m)
     for m in r.err:

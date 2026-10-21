@@ -1,37 +1,177 @@
 # 변경 이력
 
+> 민서 fork(Darlcber/Finding_Card_forkVer)와 팀 레포(kyungmujjang/Finding_Card)의 PR을 함께 적어요. '#N'은 fork PR, '팀 #N'은 팀 레포 PR이에요. PR 없이 바로 올린 변경은 '커밋 기록'에만 있어요. 팀 #10·#11은 fork에서 한 작업을 팀 레포로 옮긴 것이라 줄 수 합계에 같은 변경이 두 번 들어가요.
+
 `tools/changelog.py`가 `docs/changelog.json`과 git 기록으로 만드는 문서예요. 엑셀 버전: `docs/변경이력.xlsx`
 
-- PR 6개 · 바뀐 파일 30개(중복 포함) · +1,015 / −62 줄 (순증 953)
+- PR 12개 · 바뀐 파일 304개(중복 포함) · +5,129 / −318 줄 (순증 4,811)
 - 출발점: 경무님 레포를 fork한 시점 (kyungmujjang 'Add files via upload') (`62fb121`)
-- 팀 원본 레포(kyungmujjang/Finding_Card)에는 아직 합치지 않았어요.
+- fork의 작업은 팀 #10(추천·내 카드·팁)과 팀 #11(fork main)로 팀 레포에 합쳐졌어요.
 
 | PR | 제목 | 상태 | 합친 시각 | 파일 | +줄 | −줄 |
 |---|---|---|---|---:|---:|---:|
-| [#6](https://github.com/Darlcber/Finding_Card_forkVer/pull/6) | 변경 이력 문서와 자동 생성 스크립트 | 열림 | - | 4 | 306 | 0 |
+| [#8](https://github.com/Darlcber/Finding_Card_forkVer/pull/8) | 한글 파일 이름 통일 · README 배포 주소 · 여행 검색 이름표 | 열림 | - | 194 | 165 | 35 |
+| [팀 #13](https://github.com/kyungmujjang/Finding_Card/pull/13) | 카드 데이터를 카드별 JSON 파일로 (경무) | 합쳐짐 | 2026-10-21 15:17 | 48 | 2,590 | 50 |
+| [팀 #12](https://github.com/kyungmujjang/Finding_Card/pull/12) | 화면 정리 (경무) | 합쳐짐 | 2026-10-21 10:32 | 17 | 382 | 147 |
+| [#7](https://github.com/Darlcber/Finding_Card_forkVer/pull/7) | README·변경 이력을 팀 레포와 공용으로 | 닫힘 | - | 0 | 0 | 0 |
+| [팀 #11](https://github.com/kyungmujjang/Finding_Card/pull/11) | fork main 합치기 | 합쳐짐 | 2026-10-20 22:59 | 3 | 308 | 1 |
+| [팀 #10](https://github.com/kyungmujjang/Finding_Card/pull/10) | 추천 로직 수정 + 내 카드 탭 + 경고·팁·TIP 버튼 | 합쳐짐 | 2026-10-20 22:31 | 13 | 669 | 23 |
+| [#6](https://github.com/Darlcber/Finding_Card_forkVer/pull/6) | 변경 이력 문서와 자동 생성 스크립트 | 합쳐짐 | 2026-10-20 19:45 | 3 | 306 | 0 |
 | [#5](https://github.com/Darlcber/Finding_Card_forkVer/pull/5) | TIP 버튼: 중요도 순서로 하나씩 + 전체 목록 | 합쳐짐 | 2026-10-20 19:31 | 4 | 153 | 37 |
 | [#4](https://github.com/Darlcber/Finding_Card_forkVer/pull/4) | 짧은 경고·확인·팁 (정보 표시 원칙 MVP) | 합쳐짐 | 2026-10-20 19:23 | 7 | 181 | 8 |
 | [#3](https://github.com/Darlcber/Finding_Card_forkVer/pull/3) | 내 카드 탭: 카드별 테마, 혜택 한눈에 보기, 혜택 찾기 | 합쳐짐 | 2026-10-20 18:53 | 5 | 285 | 1 |
 | [#2](https://github.com/Darlcber/Finding_Card_forkVer/pull/2) | README 배포 주소를 fork용 Netlify 주소로 변경 | 합쳐짐 | 2026-10-20 18:41 | 1 | 2 | 1 |
 | [#1](https://github.com/Darlcber/Finding_Card_forkVer/pull/1) | 추천 로직 수정: KB Pay 조건, 가맹점 오매칭, PX 순위, 화면 문구 | 합쳐짐 | 2026-10-20 18:41 | 9 | 88 | 15 |
 
-## #6 카드 5장 추가 + "카드 추천"과 "내 카드" 합치기 (작업 중, 커밋 전)
+## #8 한글 파일 이름 통일 · README 배포 주소 · 여행 검색 이름표
 
-- **무엇이 바뀌었나**: 하나 애터미 Any PLUS·JADE Classic·CLUB SK·더넥스트 멤버스, KB 국민 K-패스 체크 혜택 65줄 · 탭 2개(카드 추천·가계부)로 · 금액 없는 검색은 혜택 모아 보기 · 이번 달 현황과 내 카드를 한 상자로
-- **고친 문제**: 아웃백 5만원이 105만원으로 읽히던 문제 · 더 작은 혜택이 "실적 ○○이면" 조건으로 보이던 문제 · 목록에 없는 가게도 기본 혜택(1% 등) 계산 · 포인트 이름(하나머니·포인트리) · 1.7%가 2%로 보이던 표시 · 카드 이름 대신 카드사로 입금 방식 판단 · 금액 없는 "썼어"는 금액을 물어봄 · "하나로/제이드로 썼어" 카드 인식
-- **새 데이터 필드**: online, ex_cats, noperf (혜택), say (카드). 새 조건 토글: 하나페이 앱, 하나은행 결제계좌
+- **무엇이 바뀌었나**: 맥 방식(NFD)으로 저장된 한글 파일 이름 189개를 NFC로 통일, 중복 docs/변경이력.xlsx 1개 삭제 · check_data.py에 파일 이름 검사 추가 · README 배포 주소를 팀 주소 기준으로 · 가맹점 이름표에서 업종 외 가맹점도 '외 N곳'으로 표시, 테마 검색 때 다른 테마 가맹점은 이름표에서 빼기 · changelog.py가 fork·팀 PR을 번호+브랜치로 구분
+- **앱에서 달라진 점**: '여행' 검색에서 IBK 혜택이 'PC방 전체' 대신 'NOL·쏘카'로 보여요
+- **상태**: 열림 · 브랜치 `fix/korean-filenames-readme`
+
+| 파일 | 구분 | +줄 | −줄 |
+|---|---|---:|---:|
+| `README.md` | 수정 | 2 | 2 |
+| `docs/changelog.json` | 수정 | 67 | 3 |
+| `docs/변경이력.xlsx (자모 풀린 이름)` | 삭제 | 0 | 0 |
+| `js/cards.js` | 수정 | 17 | 8 |
+| `tools/changelog.py` | 수정 | 51 | 22 |
+| `tools/check_data.py` | 수정 | 28 | 0 |
+| (파일 188개 이름만 바꿈 — 목록은 엑셀 '파일별 변경') | 이름 변경 | 0 | 0 |
+
+## 팀 #13 카드 데이터를 카드별 JSON 파일로 (경무)
+
+- **무엇이 바뀌었나**: data/cards/<카드사>/<카드>.json (카드 1장=파일 1개) · build_data.py·check_data.py·export_sql.py · 사전(dictionary.json)·카드사(issuers.json) · 정답 테스트(tests/) (PR 설명 없음, 파일 목록 기준 요약)
+- **앱에서 달라진 점**: 앱 화면 변화 없음 (데이터 만드는 방법이 바뀜)
+- **상태**: 합쳐짐 · 2026-10-21 15:17 · 브랜치 `feature/data-cards`
+
+| 파일 | 구분 | +줄 | −줄 |
+|---|---|---:|---:|
+| `CLAUDE.md` | 새 파일 | 152 | 0 |
+| `README.md` | 수정 | 11 | 3 |
+| `data/README.md` | 새 파일 | 122 | 0 |
+| `data/cards/hana/.gitkeep` | 새 파일 | 1 | 0 |
+| `data/cards/hana/hana-atomy-any-plus.json` | 새 파일 | 23 | 0 |
+| `data/cards/hana/hana-club-sk.json` | 새 파일 | 50 | 0 |
+| `data/cards/hana/hana-jade-classic.json` | 새 파일 | 39 | 0 |
+| `data/cards/hana/hana-narasarang.json` | 새 파일 | 48 | 0 |
+| `data/cards/hana/hana-the-next-members.json` | 새 파일 | 34 | 0 |
+| `data/cards/ibk/.gitkeep` | 새 파일 | 1 | 0 |
+| `data/cards/ibk/ibk-narasarang.json` | 새 파일 | 66 | 0 |
+| `data/cards/kb/.gitkeep` | 새 파일 | 1 | 0 |
+| `data/cards/kb/kb-all.json` | 새 파일 | 24 | 0 |
+| `data/cards/kb/kb-checkcheck-check.json` | 새 파일 | 46 | 0 |
+| `data/cards/kb/kb-doosan-bears-check.json` | 새 파일 | 22 | 0 |
+| `data/cards/kb/kb-emart2.json` | 새 파일 | 38 | 0 |
+| `data/cards/kb/kb-gaon-allpoint-check.json` | 새 파일 | 24 | 0 |
+| `data/cards/kb/kb-goldenlife-olim.json` | 새 파일 | 31 | 0 |
+| `data/cards/kb/kb-happiness.json` | 새 파일 | 28 | 0 |
+| `data/cards/kb/kb-k-pass-check.json` | 새 파일 | 37 | 0 |
+| `data/cards/kb/kb-less-go.json` | 새 파일 | 22 | 0 |
+| `data/cards/kb/kb-narasarang.json` | 새 파일 | 40 | 0 |
+| `data/cards/kb/kb-nori2-student-check.json` | 새 파일 | 30 | 0 |
+| `data/cards/kb/kb-on-the-go-check.json` | 새 파일 | 28 | 0 |
+| `data/cards/kb/kb-ssoyoung-check.json` | 새 파일 | 23 | 0 |
+| `data/cards/kb/kb-t-economy.json` | 새 파일 | 19 | 0 |
+| `data/cards/kb/kb-teenup-check.json` | 새 파일 | 26 | 0 |
+| `data/cards/kb/kb-wesh-travel.json` | 새 파일 | 29 | 0 |
+| `data/cards/kb/kb-you-prime.json` | 새 파일 | 46 | 0 |
+| `data/cards/kb/kb-you-wish-up.json` | 새 파일 | 33 | 0 |
+| `data/cards/kb/kb-you-wish.json` | 새 파일 | 37 | 0 |
+| `data/cards/kb/kb-youth-club-check.json` | 새 파일 | 31 | 0 |
+| `data/cards/shinhan/.gitkeep` | 새 파일 | 1 | 0 |
+| `data/cards/shinhan/shinhan-narasarang.json` | 새 파일 | 44 | 0 |
+| `data/dictionary.json` | 새 파일 | 260 | 0 |
+| `data/issuers.json` | 새 파일 | 194 | 0 |
+| `data/schema.sql` | 새 파일 | 60 | 0 |
+| `data/나라사랑카드_혜택데이터.xlsx (자모 풀린 이름)` | 수정 | 0 | 0 |
+| `data/엑셀_변경이력.txt (자모 풀린 이름)` | 새 파일 | 34 | 0 |
+| `docs/변경이력.xlsx (자모 풀린 이름)` | 새 파일 | 0 | 0 |
+| `js/alerts.js` | 수정 | 4 | 6 |
+| `js/data.js` | 수정 | 80 | 41 |
+| `tests/.gitkeep` | 새 파일 | 1 | 0 |
+| `tests/cases.json` | 새 파일 | 17 | 0 |
+| `tests/run_cases.js` | 새 파일 | 45 | 0 |
+| `tools/build_data.py` | 새 파일 | 324 | 0 |
+| `tools/check_data.py` | 새 파일 | 222 | 0 |
+| `tools/export_sql.py` | 새 파일 | 142 | 0 |
+
+## 팀 #12 화면 정리 (경무)
+
+- **무엇이 바뀌었나**: '내 카드' 탭·'이번 달 현황'을 카드 추천 탭으로 합침 · 금액 없이 검색하면 혜택 모아 보기 · 카드 데이터 추가 (CLAUDE.md 기준 요약, PR 설명 없음)
+- **앱에서 달라진 점**: 탭 2개(카드 추천·가계부) · 추천 탭 아래 '내 카드' 상자
+- **상태**: 합쳐짐 · 2026-10-21 10:32 · 브랜치 `feature/new1021`
+
+| 파일 | 구분 | +줄 | −줄 |
+|---|---|---:|---:|
+| `README.md` | 수정 | 7 | 2 |
+| `css/style.css` | 수정 | 11 | 0 |
+| `data/나라사랑카드_혜택데이터.xlsx (자모 풀린 이름)` | 수정 | 0 | 0 |
+| `index.html` | 수정 | 10 | 20 |
+| `js/alerts.js` | 수정 | 7 | 2 |
+| `js/book.js` | 수정 | 24 | 5 |
+| `js/calc.js` | 수정 | 34 | 9 |
+| `js/cards.js` | 수정 | 79 | 43 |
+| `js/data.js` | 수정 | 134 | 5 |
+| `js/explain.js` | 수정 | 1 | 1 |
+| `js/main.js` | 수정 | 3 | 3 |
+| `js/parse.js` | 수정 | 42 | 16 |
+| `js/plan.js` | 수정 | 4 | 2 |
+| `js/recommend.js` | 수정 | 6 | 3 |
+| `js/ui.js` | 수정 | 17 | 35 |
+| `js/util.js` | 수정 | 2 | 0 |
+| `js/voice.js` | 수정 | 1 | 1 |
+
+## #7 README·변경 이력을 팀 레포와 공용으로
+
+- **무엇이 바뀌었나**: Sync fork 뒤 main이 크게 바뀌어서 닫음 → 내용은 #8로 다시
+- **앱에서 달라진 점**: -
+- **상태**: 닫힘 · 브랜치 `docs/common-readme`
+
+## 팀 #11 fork main 합치기
+
+- **무엇이 바뀌었나**: fork main을 팀 레포로 (fork #2 README 주소, #6 변경 이력 도구 포함)
+- **앱에서 달라진 점**: 앱 화면 변화 없음 (README의 첫 배포 주소가 fork 주소로 바뀜 → fork #8에서 바로잡음)
+- **상태**: 합쳐짐 · 2026-10-20 22:59 · 브랜치 `main`
+
+| 파일 | 구분 | +줄 | −줄 |
+|---|---|---:|---:|
+| `README.md` | 수정 | 3 | 1 |
+| `docs/changelog.json` | 새 파일 | 72 | 0 |
+| `tools/changelog.py` | 새 파일 | 233 | 0 |
+
+## 팀 #10 추천 로직 수정 + 내 카드 탭 + 경고·팁·TIP 버튼
+
+- **무엇이 바뀌었나**: fork #1·#3·#4·#5 내용을 팀 레포로 (README의 fork 주소는 빼고 보냄)
+- **앱에서 달라진 점**: fork #1·#3·#4·#5와 같아요
+- **상태**: 합쳐짐 · 2026-10-20 22:31 · 브랜치 `upstream/reco-and-tips`
+
+| 파일 | 구분 | +줄 | −줄 |
+|---|---|---:|---:|
+| `css/style.css` | 수정 | 75 | 1 |
+| `index.html` | 수정 | 25 | 1 |
+| `js/alerts.js` | 새 파일 | 217 | 0 |
+| `js/book.js` | 수정 | 4 | 0 |
+| `js/calc.js` | 수정 | 18 | 2 |
+| `js/cards.js` | 새 파일 | 232 | 0 |
+| `js/main.js` | 수정 | 3 | 1 |
+| `js/onboard.js` | 수정 | 2 | 0 |
+| `js/parse.js` | 수정 | 18 | 3 |
+| `js/recommend.js` | 수정 | 47 | 6 |
+| `js/score.js` | 수정 | 1 | 0 |
+| `js/state.js` | 수정 | 3 | 1 |
+| `js/ui.js` | 수정 | 24 | 8 |
 
 ## #6 변경 이력 문서와 자동 생성 스크립트
 
 - **무엇이 바뀌었나**: docs/changelog.json(요약 원본) + tools/changelog.py → docs/변경이력.xlsx, docs/CHANGELOG.md · 줄 수·커밋·합친 시각은 git에서 자동
 - **앱에서 달라진 점**: 앱 화면 변화 없음
-- **상태**: 열림 · 브랜치 `docs/changelog`
+- **상태**: 합쳐짐 · 2026-10-20 19:45 · 브랜치 `docs/changelog`
 
 | 파일 | 구분 | +줄 | −줄 |
 |---|---|---:|---:|
 | `README.md` | 수정 | 1 | 0 |
 | `docs/changelog.json` | 새 파일 | 72 | 0 |
-| `"docs/\353\263\200\352\262\275\354\235\264\353\240\245.xlsx"` | 새 파일 | 0 | 0 |
 | `tools/changelog.py` | 새 파일 | 233 | 0 |
 
 ## #5 TIP 버튼: 중요도 순서로 하나씩 + 전체 목록
@@ -109,6 +249,65 @@
 
 | 시각 | 커밋 | 작성자 | 메시지 |
 |---|---|---|---|
+| 2026-10-21 15:30 | [`629c1cc`](https://github.com/Darlcber/Finding_Card_forkVer/commit/629c1cc) | kyungmujjang | Add files via upload |
+| 2026-10-21 15:30 | [`eeb5b6b`](https://github.com/Darlcber/Finding_Card_forkVer/commit/eeb5b6b) | kyungmujjang | Add files via upload |
+| 2026-10-21 15:29 | [`3194422`](https://github.com/Darlcber/Finding_Card_forkVer/commit/3194422) | kyungmujjang | Add files via upload |
+| 2026-10-21 15:17 | [`b895ce0`](https://github.com/Darlcber/Finding_Card_forkVer/commit/b895ce0) | kyungmujjang | Merge pull request #13 from kyungmujjang/feature/data-cards |
+| 2026-10-21 15:09 | [`405aa59`](https://github.com/Darlcber/Finding_Card_forkVer/commit/405aa59) | kyungmujjang | Add files via upload |
+| 2026-10-21 15:09 | [`3b75bd0`](https://github.com/Darlcber/Finding_Card_forkVer/commit/3b75bd0) | kyungmujjang | Create .gitkeep |
+| 2026-10-21 15:08 | [`5f9d9c6`](https://github.com/Darlcber/Finding_Card_forkVer/commit/5f9d9c6) | kyungmujjang | Add files via upload |
+| 2026-10-21 15:08 | [`74c5274`](https://github.com/Darlcber/Finding_Card_forkVer/commit/74c5274) | kyungmujjang | Add files via upload |
+| 2026-10-21 15:07 | [`6ddfbf5`](https://github.com/Darlcber/Finding_Card_forkVer/commit/6ddfbf5) | kyungmujjang | Add files via upload |
+| 2026-10-21 15:06 | [`6ab72d1`](https://github.com/Darlcber/Finding_Card_forkVer/commit/6ab72d1) | kyungmujjang | Add files via upload |
+| 2026-10-21 15:06 | [`c45744f`](https://github.com/Darlcber/Finding_Card_forkVer/commit/c45744f) | kyungmujjang | Add files via upload |
+| 2026-10-21 15:05 | [`e734070`](https://github.com/Darlcber/Finding_Card_forkVer/commit/e734070) | kyungmujjang | Add files via upload |
+| 2026-10-21 15:05 | [`a2b5607`](https://github.com/Darlcber/Finding_Card_forkVer/commit/a2b5607) | kyungmujjang | Add files via upload |
+| 2026-10-21 15:04 | [`620ba5c`](https://github.com/Darlcber/Finding_Card_forkVer/commit/620ba5c) | kyungmujjang | Create .gitkeep |
+| 2026-10-21 15:04 | [`93383c7`](https://github.com/Darlcber/Finding_Card_forkVer/commit/93383c7) | kyungmujjang | Create .gitkeep |
+| 2026-10-21 15:03 | [`ea733d6`](https://github.com/Darlcber/Finding_Card_forkVer/commit/ea733d6) | kyungmujjang | Create .gitkeep |
+| 2026-10-21 15:03 | [`b51790e`](https://github.com/Darlcber/Finding_Card_forkVer/commit/b51790e) | kyungmujjang | Create .gitkeep |
+| 2026-10-21 15:01 | [`15c248a`](https://github.com/Darlcber/Finding_Card_forkVer/commit/15c248a) | kyungmujjang | Add files via upload |
+| 2026-10-21 14:56 | [`1c0f6fd`](https://github.com/Darlcber/Finding_Card_forkVer/commit/1c0f6fd) | kyungmujjang | Add files via upload |
+| 2026-10-21 14:56 | [`85b54d4`](https://github.com/Darlcber/Finding_Card_forkVer/commit/85b54d4) | kyungmujjang | Add files via upload |
+| 2026-10-21 14:52 | [`634002c`](https://github.com/Darlcber/Finding_Card_forkVer/commit/634002c) | kyungmujjang | Create data-check.yml |
+| 2026-10-21 14:11 | [`1db2164`](https://github.com/Darlcber/Finding_Card_forkVer/commit/1db2164) | kyungmujjang | Add files via upload |
+| 2026-10-21 14:10 | [`4e3091c`](https://github.com/Darlcber/Finding_Card_forkVer/commit/4e3091c) | kyungmujjang | Add files via upload |
+| 2026-10-21 14:08 | [`d396065`](https://github.com/Darlcber/Finding_Card_forkVer/commit/d396065) | kyungmujjang | Add files via upload |
+| 2026-10-21 14:07 | [`685a7a5`](https://github.com/Darlcber/Finding_Card_forkVer/commit/685a7a5) | kyungmujjang | Add files via upload |
+| 2026-10-21 14:07 | [`8eae3f0`](https://github.com/Darlcber/Finding_Card_forkVer/commit/8eae3f0) | kyungmujjang | Add files via upload |
+| 2026-10-21 14:06 | [`97910c2`](https://github.com/Darlcber/Finding_Card_forkVer/commit/97910c2) | kyungmujjang | Create .gitignore |
+| 2026-10-21 14:05 | [`f65a755`](https://github.com/Darlcber/Finding_Card_forkVer/commit/f65a755) | kyungmujjang | Add files via upload |
+| 2026-10-21 14:04 | [`ad178a2`](https://github.com/Darlcber/Finding_Card_forkVer/commit/ad178a2) | kyungmujjang | Add files via upload |
+| 2026-10-21 14:03 | [`bdf634d`](https://github.com/Darlcber/Finding_Card_forkVer/commit/bdf634d) | kyungmujjang | Add files via upload |
+| 2026-10-21 14:02 | [`7815d95`](https://github.com/Darlcber/Finding_Card_forkVer/commit/7815d95) | kyungmujjang | Add files via upload |
+| 2026-10-21 13:53 | [`d4affa4`](https://github.com/Darlcber/Finding_Card_forkVer/commit/d4affa4) | kyungmujjang | Add files via upload |
+| 2026-10-21 13:47 | [`0830c3a`](https://github.com/Darlcber/Finding_Card_forkVer/commit/0830c3a) | kyungmujjang | Create .gitignore |
+| 2026-10-21 13:46 | [`75e8405`](https://github.com/Darlcber/Finding_Card_forkVer/commit/75e8405) | kyungmujjang | Delete data/신한카드 |
+| 2026-10-21 13:46 | [`5831947`](https://github.com/Darlcber/Finding_Card_forkVer/commit/5831947) | kyungmujjang | Create 신한카드 |
+| 2026-10-21 13:36 | [`afceed0`](https://github.com/Darlcber/Finding_Card_forkVer/commit/afceed0) | kyungmujjang | Delete 현대카드 directory |
+| 2026-10-21 13:35 | [`9681187`](https://github.com/Darlcber/Finding_Card_forkVer/commit/9681187) | kyungmujjang | Delete 신한카드 directory |
+| 2026-10-21 10:32 | [`fe23e73`](https://github.com/Darlcber/Finding_Card_forkVer/commit/fe23e73) | kyungmujjang | Merge pull request #12 from kyungmujjang/feature/new1021 |
+| 2026-10-21 10:27 | [`7c5888d`](https://github.com/Darlcber/Finding_Card_forkVer/commit/7c5888d) | kyungmujjang | Add files via upload |
+| 2026-10-21 10:26 | [`1ce7f7f`](https://github.com/Darlcber/Finding_Card_forkVer/commit/1ce7f7f) | kyungmujjang | Add files via upload |
+| 2026-10-21 10:25 | [`6fecf1b`](https://github.com/Darlcber/Finding_Card_forkVer/commit/6fecf1b) | kyungmujjang | Add files via upload |
+| 2026-10-21 10:25 | [`3690601`](https://github.com/Darlcber/Finding_Card_forkVer/commit/3690601) | kyungmujjang | Add files via upload |
+| 2026-10-21 10:24 | [`1dea8c1`](https://github.com/Darlcber/Finding_Card_forkVer/commit/1dea8c1) | kyungmujjang | Add files via upload |
+| 2026-10-21 04:27 | [`4550031`](https://github.com/Darlcber/Finding_Card_forkVer/commit/4550031) | seminnj | Add files via upload |
+| 2026-10-21 04:27 | [`c388def`](https://github.com/Darlcber/Finding_Card_forkVer/commit/c388def) | seminnj | Add files via upload |
+| 2026-10-21 04:24 | [`126a941`](https://github.com/Darlcber/Finding_Card_forkVer/commit/126a941) | seminnj | Add files via upload |
+| 2026-10-21 04:24 | [`748d7b8`](https://github.com/Darlcber/Finding_Card_forkVer/commit/748d7b8) | seminnj | Add files via upload |
+| 2026-10-21 04:19 | [`2d425fe`](https://github.com/Darlcber/Finding_Card_forkVer/commit/2d425fe) | seminnj | Add files via upload |
+| 2026-10-21 04:18 | [`29368cf`](https://github.com/Darlcber/Finding_Card_forkVer/commit/29368cf) | seminnj | Add files via upload |
+| 2026-10-21 04:17 | [`c9adb04`](https://github.com/Darlcber/Finding_Card_forkVer/commit/c9adb04) | seminnj | Add files via upload |
+| 2026-10-21 04:16 | [`e31c41a`](https://github.com/Darlcber/Finding_Card_forkVer/commit/e31c41a) | seminnj | Add files via upload |
+| 2026-10-20 22:59 | [`ce0d804`](https://github.com/Darlcber/Finding_Card_forkVer/commit/ce0d804) | kyungmujjang | Merge pull request #11 from Darlcber/main |
+| 2026-10-20 22:31 | [`7100beb`](https://github.com/Darlcber/Finding_Card_forkVer/commit/7100beb) | kyungmujjang | Merge pull request #10 from Darlcber/upstream/reco-and-tips |
+| 2026-10-20 19:30 | [`d010b66`](https://github.com/Darlcber/Finding_Card_forkVer/commit/d010b66) | Claude | TIP 버튼: 중요도 순서로 하나씩 + 전체 목록 |
+| 2026-10-20 19:22 | [`facd9f6`](https://github.com/Darlcber/Finding_Card_forkVer/commit/facd9f6) | Claude | 짧은 경고·확인·팁 (정보 표시 원칙 v1 MVP) |
+| 2026-10-20 18:51 | [`8fb7e9f`](https://github.com/Darlcber/Finding_Card_forkVer/commit/8fb7e9f) | Claude | 내 카드 탭: 카드별 테마, 혜택 한눈에 보기, 혜택 찾기 |
+| 2026-10-20 18:27 | [`9534fdb`](https://github.com/Darlcber/Finding_Card_forkVer/commit/9534fdb) | Claude | 추천 로직 수정: KB Pay 조건, 가맹점 오매칭, PX 순위, 화면 문구 |
+| 2026-10-20 19:45 | [`e43d44d`](https://github.com/Darlcber/Finding_Card_forkVer/commit/e43d44d) | Darlcber | Merge pull request #6 from Darlcber/docs/changelog |
+| 2026-10-20 19:41 | [`1dceacf`](https://github.com/Darlcber/Finding_Card_forkVer/commit/1dceacf) | Claude | 변경 이력 문서와 자동 생성 스크립트 |
 | 2026-10-20 19:31 | [`e7a5426`](https://github.com/Darlcber/Finding_Card_forkVer/commit/e7a5426) | Darlcber | Merge pull request #5 from Darlcber/feature/tip-button |
 | 2026-10-20 19:30 | [`68066c7`](https://github.com/Darlcber/Finding_Card_forkVer/commit/68066c7) | Claude | TIP 버튼: 중요도 순서로 하나씩 + 전체 목록 |
 | 2026-10-20 19:23 | [`4a6519a`](https://github.com/Darlcber/Finding_Card_forkVer/commit/4a6519a) | Darlcber | Merge pull request #4 from Darlcber/feature/alerts-tips |

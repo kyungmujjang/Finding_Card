@@ -1,9 +1,11 @@
 {
-  "_설명": "변경 이력 원본이에요. PR마다 사람이 쓰는 부분(제목·무엇이 바뀌었나·앱에서 달라진 점)만 여기에 적어요. 합친 시각, 바뀐 파일·줄 수, 커밋 목록은 tools/changelog.py가 git에서 자동으로 채워요. 새 PR을 만들 때 맨 아래에 한 줄 추가하고 python3 tools/changelog.py 를 실행해요.",
+  "_설명": "변경 이력 원본이에요. PR마다 사람이 쓰는 부분(제목·무엇이 바뀌었나·앱에서 달라진 점)만 여기에 적어요. 합친 시각, 바뀐 파일·줄 수, 커밋 목록은 tools/changelog.py가 git에서 자동으로 채워요. 새 PR을 만들 때 맨 아래에 한 줄 추가하고 python3 tools/changelog.py 를 실행해요. 팀 레포(kyungmujjang/Finding_Card)에서 합친 PR은 \"repo\": \"team\"을 붙여요. 합치지 않고 닫은 PR은 \"closed\": true.",
   "repo": "https://github.com/Darlcber/Finding_Card_forkVer",
+  "team_repo": "https://github.com/kyungmujjang/Finding_Card",
+  "scope_note": "민서 fork(Darlcber/Finding_Card_forkVer)와 팀 레포(kyungmujjang/Finding_Card)의 PR을 함께 적어요. '#N'은 fork PR, '팀 #N'은 팀 레포 PR이에요. PR 없이 바로 올린 변경은 '커밋 기록'에만 있어요. 팀 #10·#11은 fork에서 한 작업을 팀 레포로 옮긴 것이라 줄 수 합계에 같은 변경이 두 번 들어가요.",
   "start_commit": "62fb121",
   "start_note": "출발점: 경무님 레포를 fork한 시점 (kyungmujjang 'Add files via upload')",
-  "upstream_note": "팀 원본 레포(kyungmujjang/Finding_Card)에는 아직 합치지 않았어요.",
+  "upstream_note": "fork의 작업은 팀 #10(추천·내 카드·팁)과 팀 #11(fork main)로 팀 레포에 합쳐졌어요.",
   "file_roles": {
     "css/style.css": "화면 모양(색·여백·글자)",
     "index.html": "화면 뼈대(탭·버튼 자리)",
@@ -23,7 +25,22 @@
     "docs/changelog.json": "변경 이력 원본 (사람이 쓰는 요약)",
     "docs/CHANGELOG.md": "변경 이력 (GitHub에서 읽는 용)",
     "docs/변경이력.xlsx": "변경 이력 (엑셀)",
-    "tools/changelog.py": "변경 이력 만드는 스크립트"
+    "tools/changelog.py": "변경 이력 만드는 스크립트",
+    "js/util.js": "공용 도구(금액·날짜 표시)",
+    "js/plan.js": "이번 달 받을 수 있는 혜택·달력 일정",
+    "js/explain.js": "혜택 설명",
+    "js/voice.js": "음성 입력·읽어주기",
+    "tools/build_data.py": "카드 파일 → js/data.js + 엑셀",
+    "tools/check_data.py": "카드 파일 검사 (+ 한글 파일 이름 검사)",
+    "tools/export_sql.py": "카드 파일 → SQL 표",
+    "data/dictionary.json": "단어→분류, 줄임말→가맹점 사전",
+    "data/issuers.json": "카드사 정보",
+    "data/schema.sql": "SQL 표 설계도",
+    "data/나라사랑카드_혜택데이터.xlsx": "혜택 데이터 엑셀 (자동 생성)",
+    "data/엑셀_변경이력.txt": "혜택 엑셀 변경 메모",
+    "tests/cases.json": "정답 테스트 문장",
+    "tests/run_cases.js": "정답 테스트 실행",
+    "CLAUDE.md": "Claude 작업 안내서"
   },
   "prs": [
     {
@@ -67,6 +84,53 @@
       "title": "변경 이력 문서와 자동 생성 스크립트",
       "what": "docs/changelog.json(요약 원본) + tools/changelog.py → docs/변경이력.xlsx, docs/CHANGELOG.md · 줄 수·커밋·합친 시각은 git에서 자동",
       "app": "앱 화면 변화 없음"
+    },
+    {
+      "pr": 10,
+      "repo": "team",
+      "branch": "upstream/reco-and-tips",
+      "title": "추천 로직 수정 + 내 카드 탭 + 경고·팁·TIP 버튼",
+      "what": "fork #1·#3·#4·#5 내용을 팀 레포로 (README의 fork 주소는 빼고 보냄)",
+      "app": "fork #1·#3·#4·#5와 같아요"
+    },
+    {
+      "pr": 11,
+      "repo": "team",
+      "branch": "main",
+      "title": "fork main 합치기",
+      "what": "fork main을 팀 레포로 (fork #2 README 주소, #6 변경 이력 도구 포함)",
+      "app": "앱 화면 변화 없음 (README의 첫 배포 주소가 fork 주소로 바뀜 → fork #8에서 바로잡음)"
+    },
+    {
+      "pr": 7,
+      "branch": "docs/common-readme",
+      "closed": true,
+      "title": "README·변경 이력을 팀 레포와 공용으로",
+      "what": "Sync fork 뒤 main이 크게 바뀌어서 닫음 → 내용은 #8로 다시",
+      "app": "-"
+    },
+    {
+      "pr": 12,
+      "repo": "team",
+      "branch": "feature/new1021",
+      "title": "화면 정리 (경무)",
+      "what": "'내 카드' 탭·'이번 달 현황'을 카드 추천 탭으로 합침 · 금액 없이 검색하면 혜택 모아 보기 · 카드 데이터 추가 (CLAUDE.md 기준 요약, PR 설명 없음)",
+      "app": "탭 2개(카드 추천·가계부) · 추천 탭 아래 '내 카드' 상자"
+    },
+    {
+      "pr": 13,
+      "repo": "team",
+      "branch": "feature/data-cards",
+      "title": "카드 데이터를 카드별 JSON 파일로 (경무)",
+      "what": "data/cards/<카드사>/<카드>.json (카드 1장=파일 1개) · build_data.py·check_data.py·export_sql.py · 사전(dictionary.json)·카드사(issuers.json) · 정답 테스트(tests/) (PR 설명 없음, 파일 목록 기준 요약)",
+      "app": "앱 화면 변화 없음 (데이터 만드는 방법이 바뀜)"
+    },
+    {
+      "pr": 8,
+      "branch": "fix/korean-filenames-readme",
+      "title": "한글 파일 이름 통일 · README 배포 주소 · 여행 검색 이름표",
+      "what": "맥 방식(NFD)으로 저장된 한글 파일 이름 189개를 NFC로 통일, 중복 docs/변경이력.xlsx 1개 삭제 · check_data.py에 파일 이름 검사 추가 · README 배포 주소를 팀 주소 기준으로 · 가맹점 이름표에서 업종 외 가맹점도 '외 N곳'으로 표시, 테마 검색 때 다른 테마 가맹점은 이름표에서 빼기 · changelog.py가 fork·팀 PR을 번호+브랜치로 구분",
+      "app": "'여행' 검색에서 IBK 혜택이 'PC방 전체' 대신 'NOL·쏘카'로 보여요"
     }
   ]
 }
