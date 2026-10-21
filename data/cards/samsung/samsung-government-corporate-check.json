@@ -1,0 +1,20 @@
+{
+  "id": "samsung-government-corporate-check",
+  "order": 3660,
+  "status": "AI 초안",
+  "name": "삼성정부구매법인체크카드",
+  "short": "정부구매 법인체크",
+  "color": "var(--samsung)",
+  "ink": "#fff",
+  "pool": null,
+  "issuer": "삼성카드",
+  "kind": "체크",
+  "fee": 0,
+  "note": "출납 공무원용 법인 체크카드. 할인·적립 없음",
+  "source": {"text": "삼성카드 이용안내장 PDF (data/삼성카드/삼성정부구매법인체크카드+이용안내장.pdf, 2019-01-09 심의)", "checked_at": null, "checked_by": null},
+  "perf_rules": [],
+  "pools": {},
+  "benefits": [
+    {"id": "SGOV-01", "grp": "안내", "cat": "생활", "merch": "국가재정정보시스템 연계 정부구매 법인체크카드 (부가서비스 없음)", "typ": "무료제공", "perf": "없음"}
+  ]
+}
