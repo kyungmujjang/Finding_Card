@@ -401,3 +401,4 @@ details.fold[open]>summary::after{content:" ▴"}
 .amtq .chips button{font-weight:600}
 .mc .lastrow{margin-top:8px}
 #bschips button{color:var(--ink)}
+.alert.why{background:var(--surface);border:1px solid var(--ink);color:var(--ink)}
