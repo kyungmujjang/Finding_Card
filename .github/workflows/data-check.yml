@@ -1,0 +1,36 @@
+# 카드 데이터 검사 — PR을 만들거나 main에 합칠 때마다 자동으로 돌아요.
+# 하나라도 실패하면 PR에 빨간 ✗가 떠요. 눌러 보면 무엇이 틀렸는지 한국어로 나와요.
+name: 카드 데이터 검사
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      # 1) 카드 파일에 실수가 없는지 (id 겹침, 없는 통합한도, 할인율 범위, 실적 문구 형식…)
+      - name: 카드 파일 검사
+        run: python3 tools/check_data.py
+
+      # 2) js/data.js가 카드 파일로 새로 만든 것과 같은지 (build_data.py를 안 돌리고 커밋하면 실패)
+      - name: data.js가 최신인지
+        run: python3 tools/build_data.py --check
+
+      # 3) 대표 문장의 추천 결과가 예전과 같은지 (tests/cases.json)
+      - name: 정답 테스트
+        run: node tests/run_cases.js
+
+      # 4) SQL 표로 옮겨지는지 (나중에 서버 DB로 옮길 때를 위해)
+      - name: SQL로 옮기기 확인
+        run: python3 tools/export_sql.py
