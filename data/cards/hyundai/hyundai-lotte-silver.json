@@ -1,0 +1,25 @@
+{
+  "id": "hyundai-lotte-silver",
+  "order": 1930,
+  "status": "AI 초안",
+  "name": "SILVER FOR LOTTE DEPARTMENT STORE",
+  "short": "LOTTE SILVER",
+  "color": "var(--hyundai)",
+  "ink": "#fff",
+  "pool": null,
+  "issuer": "현대카드",
+  "kind": "신용",
+  "fee": 30000,
+  "say": ["롯데백화점카드"],
+  "note": "롯데백화점·아울렛·몰 5% M포인트",
+  "source": {"text": "현대카드 상품설명서 PDF (data/현대카드/SILVER FOR LOTTE DEPARTMENT STORE.pdf, 2024-06-12 출시)", "checked_at": null, "checked_by": null},
+  "perf_exclude": {"cats": [], "re": "롯데\\s*(백화점|아울렛|몰)", "why": "상품설명서: 롯데백화점·롯데아울렛·롯데몰·롯데백화점몰 이용 금액은 전월 이용 금액에서 제외"},
+  "perf_rules": ["롯데백화점·롯데아울렛·롯데몰·롯데백화점몰(온라인) 이용 금액"],
+  "pools": {},
+  "benefits": [
+    {"id": "HLTS-01", "grp": "기본 혜택", "cat": "전체", "merch": "국내외 가맹점", "typ": "포인트적립", "rate": 0.01, "perf": "50만원 이상", "all": true, "etc": "M포인트. 한도 없음. 신규 발급 시 카드 수령 등록월 다음 달 이용 건까지는 실적 미달이어도 혜택 제공"},
+    {"id": "HLTS-02", "grp": "추가 혜택", "cat": "백화점", "merch": "롯데백화점, 롯데아울렛, 롯데몰, 롯데백화점몰(온라인)", "typ": "포인트적립", "rate": 0.05, "mon_lim": 20000, "perf": "50만원 이상", "etc": "M포인트. 월 2만, 넘으면 기본 1%. 롯데백화점몰은 롯데백화점몰·롯데ON 백화점 상품 단일 결제만. 임대 매장은 기본 1%"},
+    {"id": "HLTS-03", "grp": "우대 서비스", "cat": "백화점", "merch": "롯데백화점 6개월 무이자 할부", "typ": "수수료면제", "perf": "50만원 이상"},
+    {"id": "HLTS-04", "grp": "우대 서비스", "cat": "백화점", "merch": "롯데백화점 쿠폰 (다음 달 제공)", "typ": "무료제공", "perf": "없음", "check": "쿠폰 내용·조건이 상품설명서 추출본에서 잘 안 보여요. PDF 원문 확인 필요"}
+  ]
+}
