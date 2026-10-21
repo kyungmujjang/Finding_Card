@@ -1,0 +1,22 @@
+{
+  "id": "kb-less-go",
+  "order": 140,
+  "status": "공개",
+  "name": "KB Less Go",
+  "short": "Less Go",
+  "color": "var(--kb)",
+  "ink": "#17213A",
+  "pool": null,
+  "issuer": "KB국민카드",
+  "kind": "신용",
+  "fee": 25000,
+  "source": {"text": "KB국민카드 상품설명서 (2026-10 확인)", "checked_at": null, "checked_by": null},
+  "pools": {
+    "LG_AIR": [[400000, 800000, 20000], [800000, null, 30000]]
+  },
+  "benefits": [
+    {"id": "LG-01", "grp": "기본 할인", "cat": "전체", "merch": "국내 전 가맹점", "typ": "청구할인", "rate": 0.01, "perf": "없음", "all": true},
+    {"id": "LG-02", "grp": "해외", "cat": "해외", "merch": "해외 가맹점", "typ": "청구할인", "rate": 0.014, "perf": "없음"},
+    {"id": "LG-03", "grp": "항공권", "cat": "여행·레저", "merch": "와이페이모어 항공권", "typ": "청구할인", "rate": 0.1, "pool": "LG_AIR", "perf": "40만원 이상", "etc": "국내 1% + 추가 9%"}
+  ]
+}
