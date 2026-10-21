@@ -390,3 +390,14 @@ details.fold[open]>summary::after{content:" ▴"}
 .topr{display:flex;align-items:center;gap:10px}
 @media (max-width:420px){#sync{display:none}}   /* 좁은 화면에선 저장 상태 대신 TIP 버튼 */
 .tli .lv{min-width:52px;text-align:center}
+
+/* 카드 추천 + 내 카드 합친 화면 */
+.chips.ex{padding-top:2px}
+.chips.ex button{font-size:13px;opacity:.85}
+.chips:empty{display:none}
+.amtq{margin:6px 0 10px;padding:10px 12px;border:1px solid var(--ink);border-radius:12px;background:var(--surface)}
+.amtq>span{display:block;font-size:14px}
+.amtq .chips{padding:8px 0 0}
+.amtq .chips button{font-weight:600}
+.mc .lastrow{margin-top:8px}
+#bschips button{color:var(--ink)}

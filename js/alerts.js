@@ -16,10 +16,15 @@ function josa(w, a, b){
 // ---------- 실적에서 빠지는 결제 ----------
 // 카드별로 실적에 안 들어가는 분류(cat). 데이터에 근거가 있는 것만 적어요.
 // 새 카드의 상품설명서에 "실적 제외" 항목이 있으면 여기에 추가해요.
+//   cats : 실적에서 빠지는 분류   re : 사용처·가맹점 이름으로 판단하는 경우 (예: CLUB SK는 SK 계열 결제만 빠져요)
 const PERF_EXCLUDE = {
   "KB국민 나라사랑": {cats:["대중교통"], src:"KB-06 비고: 후불교통 이용액은 전월실적에서 제외"},
+  "KB 국민 K-패스 체크": {cats:["대중교통"], src:"상품설명서: 후불교통요금은 전월 이용실적 제외"},
+  "하나 CLUB SK": {cats:[], re:/sk\s*텔레콤|skt|sk\s*에너지|sk\s*주유|sk\s*가스|sk\s*충전/i, src:"상품설명서: SK텔레콤 통신요금, SK 주유소·충전소 이용금액은 지난달 실적에서 제외"},
 };
-function perfExcluded(cardName, cat){ const e=PERF_EXCLUDE[cardName]; return !!(e && e.cats.includes(cat)); }
+// text: 사용처나 가맹점 이름 (re가 있는 카드만 써요)
+function perfExcluded(cardName, cat, text){ const e=PERF_EXCLUDE[cardName];
+  return !!(e && (e.cats.includes(cat) || (e.re && text && e.re.test(text)))); }
 
 // ---------- 이번 달 실적 ----------
 // 다음 달 혜택을 정하는 기준 금액들 (예: 첵첵 30만·60만, 통합한도 구간)
@@ -47,7 +52,7 @@ function resultAlerts(res){
   // 1) 결제 방법 조건 (KB Pay, 자동이체만 등)
   for(const x of w.combo){
     const app=appOf(x.b), p=String(x.b.pay||"");
-    if(app){ warns.push(`${app.name}로 결제해야 받아요`); break; }
+    if(app){ warns.push(app.need); break; }
     if(/만$/.test(p) && p.length<=16){ warns.push(p.replace(/만$/,"")+"만 혜택이 돼요"); break; }
   }
   // 2) 실적 제외

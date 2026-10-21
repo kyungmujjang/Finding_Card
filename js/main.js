@@ -6,14 +6,14 @@
   const b=document.createElement("button"); b.type="button"; b.textContent=t; b.onclick=()=>{ $("q").value=t; syncClr(); hint(""); run(t,false); }; $("chips").appendChild(b);
 });
 $("speakToggle").onclick=()=>{ S.speak=!S.speak; save(); renderSettings(); };
+// 탭은 두 개: "카드 추천"(검색 + 내 카드) · "가계부". 예전 "내 카드" 탭은 카드 추천에 합쳤어요.
 function showTab(n){
-  ["reco","book","cards"].forEach(k=>{ $("tab-"+k).hidden = k!==n; $("t-"+k).setAttribute("aria-selected", String(k===n)); });
+  if(n==="cards") n="reco";
+  ["reco","book"].forEach(k=>{ $("tab-"+k).hidden = k!==n; $("t-"+k).setAttribute("aria-selected", String(k===n)); });
   if(n==="book") renderBook();
-  if(n==="cards") renderMyCards();
 }
 $("t-reco").onclick=()=>showTab("reco");
 $("t-book").onclick=()=>showTab("book");
-$("t-cards").onclick=()=>showTab("cards");
 $("mprev").onclick=()=>shiftMonth(-1);
 $("mnext").onclick=()=>shiftMonth(1);
 $("addEntry").onclick=()=>openEntry(null);

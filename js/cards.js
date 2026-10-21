@@ -1,5 +1,6 @@
-// 어떤 카드 낼까 — 내 카드
-// ① 카드별 테마 (여행·카페·쇼핑…) ② 카드별 혜택을 짧게 한눈에 ③ "카페"처럼 검색하면 내 카드들의 혜택 모아 보기
+// 어떤 카드 낼까 — 내 카드 · 혜택 찾기 ("카드 추천" 탭 아래쪽과 금액 없는 검색 결과)
+// ① 카드별 테마 (여행·카페·쇼핑…) ② 카드별 혜택을 짧게 한눈에 + 실적·남은 한도·지난달 실적 고치기
+// ③ "카페"처럼 금액 없이 검색하면 내 카드들의 혜택 모아 보기 (금액을 말하면 ui.js 추천 화면으로)
 // 혜택 데이터(DATA.benefits)에서 바로 계산해요. 새 카드가 추가돼도 따로 손댈 곳이 없어요.
 // 보여주는 건 "가진 카드"뿐이에요. 새 카드 가입을 권하지 않아요.
 
@@ -10,10 +11,10 @@ const THEMES = [
   {id:"여행",      icon:"✈️", cats:["여행·레저","해외","면세점"]},
   {id:"카페",      icon:"☕", cats:["커피"]},
   {id:"외식·배달", icon:"🍽️", cats:["외식","배달","패스트푸드"]},
-  {id:"쇼핑",      icon:"🛍️", cats:["온라인쇼핑","패션","뷰티","쇼핑","홈쇼핑","가전","문구","쿠폰","간편결제"]},
+  {id:"쇼핑",      icon:"🛍️", cats:["온라인쇼핑","백화점","패션","뷰티","쇼핑","홈쇼핑","가전","문구","쿠폰","간편결제"]},
   {id:"마트·편의점",icon:"🏪", cats:["대형마트","편의점"]},
   {id:"교통",      icon:"🚌", cats:["대중교통","기차·버스","택시","주차"]},
-  {id:"주유",      icon:"⛽", cats:["주유"]},
+  {id:"주유·차량", icon:"⛽", cats:["주유","차량"]},
   {id:"통신·구독", icon:"📱", cats:["통신","OTT","음악","콘텐츠","앱스토어","멤버십","생활요금"]},
   {id:"문화·여가", icon:"🎬", cats:["영화","놀이공원","운동"]},
   {id:"교육·도서", icon:"📚", cats:["교육","도서","도서·어학","독서실"]},
@@ -24,7 +25,8 @@ const THEME_ETC = {id:"기타", icon:"•", cats:[]};
 // 줄 앞에 붙는 아이콘 (테마 아이콘보다 더 구체적으로 보여주고 싶은 분류만)
 const CAT_ICON = {"커피":"☕","편의점":"🏪","대형마트":"🛒","배달":"🛵","외식":"🍽️","패스트푸드":"🍔","OTT":"📺","음악":"🎵","영화":"🎬",
   "통신":"📱","대중교통":"🚌","택시":"🚕","기차·버스":"🚆","주차":"🅿️","해외":"🌏","면세점":"🛍️","여행·레저":"✈️","놀이공원":"🎢","운동":"🏋️",
-  "뷰티":"💄","패션":"👕","온라인쇼핑":"📦","도서":"📚","교육":"✏️","병원·약국":"💊","주유":"⛽","PX":"🎖️","앱스토어":"📲","생활요금":"🧾"};
+  "뷰티":"💄","패션":"👕","온라인쇼핑":"📦","도서":"📚","교육":"✏️","병원·약국":"💊","주유":"⛽","PX":"🎖️","앱스토어":"📲","생활요금":"🧾",
+  "백화점":"🏬","차량":"🔧","바우처":"🎁","금융":"🏦","보험":"🛡️"};
 // 분류(cat)만으로는 어색한 경우 가맹점 이름으로 바로잡아요. (예: 데이터에서 PC방·노래방은 "여행·레저" 분류)
 const THEME_BY_MERCH = [[/PC방|노래방|홈경기|볼링|당구/, "문화·여가"]];
 function themeOf(b){
@@ -37,12 +39,16 @@ function themeOf(b){
 const iconOf = b => b.all ? "💳" : (CAT_ICON[b.cat] || themeOf(b).icon);
 
 // ---------- 혜택 줄 만들기 ----------
-// 같은 카드·같은 가맹점·같은 분류의 혜택은 한 줄로 합쳐요.
+// 같은 카드·같은 가맹점·같은 분류·같은 서비스 묶음의 혜택은 한 줄로 합쳐요.
 // 예: KB 나라사랑 PX 5%/10%/20%(금액 구간별) → "PX 5~20%", 첵첵 1구간 1,000원/2구간 2,000원 → "1,000~2,000원"
+// 서비스 묶음(grp)이 다르면 나눠요. 예: IBK 카카오T "현역병 우대 50% 연 1회"와 "All in One 10%"는 다른 혜택이에요.
+// (단 "1구간·2구간"처럼 실적 구간만 다른 건 합쳐요.) 결제 조건(KB Pay·하나페이 등)이 붙은 혜택도 따로 한 줄.
 const merchKey = m => norm(String(m||"").replace(/\(.*?\)/g,""));
+const grpKey = g => String(g||"").replace(/\s*\d+\s*구간/,"").trim();
 function groupBenefits(list){
   const map=new Map();
-  for(const b of list){ const k=b.card+"|"+b.cat+"|"+merchKey(b.merch)+"|"+(NOT_CALC.has(b.typ)?b.typ:"");
+  for(const b of list){ if(supersededByApp(b)) continue;   // 조건을 켜서 더 큰 버전을 받는 혜택의 작은 쪽은 안 보여줘요
+    const k=b.card+"|"+b.cat+"|"+merchKey(b.merch)+"|"+grpKey(b.grp)+"|"+((appOf(b)||{}).id||"")+"|"+(NOT_CALC.has(b.typ)?b.typ:"");
     if(!map.has(k)) map.set(k,[]); map.get(k).push(b); }
   return [...map.values()];
 }
@@ -74,7 +80,7 @@ function valueText(vs){
 function tagsOf(vs, cardPerf){
   const b=vs[0], t=[];
   const same=k=>vs.every(x=>x[k]===b[k]);
-  const app=appOf(b); if(app) t.push({t:`${app.name} 결제 시`, app:!usesApp(app.id)});
+  const app=appOf(b); if(app) t.push({t:app.tag, app:!usesApp(app.id)});
   if(b.date && same("date")) t.push({t: b.date==="10일 외" ? "10일 제외" : b.date});
   if(vs.length>1 && !(same("min") && same("under"))) t.push({t:"금액별 다름"});
   else { if(b.min) t.push({t:bWon(b.min)+"↑ 결제"}); if(b.under) t.push({t:bWon(b.under)+" 미만"}); }
@@ -89,7 +95,7 @@ function tagsOf(vs, cardPerf){
 const perfShort = p => { const m=String(p).match(/(\d+)만원 이상/); return m ? `실적 ${m[1]}만↑` : String(p).replace(/\(.*?\)/,"").trim(); };
 // 가맹점 이름을 짧게: "스타벅스, 이디야, 메가커피 …" → "스타벅스·이디야 외 5곳", "커피전문점 업종" → "커피전문점 전체"
 function targetOf(b){
-  if(b.all) return "모든 가맹점";
+  if(b.all) return String(b.merch||"모든 가맹점").replace(/\(.*?\)/g,"").trim();   // "국내 전 가맹점", "국내 온라인 가맹점"
   const items=String(b.merch||"").replace(/\(.*?\)/g,"").split(",").map(s=>s.trim()).filter(Boolean)
     .map(s=>/업종/.test(s) ? s.replace(/\s*업종.*/,"")+" 전체" : s);
   // 업종 전체가 들어 있으면 나머지 가맹점은 그 안에 포함되니 업종만 보여줘요 ("커피전문점 전체")
@@ -97,12 +103,15 @@ function targetOf(b){
   if(items.length<=2) return items.join("·");
   return items.slice(0,2).join("·")+` 외 ${items.length-2}곳`;
 }
+// 혜택 크기 대충 비교 (2만원 결제 기준). 정렬과 "실적 채우면 더 큰 구간" 판단에 써요.
+const benefitSize = b => NOT_CALC.has(b.typ) ? 0 : b.rate ? Math.min(Math.max(20000,b.min||0)*b.rate, b.per_max||Infinity) : (b.fixed||0);
 // 한 줄(그룹) = 아이콘 · 가맹점 · 큰 숫자 · 태그 3개. 누르면 원래 설명.
 function benefitRow(vs, cardPerf){
   const live=vs.filter(b=>stateOf(b).ok), show=live.length?live:vs.filter(b=>!stateOf(b).higher);
   const use=show.length?show:vs, b=use[0], st=live.length?{ok:true}:stateOf(b);
-  // 실적을 더 채우면 받는 더 큰 구간 (예: 첵첵 60만원↑이면 2,000원)
-  const better = live.length ? vs.filter(x=>stateOf(x).why==="실적 부족") : [];
+  // 실적을 더 채우면 받는 "더 큰" 구간만 (예: 첵첵 60만원↑이면 2,000원). 더 작은 혜택을 "이면"으로 보여주지 않아요.
+  const nowMax=Math.max(0,...live.map(benefitSize));
+  const better = live.length ? vs.filter(x=>stateOf(x).why==="실적 부족" && benefitSize(x)>nowMax) : [];
   const tags=tagsOf(use, cardPerf);
   if(!st.ok && st.why) tags.unshift({t:st.why, off:true});
   if(better.length) tags.push({t:`${perfShort(better[0].perf)}이면 ${valueText(better)}`});
@@ -135,7 +144,7 @@ function themeIdf(t){
   return _idf.get(t)||1;
 }
 // 카드 이름·묶음이 테마를 직접 말하는 경우는 그 테마를 맨 앞에 (예: 나라사랑카드 → 군 복지, WE:SH Travel → 여행)
-const THEME_HINTS = [[c=>c.group==="나라사랑","군 복지"], [c=>/travel|트래블/i.test(c.name),"여행"], [c=>/\bALL$/.test(c.name),"전 가맹점"]];
+const THEME_HINTS = [[c=>c.group==="나라사랑","군 복지"], [c=>/travel|트래블|JADE/i.test(c.name),"여행"], [c=>/\bALL$/.test(c.name),"전 가맹점"]];
 function cardThemes(c){
   const list=[...themeRaw(c)].map(([t,v])=>[t, v*themeIdf(t)]).sort((a,b)=>b[1]-a[1]);
   for(const [test,id] of THEME_HINTS){ const i=list.findIndex(([t])=>t.id===id); if(test(c) && i>0) list.unshift([list.splice(i,1)[0][0], Infinity]); }
@@ -150,8 +159,9 @@ function cardPerfOf(c){
   return best && /\d+만원 이상/.test(best[0]) ? best[0] : null;
 }
 
-// ---------- 화면: 내 카드 ----------
-const MC = {open:new Set(), q:""};
+// ---------- 화면: 내 카드 (예전 "이번 달 현황"과 합쳤어요) ----------
+// 카드마다: 테마 · 이번 달 실적 막대 · 남은 통합한도 · 지난달 실적(고치기) · 혜택 보기
+const MC = {open:new Set()};
 function renderMyCards(){
   const el=$("mycards"); if(!el) return;
   const mine=myCards(), d=today();
@@ -161,36 +171,54 @@ function renderMyCards(){
     // 이번 달 실적 막대 하나 (기록 기준 추정이라 "약"). 지난달 실적은 부족할 때만 한 줄.
     const ps=perfStatus(c.name,d);
     const perfLine = (ps ? `<div class="pbar" aria-hidden="true"><i style="width:${Math.min(100,ps.spend/(ps.next||ps.max)*100)}%;background:${c.color}"></i></div>
-      <span>${ps.done ? `이번 달 실적 ✓ 다 채웠어요` : `이번 달 실적 약 ${man(ps.spend)} / ${man(ps.next)} · <b>${man(ps.gap)} 남음</b>`}</span>` : "")
+      <span>${ps.done ? `이번 달 실적 ✓ 다 채웠어요 (약 ${man(ps.spend)})` : `이번 달 실적 약 ${man(ps.spend)} / ${man(ps.next)} · <b>${man(ps.gap)} 남음</b>`}</span>` : `<span>실적 조건 없는 카드예요 · 이번 달 기록 ${man(monthSpend(c.name,d))}</span>`)
       + (perf && have<need ? `<span class="warnc">지난달 실적 부족 · 이번 달 일부 혜택 없음</span>` : "");
     let poolLine="";
     if(c.pool){ const lim=poolLimit(c.pool,have), used=usedOf("pool",c.pool,"month",d)[0];
-      poolLine = lim ? `<span>이번 달 남은 한도 <b>${won(Math.max(lim-used,0))}원</b> / ${won(lim)}원</span>` : ""; }
+      poolLine = lim ? `<span>이번 달 남은 통합한도 <b>${won(Math.max(lim-used,0))}원</b> / ${won(lim)}원</span>` : ""; }
+    const lastRow = `<div class="lastrow" data-lastrow="${esc(c.name)}">지난달 실적 <b>${won(have)}원</b>
+        <span class="badge ${lastConfirmed(c.name)?"ok":"est"}">${lastBadge(c.name)}</span>
+        <button type="button" class="link" data-editlast="${esc(c.name)}">고치기</button></div>`;
     const open=MC.open.has(c.name);
     const groups=groupBenefits(DATA.benefits.filter(b=>b.card===c.name && (!b.pack || b.pack===packOf(c.name))));
-    // 테마 순서대로 줄 정렬: 카드의 대표 테마 먼저
-    const order=t=>{ const i=th.indexOf(t); return i<0 ? 10+THEMES.indexOf(t) : i; };
+    // 테마 순서대로 줄 정렬: 카드의 대표 테마 먼저, "기타"는 맨 뒤
+    const order=t=>{ if(t===THEME_ETC) return 99; const i=th.indexOf(t); return i<0 ? 10+THEMES.indexOf(t) : i; };
     groups.sort((a,b)=>order(themeOf(a[0]))-order(themeOf(b[0])));
     const pack = c.packs ? `<label class="mcpack">서비스팩 <select data-pack="${esc(c.name)}">${c.packs.map(p=>`<option value="${esc(p.id)}" ${packOf(c.name)===p.id?"selected":""}>${esc(p.label)}</option>`).join("")}</select></label>` : "";
+    const note = c.note ? `<p class="bnote">${esc(c.note)}</p>` : "";
     return `<article class="mc">
       <div class="mch"><span class="mcsw" style="background:${c.color}"></span><b>${esc(c.short)}</b><span class="mck">${esc(c.kind||"")}</span></div>
       <div class="themes">${th.length?th.map(t=>`<span class="theme">${t.icon} ${esc(t.id)}</span>`).join(""):`<span class="theme">기타</span>`}</div>
       <div class="mcs">${perfLine}${poolLine}</div>
-      <button type="button" class="mcopen" data-mcopen="${esc(c.name)}" aria-expanded="${open}">${open?"혜택 접기":`혜택 보기 (${groups.length})`}</button>
-      ${open?`<div class="bens">${pack}${groups.map(g=>benefitRow(g, perf)).join("")}<p class="bnote">줄을 누르면 원래 조건을 볼 수 있어요. 혜택은 바뀔 수 있으니 결제 전 카드사 앱에서 최종 확인하세요.</p></div>`:""}
+      ${lastRow}
+      <button type="button" class="mcopen" data-mcopen="${esc(c.name)}" aria-expanded="${open}">${open?"혜택 접기":`혜택 모두 보기 (${groups.length})`}</button>
+      ${open?`<div class="bens">${pack}${groups.map(g=>benefitRow(g, perf)).join("")}${note}<p class="bnote">줄을 누르면 원래 조건을 볼 수 있어요. 혜택은 바뀔 수 있으니 결제 전 카드사 앱에서 최종 확인하세요.</p></div>`:""}
     </article>`;
   }).join("") || `<p class="empty">아직 고른 카드가 없어요. 설정에서 카드를 골라 주세요.</p>`;
   el.querySelectorAll("[data-mcopen]").forEach(b=>b.onclick=()=>{ const n=b.dataset.mcopen; MC.open.has(n)?MC.open.delete(n):MC.open.add(n); renderMyCards(); });
   bindPackSelects(el);
-  // 빠른 검색 칩: 내 카드들의 테마 (많이 나오는 순서)
+  bindLastEdit(el);
+  // 빠른 검색 칩: 내 카드들의 테마 (많이 나오는 순서). 누르면 금액 없이 혜택 모아 보기
   const cnt=new Map(); mine.forEach(c=>cardThemes(c).forEach(t=>cnt.set(t,(cnt.get(t)||0)+1)));
   const chips=[...cnt.entries()].sort((a,b)=>b[1]-a[1]).map(([t])=>t).filter(t=>t.id!=="전 가맹점");
-  $("bschips").innerHTML=chips.map(t=>`<button type="button" data-bs="${esc(t.id)}">${t.icon} ${esc(t.id)}</button>`).join("");
-  $("bschips").querySelectorAll("[data-bs]").forEach(b=>b.onclick=()=>{ $("bsq").value=b.dataset.bs; renderSearch(b.dataset.bs); });
-  if(MC.q) renderSearch(MC.q);
+  const bc=$("bschips");
+  if(bc){ bc.innerHTML=chips.map(t=>`<button type="button" data-bs="${esc(t.id)}">${t.icon} ${esc(t.id)}</button>`).join("");
+    bc.querySelectorAll("[data-bs]").forEach(b=>b.onclick=()=>{ $("q").value=b.dataset.bs; syncClr(); hint(""); run(b.dataset.bs,false); }); }
+}
+// "고치기": 그 자리에서 지난달 실적 입력칸으로 바꾸기
+function bindLastEdit(root){
+  root.querySelectorAll("[data-editlast]").forEach(b=>b.onclick=()=>{
+    const card=b.dataset.editlast, row=b.closest(".lastrow");
+    row.innerHTML=`지난달 실적 <input type="number" inputmode="numeric" min="0" step="1000" value="${S.last[card]||0}" aria-label="지난달 실적">원
+      <button type="button" class="link" data-savelast>저장</button>`;
+    const inp=row.querySelector("input"); inp.focus(); inp.select();
+    const done=()=>{ setLast(card, inp.value, "user"); changed(); hint(`${(CARDS.find(c=>c.name===card)||{}).short} 지난달 실적을 저장했어요.`); };
+    row.querySelector("[data-savelast]").onclick=done;
+    inp.onkeydown=e=>{ if(e.key==="Enter") done(); };
+  });
 }
 
-// ---------- 혜택 찾기 ----------
+// ---------- 혜택 찾기 (금액 없이 물어볼 때) ----------
 // "카페" → 내 카드들의 커피 혜택, "스타벅스" → 스타벅스 + 커피전문점 업종 혜택, "여행" → 여행 테마 전체
 function searchBenefits(q){
   const qn=norm(q); if(!qn) return null;
@@ -200,33 +228,41 @@ function searchBenefits(q){
   if(theme && theme.id!=="전 가맹점"){ list=DATA.benefits.filter(b=>!b.all && themeOf(b)===theme); label=theme.id; }
   else {
     const f=findBenefits(q);
-    if(!f.list && !f.known) return {label:q, cards:[], unknown:true, anywhere:anywhere(mine,null)};
+    if(!f.list && !f.known) return {label:q, cards:[], unknown:true, anywhere:anywhere(mine,inferCat(q))};
     list=[...(f.list||[]), ...(f.branded||[])]; label=f.label||q; cat=inferCat(q);
   }
   list=list.filter(b=>mine.has(b.card) && !b.all && (!b.pack || b.pack===packOf(b.card)));
   const by=new Map(); for(const b of list){ if(!by.has(b.card)) by.set(b.card,[]); by.get(b.card).push(b); }
   // 지금 받을 수 있는 혜택이 있는 카드 먼저, 그다음 혜택이 큰 순서 (2만원 결제 기준으로 대충 비교)
-  const strength=vs=>Math.max(...vs.map(b=>b.rate? Math.min(20000*b.rate, b.per_max||Infinity) : (b.fixed||0)));
-  const cards=[...by.entries()].map(([name,vs])=>({c:CARDS.find(x=>x.name===name), groups:groupBenefits(vs), live:vs.some(b=>stateOf(b).ok), s:strength(vs)}))
-    .sort((a,b)=>(b.live-a.live)||(b.s-a.s));
-  return {label, cards, anywhere:anywhere(mine,cat)};
+  const cards=[...by.entries()].map(([name,vs])=>({c:CARDS.find(x=>x.name===name), groups:groupBenefits(vs), live:vs.some(b=>stateOf(b).ok), s:Math.max(...vs.map(benefitSize))}))
+    .filter(x=>x.groups.length).sort((a,b)=>(b.live-a.live)||(b.s-a.s));
+  return {label, cards, theme:!!theme && theme.id!=="전 가맹점", anywhere:anywhere(mine,cat)};
 }
 // 어디서나 받는 기본 혜택 (전 가맹점 1% 등)은 카드마다 반복하지 않고 아래에 한 줄로
 function anywhere(mine, cat){
   return [...mine].flatMap(n=>universalFor(n,cat)).filter(b=>stateOf(b).ok && !NOT_CALC.has(b.typ));
 }
-function renderSearch(q){
-  MC.q=q; const out=$("bsout");
-  if(!q){ out.innerHTML=""; return; }
-  const r=searchBenefits(q);
-  const any = r.anywhere.length ? `<div class="bany">💳 어디서나: ${r.anywhere.map(b=>`${esc((CARDS.find(c=>c.name===b.card)||{}).short)} ${valueText([b])}${appOf(b)?` <small>(${esc(appOf(b).name)})</small>`:""}`).join(" · ")}</div>` : "";
-  if(r.unknown || !r.cards.length){
-    out.innerHTML=`<p class="bshead">"${esc(q)}"에서 내 카드로 받는 전용 혜택은 없어요</p>${any}`;
-    return;
-  }
-  out.innerHTML=`<p class="bshead"><b>${esc(r.label)}</b> 혜택 · 내 카드 ${r.cards.length}장</p>`+
-    r.cards.map(x=>{ const perf=cardPerfOf(x.c);
-      return `<div class="bscard${x.live?"":" off"}"><div class="mch"><span class="mcsw" style="background:${x.c.color}"></span><b>${esc(x.c.short)}</b></div>${x.groups.map(g=>benefitRow(g,perf)).join("")}</div>`; }).join("")+any+
-    `<p class="bnote">혜택 금액은 카드사 기준(업종 분류)에 따라 달라질 수 있어요. 결제할 때는 "카드 추천" 탭에서 금액과 함께 물어보면 한도까지 계산해 줘요.</p>`;
+// 검색 결과 본문 (카드별 혜택 줄 + 어디서나 받는 혜택). 추천 화면의 "혜택 조건 모두 보기"에도 같이 써요.
+function searchHTML(r){
+  const any = r.anywhere.length ? `<div class="bany">💳 어디서나: ${r.anywhere.map(b=>`${esc((CARDS.find(c=>c.name===b.card)||{}).short)} ${valueText([b])}${appOf(b)?` <small>(${esc(appOf(b).tag)})</small>`:""}`).join(" · ")}</div>` : "";
+  if(r.unknown || !r.cards.length) return {html:any, n:0};
+  return {n:r.cards.length, html: r.cards.map(x=>{ const perf=cardPerfOf(x.c);
+      return `<div class="bscard${x.live?"":" off"}"><div class="mch"><span class="mcsw" style="background:${x.c.color}"></span><b>${esc(x.c.short)}</b></div>${x.groups.map(g=>benefitRow(g,perf)).join("")}</div>`; }).join("")+any};
 }
-$("bsform").onsubmit=e=>{ e.preventDefault(); renderSearch($("bsq").value.trim()); $("bsq").blur(); };
+// 금액 없이 물어봤을 때 "카드 추천" 결과 자리에 보여줘요. 금액 버튼을 누르면 바로 계산 추천으로 넘어가요.
+function renderSearch(q, el){
+  el=el||$("result");
+  if(!q){ el.innerHTML=""; return null; }
+  const r=searchBenefits(q), body=searchHTML(r);
+  // 가게·업종 이름이면 금액 버튼 (테마 묶음 "여행"·"쇼핑"은 가게가 여러 곳이라 금액 계산 대신 목록만)
+  const amts = !r.theme && !r.unknown ? `<div class="amtq"><span>얼마 쓰세요? 금액을 고르면 한도까지 계산해서 한 장 골라 드려요</span>
+      <div class="chips">${[5000,10000,20000,50000].map(a=>`<button type="button" data-amt="${a}">${man(a)}</button>`).join("")}</div></div>` : "";
+  if(!body.n){
+    el.innerHTML=`<p class="bshead">"${esc(q)}"에서 내 카드로 받는 전용 혜택은 없어요</p>${body.html}${amts}`;
+  } else {
+    el.innerHTML=`<p class="bshead"><b>${esc(r.label)}</b> 혜택 · 내 카드 ${body.n}장</p>${amts}${body.html}
+      <p class="bnote">혜택 금액은 카드사 기준(업종 분류)에 따라 달라질 수 있어요. 줄을 누르면 원래 조건을 볼 수 있어요.</p>`;
+  }
+  el.querySelectorAll("[data-amt]").forEach(b=>b.onclick=()=>{ const t=`${r.label} ${b.dataset.amt}원`; $("q").value=t; syncClr(); hint(""); run(t,false); });
+  return r;
+}

@@ -46,7 +46,7 @@ $("q").addEventListener("input",()=>{
   typeTimer=setTimeout(()=>{
     const v=$("q").value.trim();
     if(!v || parseQuery(parseDate(v,today()).rest).amount==null) return;
-    const res=recommend(v); renderResult(res);
+    lastSearch=null; const res=recommend(v); renderResult(res);
     hint(intentOf(v).record ? "검색(엔터)을 누르면 가계부에 기록돼요." : "");
   },1200);
 });
