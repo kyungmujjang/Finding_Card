@@ -37,6 +37,12 @@ const PAY_APPS = [
   // 혜택 줄의 pay 문구가 정확히 "Apple Pay로 결제…"일 때만 잡아요. (알파벳카드P처럼 가맹점 목록에 Apple Pay가 들어 있는 건 조건이 아니라서 안 잡혀요)
   {id:"applepay", name:"Apple Pay", re:/Apple\s*Pay로 결제/i, tag:"Apple Pay 결제 시", need:"Apple Pay로 결제해야 받아요",
    gain:"Apple Pay로 결제하면", btn:"Apple Pay 써요", setting:"Apple Pay로 결제해요 (Apple Pay 전용 혜택도 계산)"},
+  // 삼성카드: 삼성페이(삼성월렛)로 내야 받는 혜택 (예: 삼성 iD ONE 국내 오프라인 1%)
+  {id:"samsungpay", name:"삼성페이", re:/삼성페이로 결제/, tag:"삼성페이 결제 시", need:"삼성페이(삼성월렛)로 결제해야 받아요",
+   gain:"삼성페이로 결제하면", btn:"삼성페이 써요", setting:"삼성페이(삼성월렛)로 결제해요 (삼성페이 전용 혜택도 계산)"},
+  // 삼성 모니모페이카드: 모니모 앱의 모니모페이로 내야 받는 할인
+  {id:"monimopay", name:"모니모페이", re:/모니모페이로 결제/, tag:"모니모페이 결제 시", need:"모니모 앱의 모니모페이로 결제해야 받아요",
+   gain:"모니모페이로 결제하면", btn:"모니모페이 써요", setting:"모니모페이로 결제해요 (모니모페이카드 할인 계산)"},
 ];
 function appOf(b){ const p=String(b.pay||""); return PAY_APPS.find(a=>a.re.test(p)) || null; }
 function usesApp(id){ return !!(S.payApps && S.payApps[id]); }

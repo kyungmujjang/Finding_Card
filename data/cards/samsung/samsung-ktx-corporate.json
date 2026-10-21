@@ -1,0 +1,20 @@
+{
+  "id": "samsung-ktx-corporate",
+  "order": 3080,
+  "status": "AI 초안",
+  "name": "KTX 삼성법인카드",
+  "short": "KTX 법인",
+  "color": "var(--samsung)",
+  "ink": "#fff",
+  "pool": null,
+  "issuer": "삼성카드",
+  "kind": "신용",
+  "fee": 5000,
+  "note": "법인카드. 0.5% KTX 마일리지",
+  "source": {"text": "삼성카드 이용안내장 PDF (data/삼성카드/KTX+삼성법인카드+이용안내장.pdf, 2025-05-08 심의)", "checked_at": null, "checked_by": null},
+  "perf_rules": [],
+  "pools": {},
+  "benefits": [
+    {"id": "SKTB-01", "grp": "기본 적립", "cat": "전체", "merch": "국내외 가맹점", "typ": "포인트적립", "rate": 0.005, "perf": "없음", "all": true, "ex_cats": ["생활요금", "대중교통"], "etc": "KTX 마일리지 포인트 (1포인트=1 KTX 마일리지=1원). 실적·한도 없음"}
+  ]
+}

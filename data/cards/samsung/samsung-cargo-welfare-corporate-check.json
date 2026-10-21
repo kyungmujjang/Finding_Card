@@ -1,0 +1,22 @@
+{
+  "id": "samsung-cargo-welfare-corporate-check",
+  "order": 4140,
+  "status": "AI 초안",
+  "name": "화물복지 삼성법인체크카드",
+  "short": "화물복지 법인체크",
+  "color": "var(--samsung)",
+  "ink": "#fff",
+  "pool": null,
+  "issuer": "삼성카드",
+  "kind": "체크",
+  "fee": 0,
+  "note": "화물차 유가보조금 카드. 경유 리터당 29~35원 할인",
+  "source": {"text": "삼성카드 이용안내장 PDF (data/삼성카드/화물복지+삼성법인체크카드+이용안내장.pdf, 2016-12-06 심의)", "checked_at": null, "checked_by": null},
+  "perf_rules": [],
+  "pools": {},
+  "benefits": [
+    {"id": "SCWC-01", "grp": "주유", "cat": "주유", "merch": "S-OIL 화물차 우대 주유소 (경유)", "typ": "현장할인", "rate": 0.0219, "perf": "없음", "etc": "리터당 35원 현장할인. 실적·한도 없음", "check": "PDF는 리터당 금액이에요. 경유 1리터 약 1,600원 기준으로 비율로 환산했어요 (기름값에 따라 달라져요)"},
+    {"id": "SCWC-02", "grp": "주유", "cat": "주유", "merch": "GS칼텍스 화물특화 주유소 (경유)", "typ": "현장할인", "rate": 0.0181, "perf": "없음", "etc": "리터당 15원 현장할인 + 9원 캐시백 + GS&POINT 5P (합계 29원)", "check": "PDF는 리터당 금액이에요. 경유 1리터 약 1,600원 기준으로 비율로 환산했어요 (기름값에 따라 달라져요). 할인·캐시백·포인트(1P=1원)를 합친 29원 기준"},
+    {"id": "SCWC-03", "grp": "유가보조금", "cat": "주유", "merch": "화물차 유가보조금 지원 (캐시백 방식)", "typ": "무료제공", "perf": "없음"}
+  ]
+}

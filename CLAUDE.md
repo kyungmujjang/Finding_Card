@@ -52,6 +52,7 @@ data → util → state → parse → calc → score → legal → survey → re
 | `tools/check_data.py` | 카드 파일 검사 (PR마다 자동) |
 | `tools/export_sql.py` | 카드 파일 → SQL 표 (`build/cards.sqlite`, 설계도 `data/schema.sql`) |
 | `tools/review_list.py` | 공개 전 카드의 `check`(확인 필요)를 모아 `docs/검수목록.md` 만들기 |
+| `tools/verify_pdf.py` | 카드 파일의 숫자·가맹점 이름이 원본 PDF에 있는지 자동 대조 (✅/⚠️/❌, 검수목록에도 표시) |
 | `tests/cases.json` · `tests/run_cases.js` | 정답 테스트 (대표 문장 → 1위 카드·금액) |
 
 새 기능은 `js/기능이름.js`로 만들고 `index.html`의 `main.js` 앞에 추가해요.
