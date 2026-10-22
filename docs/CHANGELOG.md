@@ -4,13 +4,14 @@
 
 `tools/changelog.py`가 `docs/changelog.json`과 git 기록으로 만드는 문서예요. 엑셀 버전: `docs/변경이력.xlsx`
 
-- PR 17개 · 바뀐 파일 996개(중복 포함) · +27,086 / −1,481 줄 (순증 25,605)
+- PR 18개 · 바뀐 파일 996개(중복 포함) · +27,094 / −1,481 줄 (순증 25,613)
 - 출발점: 경무님 레포를 fork한 시점 (kyungmujjang 'Add files via upload') (`62fb121`)
 - fork의 작업은 팀 #10·#11·#14로 팀 레포에 합쳐졌어요.
 
 | PR | 제목 | 상태 | 합친 시각 | 파일 | +줄 | −줄 |
 |---|---|---|---|---:|---:|---:|
-| [#11](https://github.com/Darlcber/Finding_Card_forkVer/pull/11) | 팀 레포 main 가져오기 (현대 100장·삼성 115장·PDF 자동 대조) | 열림 | - | 228 | 9,948 | 413 |
+| [#11](https://github.com/Darlcber/Finding_Card_forkVer/pull/11) | 팀 레포 main 가져오기 (현대 100장·삼성 115장·PDF 자동 대조) | 열림 | - | 228 | 9,956 | 413 |
+| [#10](https://github.com/Darlcber/Finding_Card_forkVer/pull/10) | 삼성카드 2차 20장 (AI 초안) + 팀 main(현대카드 #15) 합치기 | 닫힘 | - | 0 | 0 | 0 |
 | [#9](https://github.com/Darlcber/Finding_Card_forkVer/pull/9) | 삼성카드 1차 20장 (AI 초안) + 조합 팩·요일 범위·간편결제 조건 | 합쳐짐 | 2026-10-21 20:46 | 33 | 986 | 45 |
 | [팀 #16](https://github.com/kyungmujjang/Finding_Card/pull/16) | 삼성카드 상품설명서 115장 → 카드 파일 (AI 초안) + PDF 자동 대조 | 합쳐짐 | 2026-10-21 22:14 | 128 | 6,661 | 666 |
 | [팀 #15](https://github.com/kyungmujjang/Finding_Card/pull/15) | 현대카드 상품설명서 100장 → 카드 파일 (AI 초안) | 합쳐짐 | 2026-10-21 20:50 | 109 | 4,197 | 4 |
@@ -257,13 +258,19 @@
 | `data/cards/samsung/samsung-yuanta-shinsegae-gnme-check.json` | 새 파일 | 32 | 0 |
 | `data/dictionary.json` | 수정 | 4 | 1 |
 | `data/나라사랑카드_혜택데이터.xlsx` | 수정 | 0 | 0 |
-| `docs/changelog.json` | 수정 | 25 | 2 |
+| `docs/changelog.json` | 수정 | 33 | 2 |
 | `docs/검수목록.md` | 새 파일 | 3624 | 0 |
 | `js/calc.js` | 수정 | 14 | 7 |
 | `js/data.js` | 수정 | 4 | 1 |
 | `tests/cases.json` | 수정 | 7 | 10 |
 | `tools/review_list.py` | 새 파일 | 133 | 0 |
 | `tools/verify_pdf.py` | 새 파일 | 211 | 0 |
+
+## #10 삼성카드 2차 20장 (AI 초안) + 팀 main(현대카드 #15) 합치기
+
+- **무엇이 바뀌었나**: 팀 #16에서 삼성카드 115장이 먼저 합쳐져서 닫음 (20장 모두 팀 파일과 같은 카드) → 팀 레포 가져오기는 #11로
+- **앱에서 달라진 점**: -
+- **상태**: 닫힘 · 브랜치 `data/samsung-2`
 
 ## #9 삼성카드 1차 20장 (AI 초안) + 조합 팩·요일 범위·간편결제 조건
 
@@ -804,6 +811,7 @@
 
 | 시각 | 커밋 | 작성자 | 메시지 |
 |---|---|---|---|
+| 2026-10-22 11:36 | [`ff23a29`](https://github.com/Darlcber/Finding_Card_forkVer/commit/ff23a29) | Claude | 변경 이력: 팀 레포 가져오기 PR 번호를 #11로 (#10은 삼성 2차가 이미 사용) |
 | 2026-10-22 11:35 | [`28e21bd`](https://github.com/Darlcber/Finding_Card_forkVer/commit/28e21bd) | Claude | 팀 레포 main 가져오기 (현대 100장·삼성 115장·PDF 자동 대조) |
 | 2026-10-21 22:14 | [`80666bd`](https://github.com/Darlcber/Finding_Card_forkVer/commit/80666bd) | kyungmujjang | Merge pull request #16 from kyungmujjang/claude/hyundai-card-conversion-jw9dw1 |
 | 2026-10-21 12:32 | [`bd8a14a`](https://github.com/Darlcber/Finding_Card_forkVer/commit/bd8a14a) | Claude | 변경 이력: PR #15는 현대카드만, 삼성카드·자동 대조는 PR #16으로 나누기 |
