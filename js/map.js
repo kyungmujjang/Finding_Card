@@ -75,8 +75,42 @@ function loadKakao(){
   return kakaoLoading;
 }
 
+// ---------- 테스트 위치 (디버깅용) ----------
+// 실제 위치 대신 고른 곳에서 찾은 것처럼 테스트해요. 예) 군부대·집처럼 주변에 가게가 없을 때.
+// 테스트 위치를 쓰면 브라우저에 위치를 묻지 않아서, 실제 위치는 어디에도 보내지 않아요.
+// S(백업·동기화 대상)가 아니라 따로 저장해요 → 백업 파일에 안 들어가요.
+const MAP_TEST_LOC = "card-reco-test-loc";
+// 자주 쓸 만한 곳 (역 출구 근처 대략 좌표. 정확한 지점일 필요는 없어요)
+const TEST_PLACES = [
+  {id:"gangnam",  label:"강남역",       lat:37.4979, lng:127.0276},
+  {id:"hongdae",  label:"홍대입구역",   lat:37.5572, lng:126.9245},
+  {id:"snu",      label:"서울대입구역", lat:37.4812, lng:126.9527},
+  {id:"myeongdong",label:"명동역",      lat:37.5609, lng:126.9863},
+  {id:"seomyeon", label:"부산 서면역",  lat:35.1578, lng:129.0600},
+];
+// 저장된 테스트 위치 읽기: {label, lat, lng} 또는 null(실제 위치 사용)
+function testLoc(){
+  try{
+    const v=JSON.parse(localStorage.getItem(MAP_TEST_LOC)||"null");
+    if(v && isFinite(v.lat) && isFinite(v.lng)) return v;
+  }catch(e){}
+  return null;
+}
+function setTestLoc(v){ try{ v ? localStorage.setItem(MAP_TEST_LOC, JSON.stringify(v)) : localStorage.removeItem(MAP_TEST_LOC); }catch(e){} }
+// "37.4979, 127.0276"처럼 붙여 넣은 글자를 좌표로. 네이버·카카오·구글 지도에서 복사한 순서(위도, 경도)와 같아요.
+function parseLatLng(t){
+  const m=String(t||"").match(/(-?\d+(?:\.\d+)?)\s*[, ]\s*(-?\d+(?:\.\d+)?)/);
+  if(!m) return null;
+  let lat=+m[1], lng=+m[2];
+  if(Math.abs(lat)>90 && Math.abs(lng)<=90) [lat,lng]=[lng,lat];   // 경도, 위도 순서로 넣었으면 바꿔요
+  if(Math.abs(lat)>90 || Math.abs(lng)>180) return null;
+  return {label:`${lat.toFixed(4)}, ${lng.toFixed(4)}`, lat, lng};
+}
+
 // 지금 위치를 한 번만 물어봐요. 정확도를 높이면(GPS) 느리고 배터리를 써서 기본 정확도로.
+// 테스트 위치가 있으면 그걸 써요 (브라우저에 묻지 않아요).
 function whereAmI(){
+  const t=testLoc(); if(t) return Promise.resolve({lat:t.lat, lng:t.lng, test:t.label});
   return new Promise((ok,fail)=>navigator.geolocation.getCurrentPosition(
     p=>ok({lat:p.coords.latitude, lng:p.coords.longitude}),
     e=>fail(e), {enableHighAccuracy:false, timeout:10000, maximumAge:60000}));
@@ -155,7 +189,7 @@ function drawNear(){
   const box=$("near");
   const kinds=NEAR_KINDS.filter(k=>nearPlaces.some(p=>p.kind===k));
   const list=nearPlaces.filter(p=>!nearKind || p.kind.code===nearKind);
-  box.innerHTML=`<div class="nearhead"><b>📍 근처 가게 <small>${NEAR_RADIUS}m 안</small></b><button type="button" class="nearx" id="nearClose" aria-label="근처 가게 닫기">닫기</button></div>
+  box.innerHTML=`<div class="nearhead"><b>📍 근처 가게 <small>${NEAR_RADIUS}m 안</small></b>${nearMe && nearMe.test?`<span class="neartest">테스트 위치: ${esc(nearMe.test)}</span>`:""}<button type="button" class="nearx" id="nearClose" aria-label="근처 가게 닫기">닫기</button></div>
     <div class="nearmap" id="nearMap" role="img" aria-label="근처 가게 지도"></div>
     ${kinds.length>1?`<div class="chips nearkinds"><button type="button" data-kind="" aria-pressed="${!nearKind}">전체</button>${kinds.map(k=>`<button type="button" data-kind="${k.code}" aria-pressed="${nearKind===k.code}">${esc(k.label)}</button>`).join("")}</div>`:""}
     ${list.length ? `<p class="nearnote">${man(NEAR_AMOUNT)}을 낸다면 내 카드 중 가장 이득인 카드예요. 가게를 누르면 혜택을 자세히 봐요.</p>
