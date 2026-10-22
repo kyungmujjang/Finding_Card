@@ -4,13 +4,15 @@
 
 `tools/changelog.py`가 `docs/changelog.json`과 git 기록으로 만드는 문서예요. 엑셀 버전: `docs/변경이력.xlsx`
 
-- PR 18개 · 바뀐 파일 996개(중복 포함) · +27,094 / −1,481 줄 (순증 25,613)
+- PR 20개 · 바뀐 파일 1004개(중복 포함) · +27,383 / −1,490 줄 (순증 25,893)
 - 출발점: 경무님 레포를 fork한 시점 (kyungmujjang 'Add files via upload') (`62fb121`)
 - fork의 작업은 팀 #10·#11·#14로 팀 레포에 합쳐졌어요.
 
 | PR | 제목 | 상태 | 합친 시각 | 파일 | +줄 | −줄 |
 |---|---|---|---|---:|---:|---:|
-| [#11](https://github.com/Darlcber/Finding_Card_forkVer/pull/11) | 팀 레포 main 가져오기 (현대 100장·삼성 115장·PDF 자동 대조) | 열림 | - | 228 | 9,956 | 413 |
+| [#13](https://github.com/Darlcber/Finding_Card_forkVer/pull/13) | 📍 근처 가게 지도 (카카오 지도) | 열림 | - | 8 | 289 | 9 |
+| [#12](https://github.com/Darlcber/Finding_Card_forkVer/pull/12) | 📍 근처 가게 지도 (카카오 지도) | 닫힘 | - | 0 | 0 | 0 |
+| [#11](https://github.com/Darlcber/Finding_Card_forkVer/pull/11) | 팀 레포 main 가져오기 (현대 100장·삼성 115장·PDF 자동 대조) | 합쳐짐 | 2026-10-22 11:43 | 228 | 9,956 | 413 |
 | [#10](https://github.com/Darlcber/Finding_Card_forkVer/pull/10) | 삼성카드 2차 20장 (AI 초안) + 팀 main(현대카드 #15) 합치기 | 닫힘 | - | 0 | 0 | 0 |
 | [#9](https://github.com/Darlcber/Finding_Card_forkVer/pull/9) | 삼성카드 1차 20장 (AI 초안) + 조합 팩·요일 범위·간편결제 조건 | 합쳐짐 | 2026-10-21 20:46 | 33 | 986 | 45 |
 | [팀 #16](https://github.com/kyungmujjang/Finding_Card/pull/16) | 삼성카드 상품설명서 115장 → 카드 파일 (AI 초안) + PDF 자동 대조 | 합쳐짐 | 2026-10-21 22:14 | 128 | 6,661 | 666 |
@@ -29,11 +31,34 @@
 | [#2](https://github.com/Darlcber/Finding_Card_forkVer/pull/2) | README 배포 주소를 fork용 Netlify 주소로 변경 | 합쳐짐 | 2026-10-20 18:41 | 1 | 2 | 1 |
 | [#1](https://github.com/Darlcber/Finding_Card_forkVer/pull/1) | 추천 로직 수정: KB Pay 조건, 가맹점 오매칭, PX 순위, 화면 문구 | 합쳐짐 | 2026-10-20 18:41 | 9 | 88 | 15 |
 
+## #13 📍 근처 가게 지도 (카카오 지도)
+
+- **무엇이 바뀌었나**: 새 파일 js/map.js · 버튼을 누르면 위치를 한 번 확인해 카카오 지도 API로 300m 안 카페·편의점·음식점·마트·주유소·약국을 찾고, 가게마다 1만원 기준 내 카드 1위를 계산(기존 recommend 사용) · 브랜드를 모르는 가게는 업종으로 계산하고 '업종 추정' 표시 · 위치는 저장하지 않음 · 개인정보 안내에 위치 항목 추가(LEGAL_VERSION 2026-10-22 → 다시 동의) · 키는 map.js KAKAO_JS_KEY, 없으면 설정의 개발용 키
+- **앱에서 달라진 점**: 추천 탭 입력창 아래 '📍 근처 가게 찾기' 버튼(키가 있을 때만) · 처음 한 번 위치 안내 · 지도 + 가까운 순 가게 목록(종류 칩) · 가게를 누르면 혜택 모아 보기로 · 약관이 바뀌어 기존 사용자도 동의 화면이 한 번 다시 떠요
+- **상태**: 열림 · 브랜치 `feature/map`
+
+| 파일 | 구분 | +줄 | −줄 |
+|---|---|---:|---:|
+| `CLAUDE.md` | 수정 | 3 | 1 |
+| `README.md` | 수정 | 2 | 0 |
+| `css/style.css` | 수정 | 23 | 0 |
+| `docs/changelog.json` | 수정 | 18 | 1 |
+| `index.html` | 수정 | 16 | 0 |
+| `js/book.js` | 수정 | 7 | 1 |
+| `js/legal.js` | 수정 | 7 | 6 |
+| `js/map.js` | 새 파일 | 213 | 0 |
+
+## #12 📍 근처 가게 지도 (카카오 지도)
+
+- **무엇이 바뀌었나**: #11 위에 쌓은 PR이 #11을 합친 뒤에도 base가 main으로 안 바뀌어서 chore/sync-team 브랜치에 합쳐짐 (main·사이트에는 안 들어감) → 같은 내용을 #13으로 다시
+- **앱에서 달라진 점**: -
+- **상태**: 닫힘 · 브랜치 `feature/map`
+
 ## #11 팀 레포 main 가져오기 (현대 100장·삼성 115장·PDF 자동 대조)
 
 - **무엇이 바뀌었나**: 팀 #15·#16을 fork로 가져옴 · 겹치는 삼성카드 20장은 팀 버전으로 (fork #9 파일 중 이름이 같은 18장 교체, 이름만 다른 기후동행·한화이글스 2장 삭제) · PAY_APPS는 양쪽 합침(Apple Pay·삼성페이·토스페이·모니모페이) · 변경 이력 목록 합침 · 삼성 iD SELECT ON·SFC iD SELECT ON·오토 캐시백 체크의 요일을 PDF대로 고침(주중=월~목, 주말=금~일. 전에는 '평일·주말'이라 금요일이 주중으로 계산됐어요) · 정답 테스트를 팀 데이터의 팩 이름(A1·외식)에 맞춤
 - **앱에서 달라진 점**: 현대카드·삼성카드는 모두 'AI 초안'이라 앱 화면 변화 없음
-- **상태**: 열림 · 브랜치 `chore/sync-team`
+- **상태**: 합쳐짐 · 2026-10-22 11:43 · 브랜치 `chore/sync-team`
 
 | 파일 | 구분 | +줄 | −줄 |
 |---|---|---:|---:|
@@ -811,6 +836,8 @@
 
 | 시각 | 커밋 | 작성자 | 메시지 |
 |---|---|---|---|
+| 2026-10-22 11:50 | [`b2e3c6d`](https://github.com/Darlcber/Finding_Card_forkVer/commit/b2e3c6d) | Claude | 📍 근처 가게 지도 (카카오 지도) |
+| 2026-10-22 11:39 | [`f8fa034`](https://github.com/Darlcber/Finding_Card_forkVer/commit/f8fa034) | Claude | 변경 이력: 삼성 2차 PR #10 닫음 |
 | 2026-10-22 11:36 | [`ff23a29`](https://github.com/Darlcber/Finding_Card_forkVer/commit/ff23a29) | Claude | 변경 이력: 팀 레포 가져오기 PR 번호를 #11로 (#10은 삼성 2차가 이미 사용) |
 | 2026-10-22 11:35 | [`28e21bd`](https://github.com/Darlcber/Finding_Card_forkVer/commit/28e21bd) | Claude | 팀 레포 main 가져오기 (현대 100장·삼성 115장·PDF 자동 대조) |
 | 2026-10-21 22:14 | [`80666bd`](https://github.com/Darlcber/Finding_Card_forkVer/commit/80666bd) | kyungmujjang | Merge pull request #16 from kyungmujjang/claude/hyundai-card-conversion-jw9dw1 |

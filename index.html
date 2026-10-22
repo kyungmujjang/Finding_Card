@@ -40,6 +40,9 @@
     </button>
   </form>
   <p class="hint" id="hint" aria-live="polite">금액까지 말하면 한 장 골라 드리고, 금액 없이 말하면("카페", "여행") 혜택을 모아 보여줘요.</p>
+  <!-- 근처 가게 지도 (js/map.js). 카카오 지도 키가 있을 때만 버튼이 보여요 -->
+  <button type="button" class="nearbtn" id="nearBtn" hidden>📍 근처 가게 찾기</button>
+  <div class="near" id="near" hidden></div>
   <!-- 혜택 모아 보기: 내 카드들의 테마 (js/cards.js) -->
   <div class="chips" id="bschips" aria-label="분야별 혜택 모아 보기"></div>
   <!-- 금액까지 넣은 예시 -->
@@ -97,6 +100,18 @@
       <button type="button" id="legalBtn">약관·개인정보 안내</button>
     </div>
   </details>
+  <!-- 근처 가게를 처음 쓸 때 위치를 어떻게 쓰는지 안내 (js/map.js) -->
+  <dialog id="neardlg">
+    <h3>📍 근처 가게 찾기</h3>
+    <p class="bs">지금 위치 주변 300m 안의 가게를 찾아서, 가게마다 내 카드 중 어떤 카드가 이득인지 보여줘요.</p>
+    <ul class="bs nearinfo">
+      <li>버튼을 누를 때만 위치를 확인해요.</li>
+      <li>가게를 찾으려고 위치를 <b>카카오 지도 서비스</b>로 보내요. 카카오의 개인정보 처리방침을 따라요.</li>
+      <li>이 앱은 위치를 저장하지 않아요. 지도를 닫으면 지워져요.</li>
+      <li>가게 분류는 카카오 기준이라 카드사 분류와 다를 수 있어요.</li>
+    </ul>
+    <div class="btns"><button type="button" id="nearOk">위치 쓰기</button><button type="button" id="nearNo">취소</button></div>
+  </dialog>
   <dialog id="tipdlg">
     <h3>💡 TIP 전체</h3>
     <p class="bs">중요한 순서예요. 중요도 = 예상 금액 × 급한 정도 × 확실한 정도</p>
@@ -158,6 +173,7 @@
 <script src="js/backup.js"></script>
 <script src="js/install.js"></script>
 <script src="js/onboard.js"></script>
+<script src="js/map.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>
