@@ -1,0 +1,27 @@
+{
+  "id": "shinhan-zigzag",
+  "order": 5860,
+  "status": "AI 초안",
+  "name": "지그재그 신한카드",
+  "short": "지그재그 신한",
+  "color": "var(--shinhan)",
+  "ink": "#fff",
+  "pool": null,
+  "issuer": "신한카드",
+  "kind": "신용",
+  "fee": 20000,
+  "note": "지그재그 15%, 카페·백화점·마트·면세점·카카오T 10% 지그재그 포인트",
+  "source": {"text": "신한카드 상품설명서 PDF (data/신한카드/지그재그 신한카드.pdf)", "checked_at": null, "checked_by": null},
+  "pools": {
+    "SHZZ_ZZ": [[0, 300000, 3000], [300000, 600000, 12000], [600000, null, 20000]],
+    "SHZZ_LIFE": [[300000, 600000, 3000], [600000, null, 6000]]
+  },
+  "benefits": [
+    {"id": "SHZZ-01", "grp": "지그재그 Pick", "cat": "패션", "merch": "지그재그 (앱·홈페이지, 간편결제 제외)", "typ": "포인트적립", "rate": 0.15, "pool": "SHZZ_ZZ", "perf": "0만원 이상", "etc": "실적 30만원 미만이면 월 1회 3천P, 30만/60만원 이상이면 월 1만2천/2만P"},
+    {"id": "SHZZ-02", "grp": "라이프 Pick", "typ": "포인트적립", "rate": 0.1, "pool": "SHZZ_LIFE", "perf": "30만원 이상", "cat": "커피", "merch": "스타벅스, 투썸플레이스, 폴바셋 (사이렌오더 포함)"},
+    {"id": "SHZZ-03", "grp": "라이프 Pick", "typ": "포인트적립", "rate": 0.1, "pool": "SHZZ_LIFE", "perf": "30만원 이상", "cat": "백화점", "merch": "신세계백화점, 롯데백화점, 현대백화점 (오프라인)"},
+    {"id": "SHZZ-04", "grp": "라이프 Pick", "typ": "포인트적립", "rate": 0.1, "pool": "SHZZ_LIFE", "perf": "30만원 이상", "cat": "대형마트", "merch": "이마트, 롯데마트 (오프라인)"},
+    {"id": "SHZZ-05", "grp": "라이프 Pick", "typ": "포인트적립", "rate": 0.1, "pool": "SHZZ_LIFE", "perf": "30만원 이상", "cat": "면세점", "merch": "신라면세점, 신세계면세점, 롯데면세점, 현대면세점 (국내 온·오프라인)"},
+    {"id": "SHZZ-06", "grp": "라이프 Pick", "typ": "포인트적립", "rate": 0.1, "pool": "SHZZ_LIFE", "perf": "30만원 이상", "cat": "택시", "merch": "카카오T (앱 결제)"}
+  ]
+}

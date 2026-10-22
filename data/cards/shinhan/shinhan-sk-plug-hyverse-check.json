@@ -1,0 +1,19 @@
+{
+  "id": "shinhan-sk-plug-hyverse-check",
+  "order": 5180,
+  "status": "AI 초안",
+  "name": "SK Plug Hyverse 수소버스 연료구매 신한카드(법인체크)",
+  "short": "수소버스 연료구매",
+  "color": "var(--shinhan)",
+  "ink": "#fff",
+  "pool": null,
+  "issuer": "신한카드",
+  "kind": "체크",
+  "fee": 0,
+  "note": "수소버스 유가보조금 법인 체크 (할인·적립 없음)",
+  "source": {"text": "신한카드 상품설명서 PDF (data/신한카드/SK Plug Hyverse 수소버스 연료구매 신한카드(법인체크).pdf)", "checked_at": null, "checked_by": null},
+  "pools": {},
+  "benefits": [
+    {"id": "SHHY-01", "grp": "유가보조금", "cat": "주유", "merch": "수소버스 연료(수소) 충전 시 유가보조금 실시간 지급 (보조금을 뺀 금액만 출금)", "typ": "무료제공", "perf": "없음"}
+  ]
+}

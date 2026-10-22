@@ -1,0 +1,19 @@
+{
+  "id": "shinhan-bankplus-corporate-check",
+  "order": 5310,
+  "status": "AI 초안",
+  "name": "뱅크플러스 신한체크카드 법인 결제전용",
+  "short": "뱅크플러스 결제전용",
+  "color": "var(--shinhan)",
+  "ink": "#fff",
+  "pool": null,
+  "issuer": "신한카드",
+  "kind": "체크",
+  "fee": 0,
+  "note": "esteel4u.com 결제전용 법인 체크. 0.5% 법인포인트",
+  "source": {"text": "신한카드 상품설명서 PDF (data/신한카드/뱅크플러스 신한체크카드 법인 결제전용.pdf)", "checked_at": null, "checked_by": null},
+  "pools": {},
+  "benefits": [
+    {"id": "SHBP-01", "grp": "포인트 기본 적립", "cat": "온라인쇼핑", "merch": "이스틸포유 철강 온라인플랫폼 (esteel4u.com) 결제전용", "typ": "포인트적립", "rate": 0.005, "etc": "법인포인트. 한도 없음", "perf": "없음"}
+  ]
+}

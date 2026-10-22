@@ -1,0 +1,19 @@
+{
+  "id": "shinhan-epay-overseas-corporate-check",
+  "order": 5450,
+  "status": "AI 초안",
+  "name": "신한법인 e-pay 해외전용 체크카드",
+  "short": "e-pay 해외전용 법인체크",
+  "color": "var(--shinhan)",
+  "ink": "#fff",
+  "pool": null,
+  "issuer": "신한카드",
+  "kind": "체크",
+  "fee": 0,
+  "note": "해외 결제용 법인 체크. 해외 0.5~2.0%",
+  "source": {"text": "신한카드 상품설명서 PDF (data/신한카드/신한법인 e-pay 해외전용 체크카드.pdf)", "checked_at": null, "checked_by": null},
+  "pools": {},
+  "benefits": [
+    {"id": "SHEO-01", "grp": "법인 포인트", "cat": "해외", "merch": "해외 일시불", "typ": "포인트적립", "rate": 0.005, "etc": "소기업 확인서 제출 법인·개인사업자는 2.0%. 한도 없음", "check": "소기업 확인서를 낸 법인·개인사업자는 해외 2.0%예요. 앱은 일반 기업 기준 0.5%로 계산해요", "perf": "없음"}
+  ]
+}

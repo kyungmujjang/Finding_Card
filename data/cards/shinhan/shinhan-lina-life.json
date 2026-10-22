@@ -1,0 +1,21 @@
+{
+  "id": "shinhan-lina-life",
+  "order": 5290,
+  "status": "AI 초안",
+  "name": "라이나생명 신한카드",
+  "short": "라이나생명",
+  "color": "var(--shinhan)",
+  "ink": "#fff",
+  "pool": null,
+  "issuer": "신한카드",
+  "kind": "신용",
+  "fee": 18000,
+  "note": "라이나생명 보험료 월 최대 2만원 할인",
+  "source": {"text": "신한카드 상품설명서 PDF (data/신한카드/라이나생명 신한카드.pdf)", "checked_at": null, "checked_by": null},
+  "pools": {
+    "SHLN_INS": [[300000, 700000, 13000], [700000, 1500000, 17000], [1500000, null, 20000]]
+  },
+  "benefits": [
+    {"id": "SHLN-01", "grp": "라이나생명 보험료 할인", "cat": "보험", "merch": "라이나생명 보험료 자동납부 (선납·미납 일시 납부 제외)", "typ": "결제일할인", "rate": 1, "pool": "SHLN_INS", "perf": "30만원 이상", "etc": "실적별 월 1만3천/1만7천/2만원까지 빼 줘요"}
+  ]
+}

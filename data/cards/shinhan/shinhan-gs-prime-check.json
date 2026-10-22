@@ -1,0 +1,25 @@
+{
+  "id": "shinhan-gs-prime-check",
+  "order": 5070,
+  "status": "AI 초안",
+  "name": "GS Prime 신한카드 체크",
+  "short": "GS Prime 체크",
+  "color": "var(--shinhan)",
+  "ink": "#fff",
+  "pool": null,
+  "issuer": "신한카드",
+  "kind": "체크",
+  "fee": 0,
+  "note": "GS리테일·GS Pay 1%, 그 외 0.1% GS&POINT (실적·한도 없음)",
+  "source": {"text": "신한카드 상품설명서 PDF (data/신한카드/GS Prime 신한카드 체크.pdf)", "checked_at": null, "checked_by": null},
+  "perf_exclude": {"cats": ["생활요금"], "why": "신한카드 상품설명서: 지방세·국세·4대보험·아파트관리비·공과금 등은 전월 이용금액에서 제외"},
+  "pools": {},
+  "benefits": [
+    {"id": "SHGP-01", "grp": "GS리테일 특별 적립", "cat": "편의점", "merch": "GS25", "typ": "포인트적립", "rate": 0.01, "etc": "GS&POINT. 실적·한도 없음", "perf": "없음"},
+    {"id": "SHGP-02", "grp": "GS리테일 특별 적립", "cat": "홈쇼핑", "merch": "GS SHOP", "typ": "포인트적립", "rate": 0.01, "perf": "없음"},
+    {"id": "SHGP-03", "grp": "GS리테일 특별 적립", "cat": "대형마트", "merch": "GS THE FRESH(GS수퍼마켓), GS Fresh Mall", "typ": "포인트적립", "rate": 0.01, "perf": "없음"},
+    {"id": "SHGP-04", "grp": "GS Pay 특별 적립", "cat": "간편결제", "merch": "GS Pay (GS Pay 결제처)", "typ": "포인트적립", "rate": 0.01, "perf": "없음"},
+    {"id": "SHGP-05", "grp": "기본 적립", "cat": "전체", "merch": "그 외 국내외 가맹점", "typ": "포인트적립", "rate": 0.001, "all": true, "ex_cats": ["생활요금"], "perf": "없음"},
+    {"id": "SHGP-06", "grp": "GS리테일 POP 서비스", "cat": "편의점", "merch": "GS25, GS THE FRESH 행사 상품 할인 (POP 서비스)", "typ": "무료제공", "perf": "없음"}
+  ]
+}

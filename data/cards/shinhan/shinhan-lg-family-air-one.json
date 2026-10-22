@@ -1,0 +1,25 @@
+{
+  "id": "shinhan-lg-family-air-one",
+  "order": 5100,
+  "status": "AI 초안",
+  "name": "LG 패밀리 신한카드 Air One",
+  "short": "LG 패밀리 Air One",
+  "color": "var(--shinhan)",
+  "ink": "#fff",
+  "pool": null,
+  "issuer": "신한카드",
+  "kind": "신용",
+  "fee": 49000,
+  "note": "LG 계열 임직원 전용. 1천원당 대한항공 1마일",
+  "source": {"text": "신한카드 상품설명서 PDF (data/신한카드/LG 패밀리 신한카드 Air One.pdf)", "checked_at": null, "checked_by": null},
+  "pools": {
+    "SHLA_AIR": [[500000, null, 2000]]
+  },
+  "benefits": [
+    {"id": "SHLA-01", "grp": "기본 적립", "cat": "전체", "merch": "국내외 가맹점 (1천원당 대한항공 1마일)", "typ": "포인트적립", "rate": 0.001, "all": true, "ex_cats": ["생활요금", "대중교통", "택시"], "perf": "50만원 이상", "etc": "한도 없음", "check": "1마일 = 1원으로 아주 적게 잡았어요. 마일리지 가치를 더 높게 보면 실제 혜택은 더 커요"},
+    {"id": "SHLA-02", "grp": "추가 적립1", "cat": "여행·레저", "merch": "국내 항공 업종", "typ": "포인트적립", "rate": 0.001, "pool": "SHLA_AIR", "perf": "50만원 이상", "stack": "기본 적립과 동시 적용", "etc": "면세 업종과 합쳐 월 2천 마일"},
+    {"id": "SHLA-03", "grp": "추가 적립1", "cat": "면세점", "merch": "국내 면세 업종 (오프라인)", "typ": "포인트적립", "rate": 0.001, "pool": "SHLA_AIR", "perf": "50만원 이상", "stack": "기본 적립과 동시 적용"},
+    {"id": "SHLA-04", "grp": "추가 적립1", "cat": "해외", "merch": "해외 일시불", "typ": "포인트적립", "rate": 0.001, "mon_lim": 2000, "perf": "50만원 이상", "stack": "기본 적립과 동시 적용", "etc": "월 2천 마일"},
+    {"id": "SHLA-05", "grp": "추가 적립2", "cat": "면세점", "merch": "신라면세점 모바일 앱·홈페이지", "typ": "포인트적립", "rate": 0.001, "perf": "50만원 이상", "stack": "기본 적립과 동시 적용", "etc": "한도 없음. 신라트립 제외"}
+  ]
+}

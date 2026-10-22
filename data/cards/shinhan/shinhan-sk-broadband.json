@@ -1,0 +1,21 @@
+{
+  "id": "shinhan-sk-broadband",
+  "order": 5200,
+  "status": "AI 초안",
+  "name": "SK브로드밴드 신한카드",
+  "short": "SK브로드밴드",
+  "color": "var(--shinhan)",
+  "ink": "#fff",
+  "pool": null,
+  "issuer": "신한카드",
+  "kind": "신용",
+  "fee": 27000,
+  "note": "SK브로드밴드 요금 월 최대 2만원 할인",
+  "source": {"text": "신한카드 상품설명서 PDF (data/신한카드/SK브로드밴드 신한카드.pdf)", "checked_at": null, "checked_by": null},
+  "pools": {
+    "SHSK_TEL": [[300000, 700000, 13000], [700000, 1200000, 17000], [1200000, null, 20000]]
+  },
+  "benefits": [
+    {"id": "SHSK-01", "grp": "SK브로드밴드 요금 할인", "cat": "통신", "merch": "SK브로드밴드 요금 자동납부 (간편결제 납부 제외)", "typ": "결제일할인", "rate": 1, "pool": "SHSK_TEL", "perf": "30만원 이상", "etc": "실적별 월 1만3천/1만7천/2만원까지 빼 줘요"}
+  ]
+}

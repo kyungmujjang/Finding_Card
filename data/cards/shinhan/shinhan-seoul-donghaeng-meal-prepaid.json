@@ -1,0 +1,19 @@
+{
+  "id": "shinhan-seoul-donghaeng-meal-prepaid",
+  "order": 5340,
+  "status": "AI 초안",
+  "name": "서울시 동행식당 신한 선불카드",
+  "short": "서울시 동행식당 선불",
+  "color": "var(--shinhan)",
+  "ink": "#fff",
+  "pool": null,
+  "issuer": "신한카드",
+  "kind": "체크",
+  "fee": 0,
+  "note": "서울시 쪽방주민 동행식당 급식 지원금 선불카드 (부가서비스 없음)",
+  "source": {"text": "신한카드 상품설명서 PDF (data/신한카드/서울시 동행식당 신한 선불카드.pdf)", "checked_at": null, "checked_by": null},
+  "pools": {},
+  "benefits": [
+    {"id": "SHDH-01", "grp": "안내", "cat": "생활", "merch": "서울시 쪽방주민 동행식당 급식 지원금 지급용 선불카드 (부가서비스 없음, 사용처: 동행식당으로 지정된 가맹점)", "typ": "무료제공", "perf": "없음"}
+  ]
+}
