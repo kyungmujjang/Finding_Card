@@ -1,0 +1,23 @@
+{
+  "id": "hyundai-hybrid-applepay",
+  "order": 1210,
+  "status": "AI 초안",
+  "name": "현대카드 하이브리드(Apple Pay Rewards)",
+  "short": "하이브리드 Apple Pay",
+  "color": "var(--hyundai)",
+  "ink": "#fff",
+  "pool": null,
+  "issuer": "현대카드",
+  "kind": "체크",
+  "fee": 5000,
+  "say": ["하이브리드 애플페이"],
+  "note": "체크카드처럼 계좌 잔액으로 결제, 잔액이 부족하면 신용결제로 자동 전환. Apple Pay 결제 10% 캐시백",
+  "source": {"text": "현대카드 상품설명서 PDF (data/현대카드/현대카드 하이브리드(Apple Pay Rewards).pdf, 2026-04-28 출시)", "checked_at": null, "checked_by": null},
+  "perf_rules": ["이 카드 이용 금액만 실적에 들어가요 (일시불·할부·리볼빙)", "공과금·관리비·상품권 등은 혜택 제외"],
+  "pools": {
+    "HHAP_PAY": [[300000, 600000, 5000], [600000, null, 10000]]
+  },
+  "benefits": [
+    {"id": "HHAP-01", "grp": "기본 혜택", "cat": "전체", "merch": "국내외 가맹점 (Apple Pay 결제)", "typ": "캐시백", "rate": 0.1, "pool": "HHAP_PAY", "perf": "30만원 이상", "all": true, "pay": "Apple Pay로 결제", "etc": "실적별 월 5천/1만원. 신규 발급 시 카드 수령 등록월 다음 달 이용 건까지는 실적 미달이어도 혜택 제공"}
+  ]
+}

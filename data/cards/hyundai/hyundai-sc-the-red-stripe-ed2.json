@@ -1,0 +1,25 @@
+{
+  "id": "hyundai-sc-the-red-stripe-ed2",
+  "order": 1640,
+  "status": "AI 초안",
+  "name": "SC제일은행-the Red Stripe Edition2",
+  "short": "SC Red Stripe",
+  "color": "var(--hyundai)",
+  "ink": "#fff",
+  "pool": null,
+  "issuer": "현대카드",
+  "kind": "신용",
+  "fee": 500000,
+  "note": "M포인트 1.5% (실적 50만원 이상), 연간 바우처, SC제일은행 환전 우대",
+  "source": {"text": "현대카드 상품설명서 PDF (data/현대카드/SC제일은행-the Red Stripe Edition2.pdf, 2024-11-06 출시)", "checked_at": null, "checked_by": null},
+  "perf_rules": ["일시불·할부 이용 금액만 실적에 들어가요"],
+  "pools": {},
+  "benefits": [
+    {"id": "HSRS-01", "grp": "기본 혜택", "cat": "전체", "merch": "국내외 가맹점", "typ": "포인트적립", "rate": 0.015, "perf": "50만원 이상", "all": true, "etc": "M포인트. 한도 없음. 신규 발급 시 카드 수령 등록월 다음 달 이용 건까지는 실적 미달이어도 혜택 제공"},
+    {"id": "HSRS-02", "grp": "연간 보너스", "cat": "바우처", "merch": "바우처 30만원 (갤러리아·롯데·신라면세점·더한섬닷컴·신세계V, 더현대트래블·PRIVIA, 특급호텔, 골프 중 선택 또는 10만 M포인트)", "typ": "무료제공", "perf": "연간 이용 금액 조건", "yr_cnt": 1, "check": "바우처 제공 조건(연간 이용 금액)이 상품설명서 추출본에 안 보여요. PDF 원문 확인 필요"},
+    {"id": "HSRS-03", "grp": "고실적 보너스", "cat": "바우처", "merch": "누적 이용 1천만원당 10만원권 바우처 1매", "typ": "무료제공", "perf": "누적 이용 1천만원마다", "yr_cnt": 5},
+    {"id": "HSRS-04", "grp": "우대 서비스", "cat": "여행·레저", "merch": "전 세계 공항 라운지", "typ": "무료제공", "perf": "50만원 이상", "yr_cnt": 10},
+    {"id": "HSRS-05", "grp": "우대 서비스", "cat": "주차", "merch": "공항·특급호텔 발레파킹", "typ": "무료제공", "perf": "50만원 이상", "mon_cnt": 10},
+    {"id": "HSRS-06", "grp": "SC제일은행 혜택", "cat": "해외", "merch": "SC제일은행 외화 현찰 환전 90% 우대 환율", "typ": "수수료면제", "perf": "없음"}
+  ]
+}

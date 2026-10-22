@@ -39,7 +39,7 @@
     "data/나라사랑카드_혜택데이터.xlsx": "혜택 데이터 엑셀 (자동 생성)",
     "data/엑셀_변경이력.txt": "혜택 엑셀 변경 메모",
     "tests/cases.json": "정답 테스트 문장",
-    "tests/run_cases.js": "정답 테스트 실행 (공개 전 카드는 건너뜀)",
+    "tests/run_cases.js": "정답 테스트 실행",
     "CLAUDE.md": "Claude 작업 안내서",
     "data/cards/samsung/": "삼성카드 카드 파일",
     "data/README.md": "카드 데이터 형식 설명"
@@ -143,11 +143,42 @@
       "app": "fork #8과 같아요"
     },
     {
+      "pr": 15,
+      "repo": "team",
+      "branch": "claude/hyundai-card-conversion-jw9dw1",
+      "title": "현대카드 상품설명서 100장 → 카드 파일 (AI 초안)",
+      "what": "data/cards/hyundai/ 카드 파일 100개(status AI 초안) · calc.js '국내외 가맹점' 기본 혜택이 해외에서 빠지던 문제 수정 · PAY_APPS에 Apple Pay 추가 · 사전 별칭(지마켓, 네이버쇼핑) · tools/review_list.py → docs/검수목록.md (확인 필요 90개)",
+      "app": "현대카드는 아직 앱에 안 보여요(검수 후 공개). JADE Classic·가온 올포인트 해외 결제에 기본 적립이 계산돼요"
+    },
+    {
+      "pr": 16,
+      "repo": "team",
+      "branch": "claude/hyundai-card-conversion-jw9dw1",
+      "title": "삼성카드 상품설명서 115장 → 카드 파일 (AI 초안) + PDF 자동 대조",
+      "what": "data/cards/samsung/ 카드 파일 115개(status AI 초안) · PAY_APPS에 삼성페이·모니모페이 추가 · 현대카드 5장 가맹점 '업종' 표기·check 보강 · tools/verify_pdf.py(카드 파일 숫자·가맹점을 원본 PDF에서 찾아보는 자동 대조) · tools/review_list.py → docs/검수목록.md (확인 필요 268개, 자동 대조 ❌ 80줄·⚠️ 88줄)",
+      "app": "현대·삼성카드는 아직 앱에 안 보여요(검수 후 공개). 설정에 삼성페이·모니모페이 결제 조건이 생겨요(삼성카드 공개 후 의미 있음)"
+    },
+    {
       "pr": 9,
       "branch": "data/samsung-1",
       "title": "삼성카드 1차 20장 (AI 초안) + 조합 팩·요일 범위·간편결제 조건",
       "what": "data/cards/samsung/ 20장 (iD SELECT ALL·ON·UP, iD ONE, iD 해외 3.5, iD ROAD·STATION(SK), 스타벅스 신용·체크, 삼성체크 & CASHBACK·& POINT·& YOUNG, K-패스 체크, 기후동행, 무신사, 토스, KTX, 라이온즈, 이글스, 모니모페이), 혜택 175줄, status 'AI 초안' · pack에 여러 팩 목록 허용(calc.js packOK) · date에 요일 범위 '월~목'·'금~일' 추가, 모르는 날짜 문구는 검사 오류 · PAY_APPS에 삼성페이·토스페이·모니모페이 · 정답 테스트가 공개 전 카드를 건너뛰고 날짜·팩을 지정할 수 있게 · --samsung 색",
-      "app": "앱 화면 변화 없음 (삼성카드는 'AI 초안'이라 사람이 PDF와 대조해 '공개'로 바꾸기 전까지 안 보여요). 공개되면 서비스팩 4개 선택, 금~일 주말 할인, '삼성페이·토스페이·모니모페이 써요' 설정이 생겨요"
+      "app": "앱 화면 변화 없음 (삼성카드는 'AI 초안'이라 사람이 PDF와 대조해 '공개'로 바꾸기 전까지 안 보여요). 공개되면 서비스팩 4개 선택, 금~일 주말 할인, '삼성페이·토스페이·모니모페이 써요' 설정이 생겨요 — 이 PR의 삼성 카드 파일 20장은 #11에서 팀 #16 버전으로 바뀌었어요 (조합 팩·요일 범위·토스페이 조건 코드는 남아 있어요)"
+    },
+    {
+      "pr": 10,
+      "branch": "data/samsung-2",
+      "closed": true,
+      "title": "삼성카드 2차 20장 (AI 초안) + 팀 main(현대카드 #15) 합치기",
+      "what": "팀 #16에서 삼성카드 115장이 먼저 합쳐져서 닫음 (20장 모두 팀 파일과 같은 카드) → 팀 레포 가져오기는 #11로",
+      "app": "-"
+    },
+    {
+      "pr": 11,
+      "branch": "chore/sync-team",
+      "title": "팀 레포 main 가져오기 (현대 100장·삼성 115장·PDF 자동 대조)",
+      "what": "팀 #15·#16을 fork로 가져옴 · 겹치는 삼성카드 20장은 팀 버전으로 (fork #9 파일 중 이름이 같은 18장 교체, 이름만 다른 기후동행·한화이글스 2장 삭제) · PAY_APPS는 양쪽 합침(Apple Pay·삼성페이·토스페이·모니모페이) · 변경 이력 목록 합침 · 삼성 iD SELECT ON·SFC iD SELECT ON·오토 캐시백 체크의 요일을 PDF대로 고침(주중=월~목, 주말=금~일. 전에는 '평일·주말'이라 금요일이 주중으로 계산됐어요) · 정답 테스트를 팀 데이터의 팩 이름(A1·외식)에 맞춤",
+      "app": "현대카드·삼성카드는 모두 'AI 초안'이라 앱 화면 변화 없음"
     }
   ]
 }

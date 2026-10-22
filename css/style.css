@@ -2,7 +2,7 @@
    색은 :root의 변수(--ink, --shinhan 등)를 바꾸면 전체에 반영돼요. */
 :root{
   --bg:#E8ECF1; --surface:#F7F9FB; --ink:#17213A; --muted:#5B667A; --line:#CBD3DE; --warn:#8A5A00; --warnbg:#FFF4D6;
-  --shinhan:#0046FF; --hana:#008C83; --kb:#FFBC00; --ibk:#0A5BB4; --samsung:#1428A0;
+  --shinhan:#0046FF; --hana:#008C83; --kb:#FFBC00; --ibk:#0A5BB4; --hyundai:#111111; --samsung:#1428A0;
   --display:"Do Hyeon","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
   --body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
   box-sizing:border-box;
@@ -10,9 +10,9 @@
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]){--bg:#0F1524;--surface:#18203299;--ink:#E6EBF3;--muted:#9AA5B8;--line:#2C364B;--warn:#FFD27A;--warnbg:#3A2E10;--shinhan:#3D72FF;--ibk:#4A8EE6;--samsung:#4A63E0;color-scheme:dark}
+  :root:not([data-theme="light"]){--bg:#0F1524;--surface:#18203299;--ink:#E6EBF3;--muted:#9AA5B8;--line:#2C364B;--warn:#FFD27A;--warnbg:#3A2E10;--shinhan:#3D72FF;--ibk:#4A8EE6;color-scheme:dark}
 }
-:root[data-theme="dark"]{--bg:#0F1524;--surface:#18203299;--ink:#E6EBF3;--muted:#9AA5B8;--line:#2C364B;--warn:#FFD27A;--warnbg:#3A2E10;--shinhan:#3D72FF;--ibk:#4A8EE6;--samsung:#4A63E0;color-scheme:dark}
+:root[data-theme="dark"]{--bg:#0F1524;--surface:#18203299;--ink:#E6EBF3;--muted:#9AA5B8;--line:#2C364B;--warn:#FFD27A;--warnbg:#3A2E10;--shinhan:#3D72FF;--ibk:#4A8EE6;color-scheme:dark}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *,*::before,*::after{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55;-webkit-text-size-adjust:100%}
