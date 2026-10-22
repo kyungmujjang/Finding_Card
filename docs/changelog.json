@@ -5,7 +5,7 @@
   "scope_note": "민서 fork(Darlcber/Finding_Card_forkVer)와 팀 레포(kyungmujjang/Finding_Card)의 PR을 함께 적어요. '#N'은 fork PR, '팀 #N'은 팀 레포 PR이에요. PR 없이 바로 올린 변경은 '커밋 기록'에만 있어요. 팀 #10·#11은 fork에서 한 작업을 팀 레포로 옮긴 것이라 줄 수 합계에 같은 변경이 두 번 들어가요.",
   "start_commit": "62fb121",
   "start_note": "출발점: 경무님 레포를 fork한 시점 (kyungmujjang 'Add files via upload')",
-  "upstream_note": "fork의 작업은 팀 #10(추천·내 카드·팁)과 팀 #11(fork main)로 팀 레포에 합쳐졌어요.",
+  "upstream_note": "fork의 작업은 팀 #10·#11·#14·#17로 팀 레포에 합쳐졌어요.",
   "file_roles": {
     "css/style.css": "화면 모양(색·여백·글자)",
     "index.html": "화면 뼈대(탭·버튼 자리)",
@@ -40,7 +40,11 @@
     "data/엑셀_변경이력.txt": "혜택 엑셀 변경 메모",
     "tests/cases.json": "정답 테스트 문장",
     "tests/run_cases.js": "정답 테스트 실행",
-    "CLAUDE.md": "Claude 작업 안내서"
+    "CLAUDE.md": "Claude 작업 안내서",
+    "data/cards/samsung/": "삼성카드 카드 파일",
+    "data/README.md": "카드 데이터 형식 설명",
+    "js/map.js": "근처 가게 지도 (카카오 지도 API)",
+    "js/legal.js": "약관·개인정보 안내 문구"
   },
   "prs": [
     {
@@ -133,6 +137,14 @@
       "app": "'여행' 검색에서 IBK 혜택이 'PC방 전체' 대신 'NOL·쏘카'로 보여요"
     },
     {
+      "pr": 14,
+      "repo": "team",
+      "branch": "main",
+      "title": "fork main 합치기 (한글 파일 이름 통일 등)",
+      "what": "fork #8 내용을 팀 레포로",
+      "app": "fork #8과 같아요"
+    },
+    {
       "pr": 15,
       "repo": "team",
       "branch": "claude/hyundai-card-conversion-jw9dw1",
@@ -147,6 +159,58 @@
       "title": "삼성카드 상품설명서 115장 → 카드 파일 (AI 초안) + PDF 자동 대조",
       "what": "data/cards/samsung/ 카드 파일 115개(status AI 초안) · PAY_APPS에 삼성페이·모니모페이 추가 · 현대카드 5장 가맹점 '업종' 표기·check 보강 · tools/verify_pdf.py(카드 파일 숫자·가맹점을 원본 PDF에서 찾아보는 자동 대조) · tools/review_list.py → docs/검수목록.md (확인 필요 268개, 자동 대조 ❌ 80줄·⚠️ 88줄)",
       "app": "현대·삼성카드는 아직 앱에 안 보여요(검수 후 공개). 설정에 삼성페이·모니모페이 결제 조건이 생겨요(삼성카드 공개 후 의미 있음)"
+    },
+    {
+      "pr": 9,
+      "branch": "data/samsung-1",
+      "title": "삼성카드 1차 20장 (AI 초안) + 조합 팩·요일 범위·간편결제 조건",
+      "what": "data/cards/samsung/ 20장 (iD SELECT ALL·ON·UP, iD ONE, iD 해외 3.5, iD ROAD·STATION(SK), 스타벅스 신용·체크, 삼성체크 & CASHBACK·& POINT·& YOUNG, K-패스 체크, 기후동행, 무신사, 토스, KTX, 라이온즈, 이글스, 모니모페이), 혜택 175줄, status 'AI 초안' · pack에 여러 팩 목록 허용(calc.js packOK) · date에 요일 범위 '월~목'·'금~일' 추가, 모르는 날짜 문구는 검사 오류 · PAY_APPS에 삼성페이·토스페이·모니모페이 · 정답 테스트가 공개 전 카드를 건너뛰고 날짜·팩을 지정할 수 있게 · --samsung 색",
+      "app": "앱 화면 변화 없음 (삼성카드는 'AI 초안'이라 사람이 PDF와 대조해 '공개'로 바꾸기 전까지 안 보여요). 공개되면 서비스팩 4개 선택, 금~일 주말 할인, '삼성페이·토스페이·모니모페이 써요' 설정이 생겨요 — 이 PR의 삼성 카드 파일 20장은 #11에서 팀 #16 버전으로 바뀌었어요 (조합 팩·요일 범위·토스페이 조건 코드는 남아 있어요)"
+    },
+    {
+      "pr": 10,
+      "branch": "data/samsung-2",
+      "closed": true,
+      "title": "삼성카드 2차 20장 (AI 초안) + 팀 main(현대카드 #15) 합치기",
+      "what": "팀 #16에서 삼성카드 115장이 먼저 합쳐져서 닫음 (20장 모두 팀 파일과 같은 카드) → 팀 레포 가져오기는 #11로",
+      "app": "-"
+    },
+    {
+      "pr": 11,
+      "branch": "chore/sync-team",
+      "title": "팀 레포 main 가져오기 (현대 100장·삼성 115장·PDF 자동 대조)",
+      "what": "팀 #15·#16을 fork로 가져옴 · 겹치는 삼성카드 20장은 팀 버전으로 (fork #9 파일 중 이름이 같은 18장 교체, 이름만 다른 기후동행·한화이글스 2장 삭제) · PAY_APPS는 양쪽 합침(Apple Pay·삼성페이·토스페이·모니모페이) · 변경 이력 목록 합침 · 삼성 iD SELECT ON·SFC iD SELECT ON·오토 캐시백 체크의 요일을 PDF대로 고침(주중=월~목, 주말=금~일. 전에는 '평일·주말'이라 금요일이 주중으로 계산됐어요) · 정답 테스트를 팀 데이터의 팩 이름(A1·외식)에 맞춤",
+      "app": "현대카드·삼성카드는 모두 'AI 초안'이라 앱 화면 변화 없음"
+    },
+    {
+      "pr": 12,
+      "branch": "feature/map",
+      "title": "📍 근처 가게 지도 (카카오 지도)",
+      "what": "#11 위에 쌓은 PR이 #11을 합친 뒤에도 base가 main으로 안 바뀌어서 chore/sync-team 브랜치에 합쳐짐 (main·사이트에는 안 들어감) → 같은 내용을 #13으로 다시",
+      "app": "-",
+      "closed": true
+    },
+    {
+      "pr": 13,
+      "branch": "feature/map",
+      "title": "📍 근처 가게 지도 (카카오 지도)",
+      "what": "새 파일 js/map.js · 버튼을 누르면 위치를 한 번 확인해 카카오 지도 API로 300m 안 카페·편의점·음식점·마트·주유소·약국을 찾고, 가게마다 1만원 기준 내 카드 1위를 계산(기존 recommend 사용) · 브랜드를 모르는 가게는 업종으로 계산하고 '업종 추정' 표시 · 위치는 저장하지 않음 · 개인정보 안내에 위치 항목 추가(LEGAL_VERSION 2026-10-22 → 다시 동의) · 키는 map.js KAKAO_JS_KEY(비어 있음), 없으면 설정의 개발용 키",
+      "app": "추천 탭 입력창 아래 '📍 근처 가게 찾기' 버튼(키가 있을 때만) · 처음 한 번 위치 안내 · 지도 + 가까운 순 가게 목록(종류 칩) · 가게를 누르면 혜택 모아 보기로 · 약관이 바뀌어 기존 사용자도 동의 화면이 한 번 다시 떠요"
+    },
+    {
+      "pr": 14,
+      "branch": "feature/map-key",
+      "title": "근처 가게: 카카오 키 넣기 + 개발용 테스트 위치",
+      "what": "팀 카카오 JavaScript 키를 map.js KAKAO_JS_KEY에 넣음(카카오 콘솔에 등록한 도메인에서만 동작) · 개발용 '근처 가게 테스트 위치'(강남역·홍대입구역·서울대입구역·명동역·부산 서면역·직접 입력): 고르면 실제 위치를 묻지 않고 그 좌표로 찾음, 이 기기에만 저장(백업 제외) · #13을 합친 뒤 feature/map에 올린 두 커밋을 main으로",
+      "app": "'📍 근처 가게 찾기' 버튼이 모든 사용자에게 보임 · 설정의 개발용 키 칸은 숨김 · 설정 맨 아래 '근처 가게 테스트 위치' 선택칸, 지도 제목 옆 '테스트 위치: ○○' 표시"
+    },
+    {
+      "pr": 17,
+      "repo": "team",
+      "branch": "chore/upstream-1022",
+      "title": "fork 작업 합치기 (삼성 요일 수정 · 근처 가게 지도)",
+      "what": "fork #11·#13·#14를 팀 레포로: 삼성 iD SELECT ON·SFC iD SELECT ON·오토 캐시백 체크 요일을 PDF대로(월~목·금~일) · PAY_APPS 토스페이 · 정답 테스트 팩 이름 · 📍 근처 가게 지도(js/map.js, 카카오 키·테스트 위치) · 개인정보 안내 위치 항목(LEGAL_VERSION 2026-10-22) · 변경 이력 목록 합침",
+      "app": "추천 탭 '📍 근처 가게 찾기' 버튼 · 설정의 '근처 가게 테스트 위치' · 약관이 바뀌어 동의 화면이 한 번 다시 떠요"
     }
   ]
 }

@@ -162,7 +162,34 @@ function renderSettings(){
     <option value="unknown" ${S.shinhanPay==="unknown"?"selected":""}>모름</option>
     <option value="3biz" ${S.shinhanPay==="3biz"?"selected":""}>결제 후 3영업일 안</option>
     <option value="next20" ${S.shinhanPay==="next20"?"selected":""}>다음 달 20일 (주말이면 다음 영업일)</option></select></label>
-  <label class="full">날짜 바꿔서 테스트 (비우면 오늘)<input type="date" id="testDate" value="${S.testDate||""}"></label>`;
+  <label class="full">날짜 바꿔서 테스트 (비우면 오늘)<input type="date" id="testDate" value="${S.testDate||""}"></label>
+  ${typeof TEST_PLACES!=="undefined" ? `<label class="full">근처 가게 테스트 위치 (개발용 · 이 기기에만 저장)<select id="testLoc"><option value="">실제 내 위치 (기본)</option>${TEST_PLACES.map(p=>`<option value="${p.id}">${p.label}</option>`).join("")}<option value="custom">직접 입력 (위도, 경도)</option></select></label>
+  <label class="full" id="testLocCustomWrap" hidden>위도, 경도 (지도 앱에서 복사해 붙여 넣기)<input id="testLocCustom" inputmode="decimal" autocomplete="off" placeholder="예: 37.4979, 127.0276"></label>` : ""}
+  ${typeof KAKAO_JS_KEY!=="undefined" && !KAKAO_JS_KEY ? `<label class="full">지도 키 (개발용 · 카카오 JavaScript 키, 이 기기에만 저장)<input id="kakaoKey" autocomplete="off" spellcheck="false" placeholder="비우면 근처 가게 버튼이 안 보여요"></label>` : ""}`;
+  // 개발용 지도 키: 팀 키(map.js의 KAKAO_JS_KEY)가 아직 없을 때만 보여요. S(백업 대상)가 아니라 따로 저장해요.
+  // 근처 가게 테스트 위치: 고르면 바로 저장. "직접 입력"은 아래 칸에 좌표를 넣었을 때 저장해요.
+  if($("testLoc")){
+    const cur=testLoc(), wrap=$("testLocCustomWrap"), inp=$("testLocCustom");
+    const preset=cur && TEST_PLACES.find(p=>p.lat===cur.lat && p.lng===cur.lng);
+    $("testLoc").value = !cur ? "" : preset ? preset.id : "custom";
+    wrap.hidden = $("testLoc").value!=="custom";
+    if(cur && !preset) inp.value=`${cur.lat}, ${cur.lng}`;
+    $("testLoc").onchange=e=>{
+      const v=e.target.value; wrap.hidden = v!=="custom";
+      if(v==="custom"){ inp.focus(); return; }
+      const p=TEST_PLACES.find(x=>x.id===v);
+      setTestLoc(p ? {label:p.label, lat:p.lat, lng:p.lng} : null);
+    };
+    inp.onchange=()=>{
+      const v=parseLatLng(inp.value);
+      if(!v){ inp.setCustomValidity("위도, 경도 순서로 숫자 두 개를 넣어 주세요"); inp.reportValidity(); return; }
+      inp.setCustomValidity(""); setTestLoc(v);
+    };
+  }
+  if($("kakaoKey")){
+    try{ $("kakaoKey").value=localStorage.getItem(MAP_DEV_KEY)||""; }catch(e){}
+    $("kakaoKey").onchange=e=>{ try{ localStorage.setItem(MAP_DEV_KEY, e.target.value.trim()); }catch(err){} renderNearBtn(); };
+  }
   if($("salary")) $("salary").onchange=e=>{S.salary=e.target.value;changed();};
   // 카드 고르기: 처음 화면과 같은 "카드사 → 종류 → 카드" 화면을 열어요
   $("pickCards").onclick=()=>openOnboard("cardsOnly");

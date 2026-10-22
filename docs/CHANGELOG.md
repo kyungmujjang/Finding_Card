@@ -4,14 +4,22 @@
 
 `tools/changelog.py`가 `docs/changelog.json`과 git 기록으로 만드는 문서예요. 엑셀 버전: `docs/변경이력.xlsx`
 
-- PR 14개 · 바뀐 파일 541개(중복 포함) · +15,987 / −988 줄 (순증 14,999)
+- PR 22개 · 바뀐 파일 1010개(중복 포함) · +27,464 / −1,496 줄 (순증 25,968)
 - 출발점: 경무님 레포를 fork한 시점 (kyungmujjang 'Add files via upload') (`62fb121`)
-- fork의 작업은 팀 #10(추천·내 카드·팁)과 팀 #11(fork main)로 팀 레포에 합쳐졌어요.
+- fork의 작업은 팀 #10·#11·#14·#17로 팀 레포에 합쳐졌어요.
 
 | PR | 제목 | 상태 | 합친 시각 | 파일 | +줄 | −줄 |
 |---|---|---|---|---:|---:|---:|
-| [팀 #16](https://github.com/kyungmujjang/Finding_Card/pull/16) | 삼성카드 상품설명서 115장 → 카드 파일 (AI 초안) + PDF 자동 대조 | 열림 | - | 128 | 6,661 | 666 |
+| [팀 #17](https://github.com/kyungmujjang/Finding_Card/pull/17) | fork 작업 합치기 (삼성 요일 수정 · 근처 가게 지도) | 열림 | - | 1 | 9 | 1 |
+| [#14](https://github.com/Darlcber/Finding_Card_forkVer/pull/14) | 근처 가게: 카카오 키 넣기 + 개발용 테스트 위치 | 합쳐짐 | 2026-10-22 16:56 | 5 | 72 | 5 |
+| [#13](https://github.com/Darlcber/Finding_Card_forkVer/pull/13) | 📍 근처 가게 지도 (카카오 지도) | 합쳐짐 | 2026-10-22 16:21 | 8 | 289 | 9 |
+| [#12](https://github.com/Darlcber/Finding_Card_forkVer/pull/12) | 📍 근처 가게 지도 (카카오 지도) | 닫힘 | - | 0 | 0 | 0 |
+| [#11](https://github.com/Darlcber/Finding_Card_forkVer/pull/11) | 팀 레포 main 가져오기 (현대 100장·삼성 115장·PDF 자동 대조) | 합쳐짐 | 2026-10-22 11:43 | 228 | 9,956 | 413 |
+| [#10](https://github.com/Darlcber/Finding_Card_forkVer/pull/10) | 삼성카드 2차 20장 (AI 초안) + 팀 main(현대카드 #15) 합치기 | 닫힘 | - | 0 | 0 | 0 |
+| [#9](https://github.com/Darlcber/Finding_Card_forkVer/pull/9) | 삼성카드 1차 20장 (AI 초안) + 조합 팩·요일 범위·간편결제 조건 | 합쳐짐 | 2026-10-21 20:46 | 33 | 986 | 45 |
+| [팀 #16](https://github.com/kyungmujjang/Finding_Card/pull/16) | 삼성카드 상품설명서 115장 → 카드 파일 (AI 초안) + PDF 자동 대조 | 합쳐짐 | 2026-10-21 22:14 | 128 | 6,661 | 666 |
 | [팀 #15](https://github.com/kyungmujjang/Finding_Card/pull/15) | 현대카드 상품설명서 100장 → 카드 파일 (AI 초안) | 합쳐짐 | 2026-10-21 20:50 | 109 | 4,197 | 4 |
+| [팀 #14](https://github.com/kyungmujjang/Finding_Card/pull/14) | fork main 합치기 (한글 파일 이름 통일 등) | 합쳐짐 | 2026-10-21 19:58 | 194 | 165 | 35 |
 | [#8](https://github.com/Darlcber/Finding_Card_forkVer/pull/8) | 한글 파일 이름 통일 · README 배포 주소 · 여행 검색 이름표 | 합쳐짐 | 2026-10-21 19:54 | 194 | 165 | 35 |
 | [팀 #13](https://github.com/kyungmujjang/Finding_Card/pull/13) | 카드 데이터를 카드별 JSON 파일로 (경무) | 합쳐짐 | 2026-10-21 15:17 | 48 | 2,590 | 50 |
 | [팀 #12](https://github.com/kyungmujjang/Finding_Card/pull/12) | 화면 정리 (경무) | 합쳐짐 | 2026-10-21 10:32 | 17 | 382 | 147 |
@@ -25,11 +33,343 @@
 | [#2](https://github.com/Darlcber/Finding_Card_forkVer/pull/2) | README 배포 주소를 fork용 Netlify 주소로 변경 | 합쳐짐 | 2026-10-20 18:41 | 1 | 2 | 1 |
 | [#1](https://github.com/Darlcber/Finding_Card_forkVer/pull/1) | 추천 로직 수정: KB Pay 조건, 가맹점 오매칭, PX 순위, 화면 문구 | 합쳐짐 | 2026-10-20 18:41 | 9 | 88 | 15 |
 
+## 팀 #17 fork 작업 합치기 (삼성 요일 수정 · 근처 가게 지도)
+
+- **무엇이 바뀌었나**: fork #11·#13·#14를 팀 레포로: 삼성 iD SELECT ON·SFC iD SELECT ON·오토 캐시백 체크 요일을 PDF대로(월~목·금~일) · PAY_APPS 토스페이 · 정답 테스트 팩 이름 · 📍 근처 가게 지도(js/map.js, 카카오 키·테스트 위치) · 개인정보 안내 위치 항목(LEGAL_VERSION 2026-10-22) · 변경 이력 목록 합침
+- **앱에서 달라진 점**: 추천 탭 '📍 근처 가게 찾기' 버튼 · 설정의 '근처 가게 테스트 위치' · 약관이 바뀌어 동의 화면이 한 번 다시 떠요
+- **상태**: 열림 · 브랜치 `chore/upstream-1022`
+
+| 파일 | 구분 | +줄 | −줄 |
+|---|---|---:|---:|
+| `docs/changelog.json` | 수정 | 9 | 1 |
+
+## #14 근처 가게: 카카오 키 넣기 + 개발용 테스트 위치
+
+- **무엇이 바뀌었나**: 팀 카카오 JavaScript 키를 map.js KAKAO_JS_KEY에 넣음(카카오 콘솔에 등록한 도메인에서만 동작) · 개발용 '근처 가게 테스트 위치'(강남역·홍대입구역·서울대입구역·명동역·부산 서면역·직접 입력): 고르면 실제 위치를 묻지 않고 그 좌표로 찾음, 이 기기에만 저장(백업 제외) · #13을 합친 뒤 feature/map에 올린 두 커밋을 main으로
+- **앱에서 달라진 점**: '📍 근처 가게 찾기' 버튼이 모든 사용자에게 보임 · 설정의 개발용 키 칸은 숨김 · 설정 맨 아래 '근처 가게 테스트 위치' 선택칸, 지도 제목 옆 '테스트 위치: ○○' 표시
+- **상태**: 합쳐짐 · 2026-10-22 16:56 · 브랜치 `feature/map-key`
+
+| 파일 | 구분 | +줄 | −줄 |
+|---|---|---:|---:|
+| `README.md` | 수정 | 1 | 1 |
+| `css/style.css` | 수정 | 2 | 0 |
+| `docs/changelog.json` | 수정 | 8 | 1 |
+| `js/book.js` | 수정 | 21 | 0 |
+| `js/map.js` | 수정 | 40 | 3 |
+
+## #13 📍 근처 가게 지도 (카카오 지도)
+
+- **무엇이 바뀌었나**: 새 파일 js/map.js · 버튼을 누르면 위치를 한 번 확인해 카카오 지도 API로 300m 안 카페·편의점·음식점·마트·주유소·약국을 찾고, 가게마다 1만원 기준 내 카드 1위를 계산(기존 recommend 사용) · 브랜드를 모르는 가게는 업종으로 계산하고 '업종 추정' 표시 · 위치는 저장하지 않음 · 개인정보 안내에 위치 항목 추가(LEGAL_VERSION 2026-10-22 → 다시 동의) · 키는 map.js KAKAO_JS_KEY(비어 있음), 없으면 설정의 개발용 키
+- **앱에서 달라진 점**: 추천 탭 입력창 아래 '📍 근처 가게 찾기' 버튼(키가 있을 때만) · 처음 한 번 위치 안내 · 지도 + 가까운 순 가게 목록(종류 칩) · 가게를 누르면 혜택 모아 보기로 · 약관이 바뀌어 기존 사용자도 동의 화면이 한 번 다시 떠요
+- **상태**: 합쳐짐 · 2026-10-22 16:21 · 브랜치 `feature/map`
+
+| 파일 | 구분 | +줄 | −줄 |
+|---|---|---:|---:|
+| `CLAUDE.md` | 수정 | 3 | 1 |
+| `README.md` | 수정 | 2 | 0 |
+| `css/style.css` | 수정 | 23 | 0 |
+| `docs/changelog.json` | 수정 | 18 | 1 |
+| `index.html` | 수정 | 16 | 0 |
+| `js/book.js` | 수정 | 7 | 1 |
+| `js/legal.js` | 수정 | 7 | 6 |
+| `js/map.js` | 새 파일 | 213 | 0 |
+
+## #12 📍 근처 가게 지도 (카카오 지도)
+
+- **무엇이 바뀌었나**: #11 위에 쌓은 PR이 #11을 합친 뒤에도 base가 main으로 안 바뀌어서 chore/sync-team 브랜치에 합쳐짐 (main·사이트에는 안 들어감) → 같은 내용을 #13으로 다시
+- **앱에서 달라진 점**: -
+- **상태**: 닫힘 · 브랜치 `feature/map`
+
+## #11 팀 레포 main 가져오기 (현대 100장·삼성 115장·PDF 자동 대조)
+
+- **무엇이 바뀌었나**: 팀 #15·#16을 fork로 가져옴 · 겹치는 삼성카드 20장은 팀 버전으로 (fork #9 파일 중 이름이 같은 18장 교체, 이름만 다른 기후동행·한화이글스 2장 삭제) · PAY_APPS는 양쪽 합침(Apple Pay·삼성페이·토스페이·모니모페이) · 변경 이력 목록 합침 · 삼성 iD SELECT ON·SFC iD SELECT ON·오토 캐시백 체크의 요일을 PDF대로 고침(주중=월~목, 주말=금~일. 전에는 '평일·주말'이라 금요일이 주중으로 계산됐어요) · 정답 테스트를 팀 데이터의 팩 이름(A1·외식)에 맞춤
+- **앱에서 달라진 점**: 현대카드·삼성카드는 모두 'AI 초안'이라 앱 화면 변화 없음
+- **상태**: 합쳐짐 · 2026-10-22 11:43 · 브랜치 `chore/sync-team`
+
+| 파일 | 구분 | +줄 | −줄 |
+|---|---|---:|---:|
+| `CLAUDE.md` | 수정 | 2 | 0 |
+| `css/style.css` | 수정 | 3 | 3 |
+| `data/cards/hyundai/hyundai-3-body-a.json` | 새 파일 | 26 | 0 |
+| `data/cards/hyundai/hyundai-alphabet-b.json` | 새 파일 | 32 | 0 |
+| `data/cards/hyundai/hyundai-alphabet-d-bold.json` | 새 파일 | 34 | 0 |
+| `data/cards/hyundai/hyundai-alphabet-d.json` | 새 파일 | 31 | 0 |
+| `data/cards/hyundai/hyundai-alphabet-h.json` | 새 파일 | 29 | 0 |
+| `data/cards/hyundai/hyundai-alphabet-o.json` | 새 파일 | 30 | 0 |
+| `data/cards/hyundai/hyundai-alphabet-p.json` | 새 파일 | 29 | 0 |
+| `data/cards/hyundai/hyundai-alphabet-r.json` | 새 파일 | 33 | 0 |
+| `data/cards/hyundai/hyundai-alphabet-s-bold.json` | 새 파일 | 38 | 0 |
+| `data/cards/hyundai/hyundai-alphabet-s.json` | 새 파일 | 33 | 0 |
+| `data/cards/hyundai/hyundai-alphabet-t-bold.json` | 새 파일 | 26 | 0 |
+| `data/cards/hyundai/hyundai-alphabet-t.json` | 새 파일 | 23 | 0 |
+| `data/cards/hyundai/hyundai-amway.json` | 새 파일 | 22 | 0 |
+| `data/cards/hyundai/hyundai-baemin-gopbaegi.json` | 새 파일 | 27 | 0 |
+| `data/cards/hyundai/hyundai-baemin-hangeureut-hybrid.json` | 새 파일 | 27 | 0 |
+| `data/cards/hyundai/hyundai-baemin-hangeureut.json` | 새 파일 | 28 | 0 |
+| `data/cards/hyundai/hyundai-bodyfriend.json` | 새 파일 | 23 | 0 |
+| `data/cards/hyundai/hyundai-boutique-copper.json` | 새 파일 | 32 | 0 |
+| `data/cards/hyundai/hyundai-boutique-satin.json` | 새 파일 | 32 | 0 |
+| `data/cards/hyundai/hyundai-boutique-velvet.json` | 새 파일 | 31 | 0 |
+| `data/cards/hyundai/hyundai-cashnote-business.json` | 새 파일 | 39 | 0 |
+| `data/cards/hyundai/hyundai-centurion.json` | 새 파일 | 24 | 0 |
+| `data/cards/hyundai/hyundai-ceragem.json` | 새 파일 | 23 | 0 |
+| `data/cards/hyundai/hyundai-chungho-nais.json` | 새 파일 | 24 | 0 |
+| `data/cards/hyundai/hyundai-coway.json` | 새 파일 | 23 | 0 |
+| `data/cards/hyundai/hyundai-cuckoo.json` | 새 파일 | 23 | 0 |
+| `data/cards/hyundai/hyundai-cuming.json` | 새 파일 | 24 | 0 |
+| `data/cards/hyundai/hyundai-db-insurance.json` | 새 파일 | 23 | 0 |
+| `data/cards/hyundai/hyundai-emart-e-basic-staff.json` | 새 파일 | 21 | 0 |
+| `data/cards/hyundai/hyundai-emart-e-basic.json` | 새 파일 | 22 | 0 |
+| `data/cards/hyundai/hyundai-emart-e-plus-staff.json` | 새 파일 | 24 | 0 |
+| `data/cards/hyundai/hyundai-emart-e-plus.json` | 새 파일 | 24 | 0 |
+| `data/cards/hyundai/hyundai-energyplus.json` | 새 파일 | 28 | 0 |
+| `data/cards/hyundai/hyundai-genesis-honors.json` | 새 파일 | 36 | 0 |
+| `data/cards/hyundai/hyundai-genesis.json` | 새 파일 | 32 | 0 |
+| `data/cards/hyundai/hyundai-gmarket.json` | 새 파일 | 22 | 0 |
+| `data/cards/hyundai/hyundai-happiness.json` | 새 파일 | 30 | 0 |
+| `data/cards/hyundai/hyundai-hi-insurance.json` | 새 파일 | 23 | 0 |
+| `data/cards/hyundai/hyundai-hmall-ed2.json` | 새 파일 | 22 | 0 |
+| `data/cards/hyundai/hyundai-hybrid-applepay.json` | 새 파일 | 23 | 0 |
+| `data/cards/hyundai/hyundai-hybrid-cashback.json` | 새 파일 | 26 | 0 |
+| `data/cards/hyundai/hyundai-hybrid-point.json` | 새 파일 | 26 | 0 |
+| `data/cards/hyundai/hyundai-im-m.json` | 새 파일 | 25 | 0 |
+| `data/cards/hyundai/hyundai-kakaobank-business-prime.json` | 새 파일 | 33 | 0 |
+| `data/cards/hyundai/hyundai-kakaobank-business.json` | 새 파일 | 26 | 0 |
+| `data/cards/hyundai/hyundai-kbank-business.json` | 새 파일 | 26 | 0 |
+| `data/cards/hyundai/hyundai-kbank-z-family-ed2.json` | 새 파일 | 33 | 0 |
+| `data/cards/hyundai/hyundai-kbank-z-play.json` | 새 파일 | 33 | 0 |
+| `data/cards/hyundai/hyundai-kbank-z-work-ed2.json` | 새 파일 | 33 | 0 |
+| `data/cards/hyundai/hyundai-kyowon-wells.json` | 새 파일 | 24 | 0 |
+| `data/cards/hyundai/hyundai-lg-electronics.json` | 새 파일 | 23 | 0 |
+| `data/cards/hyundai/hyundai-lotte-gold.json` | 새 파일 | 27 | 0 |
+| `data/cards/hyundai/hyundai-lotte-silver.json` | 새 파일 | 25 | 0 |
+| `data/cards/hyundai/hyundai-mb-m-eseller.json` | 새 파일 | 27 | 0 |
+| `data/cards/hyundai/hyundai-mb-m-fnb.json` | 새 파일 | 25 | 0 |
+| `data/cards/hyundai/hyundai-mb-m-retail.json` | 새 파일 | 27 | 0 |
+| `data/cards/hyundai/hyundai-mb-summit.json` | 새 파일 | 34 | 0 |
+| `data/cards/hyundai/hyundai-mb-the-orange.json` | 새 파일 | 40 | 0 |
+| `data/cards/hyundai/hyundai-mb-x-eseller.json` | 새 파일 | 29 | 0 |
+| `data/cards/hyundai/hyundai-mb-x-fnb.json` | 새 파일 | 27 | 0 |
+| `data/cards/hyundai/hyundai-mb-x-retail.json` | 새 파일 | 29 | 0 |
+| `data/cards/hyundai/hyundai-mb-zero-ed3-discount.json` | 새 파일 | 20 | 0 |
+| `data/cards/hyundai/hyundai-mb-zero-ed3-point.json` | 새 파일 | 20 | 0 |
+| `data/cards/hyundai/hyundai-mb-zero-up-discount.json` | 새 파일 | 27 | 0 |
+| `data/cards/hyundai/hyundai-mb-zero-up-point.json` | 새 파일 | 27 | 0 |
+| `data/cards/hyundai/hyundai-mx-black-ed2.json` | 새 파일 | 35 | 0 |
+| `data/cards/hyundai/hyundai-my-company-global.json` | 새 파일 | 22 | 0 |
+| `data/cards/hyundai/hyundai-my-company-the-black.json` | 새 파일 | 20 | 0 |
+| `data/cards/hyundai/hyundai-naver-ed2.json` | 새 파일 | 21 | 0 |
+| `data/cards/hyundai/hyundai-naver-ed3.json` | 새 파일 | 22 | 0 |
+| `data/cards/hyundai/hyundai-nexen-tire.json` | 새 파일 | 24 | 0 |
+| `data/cards/hyundai/hyundai-nexon-ed2.json` | 새 파일 | 32 | 0 |
+| `data/cards/hyundai/hyundai-oliveyoung-plus.json` | 새 파일 | 24 | 0 |
+| `data/cards/hyundai/hyundai-oliveyoung.json` | 새 파일 | 22 | 0 |
+| `data/cards/hyundai/hyundai-sc-korean-air-060.json` | 새 파일 | 26 | 0 |
+| `data/cards/hyundai/hyundai-sc-m.json` | 새 파일 | 26 | 0 |
+| `data/cards/hyundai/hyundai-sc-mb-zero-ed3-discount.json` | 새 파일 | 21 | 0 |
+| `data/cards/hyundai/hyundai-sc-mb-zero-ed3-point.json` | 새 파일 | 21 | 0 |
+| `data/cards/hyundai/hyundai-sc-the-red-stripe-ed2.json` | 새 파일 | 25 | 0 |
+| `data/cards/hyundai/hyundai-sc-the-red.json` | 새 파일 | 24 | 0 |
+| `data/cards/hyundai/hyundai-sc-zero-ed3-discount.json` | 새 파일 | 21 | 0 |
+| `data/cards/hyundai/hyundai-sc-zero-ed3-point.json` | 새 파일 | 21 | 0 |
+| `data/cards/hyundai/hyundai-sk-intellix.json` | 새 파일 | 23 | 0 |
+| `data/cards/hyundai/hyundai-summit-ce.json` | 새 파일 | 30 | 0 |
+| `data/cards/hyundai/hyundai-sunshine-loan.json` | 새 파일 | 28 | 0 |
+| `data/cards/hyundai/hyundai-teens.json` | 새 파일 | 27 | 0 |
+| `data/cards/hyundai/hyundai-the-black.json` | 새 파일 | 24 | 0 |
+| `data/cards/hyundai/hyundai-the-green-ed3.json` | 새 파일 | 25 | 0 |
+| `data/cards/hyundai/hyundai-the-green-ed4.json` | 새 파일 | 30 | 0 |
+| `data/cards/hyundai/hyundai-the-orange.json` | 새 파일 | 36 | 0 |
+| `data/cards/hyundai/hyundai-the-pink-ed2.json` | 새 파일 | 24 | 0 |
+| `data/cards/hyundai/hyundai-the-pink-ed3.json` | 새 파일 | 30 | 0 |
+| `data/cards/hyundai/hyundai-the-purple.json` | 새 파일 | 25 | 0 |
+| `data/cards/hyundai/hyundai-the-red-stripe-ed2.json` | 새 파일 | 24 | 0 |
+| `data/cards/hyundai/hyundai-the-red.json` | 새 파일 | 23 | 0 |
+| `data/cards/hyundai/hyundai-x-cut.json` | 새 파일 | 28 | 0 |
+| `data/cards/hyundai/hyundai-x-save.json` | 새 파일 | 26 | 0 |
+| `data/cards/hyundai/hyundai-z-everyday.json` | 새 파일 | 35 | 0 |
+| `data/cards/hyundai/hyundai-zero-up-discount.json` | 새 파일 | 25 | 0 |
+| `data/cards/hyundai/hyundai-zero-up-point.json` | 새 파일 | 25 | 0 |
+| `data/cards/samsung/samsung-ai-subscription-club.json` | 새 파일 | 26 | 0 |
+| `data/cards/samsung/samsung-aladin.json` | 새 파일 | 31 | 0 |
+| `data/cards/samsung/samsung-auto-cashback-check.json` | 새 파일 | 24 | 0 |
+| `data/cards/samsung/samsung-autobil-corporate.json` | 새 파일 | 21 | 0 |
+| `data/cards/samsung/samsung-biz-id-select.json` | 새 파일 | 60 | 0 |
+| `data/cards/samsung/samsung-biz-the-id-gold.json` | 새 파일 | 25 | 0 |
+| `data/cards/samsung/samsung-bohun-family-point.json` | 새 파일 | 31 | 0 |
+| `data/cards/samsung/samsung-buan-check.json` | 새 파일 | 27 | 0 |
+| `data/cards/samsung/samsung-bunjang.json` | 새 파일 | 24 | 0 |
+| `data/cards/samsung/samsung-cargo-welfare-check.json` | 새 파일 | 32 | 0 |
+| `data/cards/samsung/samsung-cargo-welfare-corporate-check.json` | 새 파일 | 22 | 0 |
+| `data/cards/samsung/samsung-cesco.json` | 새 파일 | 26 | 0 |
+| `data/cards/samsung/samsung-cfa-family-point.json` | 새 파일 | 31 | 0 |
+| `data/cards/samsung/samsung-check-cashback.json` | 수정 | 11 | 13 |
+| `data/cards/samsung/samsung-check-point.json` | 수정 | 11 | 13 |
+| `data/cards/samsung/samsung-check-young.json` | 수정 | 11 | 13 |
+| `data/cards/samsung/samsung-cheongdo-check.json` | 새 파일 | 27 | 0 |
+| `data/cards/samsung/samsung-chungju-check.json` | 새 파일 | 27 | 0 |
+| `data/cards/samsung/samsung-climate-card.json` | 새 파일 | 41 | 0 |
+| `data/cards/samsung/samsung-climate.json` | 삭제 | 0 | 41 |
+| `data/cards/samsung/samsung-cma-plus-anypass-check.json` | 새 파일 | 27 | 0 |
+| `data/cards/samsung/samsung-cma-s-check.json` | 새 파일 | 41 | 0 |
+| `data/cards/samsung/samsung-corporate-check-sas.json` | 새 파일 | 20 | 0 |
+| `data/cards/samsung/samsung-danbi-edu.json` | 새 파일 | 26 | 0 |
+| `data/cards/samsung/samsung-eagles.json` | 삭제 | 0 | 40 |
+| `data/cards/samsung/samsung-electronics-ai-subscription.json` | 새 파일 | 26 | 0 |
+| `data/cards/samsung/samsung-emart-shinsegae-plus.json` | 새 파일 | 33 | 0 |
+| `data/cards/samsung/samsung-emart-shinsegae.json` | 새 파일 | 36 | 0 |
+| `data/cards/samsung/samsung-epost-corporate-check.json` | 새 파일 | 20 | 0 |
+| `data/cards/samsung/samsung-etland-light.json` | 새 파일 | 31 | 0 |
+| `data/cards/samsung/samsung-everrich-check.json` | 새 파일 | 24 | 0 |
+| `data/cards/samsung/samsung-gimje-check.json` | 새 파일 | 27 | 0 |
+| `data/cards/samsung/samsung-gmarket.json` | 새 파일 | 43 | 0 |
+| `data/cards/samsung/samsung-gochang-check.json` | 새 파일 | 27 | 0 |
+| `data/cards/samsung/samsung-government-corporate-check.json` | 새 파일 | 20 | 0 |
+| `data/cards/samsung/samsung-gowid-corporate.json` | 새 파일 | 20 | 0 |
+| `data/cards/samsung/samsung-hanmi-family-point.json` | 새 파일 | 31 | 0 |
+| `data/cards/samsung/samsung-hanwha-eagles.json` | 새 파일 | 37 | 0 |
+| `data/cards/samsung/samsung-happiness-check-v2.json` | 새 파일 | 34 | 0 |
+| `data/cards/samsung/samsung-happiness-check.json` | 새 파일 | 31 | 0 |
+| `data/cards/samsung/samsung-himart.json` | 새 파일 | 31 | 0 |
+| `data/cards/samsung/samsung-id-one.json` | 수정 | 18 | 19 |
+| `data/cards/samsung/samsung-id-overseas-35.json` | 수정 | 8 | 9 |
+| `data/cards/samsung/samsung-id-road-gs.json` | 새 파일 | 28 | 0 |
+| `data/cards/samsung/samsung-id-road-hd.json` | 새 파일 | 29 | 0 |
+| `data/cards/samsung/samsung-id-road-sk.json` | 수정 | 14 | 16 |
+| `data/cards/samsung/samsung-id-select-all.json` | 수정 | 47 | 33 |
+| `data/cards/samsung/samsung-id-select-on.json` | 수정 | 27 | 31 |
+| `data/cards/samsung/samsung-id-select-up.json` | 수정 | 24 | 26 |
+| `data/cards/samsung/samsung-id-station-gs.json` | 새 파일 | 27 | 0 |
+| `data/cards/samsung/samsung-id-station-hd.json` | 새 파일 | 29 | 0 |
+| `data/cards/samsung/samsung-id-station-sk.json` | 수정 | 13 | 16 |
+| `data/cards/samsung/samsung-jeju-subsidy-check.json` | 새 파일 | 21 | 0 |
+| `data/cards/samsung/samsung-jeonglim-family-point.json` | 새 파일 | 31 | 0 |
+| `data/cards/samsung/samsung-k-pass-check.json` | 수정 | 13 | 17 |
+| `data/cards/samsung/samsung-kamco-plus.json` | 새 파일 | 35 | 0 |
+| `data/cards/samsung/samsung-kb-monimo-check.json` | 새 파일 | 21 | 0 |
+| `data/cards/samsung/samsung-kepco-family-point.json` | 새 파일 | 31 | 0 |
+| `data/cards/samsung/samsung-keunsure-tax-platinum-check.json` | 새 파일 | 25 | 0 |
+| `data/cards/samsung/samsung-kt-installment-s.json` | 새 파일 | 30 | 0 |
+| `data/cards/samsung/samsung-ktx-corporate.json` | 새 파일 | 20 | 0 |
+| `data/cards/samsung/samsung-ktx.json` | 수정 | 13 | 13 |
+| `data/cards/samsung/samsung-lh-plus.json` | 새 파일 | 35 | 0 |
+| `data/cards/samsung/samsung-lions.json` | 수정 | 26 | 28 |
+| `data/cards/samsung/samsung-local-love-check.json` | 새 파일 | 27 | 0 |
+| `data/cards/samsung/samsung-lotte-homeshopping.json` | 새 파일 | 35 | 0 |
+| `data/cards/samsung/samsung-lotte-mart.json` | 새 파일 | 38 | 0 |
+| `data/cards/samsung/samsung-mg-anypass-check.json` | 새 파일 | 28 | 0 |
+| `data/cards/samsung/samsung-mg-check.json` | 새 파일 | 23 | 0 |
+| `data/cards/samsung/samsung-mirae-family-point.json` | 새 파일 | 31 | 0 |
+| `data/cards/samsung/samsung-monimo-pay.json` | 수정 | 13 | 13 |
+| `data/cards/samsung/samsung-muju-check.json` | 새 파일 | 27 | 0 |
+| `data/cards/samsung/samsung-musinsa.json` | 수정 | 8 | 9 |
+| `data/cards/samsung/samsung-namsan-club.json` | 새 파일 | 23 | 0 |
+| `data/cards/samsung/samsung-nexen-tire.json` | 새 파일 | 28 | 0 |
+| `data/cards/samsung/samsung-nice-family-check.json` | 새 파일 | 26 | 0 |
+| `data/cards/samsung/samsung-oasis.json` | 새 파일 | 30 | 0 |
+| `data/cards/samsung/samsung-platinum-check.json` | 새 파일 | 25 | 0 |
+| `data/cards/samsung/samsung-plus.json` | 새 파일 | 35 | 0 |
+| `data/cards/samsung/samsung-porsche.json` | 새 파일 | 37 | 0 |
+| `data/cards/samsung/samsung-samsung-fire.json` | 새 파일 | 22 | 0 |
+| `data/cards/samsung/samsung-samsung-life.json` | 새 파일 | 22 | 0 |
+| `data/cards/samsung/samsung-sc-check-cashback.json` | 새 파일 | 25 | 0 |
+| `data/cards/samsung/samsung-sc-check-point.json` | 새 파일 | 25 | 0 |
+| `data/cards/samsung/samsung-sc-check-young.json` | 새 파일 | 25 | 0 |
+| `data/cards/samsung/samsung-sc-global-check.json` | 새 파일 | 23 | 0 |
+| `data/cards/samsung/samsung-sfc-id-select-all.json` | 새 파일 | 62 | 0 |
+| `data/cards/samsung/samsung-sfc-id-select-on.json` | 새 파일 | 42 | 0 |
+| `data/cards/samsung/samsung-sfc-id-select-up.json` | 새 파일 | 39 | 0 |
+| `data/cards/samsung/samsung-sfc-the-id-1st.json` | 새 파일 | 38 | 0 |
+| `data/cards/samsung/samsung-sfc-the-id-titanium-asiana.json` | 새 파일 | 31 | 0 |
+| `data/cards/samsung/samsung-shinsegae-anypass-check.json` | 새 파일 | 30 | 0 |
+| `data/cards/samsung/samsung-shinsegae-gnme-check.json` | 새 파일 | 31 | 0 |
+| `data/cards/samsung/samsung-shinsegae-kb-check.json` | 새 파일 | 30 | 0 |
+| `data/cards/samsung/samsung-shinsegae-shinbaek-reward-sfc.json` | 새 파일 | 41 | 0 |
+| `data/cards/samsung/samsung-shinsegae-shinbaek-reward.json` | 새 파일 | 41 | 0 |
+| `data/cards/samsung/samsung-sk-energy-cargo-check.json` | 새 파일 | 25 | 0 |
+| `data/cards/samsung/samsung-smart-auto-cashback-check.json` | 새 파일 | 24 | 0 |
+| `data/cards/samsung/samsung-starbucks-check.json` | 수정 | 11 | 12 |
+| `data/cards/samsung/samsung-starbucks.json` | 수정 | 10 | 10 |
+| `data/cards/samsung/samsung-sunshine-loan.json` | 새 파일 | 46 | 0 |
+| `data/cards/samsung/samsung-t-premium.json` | 새 파일 | 29 | 0 |
+| `data/cards/samsung/samsung-the-1-sfc-skypass.json` | 새 파일 | 32 | 0 |
+| `data/cards/samsung/samsung-the-id-1st.json` | 새 파일 | 38 | 0 |
+| `data/cards/samsung/samsung-the-id-titanium-asiana.json` | 새 파일 | 31 | 0 |
+| `data/cards/samsung/samsung-the-lawyers-classic.json` | 새 파일 | 40 | 0 |
+| `data/cards/samsung/samsung-toss.json` | 수정 | 15 | 17 |
+| `data/cards/samsung/samsung-triplus.json` | 새 파일 | 42 | 0 |
+| `data/cards/samsung/samsung-uplus-lite.json` | 새 파일 | 30 | 0 |
+| `data/cards/samsung/samsung-woori-drive.json` | 새 파일 | 27 | 0 |
+| `data/cards/samsung/samsung-woori-live.json` | 새 파일 | 34 | 0 |
+| `data/cards/samsung/samsung-woori-save.json` | 새 파일 | 26 | 0 |
+| `data/cards/samsung/samsung-woori-wave.json` | 새 파일 | 29 | 0 |
+| `data/cards/samsung/samsung-woori-wide.json` | 새 파일 | 41 | 0 |
+| `data/cards/samsung/samsung-yuanta-platinum-check.json` | 새 파일 | 26 | 0 |
+| `data/cards/samsung/samsung-yuanta-shinsegae-anypass-check.json` | 새 파일 | 31 | 0 |
+| `data/cards/samsung/samsung-yuanta-shinsegae-gnme-check.json` | 새 파일 | 32 | 0 |
+| `data/dictionary.json` | 수정 | 4 | 1 |
+| `data/나라사랑카드_혜택데이터.xlsx` | 수정 | 0 | 0 |
+| `docs/changelog.json` | 수정 | 33 | 2 |
+| `docs/검수목록.md` | 새 파일 | 3624 | 0 |
+| `js/calc.js` | 수정 | 14 | 7 |
+| `js/data.js` | 수정 | 4 | 1 |
+| `tests/cases.json` | 수정 | 7 | 10 |
+| `tools/review_list.py` | 새 파일 | 133 | 0 |
+| `tools/verify_pdf.py` | 새 파일 | 211 | 0 |
+
+## #10 삼성카드 2차 20장 (AI 초안) + 팀 main(현대카드 #15) 합치기
+
+- **무엇이 바뀌었나**: 팀 #16에서 삼성카드 115장이 먼저 합쳐져서 닫음 (20장 모두 팀 파일과 같은 카드) → 팀 레포 가져오기는 #11로
+- **앱에서 달라진 점**: -
+- **상태**: 닫힘 · 브랜치 `data/samsung-2`
+
+## #9 삼성카드 1차 20장 (AI 초안) + 조합 팩·요일 범위·간편결제 조건
+
+- **무엇이 바뀌었나**: data/cards/samsung/ 20장 (iD SELECT ALL·ON·UP, iD ONE, iD 해외 3.5, iD ROAD·STATION(SK), 스타벅스 신용·체크, 삼성체크 & CASHBACK·& POINT·& YOUNG, K-패스 체크, 기후동행, 무신사, 토스, KTX, 라이온즈, 이글스, 모니모페이), 혜택 175줄, status 'AI 초안' · pack에 여러 팩 목록 허용(calc.js packOK) · date에 요일 범위 '월~목'·'금~일' 추가, 모르는 날짜 문구는 검사 오류 · PAY_APPS에 삼성페이·토스페이·모니모페이 · 정답 테스트가 공개 전 카드를 건너뛰고 날짜·팩을 지정할 수 있게 · --samsung 색
+- **앱에서 달라진 점**: 앱 화면 변화 없음 (삼성카드는 'AI 초안'이라 사람이 PDF와 대조해 '공개'로 바꾸기 전까지 안 보여요). 공개되면 서비스팩 4개 선택, 금~일 주말 할인, '삼성페이·토스페이·모니모페이 써요' 설정이 생겨요 — 이 PR의 삼성 카드 파일 20장은 #11에서 팀 #16 버전으로 바뀌었어요 (조합 팩·요일 범위·토스페이 조건 코드는 남아 있어요)
+- **상태**: 합쳐짐 · 2026-10-21 20:46 · 브랜치 `data/samsung-1`
+
+| 파일 | 구분 | +줄 | −줄 |
+|---|---|---:|---:|
+| `CLAUDE.md` | 수정 | 3 | 3 |
+| `css/style.css` | 수정 | 3 | 3 |
+| `data/README.md` | 수정 | 3 | 3 |
+| `data/cards/samsung/samsung-check-cashback.json` | 새 파일 | 27 | 0 |
+| `data/cards/samsung/samsung-check-point.json` | 새 파일 | 27 | 0 |
+| `data/cards/samsung/samsung-check-young.json` | 새 파일 | 27 | 0 |
+| `data/cards/samsung/samsung-climate.json` | 새 파일 | 41 | 0 |
+| `data/cards/samsung/samsung-eagles.json` | 새 파일 | 40 | 0 |
+| `data/cards/samsung/samsung-id-one.json` | 새 파일 | 34 | 0 |
+| `data/cards/samsung/samsung-id-overseas-35.json` | 새 파일 | 23 | 0 |
+| `data/cards/samsung/samsung-id-road-sk.json` | 새 파일 | 31 | 0 |
+| `data/cards/samsung/samsung-id-select-all.json` | 새 파일 | 48 | 0 |
+| `data/cards/samsung/samsung-id-select-on.json` | 새 파일 | 46 | 0 |
+| `data/cards/samsung/samsung-id-select-up.json` | 새 파일 | 41 | 0 |
+| `data/cards/samsung/samsung-id-station-sk.json` | 새 파일 | 31 | 0 |
+| `data/cards/samsung/samsung-k-pass-check.json` | 새 파일 | 29 | 0 |
+| `data/cards/samsung/samsung-ktx.json` | 새 파일 | 29 | 0 |
+| `data/cards/samsung/samsung-lions.json` | 새 파일 | 43 | 0 |
+| `data/cards/samsung/samsung-monimo-pay.json` | 새 파일 | 28 | 0 |
+| `data/cards/samsung/samsung-musinsa.json` | 새 파일 | 24 | 0 |
+| `data/cards/samsung/samsung-starbucks-check.json` | 새 파일 | 26 | 0 |
+| `data/cards/samsung/samsung-starbucks.json` | 새 파일 | 25 | 0 |
+| `data/cards/samsung/samsung-toss.json` | 새 파일 | 33 | 0 |
+| `data/나라사랑카드_혜택데이터.xlsx` | 수정 | 0 | 0 |
+| `docs/changelog.json` | 수정 | 20 | 3 |
+| `js/alerts.js` | 수정 | 3 | 3 |
+| `js/calc.js` | 수정 | 35 | 3 |
+| `js/cards.js` | 수정 | 5 | 5 |
+| `js/plan.js` | 수정 | 1 | 1 |
+| `tests/cases.json` | 수정 | 241 | 15 |
+| `tests/run_cases.js` | 수정 | 8 | 3 |
+| `tools/check_data.py` | 수정 | 9 | 2 |
+| `tools/export_sql.py` | 수정 | 2 | 1 |
+
 ## 팀 #16 삼성카드 상품설명서 115장 → 카드 파일 (AI 초안) + PDF 자동 대조
 
 - **무엇이 바뀌었나**: data/cards/samsung/ 카드 파일 115개(status AI 초안) · PAY_APPS에 삼성페이·모니모페이 추가 · 현대카드 5장 가맹점 '업종' 표기·check 보강 · tools/verify_pdf.py(카드 파일 숫자·가맹점을 원본 PDF에서 찾아보는 자동 대조) · tools/review_list.py → docs/검수목록.md (확인 필요 268개, 자동 대조 ❌ 80줄·⚠️ 88줄)
 - **앱에서 달라진 점**: 현대·삼성카드는 아직 앱에 안 보여요(검수 후 공개). 설정에 삼성페이·모니모페이 결제 조건이 생겨요(삼성카드 공개 후 의미 있음)
-- **상태**: 열림 · 브랜치 `claude/hyundai-card-conversion-jw9dw1`
+- **상태**: 합쳐짐 · 2026-10-21 22:14 · 브랜치 `claude/hyundai-card-conversion-jw9dw1`
 
 | 파일 | 구분 | +줄 | −줄 |
 |---|---|---:|---:|
@@ -280,6 +620,22 @@
 | `js/data.js` | 수정 | 4 | 1 |
 | `tools/review_list.py` | 새 파일 | 88 | 0 |
 
+## 팀 #14 fork main 합치기 (한글 파일 이름 통일 등)
+
+- **무엇이 바뀌었나**: fork #8 내용을 팀 레포로
+- **앱에서 달라진 점**: fork #8과 같아요
+- **상태**: 합쳐짐 · 2026-10-21 19:58 · 브랜치 `main`
+
+| 파일 | 구분 | +줄 | −줄 |
+|---|---|---:|---:|
+| `README.md` | 수정 | 2 | 2 |
+| `docs/changelog.json` | 수정 | 67 | 3 |
+| `docs/변경이력.xlsx (자모 풀린 이름)` | 삭제 | 0 | 0 |
+| `js/cards.js` | 수정 | 17 | 8 |
+| `tools/changelog.py` | 수정 | 51 | 22 |
+| `tools/check_data.py` | 수정 | 28 | 0 |
+| (파일 188개 이름만 바꿈 — 목록은 엑셀 '파일별 변경') | 이름 변경 | 0 | 0 |
+
 ## #8 한글 파일 이름 통일 · README 배포 주소 · 여행 검색 이름표
 
 - **무엇이 바뀌었나**: 맥 방식(NFD)으로 저장된 한글 파일 이름 189개를 NFC로 통일, 중복 docs/변경이력.xlsx 1개 삭제 · check_data.py에 파일 이름 검사 추가 · README 배포 주소를 팀 주소 기준으로 · 가맹점 이름표에서 업종 외 가맹점도 '외 N곳'으로 표시, 테마 검색 때 다른 테마 가맹점은 이름표에서 빼기 · changelog.py가 fork·팀 PR을 번호+브랜치로 구분
@@ -506,6 +862,19 @@
 
 | 시각 | 커밋 | 작성자 | 메시지 |
 |---|---|---|---|
+| 2026-10-22 16:56 | [`b9ba9f1`](https://github.com/Darlcber/Finding_Card_forkVer/commit/b9ba9f1) | Darlcber | Merge pull request #14 from Darlcber/feature/map-key |
+| 2026-10-22 16:51 | [`a3f83b6`](https://github.com/Darlcber/Finding_Card_forkVer/commit/a3f83b6) | Claude | 변경 이력: 테스트 위치·카카오 키는 #14로 (#13 합친 뒤 올린 커밋) |
+| 2026-10-22 16:49 | [`1e901f1`](https://github.com/Darlcber/Finding_Card_forkVer/commit/1e901f1) | Claude | 근처 가게: 팀 카카오 JavaScript 키 넣기 |
+| 2026-10-22 16:46 | [`0948a63`](https://github.com/Darlcber/Finding_Card_forkVer/commit/0948a63) | Claude | 근처 가게: 개발용 테스트 위치 (주변에 가게가 없는 곳에서 테스트) |
+| 2026-10-22 16:21 | [`2c31f69`](https://github.com/Darlcber/Finding_Card_forkVer/commit/2c31f69) | Darlcber | Merge pull request #13 from Darlcber/feature/map |
+| 2026-10-22 16:19 | [`9f5de83`](https://github.com/Darlcber/Finding_Card_forkVer/commit/9f5de83) | Claude | 변경 이력: 지도 기능을 main으로 다시 (#12는 chore/sync-team에 합쳐짐) |
+| 2026-10-22 11:50 | [`b2e3c6d`](https://github.com/Darlcber/Finding_Card_forkVer/commit/b2e3c6d) | Claude | 📍 근처 가게 지도 (카카오 지도) |
+| 2026-10-22 11:43 | [`b40606a`](https://github.com/Darlcber/Finding_Card_forkVer/commit/b40606a) | Darlcber | Merge pull request #11 from Darlcber/chore/sync-team |
+| 2026-10-22 11:39 | [`f8fa034`](https://github.com/Darlcber/Finding_Card_forkVer/commit/f8fa034) | Claude | 변경 이력: 삼성 2차 PR #10 닫음 |
+| 2026-10-22 11:36 | [`ff23a29`](https://github.com/Darlcber/Finding_Card_forkVer/commit/ff23a29) | Claude | 변경 이력: 팀 레포 가져오기 PR 번호를 #11로 (#10은 삼성 2차가 이미 사용) |
+| 2026-10-22 11:35 | [`28e21bd`](https://github.com/Darlcber/Finding_Card_forkVer/commit/28e21bd) | Claude | 팀 레포 main 가져오기 (현대 100장·삼성 115장·PDF 자동 대조) |
+| 2026-10-21 22:14 | [`80666bd`](https://github.com/Darlcber/Finding_Card_forkVer/commit/80666bd) | kyungmujjang | Merge pull request #16 from kyungmujjang/claude/hyundai-card-conversion-jw9dw1 |
+| 2026-10-21 12:32 | [`bd8a14a`](https://github.com/Darlcber/Finding_Card_forkVer/commit/bd8a14a) | Claude | 변경 이력: PR #15는 현대카드만, 삼성카드·자동 대조는 PR #16으로 나누기 |
 | 2026-10-21 12:31 | [`ddd1c21`](https://github.com/Darlcber/Finding_Card_forkVer/commit/ddd1c21) | Claude | main 합치기 (PR #15 합친 뒤 이어서 작업) |
 | 2026-10-21 12:31 | [`2ba12f4`](https://github.com/Darlcber/Finding_Card_forkVer/commit/2ba12f4) | Claude | 변경이력 다시 만들기 |
 | 2026-10-21 12:30 | [`4a7c128`](https://github.com/Darlcber/Finding_Card_forkVer/commit/4a7c128) | Claude | 검수목록·변경이력 갱신 (삼성카드 115장 반영) |
@@ -517,10 +886,12 @@
 | 2026-10-21 12:05 | [`a15849e`](https://github.com/Darlcber/Finding_Card_forkVer/commit/a15849e) | Claude | 삼성카드 AI 초안 1차: 1~20번 (파일 이름 가나다순) |
 | 2026-10-21 11:55 | [`c37d674`](https://github.com/Darlcber/Finding_Card_forkVer/commit/c37d674) | Claude | PDF 자동 대조 도구 추가 (tools/verify_pdf.py) |
 | 2026-10-21 20:50 | [`e93f674`](https://github.com/Darlcber/Finding_Card_forkVer/commit/e93f674) | kyungmujjang | Merge pull request #15 from kyungmujjang/claude/hyundai-card-conversion-jw9dw1 |
+| 2026-10-21 20:46 | [`2048d6b`](https://github.com/Darlcber/Finding_Card_forkVer/commit/2048d6b) | Darlcber | Merge pull request #9 from Darlcber/data/samsung-1 |
 | 2026-10-21 11:45 | [`0988074`](https://github.com/Darlcber/Finding_Card_forkVer/commit/0988074) | Claude | 변경 이력에 PR #15 추가 (changelog.py로 생성) |
 | 2026-10-21 11:44 | [`c157142`](https://github.com/Darlcber/Finding_Card_forkVer/commit/c157142) | Claude | 검수 목록 도구 추가: 애매한 부분을 docs/검수목록.md에 모아 두기 |
 | 2026-10-21 11:35 | [`1f68e00`](https://github.com/Darlcber/Finding_Card_forkVer/commit/1f68e00) | Claude | 현대카드 AI 초안 6차: 남은 17장 (80·83~88·91~100번) — 100장 완료 |
 | 2026-10-21 11:32 | [`7eecde2`](https://github.com/Darlcber/Finding_Card_forkVer/commit/7eecde2) | Claude | 현대카드 AI 초안 5차: 출시일 순 63~79번 + ZERO Edition3 계열 (21장) |
+| 2026-10-21 20:31 | [`6c13792`](https://github.com/Darlcber/Finding_Card_forkVer/commit/6c13792) | Claude | 삼성카드 1차 20장 (AI 초안) + 조합 팩·요일 범위·간편결제 조건 |
 | 2026-10-21 11:30 | [`64b24ee`](https://github.com/Darlcber/Finding_Card_forkVer/commit/64b24ee) | Claude | 현대카드 AI 초안 4차: 출시일 순 52~62번 (11장) |
 | 2026-10-21 11:28 | [`7e9b918`](https://github.com/Darlcber/Finding_Card_forkVer/commit/7e9b918) | Claude | 현대카드 AI 초안 3차: 출시일 순 38~51번 (14장) |
 | 2026-10-21 11:25 | [`d4647b6`](https://github.com/Darlcber/Finding_Card_forkVer/commit/d4647b6) | Claude | 현대카드 AI 초안 2차: 출시일 순 14~32번 (19장) |

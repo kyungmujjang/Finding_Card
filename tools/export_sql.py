@@ -107,7 +107,8 @@ def export(path):
             if extra:  # 새 필드를 만들었는데 SQL 열이 없으면 여기서 알려줘요
                 raise SystemExit(f"✗ {b['id']}: SQL 열이 없는 필드 {sorted(extra)} → export_sql.py BENEFIT_COLS에 추가해 주세요")
             cols = ["id", "card_id", "ord"] + [n for n, _ in BENEFIT_COLS]
-            vals = [b["id"], c["id"], i] + [boolint(b.get(n)) for n, _ in BENEFIT_COLS]
+            # pack이 여러 개(목록)면 "TO,TL"처럼 쉼표로 이어서 한 칸에 넣어요
+            vals = [b["id"], c["id"], i] + [",".join(b[n]) if n == "pack" and isinstance(b.get(n), list) else boolint(b.get(n)) for n, _ in BENEFIT_COLS]
             db.execute(f"INSERT INTO benefits ({','.join(q(x) for x in cols)}) VALUES ({','.join('?' * len(cols))})", vals)
     # 목록 필드는 혜택을 다 넣은 뒤에 (서로 가리키니까)
     for c in cards:

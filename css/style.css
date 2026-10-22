@@ -402,3 +402,28 @@ details.fold[open]>summary::after{content:" ▴"}
 .mc .lastrow{margin-top:8px}
 #bschips button{color:var(--ink)}
 .alert.why{background:var(--surface);border:1px solid var(--ink);color:var(--ink)}
+
+/* ---------- 근처 가게 지도 (js/map.js) ---------- */
+.nearbtn{margin:6px 0 2px;border:1px solid var(--ink);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:600}
+.nearbtn[hidden],.near[hidden]{display:none}
+.near{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0 4px}
+.nearhead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.nearhead small{font-weight:400;color:var(--muted);font-size:12px}
+.nearx{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:8px;padding:4px 10px;font-size:13px}
+.nearmsg{color:var(--muted);font-size:14px;margin:10px 0 2px;line-height:1.5}
+.nearmap{height:220px;border-radius:10px;margin-top:10px;background:var(--line);overflow:hidden}
+.nearkinds button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.nearnote{font-size:12px;color:var(--muted);margin:8px 2px;line-height:1.5}
+.nearlist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.nearlist button{width:100%;text-align:left;display:grid;grid-template-columns:1fr auto;grid-template-areas:"n b" "s b";gap:2px 10px;align-items:center;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:9px 11px}
+.nearname{grid-area:n;font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nearsub{grid-area:s;font-size:12px;color:var(--muted)}
+.neartag{color:var(--warn)}
+.nearbest{grid-area:b;font-size:13px;display:flex;align-items:center;gap:5px;white-space:nowrap}
+.nearbest.none{color:var(--muted)}
+.nearbest .mcsw{width:10px;height:10px;border-radius:3px;display:inline-block}
+.nearme{display:block;width:14px;height:14px;border-radius:50%;background:#2F6BFF;border:3px solid #fff;box-shadow:0 0 0 2px #2F6BFF55}
+.nearinfo{padding-left:18px;margin:8px 0}
+.nearinfo li{margin:4px 0}
+.neartest{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;color:var(--warn);background:var(--warnbg);border-radius:999px;padding:2px 8px;vertical-align:middle}
+label[hidden]{display:none}

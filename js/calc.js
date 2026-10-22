@@ -40,6 +40,10 @@ const PAY_APPS = [
   // 삼성카드: 삼성페이(삼성월렛)로 내야 받는 혜택 (예: 삼성 iD ONE 국내 오프라인 1%)
   {id:"samsungpay", name:"삼성페이", re:/삼성페이로 결제/, tag:"삼성페이 결제 시", need:"삼성페이(삼성월렛)로 결제해야 받아요",
    gain:"삼성페이로 결제하면", btn:"삼성페이 써요", setting:"삼성페이(삼성월렛)로 결제해요 (삼성페이 전용 혜택도 계산)"},
+  // 토스페이로 결제해야 받는 혜택. (지금 팀 삼성 토스카드 데이터는 가맹점 이름 "토스페이"로 찾고 pay 조건은 안 써요.
+  //  나중에 혜택 줄 pay에 "토스페이로 결제"를 적으면 설정에서 켰을 때만 계산돼요)
+  {id:"tosspay", name:"토스페이", re:/토스페이로 결제/, tag:"토스페이 결제 시", need:"토스페이로 결제해야 받아요",
+   gain:"토스페이로 결제하면", btn:"토스페이 써요", setting:"토스페이로 결제해요 (토스페이 전용 혜택도 계산)"},
   // 삼성 모니모페이카드: 모니모 앱의 모니모페이로 내야 받는 할인
   {id:"monimopay", name:"모니모페이", re:/모니모페이로 결제/, tag:"모니모페이 결제 시", need:"모니모 앱의 모니모페이로 결제해야 받아요",
    gain:"모니모페이로 결제하면", btn:"모니모페이 써요", setting:"모니모페이로 결제해요 (모니모페이카드 할인 계산)"},
@@ -72,6 +76,16 @@ function supersededByApp(b){
 function packOf(cardName){
   const c=CARDS.find(x=>x.name===cardName); if(!c || !c.packs) return null;
   return (S.packs && S.packs[cardName]) || c.packs[0].id;
+}
+// 이 혜택이 지금 고른 서비스팩에서 나오는지.
+// pack은 팩 id 하나("A") 또는 여러 개(["TO","TL"])예요.
+//   여러 개인 경우: 삼성 iD SELECT처럼 "선택 1"과 "선택 2"를 따로 고르는 카드는
+//   두 선택을 합친 조합(2×2=4개)을 팩으로 두고, 혜택마다 자기가 들어가는 조합을 모두 적어요.
+//   그래서 화면에서는 지금처럼 팩 하나만 고르면 돼요.
+function packOK(b){
+  if(!b.pack) return true;
+  const p=packOf(b.card);
+  return Array.isArray(b.pack) ? b.pack.includes(p) : b.pack===p;
 }
 // 여러 혜택이 횟수를 같이 쓰는 경우 (예: IBK PX 3만원 이상 구간 전체 월 2회)
 function countIds(ids, period, d){
@@ -111,13 +125,27 @@ function checkPerf(b,d){
     return [false, `지난달 실적 ${man(have)} (기준 ${man(need)})`]; }
   return [true, `실적조건 '${perf}' 확인 필요`];
 }
+// "월~목" → {월,화,수,목}, "금~일" → {금,토,일}, "수요일" → {수}, "토·일요일" → {토,일}. 요일 조건이 아니면 null
+function dayOfWeekSet(t){
+  const W="월화수목금토일";   // 월요일부터 (범위 계산용)
+  let m=String(t).match(/^([월화수목금토일])\s*~\s*([월화수목금토일])(요일)?$/);
+  if(m){ const a=W.indexOf(m[1]), b=W.indexOf(m[2]), s=new Set();
+    for(let i=a;;i=(i+1)%7){ s.add(W[i]); if(i===b) break; } return s; }
+  m=String(t).match(/^([월화수목금토일](?:[·,]\s*[월화수목금토일])*)\s*요일$/);
+  if(m) return new Set(m[1].replace(/[·,\s]/g,"").split(""));
+  return null;
+}
 function checkDate(b,d){
   if(b.until && iso(d)>b.until) return false;
   if(b.from && iso(d)<b.from) return false;
   const t=String(b.date||""); if(!t) return true;
   const weekend = d.getDay()===0 || d.getDay()===6;
-  if(t==="주말") return weekend;
-  if(t==="평일") return !weekend;
+  if(t==="주말") return weekend;     // 토·일
+  if(t==="평일") return !weekend;    // 월~금
+  // 요일 범위·목록: "월~목", "금~일", "수요일", "토·일요일"
+  // 카드사마다 주말을 다르게 정해요 (삼성 iD SELECT ON은 금~일이 주말). 그래서 데이터에는 요일을 그대로 적어요.
+  const W="일월화수목금토", wd=dayOfWeekSet(t);
+  if(wd) return wd.has(W[d.getDay()]);
   const special = SPECIAL.includes(iso(d).slice(5));
   if(t.includes("10일")) return (d.getDate()===10) !== t.includes("외");
   if(t.includes("국군의날")) return special !== t.includes("외");
@@ -128,7 +156,7 @@ function calc(b, amount, d, ev){
   const r={b, value:0, why:"", notes:[]};
   if(isEventItem(b) && !ev){ r.why="행사상품일 때만"; r.event=true; return r; }
   // 서비스팩 카드: 고르지 않은 팩의 혜택은 계산하지 않아요
-  if(b.pack && b.pack!==packOf(b.card)){ r.why="선택하지 않은 서비스팩"; return r; }
+  if(!packOK(b)){ r.why="선택하지 않은 서비스팩"; return r; }
   const [ok,why]=checkPerf(b,d);
   if(!ok){ r.why=why; return r; }
   if(why) r.notes.push({t:why,warn:true});

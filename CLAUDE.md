@@ -13,6 +13,7 @@
 - **소비를 부추기지 않아요.** "더 쓰세요" 대신 "쓸 일이 있으면 이 카드로"라고만 말해요.
 - **가진 카드만** 비교해요. 새 카드 가입을 권하지 않아요.
 - **서버 없음.** 기록은 기기(localStorage)에만 저장해요. 개인정보를 밖으로 보내는 코드를 넣지 마세요.
+  - 예외: 📍 근처 가게(`map.js`)는 사용자가 버튼을 누르고 안내에 동의했을 때만 위치를 카카오로 보내요. 위치는 저장하지 않아요. 위치를 쓰는 기능을 더 만들 때는 같은 방식(누를 때만·안내·저장 안 함)을 지키고, 위치정보법 검토가 필요한지 알려 주세요.
 - 로그인·푸시 알림은 **보류**예요 (서버가 필요해서). 시키지 않으면 만들지 마세요.
 
 ## 2. 작업 규칙
@@ -31,7 +32,7 @@
 
 ```
 data → util → state → parse → calc → score → legal → survey → recommend → ui → explain
-→ book → voice → rollover → plan → cards → alerts → backup → install → onboard → main(항상 마지막)
+→ book → voice → rollover → plan → cards → alerts → backup → install → onboard → map → main(항상 마지막)
 ```
 
 | 파일 | 하는 일 |
@@ -47,6 +48,7 @@ data → util → state → parse → calc → score → legal → survey → re
 | `js/alerts.js` | 경고·확인·TIP, 카드별 실적 제외 규칙(`PERF_EXCLUDE`) |
 | `js/plan.js` | "이번 달 받을 수 있는 혜택", 달력 일정 |
 | `js/onboard.js` | 처음 켤 때 화면(동의 → 카드 고르기 → 실적 → 설문) |
+| `js/map.js` | 📍 근처 가게 지도 (카카오 지도 API). 키는 `KAKAO_JS_KEY`, 없으면 설정의 개발용 키. 위치는 버튼 누를 때만, 저장 안 함 |
 | `data/cards/` | **카드 혜택 원본** (카드 1장 = JSON 1개). 형식은 `data/README.md` |
 | `tools/build_data.py` | 카드 파일 → `js/data.js` + 엑셀 |
 | `tools/check_data.py` | 카드 파일 검사 (PR마다 자동) |
@@ -91,10 +93,10 @@ data → util → state → parse → calc → score → legal → survey → re
 | `online` | `all` 혜택 중 온라인 결제(배달·OTT·온라인쇼핑 등)에만 |
 | `ex_cats` | `all` 혜택에서 빠지는 분류 (예: `["생활요금"]` = 관리비·공과금) |
 | `noperf` | 이 혜택을 받은 결제는 전월실적에서 빠짐 (예: 더넥스트 특화 서비스) |
-| `pack` | 서비스팩 카드에서 이 팩을 골랐을 때만 (`CARDS`의 `packs` id와 같게) |
+| `pack` | 서비스팩 카드에서 이 팩을 골랐을 때만 (`CARDS`의 `packs` id와 같게). 여러 개면 목록 `["TO","TL"]` (선택이 두 번인 카드 = 조합 팩). 앱 코드에서는 `packOK(b)`로 확인해요 |
 | `stack` | `"동시 적용"`이 들어가면 다른 혜택과 함께 받아요 / `nostack`: 같이 안 되는 분류 |
-| `date` / `from` / `until` | 날짜 조건(`"매월 10일"`, `"주말"`…) / 기간 |
-| `pay` | 결제 조건 문구. KB Pay·하나페이 앱 설치·하나은행 결제계좌는 `PAY_APPS`가 이 문구로 찾아요 |
+| `date` / `from` / `until` | 날짜 조건(`"매월 10일"`, `"주말"`, `"월~목"`, `"금~일"`…) / 기간. 앱이 모르는 문구는 check_data.py가 오류로 잡아요 |
+| `pay` | 결제 조건 문구. KB Pay·하나페이 앱 설치·하나은행 결제계좌·삼성페이·토스페이·모니모페이는 `PAY_APPS`가 이 문구로 찾아요 ("삼성페이로 결제", "토스페이로 결제", "모니모페이로 결제") |
 | `typ` | 캐시백·청구할인·현장할인·포인트적립 등. `가격고정·무료제공·멤버십·수수료면제`는 금액 계산 안 함(`NOT_CALC`) |
 
 ### 새 카드 추가 체크리스트
