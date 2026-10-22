@@ -50,6 +50,7 @@ data → util → state → parse → calc → score → legal → survey → re
 | `data/cards/` | **카드 혜택 원본** (카드 1장 = JSON 1개). 형식은 `data/README.md` |
 | `tools/build_data.py` | 카드 파일 → `js/data.js` + 엑셀 |
 | `tools/check_data.py` | 카드 파일 검사 (PR마다 자동) |
+| `tools/card_doc.py` | 카드 파일 → 카드별 계산 설명서 `data/cards/<카드사>/<카드 id>.md` (아래쪽은 직접 적는 곳) |
 | `tools/export_sql.py` | 카드 파일 → SQL 표 (`build/cards.sqlite`, 설계도 `data/schema.sql`) |
 | `tests/cases.json` · `tests/run_cases.js` | 정답 테스트 (대표 문장 → 1위 카드·금액) |
 
@@ -69,7 +70,7 @@ data → util → state → parse → calc → score → legal → survey → re
 
 - **원본은 `data/cards/<카드사>/<카드 id>.json` 하나뿐이에요.** 카드 1장 = 파일 1개. 형식·필드 설명은 `data/README.md`.
 - `js/data.js`와 엑셀은 `python3 tools/build_data.py`가 만들어요. **둘 다 직접 고치지 마세요.**
-- 고친 뒤 순서: `build_data.py --format` → `check_data.py`(오류 0개까지) → `build_data.py` → `node tests/run_cases.js`. PR에는 카드 파일과 생성된 data.js·엑셀을 같이 넣어요. GitHub Actions가 PR마다 다시 확인해요.
+- 고친 뒤 순서: `build_data.py --format` → `check_data.py`(오류 0개까지) → `build_data.py` → `node tests/run_cases.js` → `card_doc.py`. PR에는 카드 파일·설명서(.md)와 생성된 data.js·엑셀을 같이 넣어요. GitHub Actions가 PR마다 다시 확인해요.
 - **전부 옮기지 말고 1위 카드를 맞힐 만큼만** 넣어요. 혜택은 A(계산)·B(안내만, `NOT_CALC` 유형)·C(빼기) 3단계로 나눠요. 카드당 A단계 5~15줄이 보통이에요. 자세한 기준과 줄마다 던지는 질문 4개는 `data/README.md`의 "데이터 정리 기준"에 있어요.
 - **숫자를 지어내지 마세요.** 상품설명서·카드사 앱·홈페이지에 있는 값만 넣어요. 애매하면 `check` 필드에 "무엇을 확인해야 하는지" 적어요 (화면에 "확인 필요"로 나와요).
 - **카드 `name`과 혜택 `id`는 바꾸지 마세요.** 사용자 기기의 기록(지난달 실적, 결제 기록)이 이 값으로 연결돼 있어요. 이름을 고치고 싶으면 `short`를 바꿔요.

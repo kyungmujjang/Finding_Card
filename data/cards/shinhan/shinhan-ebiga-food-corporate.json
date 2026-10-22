@@ -1,0 +1,19 @@
+{
+  "id": "shinhan-ebiga-food-corporate",
+  "order": 5760,
+  "status": "AI 초안",
+  "name": "이비가푸드 신한카드 법인 결제전용",
+  "short": "이비가푸드 결제전용",
+  "color": "var(--shinhan)",
+  "ink": "#fff",
+  "pool": null,
+  "issuer": "신한카드",
+  "kind": "신용",
+  "fee": 3000,
+  "note": "이비가푸드 결제전용 법인카드 (부가서비스 없음)",
+  "source": {"text": "신한카드 상품설명서 PDF (data/신한카드/이비가푸드 신한카드 법인 결제전용.pdf)", "checked_at": null, "checked_by": null},
+  "pools": {},
+  "benefits": [
+    {"id": "SHEB-01", "grp": "안내", "cat": "생활", "merch": "이비가푸드 결제전용 카드 (부가서비스 없음)", "typ": "무료제공", "perf": "없음"}
+  ]
+}

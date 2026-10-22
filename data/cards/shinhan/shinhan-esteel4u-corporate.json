@@ -1,0 +1,19 @@
+{
+  "id": "shinhan-esteel4u-corporate",
+  "order": 5770,
+  "status": "AI 초안",
+  "name": "이스틸포유 신한카드 법인 결제전용",
+  "short": "이스틸포유 결제전용",
+  "color": "var(--shinhan)",
+  "ink": "#fff",
+  "pool": null,
+  "issuer": "신한카드",
+  "kind": "신용",
+  "fee": 3000,
+  "note": "이스틸포유 철강 온라인플랫폼(esteel4u.com) 결제전용 법인카드. 0.5% 법인포인트",
+  "source": {"text": "신한카드 상품설명서 PDF (data/신한카드/이스틸포유 신한카드 법인 결제전용.pdf)", "checked_at": null, "checked_by": null},
+  "pools": {},
+  "benefits": [
+    {"id": "SHES-01", "grp": "포인트 기본 적립", "cat": "온라인쇼핑", "merch": "이스틸포유 철강 온라인플랫폼(esteel4u.com) 결제전용 가맹점", "typ": "포인트적립", "rate": 0.005, "etc": "법인포인트. 한도 없음. 이 가맹점에서만 쓸 수 있는 카드", "perf": "없음"}
+  ]
+}

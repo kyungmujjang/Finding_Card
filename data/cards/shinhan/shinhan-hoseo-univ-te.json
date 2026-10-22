@@ -1,0 +1,19 @@
+{
+  "id": "shinhan-hoseo-univ-te",
+  "order": 6000,
+  "status": "AI 초안",
+  "name": "호서대학교 및 호서대학교산학협력단 신한카드 법인 T&E",
+  "short": "호서대 법인 T&E",
+  "color": "var(--shinhan)",
+  "ink": "#fff",
+  "pool": null,
+  "issuer": "신한카드",
+  "kind": "신용",
+  "fee": 5000,
+  "note": "호서대 법인 T&E (부가서비스 없음)",
+  "source": {"text": "신한카드 상품설명서 PDF (data/신한카드/호서대학교 및 호서대학교 산학협력단 신한카드 법인 T&E.pdf)", "checked_at": null, "checked_by": null},
+  "pools": {},
+  "benefits": [
+    {"id": "SHHS-01", "grp": "안내", "cat": "생활", "merch": "호서대학교·산학협력단 법인 T&E 카드 (부가서비스 없음)", "typ": "무료제공", "perf": "없음"}
+  ]
+}

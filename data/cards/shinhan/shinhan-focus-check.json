@@ -1,0 +1,24 @@
+{
+  "id": "shinhan-focus-check",
+  "order": 5040,
+  "status": "AI 초안",
+  "name": "FOCUS 신한카드 체크",
+  "short": "FOCUS 체크",
+  "color": "var(--shinhan)",
+  "ink": "#fff",
+  "pool": null,
+  "issuer": "신한카드",
+  "kind": "체크",
+  "fee": 0,
+  "note": "외국인 전용. CU 10% 캐시백, 알뜰폰·후불교통 10%",
+  "source": {"text": "신한카드 상품설명서 PDF (data/신한카드/FOCUS 신한카드 체크.pdf)", "checked_at": null, "checked_by": null},
+  "pools": {
+    "SHFC_CU": [[300000, 700000, 7000], [700000, 1000000, 12000], [1000000, null, 17000]]
+  },
+  "benefits": [
+    {"id": "SHFC-01", "grp": "CU 캐시백", "cat": "편의점", "merch": "CU (오프라인·포켓CU 앱)", "typ": "캐시백", "rate": 0.1, "pool": "SHFC_CU", "perf": "30만원 이상", "etc": "실적별 월 7천/1만2천/1만7천원. 상품권·택배 등 비쇼핑 제외"},
+    {"id": "SHFC-02", "grp": "알뜰폰 캐시백", "cat": "통신", "merch": "알뜰폰 통신요금 자동납부 (3대 통신사 제외)", "typ": "캐시백", "rate": 0.1, "mon_lim": 2000, "perf": "30만원 이상"},
+    {"id": "SHFC-03", "grp": "후불교통 캐시백", "cat": "대중교통", "merch": "버스, 지하철 (후불교통, 시외·고속·공항버스·공항철도 제외)", "typ": "캐시백", "rate": 0.1, "mon_lim": 1000, "perf": "30만원 이상"},
+    {"id": "SHFC-04", "grp": "CU 간편식 할인", "cat": "편의점", "merch": "CU 간편식 상품 5% 즉시할인 (1회 최대 2천원, 횟수 제한 없음)", "typ": "무료제공", "etc": "간편식 품목만이라 금액 계산 안 함. CU 10% 캐시백과 같이 받아요", "perf": "없음"}
+  ]
+}

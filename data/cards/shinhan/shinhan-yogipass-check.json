@@ -1,0 +1,25 @@
+{
+  "id": "shinhan-yogipass-check",
+  "order": 5710,
+  "status": "AI 초안",
+  "name": "요기패스 신한카드 체크",
+  "short": "요기패스 체크",
+  "color": "var(--shinhan)",
+  "ink": "#fff",
+  "pool": null,
+  "issuer": "신한카드",
+  "kind": "체크",
+  "fee": 0,
+  "note": "요기패스 구독비 최대 4천원, 요기요·OTT 건당 1천원",
+  "source": {"text": "신한카드 상품설명서 PDF (data/신한카드/요기패스 신한카드 체크.pdf)", "checked_at": null, "checked_by": null},
+  "perf_exclude": {"cats": ["생활요금"], "why": "신한카드 상품설명서: 지방세·국세·4대보험·아파트관리비·공과금 등은 전월 이용금액에서 제외"},
+  "pools": {
+    "SHYG_PASS": [[300000, 500000, 2000], [500000, 800000, 3000], [800000, null, 4000]],
+    "SHYG_SP": [[300000, 500000, 3000], [500000, 800000, 4000], [800000, null, 6000]]
+  },
+  "benefits": [
+    {"id": "SHYG-01", "grp": "요기패스 구독비", "cat": "멤버십", "merch": "요기패스 구독비", "typ": "캐시백", "rate": 1, "mon_cnt": 1, "pool": "SHYG_PASS", "perf": "30만원 이상", "etc": "실적별 월 2천/3천/4천원까지 돌려줘요"},
+    {"id": "SHYG-02", "grp": "특화 서비스", "cat": "배달", "merch": "요기요 (공식 앱, 건당 2만원 이상)", "typ": "캐시백", "fixed": 1000, "min": 20000, "day_cnt": 1, "mon_cnt": 3, "pool": "SHYG_SP", "perf": "30만원 이상"},
+    {"id": "SHYG-03", "grp": "특화 서비스", "cat": "OTT", "merch": "넷플릭스, 유튜브 프리미엄, 왓챠플레이 (공식 사이트 정기결제, 1만원 이상)", "typ": "캐시백", "fixed": 1000, "min": 10000, "pool": "SHYG_SP", "perf": "30만원 이상"}
+  ]
+}

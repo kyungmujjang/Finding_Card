@@ -1,0 +1,24 @@
+{
+  "id": "shinhan-pick-e-check",
+  "order": 5520,
+  "status": "AI 초안",
+  "name": "신한카드 Pick E 체크",
+  "short": "Pick E 체크",
+  "color": "var(--shinhan)",
+  "ink": "#fff",
+  "pool": null,
+  "issuer": "신한카드",
+  "kind": "체크",
+  "fee": 0,
+  "note": "편의점·커피·놀이 10%, One Pick 맛집",
+  "source": {"text": "신한카드 상품설명서 PDF (data/신한카드/신한카드 Pick E체크 _ Pick I체크.pdf)", "checked_at": null, "checked_by": null},
+  "perf_exclude": {"cats": ["생활요금"], "why": "신한카드 상품설명서: 지방세·국세·4대보험·아파트관리비·공과금 등은 전월 이용금액에서 제외"},
+  "pools": {},
+  "benefits": [
+    {"id": "SHPE-01", "typ": "포인트적립", "rate": 0.1, "per_max": 1000, "day_cnt": 1, "mon_cnt": 3, "perf": "20만원 이상", "grp": "생활영역", "cat": "편의점", "merch": "GS25, CU, 세븐일레븐, 이마트24 (오프라인)", "etc": "통합 일 1회·월 3회, 1회 최대 1천P"},
+    {"id": "SHPE-02", "typ": "포인트적립", "rate": 0.1, "per_max": 1000, "day_cnt": 1, "mon_cnt": 3, "perf": "20만원 이상", "grp": "생활영역", "cat": "커피", "merch": "커피전문점 업종", "etc": "일 1회·월 3회, 1회 최대 1천P"},
+    {"id": "SHPE-03", "grp": "생활영역", "cat": "해외", "merch": "해외 일시불 (해외사이트 포함)", "typ": "포인트적립", "rate": 0.01, "mon_lim": 10000, "perf": "20만원 이상"},
+    {"id": "SHPE-04", "grp": "놀이", "cat": "여행·레저", "merch": "사진관, 볼링장, 테니스장, 스키장 업종", "typ": "포인트적립", "rate": 0.1, "per_max": 1000, "day_cnt": 1, "mon_cnt": 3, "perf": "20만원 이상"},
+    {"id": "SHPE-05", "grp": "One Pick 맛집", "cat": "외식", "merch": "그달 가장 자주 간 음식점 1곳에서 3·6·9번째 이용마다 1천P (5천원 이상, 월 최대 3천P)", "typ": "무료제공", "perf": "없음"}
+  ]
+}

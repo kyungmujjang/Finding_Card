@@ -1,0 +1,19 @@
+{
+  "id": "shinhan-daegu-cce-business-check",
+  "order": 5430,
+  "status": "AI 초안",
+  "name": "신한 대구창조경제혁신센터 사업비 체크카드",
+  "short": "대구창조경제 사업비",
+  "color": "var(--shinhan)",
+  "ink": "#fff",
+  "pool": null,
+  "issuer": "신한카드",
+  "kind": "체크",
+  "fee": 0,
+  "note": "대구창조경제혁신센터 사업비 체크 (부가서비스 없음)",
+  "source": {"text": "신한카드 상품설명서 PDF (data/신한카드/신한대구창조경제혁신센터 사업비 체크.pdf)", "checked_at": null, "checked_by": null},
+  "pools": {},
+  "benefits": [
+    {"id": "SHDB-01", "grp": "안내", "cat": "생활", "merch": "대구창조경제혁신센터 지원 사업비 집행 전용 체크카드 (부가서비스 없음)", "typ": "무료제공", "perf": "없음"}
+  ]
+}

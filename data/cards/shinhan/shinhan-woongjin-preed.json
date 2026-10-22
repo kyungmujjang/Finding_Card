@@ -1,0 +1,21 @@
+{
+  "id": "shinhan-woongjin-preed",
+  "order": 5720,
+  "status": "AI 초안",
+  "name": "웅진프리드 신한카드",
+  "short": "웅진프리드",
+  "color": "var(--shinhan)",
+  "ink": "#fff",
+  "pool": null,
+  "issuer": "신한카드",
+  "kind": "신용",
+  "fee": 30000,
+  "note": "웅진프리드라이프 상조 요금 월 최대 2만5천원 할인",
+  "source": {"text": "신한카드 상품설명서 PDF (data/신한카드/웅진프리드 신한카드.pdf)", "checked_at": null, "checked_by": null},
+  "pools": {
+    "SHWP_SJ": [[300000, 700000, 13000], [700000, 1200000, 17000], [1200000, null, 25000]]
+  },
+  "benefits": [
+    {"id": "SHWP-01", "grp": "상조 요금 할인", "cat": "보험", "merch": "웅진프리드라이프 상조 요금 자동납부", "typ": "결제일할인", "rate": 1, "pool": "SHWP_SJ", "perf": "30만원 이상", "etc": "실적별 월 1만3천/1만7천/2만5천원까지 빼 줘요"}
+  ]
+}

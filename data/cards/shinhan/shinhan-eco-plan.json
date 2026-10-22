@@ -1,0 +1,38 @@
+{
+  "id": "shinhan-eco-plan",
+  "order": 5480,
+  "status": "AI 초안",
+  "name": "신한카드 ECO Plan",
+  "short": "ECO Plan",
+  "color": "var(--shinhan)",
+  "ink": "#fff",
+  "pool": null,
+  "issuer": "신한카드",
+  "kind": "신용",
+  "fee": 20000,
+  "note": "친환경·건강·생활 10% 할인, 월요일 대중교통 1천원",
+  "source": {"text": "신한카드 상품설명서 PDF (data/신한카드/신한카드 ECO Plan.pdf)", "checked_at": null, "checked_by": null},
+  "perf_exclude": {"cats": ["생활요금"], "why": "신한카드 상품설명서: 지방세·국세·4대보험·아파트관리비·공과금 등은 전월 이용금액에서 제외"},
+  "pools": {
+    "SHEC_LIFE": [[300000, 700000, 10000], [700000, 1200000, 20000], [1200000, null, 30000]],
+    "SHEC_HEALTH": [[300000, 700000, 5000], [700000, 1200000, 10000], [1200000, null, 15000]],
+    "SHEC_VIBE": [[300000, 700000, 5000], [700000, 1200000, 10000], [1200000, null, 15000]]
+  },
+  "benefits": [
+    {"id": "SHEC-01", "grp": "Green Challenge", "cat": "대중교통", "merch": "매주 월요일 버스·지하철 (후불교통, 이용일당 1천원)", "typ": "캐시백", "fixed": 1000, "day_cnt": 1, "date": "월요일", "perf": "30만원 이상", "etc": "시외·고속·공항버스·공항철도 제외"},
+    {"id": "SHEC-02", "grp": "ECO Life", "typ": "결제일할인", "rate": 0.1, "pool": "SHEC_LIFE", "perf": "30만원 이상", "cat": "차량", "merch": "SOCAR(카셰어링), 따릉이, 전기차 충전"},
+    {"id": "SHEC-03", "grp": "ECO Life", "typ": "결제일할인", "rate": 0.1, "pool": "SHEC_LIFE", "perf": "30만원 이상", "cat": "기차·버스", "merch": "KTX"},
+    {"id": "SHEC-04", "grp": "ECO Life", "typ": "결제일할인", "rate": 0.1, "pool": "SHEC_LIFE", "perf": "30만원 이상", "cat": "도서", "merch": "밀리의서재, 리디북스, 예스24 (전자도서)"},
+    {"id": "SHEC-05", "grp": "ECO Life", "typ": "결제일할인", "rate": 0.1, "pool": "SHEC_LIFE", "perf": "30만원 이상", "cat": "커피", "merch": "스타벅스 사이렌오더"},
+    {"id": "SHEC-06", "grp": "ECO Life", "typ": "결제일할인", "rate": 0.1, "pool": "SHEC_LIFE", "perf": "30만원 이상", "cat": "생활", "merch": "아름다운가게"},
+    {"id": "SHEC-07", "grp": "ECO Life", "typ": "결제일할인", "rate": 0.1, "pool": "SHEC_LIFE", "perf": "30만원 이상", "cat": "온라인쇼핑", "merch": "SSG.COM, 컬리, 오아시스마켓 (신선식품몰)"},
+    {"id": "SHEC-08", "grp": "Healthy Plan", "typ": "결제일할인", "rate": 0.1, "pool": "SHEC_HEALTH", "perf": "30만원 이상", "cat": "운동", "merch": "스포츠센터, 레포츠클럽, 테니스장, 수영장, 실내/외 골프장 업종"},
+    {"id": "SHEC-09", "grp": "Healthy Plan", "typ": "결제일할인", "rate": 0.1, "pool": "SHEC_HEALTH", "perf": "30만원 이상", "cat": "패션", "merch": "아디다스, 나이키, 노스페이스, 안다르, 젝시믹스, 무신사, 29CM (온라인)"},
+    {"id": "SHEC-10", "grp": "Healthy Plan", "typ": "결제일할인", "rate": 0.1, "pool": "SHEC_HEALTH", "perf": "30만원 이상", "cat": "외식", "merch": "써브웨이, 샐러디, 포케올데이 (오프라인)"},
+    {"id": "SHEC-11", "grp": "Daily Vibe", "typ": "결제일할인", "rate": 0.1, "pool": "SHEC_VIBE", "perf": "30만원 이상", "cat": "편의점", "merch": "CU, GS25, 세븐일레븐 (오프라인)"},
+    {"id": "SHEC-12", "grp": "Daily Vibe", "typ": "결제일할인", "rate": 0.1, "pool": "SHEC_VIBE", "perf": "30만원 이상", "cat": "뷰티", "merch": "올리브영"},
+    {"id": "SHEC-13", "grp": "Daily Vibe", "typ": "결제일할인", "rate": 0.1, "pool": "SHEC_VIBE", "perf": "30만원 이상", "cat": "생활", "merch": "다이소 (오프라인)"},
+    {"id": "SHEC-14", "grp": "Daily Vibe", "typ": "결제일할인", "rate": 0.1, "pool": "SHEC_VIBE", "perf": "30만원 이상", "cat": "앱스토어", "merch": "애플 앱스토어, 구글 플레이스토어 (국내 결제)"},
+    {"id": "SHEC-15", "grp": "ECO 기부 포인트", "cat": "전체", "merch": "국내외 가맹점 0.2% ECO 기부 포인트 (1천P 이상 쌓이면 서울그린트러스트에 자동 기부)", "typ": "무료제공", "perf": "없음"}
+  ]
+}

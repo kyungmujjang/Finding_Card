@@ -34,3 +34,7 @@ jobs:
       # 4) SQL 표로 옮겨지는지 (나중에 서버 DB로 옮길 때를 위해)
       - name: SQL로 옮기기 확인
         run: python3 tools/export_sql.py
+
+      # 5) 카드별 설명서(data/cards/**/<카드 id>.md)가 카드 파일과 같은지 (card_doc.py를 안 돌리고 커밋하면 실패)
+      - name: 카드 설명서가 최신인지
+        run: python3 tools/card_doc.py --check

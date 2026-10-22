@@ -236,5 +236,38 @@
   "say": "이마트 10만원",
   "value": 11000,
   "why": "대형마트 10%(한도 1만) + 삼성페이 1% 동시 적용"
+ },
+ {
+  "cards": [
+   "shinhan-simple-plan",
+   "shinhan-point-plan-check"
+  ],
+  "last": 500000,
+  "say": "동네 세탁소 3만원",
+  "best": "shinhan-simple-plan",
+  "value": 300,
+  "why": "Simple Plan은 실적·한도 없이 국내 1%, Point Plan 체크는 건당 2만~10만원 0.4%"
+ },
+ {
+  "cards": [
+   "shinhan-hi-point-plan",
+   "shinhan-simple-plan"
+  ],
+  "last": 1600000,
+  "say": "스벅 1만원",
+  "best": "shinhan-hi-point-plan",
+  "value": 500,
+  "why": "Hi-Point Plan 실적 150만원 이상 카페 특별 적립 5%"
+ },
+ {
+  "cards": [
+   "shinhan-sk-broadband",
+   "shinhan-simple-plan"
+  ],
+  "last": 800000,
+  "say": "SK브로드밴드 3만원",
+  "best": "shinhan-sk-broadband",
+  "value": 17000,
+  "why": "자동납부 요금을 실적 70만원 이상 구간 한도(1만7천원)까지 빼 줘요"
  }
 ]

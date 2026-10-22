@@ -1,0 +1,19 @@
+{
+  "id": "shinhan-seoul-young-carer-check",
+  "order": 5330,
+  "status": "AI 초안",
+  "name": "서울시 Young Carer 신한카드 체크",
+  "short": "서울시 Young Carer",
+  "color": "var(--shinhan)",
+  "ink": "#fff",
+  "pool": null,
+  "issuer": "신한카드",
+  "kind": "체크",
+  "fee": 0,
+  "note": "서울시 가족돌봄청년 지원 체크 (부가서비스 없음)",
+  "source": {"text": "신한카드 상품설명서 PDF (data/신한카드/서울시 Young Carer 신한카드 체크.pdf)", "checked_at": null, "checked_by": null},
+  "pools": {},
+  "benefits": [
+    {"id": "SHYC-01", "grp": "안내", "cat": "생활", "merch": "서울시 가족돌봄청년(Young Carer) 지원 체크카드 (부가서비스 없음)", "typ": "무료제공", "perf": "없음"}
+  ]
+}

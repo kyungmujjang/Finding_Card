@@ -1,0 +1,29 @@
+{
+  "id": "shinhan-kakaobank-chakbut",
+  "order": 5890,
+  "status": "AI 초안",
+  "name": "카카오뱅크 착붙 신한카드",
+  "short": "카카오뱅크 착붙",
+  "color": "var(--shinhan)",
+  "ink": "#fff",
+  "pool": null,
+  "issuer": "신한카드",
+  "kind": "신용",
+  "fee": 20000,
+  "note": "간편결제·AI구독 10%, 멤버십 50%, 마트·커피·생활 10%",
+  "source": {"text": "신한카드 상품설명서 PDF (data/신한카드/카카오뱅크 착붙 신한카드.pdf)", "checked_at": null, "checked_by": null},
+  "perf_exclude": {"cats": ["생활요금"], "why": "신한카드 상품설명서: 지방세·국세·4대보험·아파트관리비·공과금 등은 전월 이용금액에서 제외"},
+  "pools": {
+    "SHKB_ON": [[500000, 1000000, 10000], [1000000, null, 25000]],
+    "SHKB_OFF": [[500000, 1000000, 10000], [1000000, null, 25000]]
+  },
+  "benefits": [
+    {"id": "SHKB-01", "grp": "온라인 서비스", "typ": "결제일할인", "pool": "SHKB_ON", "perf": "50만원 이상", "cat": "간편결제", "merch": "카카오페이, 네이버페이, 신한 SOL페이 (온라인 결제)", "rate": 0.1, "per_max": 5000, "etc": "1회 최대 5천원, 같은 가맹점은 하루 1회"},
+    {"id": "SHKB-02", "grp": "온라인 서비스", "typ": "결제일할인", "pool": "SHKB_ON", "perf": "50만원 이상", "cat": "콘텐츠", "merch": "ChatGPT, Claude (공식 웹사이트 구독)", "rate": 0.1},
+    {"id": "SHKB-03", "grp": "온라인 서비스", "typ": "결제일할인", "pool": "SHKB_ON", "perf": "50만원 이상", "cat": "멤버십", "merch": "네이버플러스 멤버십, 쿠팡 와우 멤버십 (공식 홈페이지 정기결제)", "rate": 0.5},
+    {"id": "SHKB-04", "grp": "오프라인 서비스", "typ": "결제일할인", "rate": 0.1, "pool": "SHKB_OFF", "perf": "50만원 이상", "cat": "대형마트", "merch": "이마트, 트레이더스 홀세일 클럽 (오프라인)"},
+    {"id": "SHKB-05", "grp": "오프라인 서비스", "typ": "결제일할인", "rate": 0.1, "pool": "SHKB_OFF", "perf": "50만원 이상", "cat": "커피", "merch": "커피전문점 업종 (오프라인)"},
+    {"id": "SHKB-06", "grp": "오프라인 서비스", "typ": "결제일할인", "rate": 0.1, "pool": "SHKB_OFF", "perf": "50만원 이상", "cat": "뷰티", "merch": "올리브영 (오프라인)"},
+    {"id": "SHKB-07", "grp": "오프라인 서비스", "typ": "결제일할인", "rate": 0.1, "pool": "SHKB_OFF", "perf": "50만원 이상", "cat": "생활", "merch": "다이소 (오프라인)"}
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "id": "shinhan-lg-twins-check",
+  "order": 5130,
+  "status": "AI 초안",
+  "name": "LG트윈스 신한카드 체크",
+  "short": "LG트윈스 체크",
+  "color": "var(--shinhan)",
+  "ink": "#fff",
+  "pool": null,
+  "issuer": "신한카드",
+  "kind": "체크",
+  "fee": 0,
+  "note": "LG트윈스 입장권 3천원, 용품 10%, 배달·편의점 최대 5%",
+  "source": {"text": "신한카드 상품설명서 PDF (data/신한카드/LG트윈스 신한카드 체크.pdf)", "checked_at": null, "checked_by": null},
+  "perf_exclude": {"cats": ["생활요금"], "why": "신한카드 상품설명서: 지방세·국세·4대보험·아파트관리비·공과금 등은 전월 이용금액에서 제외"},
+  "pools": {},
+  "benefits": [
+    {"id": "SHTW-01", "grp": "LG트윈스 특화", "cat": "운동", "merch": "LG트윈스 정규시즌 홈경기 입장권 (매표소·구단 홈페이지·티켓링크, 프리미엄석·테이블석 제외)", "typ": "결제일할인", "fixed": 3000, "day_cnt": 1, "mon_cnt": 2, "check": "입장권 할인의 실적 조건이 안내장에 따로 없어서 실적 없음으로 넣었어요", "perf": "없음"},
+    {"id": "SHTW-02", "grp": "LG트윈스 특화", "cat": "운동", "merch": "LG트윈스 홈경기장 내 구단 공식 매장 (용품)", "typ": "포인트적립", "rate": 0.1, "min": 10000, "per_max": 2000, "day_cnt": 1, "mon_cnt": 4, "perf": "30만원 이상"},
+    {"id": "SHTW-03", "grp": "생활 편의영역", "cat": "배달", "merch": "요기요, 배달의민족, 쿠팡이츠, 땡겨요 (앱 내 카드결제)", "typ": "포인트적립", "min": 10000, "per_max": 2000, "day_cnt": 1, "mon_cnt": 4, "cnt_ids": ["SHTW-03", "SHTW-04", "SHTW-05"], "rate": 0.02, "perf": "30만원 이상", "perf_below": 500000},
+    {"id": "SHTW-04", "grp": "생활 편의영역", "cat": "배달", "merch": "요기요, 배달의민족, 쿠팡이츠, 땡겨요 (앱 내 카드결제)", "typ": "포인트적립", "min": 10000, "per_max": 2000, "day_cnt": 1, "mon_cnt": 4, "cnt_ids": ["SHTW-03", "SHTW-04", "SHTW-05"], "rate": 0.03, "perf": "50만원 이상", "perf_below": 800000},
+    {"id": "SHTW-05", "grp": "생활 편의영역", "cat": "배달", "merch": "요기요, 배달의민족, 쿠팡이츠, 땡겨요 (앱 내 카드결제)", "typ": "포인트적립", "min": 10000, "per_max": 2000, "day_cnt": 1, "mon_cnt": 4, "cnt_ids": ["SHTW-03", "SHTW-04", "SHTW-05"], "rate": 0.05, "perf": "80만원 이상"},
+    {"id": "SHTW-06", "grp": "생활 편의영역", "cat": "편의점", "merch": "GS25, CU, 세븐일레븐, 이마트24 (오프라인)", "typ": "포인트적립", "min": 10000, "per_max": 2000, "day_cnt": 1, "mon_cnt": 4, "cnt_ids": ["SHTW-06", "SHTW-07", "SHTW-08"], "rate": 0.02, "perf": "30만원 이상", "perf_below": 500000},
+    {"id": "SHTW-07", "grp": "생활 편의영역", "cat": "편의점", "merch": "GS25, CU, 세븐일레븐, 이마트24 (오프라인)", "typ": "포인트적립", "min": 10000, "per_max": 2000, "day_cnt": 1, "mon_cnt": 4, "cnt_ids": ["SHTW-06", "SHTW-07", "SHTW-08"], "rate": 0.03, "perf": "50만원 이상", "perf_below": 800000},
+    {"id": "SHTW-08", "grp": "생활 편의영역", "cat": "편의점", "merch": "GS25, CU, 세븐일레븐, 이마트24 (오프라인)", "typ": "포인트적립", "min": 10000, "per_max": 2000, "day_cnt": 1, "mon_cnt": 4, "cnt_ids": ["SHTW-06", "SHTW-07", "SHTW-08"], "rate": 0.05, "perf": "80만원 이상"}
+  ]
+}

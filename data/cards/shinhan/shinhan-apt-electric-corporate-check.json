@@ -1,0 +1,19 @@
+{
+  "id": "shinhan-apt-electric-corporate-check",
+  "order": 5460,
+  "status": "AI 초안",
+  "name": "신한법인 아파트전기료 결제전용 체크카드",
+  "short": "아파트전기료 결제전용",
+  "color": "var(--shinhan)",
+  "ink": "#fff",
+  "pool": null,
+  "issuer": "신한카드",
+  "kind": "체크",
+  "fee": 0,
+  "note": "아파트 전기료 결제전용 법인 체크. 0.5%",
+  "source": {"text": "신한카드 상품설명서 PDF (data/신한카드/신한법인 아파트전기료 결제전용 체크카드.pdf)", "checked_at": null, "checked_by": null},
+  "pools": {},
+  "benefits": [
+    {"id": "SHAE-01", "grp": "포인트 적립", "cat": "생활요금", "merch": "아파트 전기요금 (전기요금 납부 가맹점 전용)", "typ": "포인트적립", "rate": 0.005, "etc": "법인체크포인트. 전기요금 납부 가맹점에서만 쓸 수 있어요", "perf": "없음"}
+  ]
+}

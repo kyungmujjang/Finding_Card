@@ -4,13 +4,13 @@
 
 `tools/changelog.py`가 `docs/changelog.json`과 git 기록으로 만드는 문서예요. 엑셀 버전: `docs/변경이력.xlsx`
 
-- PR 22개 · 바뀐 파일 1010개(중복 포함) · +27,464 / −1,496 줄 (순증 25,968)
+- PR 22개 · 바뀐 파일 1030개(중복 포함) · +28,168 / −1,557 줄 (순증 26,611)
 - 출발점: 경무님 레포를 fork한 시점 (kyungmujjang 'Add files via upload') (`62fb121`)
 - fork의 작업은 팀 #10·#11·#14·#17로 팀 레포에 합쳐졌어요.
 
 | PR | 제목 | 상태 | 합친 시각 | 파일 | +줄 | −줄 |
 |---|---|---|---|---:|---:|---:|
-| [팀 #17](https://github.com/kyungmujjang/Finding_Card/pull/17) | fork 작업 합치기 (삼성 요일 수정 · 근처 가게 지도) | 열림 | - | 1 | 9 | 1 |
+| [팀 #17](https://github.com/kyungmujjang/Finding_Card/pull/17) | fork 작업 합치기 (삼성 요일 수정 · 근처 가게 지도) | 합쳐짐 | 2026-10-22 22:07 | 21 | 713 | 62 |
 | [#14](https://github.com/Darlcber/Finding_Card_forkVer/pull/14) | 근처 가게: 카카오 키 넣기 + 개발용 테스트 위치 | 합쳐짐 | 2026-10-22 16:56 | 5 | 72 | 5 |
 | [#13](https://github.com/Darlcber/Finding_Card_forkVer/pull/13) | 📍 근처 가게 지도 (카카오 지도) | 합쳐짐 | 2026-10-22 16:21 | 8 | 289 | 9 |
 | [#12](https://github.com/Darlcber/Finding_Card_forkVer/pull/12) | 📍 근처 가게 지도 (카카오 지도) | 닫힘 | - | 0 | 0 | 0 |
@@ -37,11 +37,31 @@
 
 - **무엇이 바뀌었나**: fork #11·#13·#14를 팀 레포로: 삼성 iD SELECT ON·SFC iD SELECT ON·오토 캐시백 체크 요일을 PDF대로(월~목·금~일) · PAY_APPS 토스페이 · 정답 테스트 팩 이름 · 📍 근처 가게 지도(js/map.js, 카카오 키·테스트 위치) · 개인정보 안내 위치 항목(LEGAL_VERSION 2026-10-22) · 변경 이력 목록 합침
 - **앱에서 달라진 점**: 추천 탭 '📍 근처 가게 찾기' 버튼 · 설정의 '근처 가게 테스트 위치' · 약관이 바뀌어 동의 화면이 한 번 다시 떠요
-- **상태**: 열림 · 브랜치 `chore/upstream-1022`
+- **상태**: 합쳐짐 · 2026-10-22 22:07 · 브랜치 `chore/upstream-1022`
 
 | 파일 | 구분 | +줄 | −줄 |
 |---|---|---:|---:|
-| `docs/changelog.json` | 수정 | 9 | 1 |
+| `CLAUDE.md` | 수정 | 6 | 4 |
+| `README.md` | 수정 | 2 | 0 |
+| `css/style.css` | 수정 | 25 | 0 |
+| `data/README.md` | 수정 | 3 | 3 |
+| `data/cards/samsung/samsung-auto-cashback-check.json` | 수정 | 1 | 1 |
+| `data/cards/samsung/samsung-id-select-on.json` | 수정 | 6 | 6 |
+| `data/cards/samsung/samsung-sfc-id-select-on.json` | 수정 | 6 | 6 |
+| `data/나라사랑카드_혜택데이터.xlsx` | 수정 | 0 | 0 |
+| `docs/changelog.json` | 수정 | 66 | 2 |
+| `index.html` | 수정 | 16 | 0 |
+| `js/alerts.js` | 수정 | 3 | 3 |
+| `js/book.js` | 수정 | 28 | 1 |
+| `js/calc.js` | 수정 | 31 | 3 |
+| `js/cards.js` | 수정 | 5 | 5 |
+| `js/legal.js` | 수정 | 7 | 6 |
+| `js/map.js` | 새 파일 | 250 | 0 |
+| `js/plan.js` | 수정 | 1 | 1 |
+| `tests/cases.json` | 수정 | 238 | 15 |
+| `tests/run_cases.js` | 수정 | 8 | 3 |
+| `tools/check_data.py` | 수정 | 9 | 2 |
+| `tools/export_sql.py` | 수정 | 2 | 1 |
 
 ## #14 근처 가게: 카카오 키 넣기 + 개발용 테스트 위치
 
@@ -862,6 +882,14 @@
 
 | 시각 | 커밋 | 작성자 | 메시지 |
 |---|---|---|---|
+| 2026-10-22 21:45 | [`7eb4d91`](https://github.com/Darlcber/Finding_Card_forkVer/commit/7eb4d91) | Claude | 카드별 설명서(.md)와 card_doc.py 사용법을 안내 문서에 추가 |
+| 2026-10-22 21:44 | [`f92b7e2`](https://github.com/Darlcber/Finding_Card_forkVer/commit/f92b7e2) | Claude | 신한카드 PDF 100개로 카드 104장 새로 정리 (AI 초안) |
+| 2026-10-22 13:59 | [`2b60616`](https://github.com/Darlcber/Finding_Card_forkVer/commit/2b60616) | Claude | 삼성카드 115장 새 정리 기준으로 다시 정리 |
+| 2026-10-22 13:40 | [`081af48`](https://github.com/Darlcber/Finding_Card_forkVer/commit/081af48) | Claude | 카드별 혜택 계산 설명서(.md) 도구 추가 + 현대카드 100장 새 정리 기준으로 다시 정리 |
+| 2026-10-22 22:09 | [`ddb0893`](https://github.com/Darlcber/Finding_Card_forkVer/commit/ddb0893) | kyungmujjang | Add files via upload |
+| 2026-10-22 22:08 | [`b840a96`](https://github.com/Darlcber/Finding_Card_forkVer/commit/b840a96) | kyungmujjang | Add files via upload |
+| 2026-10-22 22:07 | [`326f900`](https://github.com/Darlcber/Finding_Card_forkVer/commit/326f900) | kyungmujjang | Merge pull request #17 from Darlcber/chore/upstream-1022 |
+| 2026-10-22 21:59 | [`7aca85b`](https://github.com/Darlcber/Finding_Card_forkVer/commit/7aca85b) | Claude | 변경 이력: 팀 레포로 보내는 PR(팀 #17) 줄 추가 |
 | 2026-10-22 16:56 | [`b9ba9f1`](https://github.com/Darlcber/Finding_Card_forkVer/commit/b9ba9f1) | Darlcber | Merge pull request #14 from Darlcber/feature/map-key |
 | 2026-10-22 16:51 | [`a3f83b6`](https://github.com/Darlcber/Finding_Card_forkVer/commit/a3f83b6) | Claude | 변경 이력: 테스트 위치·카카오 키는 #14로 (#13 합친 뒤 올린 커밋) |
 | 2026-10-22 16:49 | [`1e901f1`](https://github.com/Darlcber/Finding_Card_forkVer/commit/1e901f1) | Claude | 근처 가게: 팀 카카오 JavaScript 키 넣기 |

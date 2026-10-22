@@ -1,0 +1,28 @@
+{
+  "id": "shinhan-point-plan-check-character",
+  "order": 5550,
+  "status": "AI 초안",
+  "name": "신한카드 Point Plan 체크 캐릭터형",
+  "short": "Point Plan 체크 캐릭터",
+  "color": "var(--shinhan)",
+  "ink": "#fff",
+  "pool": null,
+  "issuer": "신한카드",
+  "kind": "체크",
+  "fee": 0,
+  "note": "건당 금액별 0.2~1%, 편의점 5%, 주말 배달 1천P",
+  "source": {"text": "신한카드 상품설명서 PDF (data/신한카드/신한카드 Point Plan 체크 캐릭터형.pdf)", "checked_at": null, "checked_by": null},
+  "perf_exclude": {"cats": ["생활요금"], "why": "신한카드 상품설명서: 지방세·국세·4대보험·아파트관리비·공과금 등은 전월 이용금액에서 제외"},
+  "pools": {
+    "SHPK_DAILY": [[200000, 500000, 5000], [500000, 800000, 10000], [800000, null, 15000]]
+  },
+  "benefits": [
+    {"id": "SHPK-01", "grp": "일상 생활비 적립", "cat": "전체", "typ": "포인트적립", "all": true, "ex_cats": ["생활요금", "편의점"], "pool": "SHPK_DAILY", "perf": "20만원 이상", "merch": "국내 가맹점 (건당 2만원 미만)", "rate": 0.002, "under": 20000},
+    {"id": "SHPK-02", "grp": "일상 생활비 적립", "cat": "전체", "typ": "포인트적립", "all": true, "ex_cats": ["생활요금", "편의점"], "pool": "SHPK_DAILY", "perf": "20만원 이상", "merch": "국내 가맹점 (건당 2만원 이상 10만원 미만)", "rate": 0.004, "min": 20000, "under": 100000},
+    {"id": "SHPK-03", "grp": "일상 생활비 적립", "cat": "전체", "typ": "포인트적립", "all": true, "ex_cats": ["생활요금", "편의점"], "pool": "SHPK_DAILY", "perf": "20만원 이상", "merch": "국내 가맹점 (건당 10만원 이상 50만원 미만)", "rate": 0.008, "min": 100000, "under": 500000},
+    {"id": "SHPK-04", "grp": "일상 생활비 적립", "cat": "전체", "typ": "포인트적립", "all": true, "ex_cats": ["생활요금", "편의점"], "pool": "SHPK_DAILY", "perf": "20만원 이상", "merch": "국내 가맹점 (건당 50만원 이상)", "rate": 0.01, "min": 500000},
+    {"id": "SHPK-05", "grp": "일상 생활비 적립", "cat": "해외", "typ": "포인트적립", "pool": "SHPK_DAILY", "perf": "20만원 이상", "merch": "해외 일시불", "rate": 0.01},
+    {"id": "SHPK-06", "grp": "필수 생활비 적립", "cat": "배달", "merch": "배달의민족, 요기요, 땡겨요 (앱 내 카드결제 > 신한 SOL페이)", "typ": "포인트적립", "fixed": 1000, "min": 20000, "day_cnt": 1, "mon_cnt": 3, "date": "주말", "perf": "20만원 이상", "pay": "신한 SOL페이로 앱 내 결제", "stack": "일상 생활비 적립과 동시 적용", "etc": "전월 20만원 미만이면 월 1회"},
+    {"id": "SHPK-07", "grp": "필수 생활비 적립", "cat": "편의점", "merch": "CU, GS25, 세븐일레븐 (오프라인)", "typ": "포인트적립", "rate": 0.05, "day_cnt": 1, "mon_lim": 3000, "perf": "20만원 이상"}
+  ]
+}

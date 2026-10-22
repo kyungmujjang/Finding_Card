@@ -1,0 +1,23 @@
+{
+  "id": "shinhan-chungbuk-senior-pass-check",
+  "order": 5880,
+  "status": "AI 초안",
+  "name": "충북시니어패스 신한카드 Big Plus 체크",
+  "short": "충북시니어패스 체크",
+  "color": "var(--shinhan)",
+  "ink": "#fff",
+  "pool": null,
+  "issuer": "신한카드",
+  "kind": "체크",
+  "fee": 0,
+  "note": "충북 어르신 체크. 영화·프로스포츠 할인, 수도권 지하철 무임",
+  "source": {"text": "신한카드 상품설명서 PDF (data/신한카드/충북시니어패스 신한카드 Big Plus 체크.pdf)", "checked_at": null, "checked_by": null},
+  "pools": {},
+  "benefits": [
+    {"id": "SHCS-01", "grp": "스포츠", "cat": "운동", "merch": "LG트윈스 잠실 정규시즌 홈경기 본인 입장권 (현장·온라인 예매)", "typ": "결제일할인", "fixed": 2000, "day_cnt": 1, "perf": "없음"},
+    {"id": "SHCS-02", "grp": "스포츠", "cat": "운동", "merch": "LG세이커스 창원 정규시즌 홈경기 일반석 본인", "typ": "결제일할인", "fixed": 3000, "day_cnt": 1, "perf": "없음"},
+    {"id": "SHCS-03", "grp": "영화", "cat": "영화", "merch": "CGV, 메가박스 (공식 홈페이지·앱 예매, 9천원 이상 1만8천원 미만)", "typ": "결제일할인", "day_cnt": 2, "mon_cnt": 6, "yr_cnt": 15, "perf": "10만원 이상", "cnt_ids": ["SHCS-03", "SHCS-04"], "etc": "통합 일 2회·월 6회·연 15회. 실적은 직전 3개월 월평균", "fixed": 1500, "min": 9000, "under": 18000},
+    {"id": "SHCS-04", "grp": "영화", "cat": "영화", "merch": "CGV, 메가박스 (공식 홈페이지·앱 예매, 1만8천원 이상)", "typ": "결제일할인", "day_cnt": 2, "mon_cnt": 6, "yr_cnt": 15, "perf": "10만원 이상", "cnt_ids": ["SHCS-03", "SHCS-04"], "etc": "통합 일 2회·월 6회·연 15회. 실적은 직전 3개월 월평균", "fixed": 3000, "min": 18000},
+    {"id": "SHCS-05", "grp": "테마파크", "cat": "놀이공원", "merch": "롯데월드, 서울랜드 본인 자유이용권 50% (일 1회·연 3회)", "typ": "무료제공", "perf": "10만원 이상"}
+  ]
+}

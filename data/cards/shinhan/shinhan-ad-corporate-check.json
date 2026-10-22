@@ -1,0 +1,20 @@
+{
+  "id": "shinhan-ad-corporate-check",
+  "order": 5020,
+  "status": "AI 초안",
+  "name": "AD 신한카드 법인 체크",
+  "short": "AD 법인체크",
+  "color": "var(--shinhan)",
+  "ink": "#fff",
+  "pool": null,
+  "issuer": "신한카드",
+  "kind": "체크",
+  "fee": 0,
+  "note": "온라인 광고비 결제용 법인 체크. 국내 0.3%·해외 0.5~2.6% 법인포인트",
+  "source": {"text": "신한카드 상품설명서 PDF (data/신한카드/AD 신한카드 법인 체크.pdf)", "checked_at": null, "checked_by": null},
+  "pools": {},
+  "benefits": [
+    {"id": "SHAD-01", "grp": "법인 포인트", "cat": "전체", "merch": "국내 가맹점", "typ": "포인트적립", "rate": 0.003, "all": true, "ex_cats": ["생활요금"], "etc": "법인포인트. 한도 없음", "perf": "없음"},
+    {"id": "SHAD-02", "grp": "법인 포인트", "cat": "해외", "merch": "해외 가맹점", "typ": "포인트적립", "rate": 0.005, "etc": "소기업 확인서 제출 법인·개인사업자는 2.6%", "check": "소기업 확인서를 낸 법인·개인사업자는 해외 2.6%예요. 앱은 일반 기업 기준 0.5%로 계산해요", "perf": "없음"}
+  ]
+}
