@@ -4,13 +4,14 @@
 
 `tools/changelog.py`가 `docs/changelog.json`과 git 기록으로 만드는 문서예요. 엑셀 버전: `docs/변경이력.xlsx`
 
-- PR 20개 · 바뀐 파일 1004개(중복 포함) · +27,383 / −1,490 줄 (순증 25,893)
+- PR 21개 · 바뀐 파일 1009개(중복 포함) · +27,455 / −1,495 줄 (순증 25,960)
 - 출발점: 경무님 레포를 fork한 시점 (kyungmujjang 'Add files via upload') (`62fb121`)
 - fork의 작업은 팀 #10·#11·#14로 팀 레포에 합쳐졌어요.
 
 | PR | 제목 | 상태 | 합친 시각 | 파일 | +줄 | −줄 |
 |---|---|---|---|---:|---:|---:|
-| [#13](https://github.com/Darlcber/Finding_Card_forkVer/pull/13) | 📍 근처 가게 지도 (카카오 지도) | 열림 | - | 8 | 289 | 9 |
+| [#14](https://github.com/Darlcber/Finding_Card_forkVer/pull/14) | 근처 가게: 카카오 키 넣기 + 개발용 테스트 위치 | 열림 | - | 5 | 72 | 5 |
+| [#13](https://github.com/Darlcber/Finding_Card_forkVer/pull/13) | 📍 근처 가게 지도 (카카오 지도) | 합쳐짐 | 2026-10-22 16:21 | 8 | 289 | 9 |
 | [#12](https://github.com/Darlcber/Finding_Card_forkVer/pull/12) | 📍 근처 가게 지도 (카카오 지도) | 닫힘 | - | 0 | 0 | 0 |
 | [#11](https://github.com/Darlcber/Finding_Card_forkVer/pull/11) | 팀 레포 main 가져오기 (현대 100장·삼성 115장·PDF 자동 대조) | 합쳐짐 | 2026-10-22 11:43 | 228 | 9,956 | 413 |
 | [#10](https://github.com/Darlcber/Finding_Card_forkVer/pull/10) | 삼성카드 2차 20장 (AI 초안) + 팀 main(현대카드 #15) 합치기 | 닫힘 | - | 0 | 0 | 0 |
@@ -31,11 +32,25 @@
 | [#2](https://github.com/Darlcber/Finding_Card_forkVer/pull/2) | README 배포 주소를 fork용 Netlify 주소로 변경 | 합쳐짐 | 2026-10-20 18:41 | 1 | 2 | 1 |
 | [#1](https://github.com/Darlcber/Finding_Card_forkVer/pull/1) | 추천 로직 수정: KB Pay 조건, 가맹점 오매칭, PX 순위, 화면 문구 | 합쳐짐 | 2026-10-20 18:41 | 9 | 88 | 15 |
 
+## #14 근처 가게: 카카오 키 넣기 + 개발용 테스트 위치
+
+- **무엇이 바뀌었나**: 팀 카카오 JavaScript 키를 map.js KAKAO_JS_KEY에 넣음(카카오 콘솔에 등록한 도메인에서만 동작) · 개발용 '근처 가게 테스트 위치'(강남역·홍대입구역·서울대입구역·명동역·부산 서면역·직접 입력): 고르면 실제 위치를 묻지 않고 그 좌표로 찾음, 이 기기에만 저장(백업 제외) · #13을 합친 뒤 feature/map에 올린 두 커밋을 main으로
+- **앱에서 달라진 점**: '📍 근처 가게 찾기' 버튼이 모든 사용자에게 보임 · 설정의 개발용 키 칸은 숨김 · 설정 맨 아래 '근처 가게 테스트 위치' 선택칸, 지도 제목 옆 '테스트 위치: ○○' 표시
+- **상태**: 열림 · 브랜치 `feature/map-key`
+
+| 파일 | 구분 | +줄 | −줄 |
+|---|---|---:|---:|
+| `README.md` | 수정 | 1 | 1 |
+| `css/style.css` | 수정 | 2 | 0 |
+| `docs/changelog.json` | 수정 | 8 | 1 |
+| `js/book.js` | 수정 | 21 | 0 |
+| `js/map.js` | 수정 | 40 | 3 |
+
 ## #13 📍 근처 가게 지도 (카카오 지도)
 
-- **무엇이 바뀌었나**: 새 파일 js/map.js · 버튼을 누르면 위치를 한 번 확인해 카카오 지도 API로 300m 안 카페·편의점·음식점·마트·주유소·약국을 찾고, 가게마다 1만원 기준 내 카드 1위를 계산(기존 recommend 사용) · 브랜드를 모르는 가게는 업종으로 계산하고 '업종 추정' 표시 · 위치는 저장하지 않음 · 개인정보 안내에 위치 항목 추가(LEGAL_VERSION 2026-10-22 → 다시 동의) · 키는 map.js KAKAO_JS_KEY, 없으면 설정의 개발용 키
+- **무엇이 바뀌었나**: 새 파일 js/map.js · 버튼을 누르면 위치를 한 번 확인해 카카오 지도 API로 300m 안 카페·편의점·음식점·마트·주유소·약국을 찾고, 가게마다 1만원 기준 내 카드 1위를 계산(기존 recommend 사용) · 브랜드를 모르는 가게는 업종으로 계산하고 '업종 추정' 표시 · 위치는 저장하지 않음 · 개인정보 안내에 위치 항목 추가(LEGAL_VERSION 2026-10-22 → 다시 동의) · 키는 map.js KAKAO_JS_KEY(비어 있음), 없으면 설정의 개발용 키
 - **앱에서 달라진 점**: 추천 탭 입력창 아래 '📍 근처 가게 찾기' 버튼(키가 있을 때만) · 처음 한 번 위치 안내 · 지도 + 가까운 순 가게 목록(종류 칩) · 가게를 누르면 혜택 모아 보기로 · 약관이 바뀌어 기존 사용자도 동의 화면이 한 번 다시 떠요
-- **상태**: 열림 · 브랜치 `feature/map`
+- **상태**: 합쳐짐 · 2026-10-22 16:21 · 브랜치 `feature/map`
 
 | 파일 | 구분 | +줄 | −줄 |
 |---|---|---:|---:|
@@ -836,6 +851,9 @@
 
 | 시각 | 커밋 | 작성자 | 메시지 |
 |---|---|---|---|
+| 2026-10-22 16:49 | [`1e901f1`](https://github.com/Darlcber/Finding_Card_forkVer/commit/1e901f1) | Claude | 근처 가게: 팀 카카오 JavaScript 키 넣기 |
+| 2026-10-22 16:46 | [`0948a63`](https://github.com/Darlcber/Finding_Card_forkVer/commit/0948a63) | Claude | 근처 가게: 개발용 테스트 위치 (주변에 가게가 없는 곳에서 테스트) |
+| 2026-10-22 16:19 | [`9f5de83`](https://github.com/Darlcber/Finding_Card_forkVer/commit/9f5de83) | Claude | 변경 이력: 지도 기능을 main으로 다시 (#12는 chore/sync-team에 합쳐짐) |
 | 2026-10-22 11:50 | [`b2e3c6d`](https://github.com/Darlcber/Finding_Card_forkVer/commit/b2e3c6d) | Claude | 📍 근처 가게 지도 (카카오 지도) |
 | 2026-10-22 11:39 | [`f8fa034`](https://github.com/Darlcber/Finding_Card_forkVer/commit/f8fa034) | Claude | 변경 이력: 삼성 2차 PR #10 닫음 |
 | 2026-10-22 11:36 | [`ff23a29`](https://github.com/Darlcber/Finding_Card_forkVer/commit/ff23a29) | Claude | 변경 이력: 팀 레포 가져오기 PR 번호를 #11로 (#10은 삼성 2차가 이미 사용) |

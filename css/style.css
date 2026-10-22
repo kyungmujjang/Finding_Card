@@ -425,3 +425,5 @@ details.fold[open]>summary::after{content:" ▴"}
 .nearme{display:block;width:14px;height:14px;border-radius:50%;background:#2F6BFF;border:3px solid #fff;box-shadow:0 0 0 2px #2F6BFF55}
 .nearinfo{padding-left:18px;margin:8px 0}
 .nearinfo li{margin:4px 0}
+.neartest{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;color:var(--warn);background:var(--warnbg);border-radius:999px;padding:2px 8px;vertical-align:middle}
+label[hidden]{display:none}
