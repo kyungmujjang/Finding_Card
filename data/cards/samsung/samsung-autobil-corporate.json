@@ -1,0 +1,21 @@
+{
+  "id": "samsung-autobil-corporate",
+  "order": 3870,
+  "status": "AI 초안",
+  "name": "오토빌 삼성법인카드",
+  "short": "오토빌 법인",
+  "color": "var(--samsung)",
+  "ink": "#fff",
+  "pool": null,
+  "issuer": "삼성카드",
+  "kind": "신용",
+  "fee": 5000,
+  "note": "법인카드. 0.4% 캐시백",
+  "source": {"text": "삼성카드 이용안내장 PDF (data/삼성카드/오토빌+삼성법인카드+이용안내장.pdf, 2024-12-03 심의)", "checked_at": null, "checked_by": null},
+  "perf_rules": [],
+  "pools": {},
+  "benefits": [
+    {"id": "SATB-01", "grp": "캐시백", "cat": "전체", "merch": "모든 가맹점", "typ": "캐시백", "rate": 0.004, "perf": "없음", "all": true, "ex_cats": ["생활요금", "대중교통", "택시"], "etc": "실적·한도 없음"},
+    {"id": "SATB-02", "grp": "경비 관리", "cat": "생활", "merch": "오토빌 경비 관리 서비스", "typ": "무료제공", "perf": "없음"}
+  ]
+}

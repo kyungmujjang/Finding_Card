@@ -146,20 +146,20 @@
    "samsung-id-select-all"
   ],
   "packs": {
-   "samsung-id-select-all": "TO"
+   "samsung-id-select-all": "A1"
   },
   "last": 500000,
   "say": "쿠팡 5만원",
   "best": "samsung-id-select-all",
   "value": 3500,
-  "why": "SELECT 서비스 2 온라인쇼핑 7% (40만원 구간)"
+  "why": "SELECT 2 온라인·의료·배달 팩(A1)의 온라인쇼핑 7% (40만원 구간)"
  },
  {
   "cards": [
    "samsung-id-select-all"
   ],
   "packs": {
-   "samsung-id-select-all": "TO"
+   "samsung-id-select-all": "A1"
   },
   "last": 500000,
   "say": "CU 1만원",
@@ -171,7 +171,7 @@
    "samsung-id-select-on"
   ],
   "packs": {
-   "samsung-id-select-on": "F"
+   "samsung-id-select-on": "외식"
   },
   "last": 400000,
   "date": "2026-10-22",
@@ -184,7 +184,7 @@
    "samsung-id-select-on"
   ],
   "packs": {
-   "samsung-id-select-on": "F"
+   "samsung-id-select-on": "외식"
   },
   "last": 400000,
   "date": "2026-10-23",
@@ -220,13 +220,10 @@
    "samsung-id-overseas-35"
   ],
   "last": 500000,
-  "apps": {
-   "tosspay": true
-  },
-  "say": "동네 세탁소 3만원",
+  "say": "토스페이 3만원",
   "best": "samsung-toss",
   "value": 4500,
-  "why": "토스페이로 결제하면 15%"
+  "why": "토스페이로 결제하면 15% (팀 데이터는 가맹점 이름 '토스페이'로 찾아요)"
  },
  {
   "cards": [

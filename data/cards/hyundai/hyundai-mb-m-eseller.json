@@ -1,0 +1,27 @@
+{
+  "id": "hyundai-mb-m-eseller",
+  "order": 1850,
+  "status": "AI 초안",
+  "name": "현대카드MY BUSINESS M E-seller",
+  "short": "MB M E-seller",
+  "color": "var(--hyundai)",
+  "ink": "#fff",
+  "pool": null,
+  "issuer": "현대카드",
+  "kind": "신용",
+  "fee": 50000,
+  "note": "사업자 카드. 기본 1.5%, 사업성 경비 5% (실적 100만원 이상)",
+  "source": {"text": "현대카드 상품설명서 PDF (data/현대카드/현대카드MY BUSINESS M E-seller.pdf, 2024-07-31 출시)", "checked_at": null, "checked_by": null},
+  "perf_rules": ["일시불·할부 이용 금액만 실적에 들어가요"],
+  "pools": {
+    "HMBME_BIZ": [[1000000, null, 20000]]
+  },
+  "benefits": [
+    {"id": "HMBME-01", "grp": "기본 혜택", "cat": "전체", "merch": "국내외 가맹점", "typ": "포인트적립", "rate": 0.015, "perf": "50만원 이상", "all": true, "etc": "M포인트. 한도 없음. 신규 발급 시 카드 수령 등록월 다음 달 이용 건까지는 실적 미달이어도 혜택 제공"},
+    {"id": "HMBME-02", "grp": "사업성 경비", "cat": "온라인쇼핑", "merch": "네이버쇼핑(네이버플러스스토어), 쿠팡, G마켓, 옥션, SSG.COM, 11번가, 컬리", "typ": "포인트적립", "rate": 0.05, "pool": "HMBME_BIZ", "perf": "100만원 이상", "etc": "M포인트. 사업성 경비 통합 월 2만, 넘으면 기본 1.5%"},
+    {"id": "HMBME-03", "grp": "사업성 경비", "cat": "해외", "merch": "해외 온·오프라인 가맹점", "typ": "포인트적립", "rate": 0.05, "pool": "HMBME_BIZ", "perf": "100만원 이상", "etc": "M포인트. 사업성 경비 통합 월 2만, 넘으면 기본 1.5%"},
+    {"id": "HMBME-04", "grp": "사업성 경비", "cat": "생활", "merch": "네이버 비즈머니 충전 (광고비)", "typ": "포인트적립", "rate": 0.05, "pool": "HMBME_BIZ", "perf": "100만원 이상", "etc": "M포인트. 사업성 경비 통합 월 2만, 넘으면 기본 1.5%"},
+    {"id": "HMBME-05", "grp": "사업성 경비", "cat": "생활요금", "merch": "전기 요금, 도시가스 요금", "typ": "포인트적립", "rate": 0.05, "pool": "HMBME_BIZ", "perf": "100만원 이상", "etc": "M포인트. 사업성 경비 통합 월 2만, 넘으면 기본 1.5%"},
+    {"id": "HMBME-06", "grp": "사업성 경비", "cat": "보험", "merch": "4대 보험(건강보험·국민연금·고용보험·산재보험)", "typ": "포인트적립", "rate": 0.05, "pool": "HMBME_BIZ", "perf": "100만원 이상", "etc": "M포인트. 사업성 경비 통합 월 2만, 넘으면 기본 1.5%"}
+  ]
+}

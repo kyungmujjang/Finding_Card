@@ -1,0 +1,20 @@
+{
+  "id": "samsung-corporate-check-sas",
+  "order": 3610,
+  "status": "AI 초안",
+  "name": "삼성법인체크카드 (SAS)",
+  "short": "법인체크 SAS",
+  "color": "var(--samsung)",
+  "ink": "#fff",
+  "pool": null,
+  "issuer": "삼성카드",
+  "kind": "체크",
+  "fee": 0,
+  "note": "법인 체크카드. 0.5% 빅포인트",
+  "source": {"text": "삼성카드 이용안내장 PDF (data/삼성카드/삼성법인체크카드+(SAS체크)+이용안내장.pdf, 2022-09-02 심의)", "checked_at": null, "checked_by": null},
+  "perf_rules": [],
+  "pools": {},
+  "benefits": [
+    {"id": "SSAS-01", "grp": "기본 적립", "cat": "전체", "merch": "모든 가맹점", "typ": "포인트적립", "rate": 0.005, "perf": "없음", "all": true, "ex_cats": ["생활요금", "대중교통", "택시"], "etc": "빅포인트. 실적·한도 없음"}
+  ]
+}

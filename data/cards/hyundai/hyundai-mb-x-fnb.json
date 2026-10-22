@@ -1,0 +1,27 @@
+{
+  "id": "hyundai-mb-x-fnb",
+  "order": 1840,
+  "status": "AI 초안",
+  "name": "현대카드MY BUSINESS X F&B",
+  "short": "MB X F&B",
+  "color": "var(--hyundai)",
+  "ink": "#fff",
+  "pool": null,
+  "issuer": "현대카드",
+  "kind": "신용",
+  "fee": 70000,
+  "note": "사업자 카드. 기본 1%, 사업성 경비 3% (실적 100만원 이상)",
+  "source": {"text": "현대카드 상품설명서 PDF (data/현대카드/현대카드MY BUSINESS X F&B.pdf, 2024-07-31 출시)", "checked_at": null, "checked_by": null},
+  "perf_rules": ["일시불·할부 이용 금액만 실적에 들어가요"],
+  "pools": {
+    "HMBXF_BIZ": [[1000000, null, 20000]]
+  },
+  "benefits": [
+    {"id": "HMBXF-01", "grp": "기본 혜택", "cat": "전체", "merch": "국내외 가맹점", "typ": "청구할인", "rate": 0.01, "perf": "50만원 이상", "all": true, "etc": "한도 없음. 신규 발급 시 카드 수령 등록월 다음 달 이용 건까지는 실적 미달이어도 혜택 제공"},
+    {"id": "HMBXF-02", "grp": "사업성 경비", "cat": "대형마트", "merch": "이마트, 롯데마트, 홈플러스, 트레이더스 홀세일 클럽, 롯데마트 맥스, 슈퍼마켓 업종", "typ": "청구할인", "rate": 0.03, "pool": "HMBXF_BIZ", "perf": "100만원 이상", "etc": "사업성 경비 통합 월 2만, 넘으면 기본 1%"},
+    {"id": "HMBXF-03", "grp": "사업성 경비", "cat": "생활요금", "merch": "전기 요금, 도시가스 요금", "typ": "청구할인", "rate": 0.03, "pool": "HMBXF_BIZ", "perf": "100만원 이상", "etc": "사업성 경비 통합 월 2만, 넘으면 기본 1%"},
+    {"id": "HMBXF-04", "grp": "사업성 경비", "cat": "보험", "merch": "4대 보험(건강보험·국민연금·고용보험·산재보험)", "typ": "청구할인", "rate": 0.03, "pool": "HMBXF_BIZ", "perf": "100만원 이상", "etc": "사업성 경비 통합 월 2만, 넘으면 기본 1%"},
+    {"id": "HMBXF-21", "grp": "우대 서비스", "cat": "여행·레저", "merch": "인천국제공항 라운지 (스카이 허브·마티나)", "typ": "무료제공", "perf": "50만원 이상", "yr_cnt": 2, "etc": "일 1회"},
+    {"id": "HMBXF-22", "grp": "우대 서비스", "cat": "주차", "merch": "인천국제공항 발레파킹", "typ": "무료제공", "perf": "50만원 이상", "yr_cnt": 2, "etc": "일 1회"}
+  ]
+}
