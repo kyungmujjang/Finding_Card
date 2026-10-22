@@ -5,7 +5,7 @@
   "scope_note": "민서 fork(Darlcber/Finding_Card_forkVer)와 팀 레포(kyungmujjang/Finding_Card)의 PR을 함께 적어요. '#N'은 fork PR, '팀 #N'은 팀 레포 PR이에요. PR 없이 바로 올린 변경은 '커밋 기록'에만 있어요. 팀 #10·#11은 fork에서 한 작업을 팀 레포로 옮긴 것이라 줄 수 합계에 같은 변경이 두 번 들어가요.",
   "start_commit": "62fb121",
   "start_note": "출발점: 경무님 레포를 fork한 시점 (kyungmujjang 'Add files via upload')",
-  "upstream_note": "fork의 작업은 팀 #10·#11·#14로 팀 레포에 합쳐졌어요.",
+  "upstream_note": "fork의 작업은 팀 #10·#11·#14·#17로 팀 레포에 합쳐졌어요.",
   "file_roles": {
     "css/style.css": "화면 모양(색·여백·글자)",
     "index.html": "화면 뼈대(탭·버튼 자리)",
@@ -203,6 +203,14 @@
       "title": "근처 가게: 카카오 키 넣기 + 개발용 테스트 위치",
       "what": "팀 카카오 JavaScript 키를 map.js KAKAO_JS_KEY에 넣음(카카오 콘솔에 등록한 도메인에서만 동작) · 개발용 '근처 가게 테스트 위치'(강남역·홍대입구역·서울대입구역·명동역·부산 서면역·직접 입력): 고르면 실제 위치를 묻지 않고 그 좌표로 찾음, 이 기기에만 저장(백업 제외) · #13을 합친 뒤 feature/map에 올린 두 커밋을 main으로",
       "app": "'📍 근처 가게 찾기' 버튼이 모든 사용자에게 보임 · 설정의 개발용 키 칸은 숨김 · 설정 맨 아래 '근처 가게 테스트 위치' 선택칸, 지도 제목 옆 '테스트 위치: ○○' 표시"
+    },
+    {
+      "pr": 17,
+      "repo": "team",
+      "branch": "chore/upstream-1022",
+      "title": "fork 작업 합치기 (삼성 요일 수정 · 근처 가게 지도)",
+      "what": "fork #11·#13·#14를 팀 레포로: 삼성 iD SELECT ON·SFC iD SELECT ON·오토 캐시백 체크 요일을 PDF대로(월~목·금~일) · PAY_APPS 토스페이 · 정답 테스트 팩 이름 · 📍 근처 가게 지도(js/map.js, 카카오 키·테스트 위치) · 개인정보 안내 위치 항목(LEGAL_VERSION 2026-10-22) · 변경 이력 목록 합침",
+      "app": "추천 탭 '📍 근처 가게 찾기' 버튼 · 설정의 '근처 가게 테스트 위치' · 약관이 바뀌어 동의 화면이 한 번 다시 떠요"
     }
   ]
 }

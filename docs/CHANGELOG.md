@@ -4,13 +4,14 @@
 
 `tools/changelog.py`가 `docs/changelog.json`과 git 기록으로 만드는 문서예요. 엑셀 버전: `docs/변경이력.xlsx`
 
-- PR 21개 · 바뀐 파일 1009개(중복 포함) · +27,455 / −1,495 줄 (순증 25,960)
+- PR 22개 · 바뀐 파일 1010개(중복 포함) · +27,464 / −1,496 줄 (순증 25,968)
 - 출발점: 경무님 레포를 fork한 시점 (kyungmujjang 'Add files via upload') (`62fb121`)
-- fork의 작업은 팀 #10·#11·#14로 팀 레포에 합쳐졌어요.
+- fork의 작업은 팀 #10·#11·#14·#17로 팀 레포에 합쳐졌어요.
 
 | PR | 제목 | 상태 | 합친 시각 | 파일 | +줄 | −줄 |
 |---|---|---|---|---:|---:|---:|
-| [#14](https://github.com/Darlcber/Finding_Card_forkVer/pull/14) | 근처 가게: 카카오 키 넣기 + 개발용 테스트 위치 | 열림 | - | 5 | 72 | 5 |
+| [팀 #17](https://github.com/kyungmujjang/Finding_Card/pull/17) | fork 작업 합치기 (삼성 요일 수정 · 근처 가게 지도) | 열림 | - | 1 | 9 | 1 |
+| [#14](https://github.com/Darlcber/Finding_Card_forkVer/pull/14) | 근처 가게: 카카오 키 넣기 + 개발용 테스트 위치 | 합쳐짐 | 2026-10-22 16:56 | 5 | 72 | 5 |
 | [#13](https://github.com/Darlcber/Finding_Card_forkVer/pull/13) | 📍 근처 가게 지도 (카카오 지도) | 합쳐짐 | 2026-10-22 16:21 | 8 | 289 | 9 |
 | [#12](https://github.com/Darlcber/Finding_Card_forkVer/pull/12) | 📍 근처 가게 지도 (카카오 지도) | 닫힘 | - | 0 | 0 | 0 |
 | [#11](https://github.com/Darlcber/Finding_Card_forkVer/pull/11) | 팀 레포 main 가져오기 (현대 100장·삼성 115장·PDF 자동 대조) | 합쳐짐 | 2026-10-22 11:43 | 228 | 9,956 | 413 |
@@ -32,11 +33,21 @@
 | [#2](https://github.com/Darlcber/Finding_Card_forkVer/pull/2) | README 배포 주소를 fork용 Netlify 주소로 변경 | 합쳐짐 | 2026-10-20 18:41 | 1 | 2 | 1 |
 | [#1](https://github.com/Darlcber/Finding_Card_forkVer/pull/1) | 추천 로직 수정: KB Pay 조건, 가맹점 오매칭, PX 순위, 화면 문구 | 합쳐짐 | 2026-10-20 18:41 | 9 | 88 | 15 |
 
+## 팀 #17 fork 작업 합치기 (삼성 요일 수정 · 근처 가게 지도)
+
+- **무엇이 바뀌었나**: fork #11·#13·#14를 팀 레포로: 삼성 iD SELECT ON·SFC iD SELECT ON·오토 캐시백 체크 요일을 PDF대로(월~목·금~일) · PAY_APPS 토스페이 · 정답 테스트 팩 이름 · 📍 근처 가게 지도(js/map.js, 카카오 키·테스트 위치) · 개인정보 안내 위치 항목(LEGAL_VERSION 2026-10-22) · 변경 이력 목록 합침
+- **앱에서 달라진 점**: 추천 탭 '📍 근처 가게 찾기' 버튼 · 설정의 '근처 가게 테스트 위치' · 약관이 바뀌어 동의 화면이 한 번 다시 떠요
+- **상태**: 열림 · 브랜치 `chore/upstream-1022`
+
+| 파일 | 구분 | +줄 | −줄 |
+|---|---|---:|---:|
+| `docs/changelog.json` | 수정 | 9 | 1 |
+
 ## #14 근처 가게: 카카오 키 넣기 + 개발용 테스트 위치
 
 - **무엇이 바뀌었나**: 팀 카카오 JavaScript 키를 map.js KAKAO_JS_KEY에 넣음(카카오 콘솔에 등록한 도메인에서만 동작) · 개발용 '근처 가게 테스트 위치'(강남역·홍대입구역·서울대입구역·명동역·부산 서면역·직접 입력): 고르면 실제 위치를 묻지 않고 그 좌표로 찾음, 이 기기에만 저장(백업 제외) · #13을 합친 뒤 feature/map에 올린 두 커밋을 main으로
 - **앱에서 달라진 점**: '📍 근처 가게 찾기' 버튼이 모든 사용자에게 보임 · 설정의 개발용 키 칸은 숨김 · 설정 맨 아래 '근처 가게 테스트 위치' 선택칸, 지도 제목 옆 '테스트 위치: ○○' 표시
-- **상태**: 열림 · 브랜치 `feature/map-key`
+- **상태**: 합쳐짐 · 2026-10-22 16:56 · 브랜치 `feature/map-key`
 
 | 파일 | 구분 | +줄 | −줄 |
 |---|---|---:|---:|
@@ -851,10 +862,14 @@
 
 | 시각 | 커밋 | 작성자 | 메시지 |
 |---|---|---|---|
+| 2026-10-22 16:56 | [`b9ba9f1`](https://github.com/Darlcber/Finding_Card_forkVer/commit/b9ba9f1) | Darlcber | Merge pull request #14 from Darlcber/feature/map-key |
+| 2026-10-22 16:51 | [`a3f83b6`](https://github.com/Darlcber/Finding_Card_forkVer/commit/a3f83b6) | Claude | 변경 이력: 테스트 위치·카카오 키는 #14로 (#13 합친 뒤 올린 커밋) |
 | 2026-10-22 16:49 | [`1e901f1`](https://github.com/Darlcber/Finding_Card_forkVer/commit/1e901f1) | Claude | 근처 가게: 팀 카카오 JavaScript 키 넣기 |
 | 2026-10-22 16:46 | [`0948a63`](https://github.com/Darlcber/Finding_Card_forkVer/commit/0948a63) | Claude | 근처 가게: 개발용 테스트 위치 (주변에 가게가 없는 곳에서 테스트) |
+| 2026-10-22 16:21 | [`2c31f69`](https://github.com/Darlcber/Finding_Card_forkVer/commit/2c31f69) | Darlcber | Merge pull request #13 from Darlcber/feature/map |
 | 2026-10-22 16:19 | [`9f5de83`](https://github.com/Darlcber/Finding_Card_forkVer/commit/9f5de83) | Claude | 변경 이력: 지도 기능을 main으로 다시 (#12는 chore/sync-team에 합쳐짐) |
 | 2026-10-22 11:50 | [`b2e3c6d`](https://github.com/Darlcber/Finding_Card_forkVer/commit/b2e3c6d) | Claude | 📍 근처 가게 지도 (카카오 지도) |
+| 2026-10-22 11:43 | [`b40606a`](https://github.com/Darlcber/Finding_Card_forkVer/commit/b40606a) | Darlcber | Merge pull request #11 from Darlcber/chore/sync-team |
 | 2026-10-22 11:39 | [`f8fa034`](https://github.com/Darlcber/Finding_Card_forkVer/commit/f8fa034) | Claude | 변경 이력: 삼성 2차 PR #10 닫음 |
 | 2026-10-22 11:36 | [`ff23a29`](https://github.com/Darlcber/Finding_Card_forkVer/commit/ff23a29) | Claude | 변경 이력: 팀 레포 가져오기 PR 번호를 #11로 (#10은 삼성 2차가 이미 사용) |
 | 2026-10-22 11:35 | [`28e21bd`](https://github.com/Darlcber/Finding_Card_forkVer/commit/28e21bd) | Claude | 팀 레포 main 가져오기 (현대 100장·삼성 115장·PDF 자동 대조) |
