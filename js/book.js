@@ -162,7 +162,13 @@ function renderSettings(){
     <option value="unknown" ${S.shinhanPay==="unknown"?"selected":""}>모름</option>
     <option value="3biz" ${S.shinhanPay==="3biz"?"selected":""}>결제 후 3영업일 안</option>
     <option value="next20" ${S.shinhanPay==="next20"?"selected":""}>다음 달 20일 (주말이면 다음 영업일)</option></select></label>
-  <label class="full">날짜 바꿔서 테스트 (비우면 오늘)<input type="date" id="testDate" value="${S.testDate||""}"></label>`;
+  <label class="full">날짜 바꿔서 테스트 (비우면 오늘)<input type="date" id="testDate" value="${S.testDate||""}"></label>
+  ${typeof KAKAO_JS_KEY!=="undefined" && !KAKAO_JS_KEY ? `<label class="full">지도 키 (개발용 · 카카오 JavaScript 키, 이 기기에만 저장)<input id="kakaoKey" autocomplete="off" spellcheck="false" placeholder="비우면 근처 가게 버튼이 안 보여요"></label>` : ""}`;
+  // 개발용 지도 키: 팀 키(map.js의 KAKAO_JS_KEY)가 아직 없을 때만 보여요. S(백업 대상)가 아니라 따로 저장해요.
+  if($("kakaoKey")){
+    try{ $("kakaoKey").value=localStorage.getItem(MAP_DEV_KEY)||""; }catch(e){}
+    $("kakaoKey").onchange=e=>{ try{ localStorage.setItem(MAP_DEV_KEY, e.target.value.trim()); }catch(err){} renderNearBtn(); };
+  }
   if($("salary")) $("salary").onchange=e=>{S.salary=e.target.value;changed();};
   // 카드 고르기: 처음 화면과 같은 "카드사 → 종류 → 카드" 화면을 열어요
   $("pickCards").onclick=()=>openOnboard("cardsOnly");

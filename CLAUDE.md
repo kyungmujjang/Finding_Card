@@ -13,6 +13,7 @@
 - **소비를 부추기지 않아요.** "더 쓰세요" 대신 "쓸 일이 있으면 이 카드로"라고만 말해요.
 - **가진 카드만** 비교해요. 새 카드 가입을 권하지 않아요.
 - **서버 없음.** 기록은 기기(localStorage)에만 저장해요. 개인정보를 밖으로 보내는 코드를 넣지 마세요.
+  - 예외: 📍 근처 가게(`map.js`)는 사용자가 버튼을 누르고 안내에 동의했을 때만 위치를 카카오로 보내요. 위치는 저장하지 않아요. 위치를 쓰는 기능을 더 만들 때는 같은 방식(누를 때만·안내·저장 안 함)을 지키고, 위치정보법 검토가 필요한지 알려 주세요.
 - 로그인·푸시 알림은 **보류**예요 (서버가 필요해서). 시키지 않으면 만들지 마세요.
 
 ## 2. 작업 규칙
@@ -31,7 +32,7 @@
 
 ```
 data → util → state → parse → calc → score → legal → survey → recommend → ui → explain
-→ book → voice → rollover → plan → cards → alerts → backup → install → onboard → main(항상 마지막)
+→ book → voice → rollover → plan → cards → alerts → backup → install → onboard → map → main(항상 마지막)
 ```
 
 | 파일 | 하는 일 |
@@ -47,6 +48,7 @@ data → util → state → parse → calc → score → legal → survey → re
 | `js/alerts.js` | 경고·확인·TIP, 카드별 실적 제외 규칙(`PERF_EXCLUDE`) |
 | `js/plan.js` | "이번 달 받을 수 있는 혜택", 달력 일정 |
 | `js/onboard.js` | 처음 켤 때 화면(동의 → 카드 고르기 → 실적 → 설문) |
+| `js/map.js` | 📍 근처 가게 지도 (카카오 지도 API). 키는 `KAKAO_JS_KEY`, 없으면 설정의 개발용 키. 위치는 버튼 누를 때만, 저장 안 함 |
 | `data/cards/` | **카드 혜택 원본** (카드 1장 = JSON 1개). 형식은 `data/README.md` |
 | `tools/build_data.py` | 카드 파일 → `js/data.js` + 엑셀 |
 | `tools/check_data.py` | 카드 파일 검사 (PR마다 자동) |
