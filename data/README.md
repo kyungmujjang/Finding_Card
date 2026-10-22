@@ -68,9 +68,24 @@ data/
 3. `python3 tools/check_data.py` : ✗ 오류가 0개가 될 때까지 고쳐요.
 4. `python3 tools/build_data.py` : `js/data.js`와 엑셀을 새로 만들어요.
 5. `node tests/run_cases.js` : 정답 테스트. 새 카드는 대표 문장 2~3개를 `tests/cases.json`에 추가해요.
-6. 카드 파일, `js/data.js`, 엑셀, `tests/cases.json`을 같이 커밋해요.
+6. `python3 tools/card_doc.py` : 카드별 설명서(`<카드 id>.md`)를 다시 만들어요. 새 카드면 아래 "직접 적는 곳"도 채워요.
+7. 카드 파일, 설명서, `js/data.js`, 엑셀, `tests/cases.json`을 같이 커밋해요.
 
-PR을 올리면 GitHub Actions가 3~5번과 SQL 변환을 다시 확인해요.
+PR을 올리면 GitHub Actions가 3~5번, SQL 변환, 설명서가 최신인지(`card_doc.py --check`)를 다시 확인해요.
+
+## 카드별 설명서 (`<카드 id>.md`)
+
+카드 파일 옆에 같은 이름의 `.md` 파일이 있어요. 이 카드의 혜택을 앱이 **어떻게 계산하는지** 사람이 읽기 쉽게 풀어 쓴 문서예요.
+
+- **위쪽(자동)**: `tools/card_doc.py`가 JSON으로 만들어요. 직접 고치면 다음 실행 때 덮어써져요.
+  - 카드 정보, 지난달 실적 구간, 실적 제외, 통합한도 표
+  - A단계(계산) 혜택 표와 1만원 결제 예시, 기타 조건, 계산 순서
+  - B단계(안내만) 혜택 표, 확인이 필요한 점(`check`)
+- **아래쪽(직접)**: `<!-- 자동 생성 끝 ... -->` 줄 아래는 사람이 적어요. 도구가 건드리지 않아요.
+  - `## C. 뺀 내용`: PDF에 있지만 넣지 않은 것과 이유
+  - `## 정리 메모`: A·B로 나눈 이유, 근사치 환산 기준, 검수할 때 PDF에서 볼 곳
+
+`python3 tools/card_doc.py 카드id` 로 몇 장만 만들 수도 있어요.
 
 ## 카드 파일 형식
 
