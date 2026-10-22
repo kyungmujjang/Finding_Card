@@ -10,7 +10,7 @@
 
 | PR | 제목 | 상태 | 합친 시각 | 파일 | +줄 | −줄 |
 |---|---|---|---|---:|---:|---:|
-| [#10](https://github.com/Darlcber/Finding_Card_forkVer/pull/10) | 팀 레포 main 가져오기 (현대 100장·삼성 115장·PDF 자동 대조) | 열림 | - | 228 | 9,948 | 413 |
+| [#11](https://github.com/Darlcber/Finding_Card_forkVer/pull/11) | 팀 레포 main 가져오기 (현대 100장·삼성 115장·PDF 자동 대조) | 열림 | - | 228 | 9,948 | 413 |
 | [#9](https://github.com/Darlcber/Finding_Card_forkVer/pull/9) | 삼성카드 1차 20장 (AI 초안) + 조합 팩·요일 범위·간편결제 조건 | 합쳐짐 | 2026-10-21 20:46 | 33 | 986 | 45 |
 | [팀 #16](https://github.com/kyungmujjang/Finding_Card/pull/16) | 삼성카드 상품설명서 115장 → 카드 파일 (AI 초안) + PDF 자동 대조 | 합쳐짐 | 2026-10-21 22:14 | 128 | 6,661 | 666 |
 | [팀 #15](https://github.com/kyungmujjang/Finding_Card/pull/15) | 현대카드 상품설명서 100장 → 카드 파일 (AI 초안) | 합쳐짐 | 2026-10-21 20:50 | 109 | 4,197 | 4 |
@@ -28,7 +28,7 @@
 | [#2](https://github.com/Darlcber/Finding_Card_forkVer/pull/2) | README 배포 주소를 fork용 Netlify 주소로 변경 | 합쳐짐 | 2026-10-20 18:41 | 1 | 2 | 1 |
 | [#1](https://github.com/Darlcber/Finding_Card_forkVer/pull/1) | 추천 로직 수정: KB Pay 조건, 가맹점 오매칭, PX 순위, 화면 문구 | 합쳐짐 | 2026-10-20 18:41 | 9 | 88 | 15 |
 
-## #10 팀 레포 main 가져오기 (현대 100장·삼성 115장·PDF 자동 대조)
+## #11 팀 레포 main 가져오기 (현대 100장·삼성 115장·PDF 자동 대조)
 
 - **무엇이 바뀌었나**: 팀 #15·#16을 fork로 가져옴 · 겹치는 삼성카드 20장은 팀 버전으로 (fork #9 파일 중 이름이 같은 18장 교체, 이름만 다른 기후동행·한화이글스 2장 삭제) · PAY_APPS는 양쪽 합침(Apple Pay·삼성페이·토스페이·모니모페이) · 변경 이력 목록 합침 · 삼성 iD SELECT ON·SFC iD SELECT ON·오토 캐시백 체크의 요일을 PDF대로 고침(주중=월~목, 주말=금~일. 전에는 '평일·주말'이라 금요일이 주중으로 계산됐어요) · 정답 테스트를 팀 데이터의 팩 이름(A1·외식)에 맞춤
 - **앱에서 달라진 점**: 현대카드·삼성카드는 모두 'AI 초안'이라 앱 화면 변화 없음
@@ -268,7 +268,7 @@
 ## #9 삼성카드 1차 20장 (AI 초안) + 조합 팩·요일 범위·간편결제 조건
 
 - **무엇이 바뀌었나**: data/cards/samsung/ 20장 (iD SELECT ALL·ON·UP, iD ONE, iD 해외 3.5, iD ROAD·STATION(SK), 스타벅스 신용·체크, 삼성체크 & CASHBACK·& POINT·& YOUNG, K-패스 체크, 기후동행, 무신사, 토스, KTX, 라이온즈, 이글스, 모니모페이), 혜택 175줄, status 'AI 초안' · pack에 여러 팩 목록 허용(calc.js packOK) · date에 요일 범위 '월~목'·'금~일' 추가, 모르는 날짜 문구는 검사 오류 · PAY_APPS에 삼성페이·토스페이·모니모페이 · 정답 테스트가 공개 전 카드를 건너뛰고 날짜·팩을 지정할 수 있게 · --samsung 색
-- **앱에서 달라진 점**: 앱 화면 변화 없음 (삼성카드는 'AI 초안'이라 사람이 PDF와 대조해 '공개'로 바꾸기 전까지 안 보여요). 공개되면 서비스팩 4개 선택, 금~일 주말 할인, '삼성페이·토스페이·모니모페이 써요' 설정이 생겨요 — 이 PR의 삼성 카드 파일 20장은 #10에서 팀 #16 버전으로 바뀌었어요 (조합 팩·요일 범위·토스페이 조건 코드는 남아 있어요)
+- **앱에서 달라진 점**: 앱 화면 변화 없음 (삼성카드는 'AI 초안'이라 사람이 PDF와 대조해 '공개'로 바꾸기 전까지 안 보여요). 공개되면 서비스팩 4개 선택, 금~일 주말 할인, '삼성페이·토스페이·모니모페이 써요' 설정이 생겨요 — 이 PR의 삼성 카드 파일 20장은 #11에서 팀 #16 버전으로 바뀌었어요 (조합 팩·요일 범위·토스페이 조건 코드는 남아 있어요)
 - **상태**: 합쳐짐 · 2026-10-21 20:46 · 브랜치 `data/samsung-1`
 
 | 파일 | 구분 | +줄 | −줄 |
@@ -804,8 +804,30 @@
 
 | 시각 | 커밋 | 작성자 | 메시지 |
 |---|---|---|---|
+| 2026-10-22 11:35 | [`28e21bd`](https://github.com/Darlcber/Finding_Card_forkVer/commit/28e21bd) | Claude | 팀 레포 main 가져오기 (현대 100장·삼성 115장·PDF 자동 대조) |
+| 2026-10-21 22:14 | [`80666bd`](https://github.com/Darlcber/Finding_Card_forkVer/commit/80666bd) | kyungmujjang | Merge pull request #16 from kyungmujjang/claude/hyundai-card-conversion-jw9dw1 |
+| 2026-10-21 12:32 | [`bd8a14a`](https://github.com/Darlcber/Finding_Card_forkVer/commit/bd8a14a) | Claude | 변경 이력: PR #15는 현대카드만, 삼성카드·자동 대조는 PR #16으로 나누기 |
+| 2026-10-21 12:31 | [`ddd1c21`](https://github.com/Darlcber/Finding_Card_forkVer/commit/ddd1c21) | Claude | main 합치기 (PR #15 합친 뒤 이어서 작업) |
+| 2026-10-21 12:31 | [`2ba12f4`](https://github.com/Darlcber/Finding_Card_forkVer/commit/2ba12f4) | Claude | 변경이력 다시 만들기 |
+| 2026-10-21 12:30 | [`4a7c128`](https://github.com/Darlcber/Finding_Card_forkVer/commit/4a7c128) | Claude | 검수목록·변경이력 갱신 (삼성카드 115장 반영) |
+| 2026-10-21 12:30 | [`ec73b5e`](https://github.com/Darlcber/Finding_Card_forkVer/commit/ec73b5e) | Claude | 삼성카드 AI 초안 6차: 101~115번 (토스·트라이플러스·하이마트·한화이글스·화물복지 등 15장) |
+| 2026-10-21 12:26 | [`86e3230`](https://github.com/Darlcber/Finding_Card_forkVer/commit/86e3230) | Claude | 삼성카드 AI 초안 5차: 81~100번 (신세계·우리은행·이마트·전자랜드 등 20장) |
+| 2026-10-21 12:18 | [`3bb9802`](https://github.com/Darlcber/Finding_Card_forkVer/commit/3bb9802) | Claude | 삼성카드 AI 초안 4차: 61~80번 (20장) |
+| 2026-10-21 12:15 | [`ed16824`](https://github.com/Darlcber/Finding_Card_forkVer/commit/ed16824) | Claude | 삼성카드 AI 초안 3차: 41~60번 (20장) |
+| 2026-10-21 12:10 | [`be05e2d`](https://github.com/Darlcber/Finding_Card_forkVer/commit/be05e2d) | Claude | 삼성카드 AI 초안 2차: 21~40번 (20장) |
+| 2026-10-21 12:05 | [`a15849e`](https://github.com/Darlcber/Finding_Card_forkVer/commit/a15849e) | Claude | 삼성카드 AI 초안 1차: 1~20번 (파일 이름 가나다순) |
+| 2026-10-21 11:55 | [`c37d674`](https://github.com/Darlcber/Finding_Card_forkVer/commit/c37d674) | Claude | PDF 자동 대조 도구 추가 (tools/verify_pdf.py) |
+| 2026-10-21 20:50 | [`e93f674`](https://github.com/Darlcber/Finding_Card_forkVer/commit/e93f674) | kyungmujjang | Merge pull request #15 from kyungmujjang/claude/hyundai-card-conversion-jw9dw1 |
 | 2026-10-21 20:46 | [`2048d6b`](https://github.com/Darlcber/Finding_Card_forkVer/commit/2048d6b) | Darlcber | Merge pull request #9 from Darlcber/data/samsung-1 |
+| 2026-10-21 11:45 | [`0988074`](https://github.com/Darlcber/Finding_Card_forkVer/commit/0988074) | Claude | 변경 이력에 PR #15 추가 (changelog.py로 생성) |
+| 2026-10-21 11:44 | [`c157142`](https://github.com/Darlcber/Finding_Card_forkVer/commit/c157142) | Claude | 검수 목록 도구 추가: 애매한 부분을 docs/검수목록.md에 모아 두기 |
+| 2026-10-21 11:35 | [`1f68e00`](https://github.com/Darlcber/Finding_Card_forkVer/commit/1f68e00) | Claude | 현대카드 AI 초안 6차: 남은 17장 (80·83~88·91~100번) — 100장 완료 |
+| 2026-10-21 11:32 | [`7eecde2`](https://github.com/Darlcber/Finding_Card_forkVer/commit/7eecde2) | Claude | 현대카드 AI 초안 5차: 출시일 순 63~79번 + ZERO Edition3 계열 (21장) |
 | 2026-10-21 20:31 | [`6c13792`](https://github.com/Darlcber/Finding_Card_forkVer/commit/6c13792) | Claude | 삼성카드 1차 20장 (AI 초안) + 조합 팩·요일 범위·간편결제 조건 |
+| 2026-10-21 11:30 | [`64b24ee`](https://github.com/Darlcber/Finding_Card_forkVer/commit/64b24ee) | Claude | 현대카드 AI 초안 4차: 출시일 순 52~62번 (11장) |
+| 2026-10-21 11:28 | [`7e9b918`](https://github.com/Darlcber/Finding_Card_forkVer/commit/7e9b918) | Claude | 현대카드 AI 초안 3차: 출시일 순 38~51번 (14장) |
+| 2026-10-21 11:25 | [`d4647b6`](https://github.com/Darlcber/Finding_Card_forkVer/commit/d4647b6) | Claude | 현대카드 AI 초안 2차: 출시일 순 14~32번 (19장) |
+| 2026-10-21 11:20 | [`a158808`](https://github.com/Darlcber/Finding_Card_forkVer/commit/a158808) | Claude | 현대카드 AI 초안 1차: 출시일 순 1~13번 + 렌탈 제휴카드 5장 (18장) |
 | 2026-10-21 19:58 | [`f9187e7`](https://github.com/Darlcber/Finding_Card_forkVer/commit/f9187e7) | kyungmujjang | Merge pull request #14 from Darlcber/main |
 | 2026-10-21 19:54 | [`9cb56c8`](https://github.com/Darlcber/Finding_Card_forkVer/commit/9cb56c8) | Darlcber | Merge pull request #8 from Darlcber/fix/korean-filenames-readme |
 | 2026-10-21 19:49 | [`cdbf95e`](https://github.com/Darlcber/Finding_Card_forkVer/commit/cdbf95e) | Claude | 한글 파일 이름 통일 · README 배포 주소 · 여행 검색 이름표 |
