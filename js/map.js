@@ -35,7 +35,7 @@
 // 등록된 도메인(카카오 콘솔 > 플랫폼 키 > JavaScript SDK 도메인)에서만 동작해요.
 // 새 배포 주소(PR 미리보기 등)에서 지도가 안 뜨면 그 주소를 콘솔에 추가해 주세요.
 // 비워 두면 설정의 개발용 키(이 기기에만 저장)를 써요.
-const KAKAO_JS_KEY = "ef5b75dd2c2cb017b076cd05ad55add4";
+const KAKAO_JS_KEY = "fd9d76c7893f4560970c578e0931f0a6";
 const MAP_DEV_KEY = "card-reco-kakao-key";   // 개발용 키를 저장하는 localStorage 이름 (S와 따로 둬서 백업에 안 들어가요)
 
 // 찾을 가게 종류. code는 카카오가 정한 업종 코드, word는 우리 사전(data/dictionary.json)에 있는 단어예요.
