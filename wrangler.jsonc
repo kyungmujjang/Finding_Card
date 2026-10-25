@@ -1,0 +1,18 @@
+// Cloudflare 배포 설정 파일이에요. (Workers + 정적 파일)
+// - 사이트 파일(index.html, css, js, icons…)은 tools/build_site.js가 dist/ 폴더로 모아요.
+// - 서버 코드는 src/index.js 하나예요. 지금은 /api/ping(서버 살아 있는지 확인)만 있어요.
+// - Cloudflare 대시보드의 Worker 이름과 아래 "name"이 꼭 같아야 해요. 다르면 배포가 실패해요.
+{
+  "name": "card-for-me",
+  "main": "src/index.js",
+  // 서버 실행 환경의 기준 날짜예요. 배포 날짜가 아니에요. 함부로 바꾸지 않아요.
+  "compatibility_date": "2026-10-01",
+  "assets": {
+    // 손님에게 보여 줄 파일이 들어 있는 폴더. 이 폴더 밖의 파일(tools, data, docs…)은 공개되지 않아요.
+    "directory": "./dist",
+    // 서버 코드에서 env.ASSETS로 사이트 파일을 꺼낼 수 있게 해 줘요.
+    "binding": "ASSETS"
+  },
+  // 대시보드에서 서버 로그(오류 등)를 볼 수 있게 켜 둬요.
+  "observability": { "enabled": true }
+}
