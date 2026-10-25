@@ -142,21 +142,31 @@ def js_lines(items, indent="  "):
     return (",\n").join(indent + x for x in items)
 
 
+def app_card_parts(c):
+    """카드 파일 1장 → 앱에 보내는 조각 (혜택 줄, 통합한도, 카드 정보, 실적 제외).
+    js/data.js(build_js)와 서버 DB(tools/export_d1.py)가 이 함수를 같이 써요.
+    그래서 두 곳의 데이터가 항상 똑같아요. 여기를 고치면 둘 다 바뀌어요."""
+    benefits = []
+    for b in c.get("benefits", []):
+        row = {"id": b["id"], "card": c["name"]}
+        row.update({k: v for k, v in b.items() if k != "id" and k not in BENEFIT_FILE_ONLY})
+        benefits.append(row)
+    ac = {k: v for k, v in c.items() if k not in CARD_FILE_ONLY and not k.startswith("_")}
+    if c.get("status") == "단종":
+        ac["discontinued"] = True
+    return benefits, (c.get("pools") or {}), ac, (c.get("perf_exclude") or None)
+
+
 def build_js(cards, issuers, dic):
     pub = published(cards)
     benefits, pools, app_cards, perf = [], {}, [], {}
     for c in pub:
-        for b in c.get("benefits", []):
-            row = {"id": b["id"], "card": c["name"]}
-            row.update({k: v for k, v in b.items() if k != "id" and k not in BENEFIT_FILE_ONLY})
-            benefits.append(row)
-        pools.update(c.get("pools") or {})
-        ac = {k: v for k, v in c.items() if k not in CARD_FILE_ONLY and not k.startswith("_")}
-        if c.get("status") == "단종":
-            ac["discontinued"] = True
+        b_rows, c_pools, ac, c_perf = app_card_parts(c)
+        benefits += b_rows
+        pools.update(c_pools)
         app_cards.append(ac)
-        if c.get("perf_exclude"):
-            perf[c["name"]] = c["perf_exclude"]
+        if c_perf:
+            perf[c["name"]] = c_perf
 
     # 혜택은 카드가 바뀔 때마다 구분 주석을 넣어요 (찾기 쉽게)
     ben_lines, cur = [], None

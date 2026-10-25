@@ -30,12 +30,20 @@
 
 ## 3. 파일 구조와 불러오는 순서
 
-빌드 도구 없이 `index.html`이 JS 파일을 **순서대로** 불러와요. 순서를 바꾸면 안 돼요.
+`index.html`은 `js/boot.js` 하나만 불러요. boot.js가 **카드 데이터를 먼저 준비**하고, 나머지 JS 파일을 `APP_SCRIPTS` 목록 **순서대로** 불러요. 순서를 바꾸면 안 돼요.
 
 ```
-data → util → state → parse → calc → score → legal → survey → recommend → ui → explain
-→ book → voice → rollover → plan → cards → alerts → backup → install → onboard → main(항상 마지막)
+(카드 데이터: 서버 /api/data, 안 되면 js/data.js) → util → state → parse → calc → score → legal → survey
+→ recommend → ui → explain → book → voice → rollover → plan → cards → alerts → backup → install → onboard → map → main(항상 마지막)
 ```
+
+### 카드 데이터가 오는 길
+- **원본은 `data/cards/`** 하나예요. 여기서 두 가지가 만들어져요.
+  - `js/data.js` (`tools/build_data.py`) — 서버가 안 될 때 쓰는 예비 데이터이자, 정답 테스트가 읽는 데이터
+  - 서버 DB용 SQL `build/d1.sql` (`tools/export_d1.py`) — main에 합치면 GitHub Actions "D1 데이터 올리기"가 Cloudflare D1에 넣어요
+- 두 곳의 데이터는 `build_data.py`의 `app_card_parts()` 한 함수로 만들어서 항상 같아요. `tests/check_api.mjs`가 PR마다 확인해요.
+- 앱(`js/boot.js`)은 `/api/data`를 먼저 받고, 4초 안에 안 되면 `js/data.js`를 불러요. 다른 JS 파일은 어느 쪽인지 몰라도 돼요 (`DATA`, `CARDS`… 이름과 모양이 같아요).
+- 서버 코드는 `src/index.js`(주소 나누기)와 `src/data.js`(D1 읽기)예요. **읽기(GET)만** 해요. 데이터를 바꾸는 API는 만들지 않아요.
 
 | 파일 | 하는 일 |
 |---|---|
@@ -56,10 +64,12 @@ data → util → state → parse → calc → score → legal → survey → re
 | `tools/card_doc.py` | 카드 파일 → 카드별 계산 설명서 `data/cards/<카드사>/<카드 id>.md` (아래쪽은 직접 적는 곳) |
 | `tools/export_sql.py` | 카드 파일 → SQL 표 (`build/cards.sqlite`, 설계도 `data/schema.sql`) |
 | `tests/cases.json` · `tests/run_cases.js` | 정답 테스트 (대표 문장 → 1위 카드·금액) |
-| `src/index.js` · `wrangler.jsonc` | 서버 코드(Cloudflare Worker)와 배포 설정. `/api/`만 서버가 처리하고 나머지는 사이트 파일 |
+| `src/index.js` · `src/data.js` · `wrangler.jsonc` | 서버 코드(Cloudflare Worker)와 배포 설정. `/api/`만 서버가 처리하고 나머지는 사이트 파일. 카드 데이터는 D1(`card-db`)에서 읽어요 |
+| `js/boot.js` | 앱 시작 준비: 카드 데이터 받기(서버 → 안 되면 data.js) + JS 파일 순서(`APP_SCRIPTS`) |
+| `tools/export_d1.py` · `tests/check_api.mjs` | 서버 DB용 SQL 만들기 / 서버 데이터가 data.js와 같은지·API가 잘 되는지 확인 |
 | `tools/build_site.js` | 배포할 사이트 파일만 `dist/`로 모으기 (`SITE_FILES` 목록) |
 
-새 기능은 `js/기능이름.js`로 만들고 `index.html`의 `main.js` 앞에 추가해요.
+새 기능은 `js/기능이름.js`로 만들고 `js/boot.js`의 `APP_SCRIPTS`에서 `"main"` 앞에 추가해요.
 
 ## 4. 화면 구성 (탭 2개)
 
@@ -131,9 +141,9 @@ data → util → state → parse → calc → score → legal → survey → re
 
 ## 7. 확인 방법
 
-데이터 검사: `python3 tools/check_data.py` · 정답 테스트: `node tests/run_cases.js` · SQL 변환 확인: `python3 tools/export_sql.py`
+데이터 검사: `python3 tools/check_data.py` · 정답 테스트: `node tests/run_cases.js` · SQL 변환 확인: `python3 tools/export_sql.py` · 서버 API 확인: `python3 tools/export_d1.py --test && node tests/check_api.mjs`
 
-화면은 빌드 없이 `index.html`을 브라우저로 열면 돼요. 한 파일로 합친 버전은 `python3 tools/bundle.py` → `build/card-app.html` (build/는 git에 안 올려요).
+화면은 빌드 없이 `index.html`을 브라우저로 열면 돼요 (파일로 열면 서버가 없어서 자동으로 `js/data.js`를 써요). 서버까지 같이 보려면 `node tools/build_site.js` → `npx wrangler dev`. 한 파일로 합친 버전은 `python3 tools/bundle.py` → `build/card-app.html` (build/는 git에 안 올려요).
 
 고친 뒤에는 최소한 아래 문장을 입력창에 넣어 보고, 브라우저 콘솔에 오류가 없는지 봐요.
 

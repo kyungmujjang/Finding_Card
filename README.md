@@ -49,7 +49,8 @@
 | `index.html` | 화면 뼈대. CSS와 JS 파일을 불러와요 |
 | `manifest.webmanifest`, `icons/` | 홈 화면 앱 이름·아이콘 |
 | `css/style.css` | 디자인 (색, 글꼴, 배치, 다크 모드) |
-| `js/data.js` | 혜택 데이터(1혜택 1줄), 카드 정보, 줄임말 |
+| `js/boot.js` | 앱 시작 준비: 카드 데이터 받기 + JS 파일 순서 |
+| `js/data.js` | 혜택 데이터(1혜택 1줄), 카드 정보, 줄임말. 서버가 안 될 때 쓰는 예비 데이터 |
 | `js/util.js` | 여러 파일이 같이 쓰는 작은 함수 |
 | `js/state.js` | 설정과 결제 기록 저장 |
 | `js/parse.js` | 입력 해석 (금액, 가맹점, 날짜, 음성 오인식 보정) |
@@ -74,11 +75,12 @@
 | `data/나라사랑카드_혜택데이터.xlsx` | 혜택 데이터 엑셀 (`build_data.py`가 자동으로 만들어요) |
 | `tools/bundle.py` | 위 파일들을 HTML 하나로 합치기 (`build/card-app.html`) |
 | `tools/card_recommender.py` | 초기 Python 추천기 (참고용) |
-| `src/index.js` | 서버 코드 (Cloudflare Worker). `/api/`로 시작하는 주소를 처리해요 |
+| `src/index.js` · `src/data.js` | 서버 코드 (Cloudflare Worker). `/api/`로 시작하는 주소를 처리해요. 카드 데이터는 D1에서 읽어요 |
+| `tools/export_d1.py` | 카드 파일 → 서버 DB(D1)에 넣을 SQL (`build/d1.sql`) |
 | `wrangler.jsonc` | Cloudflare 배포 설정 |
 | `tools/build_site.js` | 사이트에 필요한 파일만 `dist/`로 모아요 (배포할 때 자동 실행) |
 
-JS 파일은 `index.html`에 적힌 순서대로 불러와야 해요. 새 기능은 `js/기능이름.js`로 만들고 `main.js` 앞에 추가하면 돼요.
+`index.html`은 `js/boot.js`만 불러요. boot.js가 카드 데이터를 서버(`/api/data`)에서 받고(안 되면 `js/data.js`), 나머지 JS 파일을 `APP_SCRIPTS` 순서대로 불러요. 새 기능은 `js/기능이름.js`로 만들고 `APP_SCRIPTS`의 `"main"` 앞에 추가하면 돼요.
 
 ## 작업 방법
 
@@ -99,9 +101,11 @@ python3 tools/check_data.py      # 카드 파일 검사
 python3 tools/build_data.py      # js/data.js + 엑셀 만들기
 node tests/run_cases.js          # 정답 테스트
 python3 tools/export_sql.py      # SQL(build/cards.sqlite)로 옮겨지는지 확인
+python3 tools/export_d1.py --test && node tests/check_api.mjs   # 서버 데이터가 data.js와 같은지
 ```
 
-PR을 올리면 GitHub Actions(`.github/workflows/data-check.yml`)가 위 네 가지와 사이트 파일 모으기(`node tools/build_site.js`)를 자동으로 확인해요.
+PR을 올리면 GitHub Actions(`.github/workflows/data-check.yml`)가 위 다섯 가지와 사이트 파일 모으기(`node tools/build_site.js`)를 자동으로 확인해요.
+main에 카드 데이터가 합쳐지면 `.github/workflows/d1-upload.yml`(D1 데이터 올리기)이 서버 DB를 새 데이터로 바꿔요. 사이트를 다시 배포하지 않아도 5분 안에 앱에 반영돼요.
 
 ## Python 추천기 사용법
 
@@ -128,6 +132,17 @@ Cloudflare에 이 저장소를 연결하면 `main` 브랜치에 올릴 때마다
 | Builds for non-production branches | 켜기 (PR 미리보기 주소용) |
 
 - 사이트에 새 파일·폴더를 추가하면 `tools/build_site.js`의 `SITE_FILES`에도 넣어야 배포돼요.
+
+### 서버 API
+
+| 주소 | 내용 |
+|---|---|
+| `/api/ping` | 서버 확인 (`db: true`면 DB도 연결됨) |
+| `/api/data` | 앱 전체 카드 데이터 (`js/data.js`와 같은 모양). 앱이 처음에 받아요 |
+| `/api/cards` | 카드 목록 |
+| `/api/cards/<카드 id>` | 카드 1장 (예: `/api/cards/kb-you-wish`) |
+
+DB 처음 준비 (한 번만): Cloudflare → Storage & databases → D1 → `card-db` 만들기 → Database ID를 `wrangler.jsonc`의 `database_id`에 넣기 → Cloudflare API 토큰(D1 편집 권한)과 계정 ID를 GitHub Secrets `CLOUDFLARE_API_TOKEN`·`CLOUDFLARE_ACCOUNT_ID`에 넣기 → GitHub Actions에서 "D1 데이터 올리기" 실행.
 - 내 컴퓨터에서 서버까지 같이 돌려 보기: `node tools/build_site.js` → `npx wrangler dev` → http://localhost:8787
 - 근처 가게 지도: 카카오 개발자 콘솔 → 앱 → 플랫폼 키 → JavaScript 키 → JavaScript SDK 도메인에 배포 주소를 등록해야 지도가 떠요. PR 미리보기 주소는 브랜치마다 달라서, 지도를 미리보기에서 시험할 때만 그 주소를 따로 추가해요.
 - 주소가 바뀌면 브라우저 저장소(localStorage)도 새로 시작돼요. 예전 주소의 기록은 설정 → 백업으로 파일 저장 → 새 주소에서 불러오기로 옮겨요.

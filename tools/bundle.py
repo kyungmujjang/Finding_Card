@@ -28,8 +28,11 @@ def bundle():
         return "<style>\n" + read(m.group(1)) + "</style>"
     html = re.sub(r'<link rel="stylesheet" href="(css/[^"]+)">', inline_css, html)
 
-    # <script src="js/xxx.js"></script> 여러 개 → <script>내용 전부</script> 하나
-    scripts = re.findall(r'<script src="(js/[^"]+)"></script>', html)
+    # JS 파일 순서는 js/boot.js의 APP_SCRIPTS에 있어요.
+    # 한 파일 버전은 서버가 없으니 boot.js 대신 js/data.js + APP_SCRIPTS를 그대로 합쳐요.
+    boot = read("js/boot.js")
+    names = re.findall(r'"([a-z_]+)"', re.search(r"APP_SCRIPTS = \[(.*?)\];", boot, re.S).group(1))
+    scripts = ["js/data.js"] + [f"js/{n}.js" for n in names]
     joined = "\n".join(f"// ===== {p} =====\n" + read(p) for p in scripts)
     first = True
     def inline_js(m):

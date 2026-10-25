@@ -13,6 +13,26 @@
     // 서버 코드에서 env.ASSETS로 사이트 파일을 꺼낼 수 있게 해 줘요.
     "binding": "ASSETS"
   },
+  // 카드 데이터 DB (Cloudflare D1). 서버 코드에서 env.DB로 써요.
+  // database_id는 Cloudflare 대시보드 → Storage & databases → D1 → card-db에서 복사해 넣어요.
+  // 데이터는 GitHub Actions "D1 데이터 올리기"가 main에 합칠 때마다 채워요 (tools/export_d1.py).
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "card-db",
+      "database_id": "49e3556e-8c68-4a37-89bf-b63d56929864"
+    }
+  ],
+  // PR 미리보기에서 쓸 DB. 서버는 DB를 읽기만 해서 실제 DB(card-db)를 같이 써도 안전해요.
+  "previews": {
+    "d1_databases": [
+      {
+        "binding": "DB",
+        "database_id": "49e3556e-8c68-4a37-89bf-b63d56929864"
+      }
+    ]
+  },
+
   // 대시보드에서 서버 로그(오류 등)를 볼 수 있게 켜 둬요.
   "observability": { "enabled": true }
 }
