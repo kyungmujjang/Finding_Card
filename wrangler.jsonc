@@ -23,6 +23,16 @@
       "database_id": "49e3556e-8c68-4a37-89bf-b63d56929864"
     }
   ],
+  // PR 미리보기에서 쓸 DB. 서버는 DB를 읽기만 해서 실제 DB(card-db)를 같이 써도 안전해요.
+  "previews": {
+    "d1_databases": [
+      {
+        "binding": "DB",
+        "database_id": "49e3556e-8c68-4a37-89bf-b63d56929864"
+      }
+    ]
+  },
+
   // 대시보드에서 서버 로그(오류 등)를 볼 수 있게 켜 둬요.
   "observability": { "enabled": true }
 }
