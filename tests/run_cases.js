@@ -30,7 +30,7 @@ for (const t of cases) {
   // 카드는 data/cards의 카드 id로 적어요 → 카드 이름으로 바꿔서 상태에 넣어요
   const names = t.cards.map(id=>ids[id]);
   if (names.some(n=>!n)) { console.log(`✗ ${t.say}: 모르는 카드 id ${t.cards}`); fail++; continue; }
-  // 아직 공개 전(AI 초안·검수 중)인 카드는 앱 데이터(js/data.js)에 없어서 건너뛰어요. 공개로 바꾸면 자동으로 검사돼요.
+  // 앱에 안 들어가는 카드(초안·검수 중)는 앱 데이터(js/data.js)에 없어서 건너뛰어요. 공개로 바꾸면 자동으로 검사돼요.
   if (names.some(n=>!byId[n])) { console.log(`· ${t.say}: 공개 전 카드가 있어서 건너뜀 (${t.cards.filter(id=>!byId[ids[id]]).join(", ")})`); skip++; continue; }
   // packs: {카드 id: 팩 id} (서비스팩 카드), date: "2026-10-23"처럼 날짜를 고정해야 하는 경우(요일·10일 혜택)
   const packs = Object.fromEntries(Object.entries(t.packs||{}).map(([id,pk])=>[ids[id],pk]));
