@@ -7,7 +7,9 @@
 - 테스트용 (민서 fork): https://card-for-me-fork1.netlify.app (레포: Darlcber/Finding_Card_forkVer)
 - 변경 이력: [docs/CHANGELOG.md](docs/CHANGELOG.md) (엑셀: docs/변경이력.xlsx, 만드는 법: `python3 tools/changelog.py`)
 
-**지원 카드**: 나라사랑카드 4종(신한·하나·KB국민·IBK), KB국민카드 일반 카드 19종(체크 9, 신용 10), 하나카드 신용카드 4종(애터미 Any PLUS·JADE Classic·CLUB SK·더넥스트 멤버스). 다른 카드사는 준비 중.
+**지원 카드**: 6개 카드사 346장 — 삼성카드 115장, 신한카드 105장, 현대카드 100장, KB국민카드 20장, 하나카드 5장, IBK기업은행 1장 (나라사랑카드 4종 포함). 다른 카드사는 준비 중.
+
+> ⚠ 지금은 검수 없이 올리는 대로 써 보는 단계예요. 이 중 319장(삼성·신한·현대 대부분)은 AI가 정리한 `AI 초안` 데이터라, 실제 혜택과 다를 수 있어요.
 
 ## 주요 기능
 
@@ -66,7 +68,7 @@
 | `js/install.js` | 홈 화면에 추가 안내 |
 | `js/map.js` | 근처 가게 지도 (카카오 지도 API, 위치는 버튼을 누를 때만 쓰고 저장 안 함). 키 넣는 법은 파일 맨 위 주석 |
 | `js/main.js` | 버튼 연결과 앱 시작 (항상 마지막) |
-| `data/나라사랑카드_혜택데이터.xlsx` | 혜택 원본 데이터 |
+| `data/나라사랑카드_혜택데이터.xlsx` | 혜택 데이터 엑셀 (`build_data.py`가 자동으로 만들어요) |
 | `tools/bundle.py` | 위 파일들을 HTML 하나로 합치기 (`build/card-app.html`) |
 | `tools/card_recommender.py` | 초기 Python 추천기 (참고용) |
 
