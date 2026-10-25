@@ -32,7 +32,9 @@ OUT_XLSX = os.path.join(ROOT, "data", "나라사랑카드_혜택데이터.xlsx")
 
 # 앱에 보여주는 카드 상태. "초안"·"검수 중"은 data.js에 안 들어가요.
 #   단종: 새로 고를 수는 없게 표시하지만, 이미 가진 사람을 위해 데이터는 남겨요
-PUBLISHED = {"공개", "단종"}
+#   AI 초안: 지금은 검수 없이 올리는 대로 써 보는 단계라 일부러 앱에 넣어요 (2026-10 결정).
+#            모든 카드사 카드를 다 올린 뒤 검수를 시작하면, 여기서 "AI 초안"을 빼면 돼요.
+PUBLISHED = {"공개", "단종", "AI 초안"}
 # 카드 파일에만 있고 앱(CARDS)에는 안 보내는 필드
 CARD_FILE_ONLY = {"id", "order", "status", "source", "perf_exclude", "perf_rules", "pools", "benefits"}
 # 혜택 줄에서 앱에 안 보내는 필드 (출처는 엑셀에만)
@@ -232,7 +234,7 @@ def build_xlsx(cards, issuers, dic):
     lines = [f"카드 혜택 데이터 (자동 생성 {date.today().isoformat()})", "",
              "⚠️ 이 파일은 tools/build_data.py가 data/cards/의 카드 파일로 만들어요. 여기서 고쳐도 다음 실행 때 지워져요.",
              "   혜택을 고치려면 data/cards/<카드사>/<카드>.json 을 고치세요. (형식: data/README.md)", "",
-             f"공개 카드 {len(pub)}장 · 혜택 {n_ben}개 · 전체 카드 파일 {len(cards)}개", "",
+             f"앱에 넣은 카드 {len(pub)}장 · 혜택 {n_ben}개 · 전체 카드 파일 {len(cards)}개", "",
              "시트 구성",
              "· 카드목록: 카드 1장 = 1행. 상태(공개·초안·검수 중·단종)와 출처, 마지막 확인일",
              "· 혜택목록: 혜택 1개 = 1행. 노란 칸 = 확인 필요. 25열부터는 앱 계산용 추가 필드",
@@ -312,7 +314,7 @@ def main():
         print("✓ js/data.js가 카드 파일과 같아요")
         return
     open(OUT_JS, "w", encoding="utf-8").write(js)
-    print(f"✓ js/data.js 만들기 완료 (공개 카드 {len(published(cards))}장)")
+    print(f"✓ js/data.js 만들기 완료 (앱에 넣은 카드 {len(published(cards))}장)")
     try:
         build_xlsx(cards, issuers, dic)
         print("✓ 엑셀 만들기 완료:", os.path.relpath(OUT_XLSX, ROOT))
