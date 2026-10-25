@@ -20,7 +20,7 @@
     {
       "binding": "DB",
       "database_name": "card-db",
-      "database_id": "여기에-D1-데이터베이스-ID-붙여넣기"
+      "database_id": "49e3556e-8c68-4a37-89bf-b63d56929864"
     }
   ],
   // 대시보드에서 서버 로그(오류 등)를 볼 수 있게 켜 둬요.
