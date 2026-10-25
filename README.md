@@ -3,8 +3,9 @@
 가진 카드 중 **지금 결제에 가장 혜택이 큰 카드**를 알려주는 웹앱입니다.
 "스벅 1만5천원"처럼 말하거나 입력하면 카드별 혜택을 계산해 추천하고, 결제 기록은 가계부로 쌓입니다.
 
-- 배포 주소: https://card-for-me.netlify.app (레포: kyungmujjang/Finding_Card)
-- 테스트용 (민서 fork): https://card-for-me-fork1.netlify.app (레포: Darlcber/Finding_Card_forkVer)
+- 배포 주소: https://card-for-me.<Cloudflare 계정 이름>.workers.dev (레포: kyungmujjang/Finding_Card) ← 이사 후 실제 주소로 바꿔 주세요
+- 테스트용 (민서 fork): https://card-for-me.<민서 Cloudflare 계정 이름>.workers.dev (레포: Darlcber/Finding_Card_forkVer)
+- 서버 확인: 배포 주소 뒤에 `/api/ping`을 붙여 열면 "서버가 잘 돌고 있어요"가 보여요
 - 변경 이력: [docs/CHANGELOG.md](docs/CHANGELOG.md) (엑셀: docs/변경이력.xlsx, 만드는 법: `python3 tools/changelog.py`)
 
 **지원 카드**: 6개 카드사 346장 — 삼성카드 115장, 신한카드 105장, 현대카드 100장, KB국민카드 20장, 하나카드 5장, IBK기업은행 1장 (나라사랑카드 4종 포함). 다른 카드사는 준비 중.
@@ -71,13 +72,16 @@
 | `data/나라사랑카드_혜택데이터.xlsx` | 혜택 데이터 엑셀 (`build_data.py`가 자동으로 만들어요) |
 | `tools/bundle.py` | 위 파일들을 HTML 하나로 합치기 (`build/card-app.html`) |
 | `tools/card_recommender.py` | 초기 Python 추천기 (참고용) |
+| `src/index.js` | 서버 코드 (Cloudflare Worker). `/api/`로 시작하는 주소를 처리해요 |
+| `wrangler.jsonc` | Cloudflare 배포 설정 |
+| `tools/build_site.js` | 사이트에 필요한 파일만 `dist/`로 모아요 (배포할 때 자동 실행) |
 
 JS 파일은 `index.html`에 적힌 순서대로 불러와야 해요. 새 기능은 `js/기능이름.js`로 만들고 `main.js` 앞에 추가하면 돼요.
 
 ## 작업 방법
 
 1. `feature/기능이름` 브랜치를 만들어 작업해요.
-2. Pull request를 만들면 Netlify가 미리보기 주소를 달아 줘요. 거기서 테스트해요.
+2. Pull request를 만들면 Cloudflare가 미리보기 주소를 PR 댓글로 달아 줘요. 거기서 테스트해요.
 3. 확인되면 main에 합치고 브랜치를 지워요. main에 합치는 순간 실제 사이트에 배포돼요.
 
 ## 혜택 데이터
@@ -95,7 +99,7 @@ node tests/run_cases.js          # 정답 테스트
 python3 tools/export_sql.py      # SQL(build/cards.sqlite)로 옮겨지는지 확인
 ```
 
-PR을 올리면 GitHub Actions(`.github/workflows/data-check.yml`)가 위 네 가지를 자동으로 확인해요.
+PR을 올리면 GitHub Actions(`.github/workflows/data-check.yml`)가 위 네 가지와 사이트 파일 모으기(`node tools/build_site.js`)를 자동으로 확인해요.
 
 ## Python 추천기 사용법
 
@@ -108,10 +112,23 @@ python card_recommender.py --date 2026-10-10
 
 사용 기록은 `tools/usage.json`에 저장되며 Git에는 올라가지 않습니다(`.gitignore`).
 
-## 배포
+## 배포 (Cloudflare Workers)
 
-Netlify에 이 저장소를 연결하면 `main` 브랜치에 올릴 때마다 자동 배포됩니다.
-빌드 설정 없이 Publish directory를 저장소 루트(`/`)로 두면 됩니다.
+Cloudflare에 이 저장소를 연결하면 `main` 브랜치에 올릴 때마다 자동 배포돼요.
+
+| 설정 (대시보드 → Worker → Settings → Build) | 값 |
+|---|---|
+| Worker 이름 | `card-for-me` (`wrangler.jsonc`의 `name`과 같아야 해요) |
+| Build command | `node tools/build_site.js` |
+| Deploy command | `npx wrangler deploy` |
+| Non-production branch deploy command | `npx wrangler versions upload` |
+| Root directory | `/` (비워 둬도 돼요) |
+| Builds for non-production branches | 켜기 (PR 미리보기 주소용) |
+
+- 사이트에 새 파일·폴더를 추가하면 `tools/build_site.js`의 `SITE_FILES`에도 넣어야 배포돼요.
+- 내 컴퓨터에서 서버까지 같이 돌려 보기: `node tools/build_site.js` → `npx wrangler dev` → http://localhost:8787
+- 근처 가게 지도: 카카오 개발자 콘솔 → 내 애플리케이션 → 플랫폼 → Web에 새 배포 주소를 등록해야 지도가 떠요.
+- 주소가 바뀌면 브라우저 저장소(localStorage)도 새로 시작돼요. 예전 주소의 기록은 설정 → 백업으로 파일 저장 → 새 주소에서 불러오기로 옮겨요.
 
 ## 앞으로 할 일
 
