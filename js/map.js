@@ -20,8 +20,9 @@
  *
  * 카카오 키(JavaScript 키) 넣는 법
  *   1) https://developers.kakao.com → 내 애플리케이션 → 앱 만들기
- *   2) 앱 설정 → 플랫폼 → Web → 사이트 도메인에 배포 주소를 등록
- *      (Netlify 주소, PR 미리보기 주소, 로컬 테스트면 http://localhost:8000 등)
+ *   2) 앱 → 플랫폼 키 → JavaScript 키 → JavaScript SDK 도메인에 배포 주소를 등록
+ *      (https://card-for-me.sam030216.workers.dev, 필요하면 PR 미리보기 주소,
+ *       로컬 테스트면 http://localhost:8787 (wrangler dev) 또는 http://localhost:8000 등)
  *   3) 카카오맵 사용 설정을 켜요 (콘솔의 "카카오맵" 메뉴)
  *   4) "JavaScript 키"를 아래 KAKAO_JS_KEY에 넣어요
  *   - JavaScript 키는 웹 코드에 그대로 보이는 게 정상이에요. 대신 2)의 도메인 등록 때문에
