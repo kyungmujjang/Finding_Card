@@ -1,0 +1,58 @@
+# D1 데이터 올리기 — main에 카드 데이터가 바뀌어 합쳐지면, 서버 DB(Cloudflare D1)를 새 데이터로 바꿔요.
+# 손으로 돌리기: GitHub → Actions → "D1 데이터 올리기" → Run workflow
+# 필요한 비밀값: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID (없으면 건너뛰어요)
+name: D1 데이터 올리기
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "data/**"
+      - "tools/build_data.py"
+      - "tools/export_d1.py"
+      - "wrangler.jsonc"
+      - ".github/workflows/d1-upload.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: d1-upload
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - name: 비밀값이 있는지 확인
+        id: secrets
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "CLOUDFLARE_API_TOKEN·CLOUDFLARE_ACCOUNT_ID가 없어서 건너뛰어요."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.secrets.outputs.ok == 'true'
+      - uses: actions/setup-python@v5
+        if: steps.secrets.outputs.ok == 'true'
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        if: steps.secrets.outputs.ok == 'true'
+        with:
+          node-version: "22"
+      - name: SQL 만들고 확인
+        if: steps.secrets.outputs.ok == 'true'
+        run: |
+          python3 tools/export_d1.py --test
+          node tests/check_api.mjs
+          node tools/build_site.js
+      - name: D1에 올리기
+        if: steps.secrets.outputs.ok == 'true'
+        run: npx --yes wrangler@4 d1 execute card-db --remote --file build/d1.sql
+      - name: 올라간 카드 수 확인
+        if: steps.secrets.outputs.ok == 'true'
+        run: npx --yes wrangler@4 d1 execute card-db --remote --command "SELECT COUNT(*) AS cards FROM app_cards; SELECT value AS version FROM app_meta WHERE key = 'version';"
