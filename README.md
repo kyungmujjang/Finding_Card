@@ -3,8 +3,10 @@
 가진 카드 중 **지금 결제에 가장 혜택이 큰 카드**를 알려주는 웹앱입니다.
 "스벅 1만5천원"처럼 말하거나 입력하면 카드별 혜택을 계산해 추천하고, 결제 기록은 가계부로 쌓입니다.
 
-- 배포 주소: https://card-for-me.<Cloudflare 계정 이름>.workers.dev (레포: kyungmujjang/Finding_Card) ← 이사 후 실제 주소로 바꿔 주세요
-- 테스트용 (민서 fork): https://card-for-me.<민서 Cloudflare 계정 이름>.workers.dev (레포: Darlcber/Finding_Card_forkVer)
+- 배포 주소: https://card-for-me.sam030216.workers.dev (레포: kyungmujjang/Finding_Card, Cloudflare Workers)
+- PR 미리보기 주소: `https://<브랜치 이름>-card-for-me.sam030216.workers.dev` (PR 댓글에 자동으로 달려요)
+- 테스트용 (민서 fork): https://card-for-me.<민서 Cloudflare 계정 이름>.workers.dev (레포: Darlcber/Finding_Card_forkVer) ← 민서가 연결한 뒤 실제 주소로 바꿔 주세요
+- 예전 주소 https://card-for-me.netlify.app 는 기록 옮기기가 끝나면 닫을 예정이에요
 - 서버 확인: 배포 주소 뒤에 `/api/ping`을 붙여 열면 "서버가 잘 돌고 있어요"가 보여요
 - 변경 이력: [docs/CHANGELOG.md](docs/CHANGELOG.md) (엑셀: docs/변경이력.xlsx, 만드는 법: `python3 tools/changelog.py`)
 
@@ -127,7 +129,7 @@ Cloudflare에 이 저장소를 연결하면 `main` 브랜치에 올릴 때마다
 
 - 사이트에 새 파일·폴더를 추가하면 `tools/build_site.js`의 `SITE_FILES`에도 넣어야 배포돼요.
 - 내 컴퓨터에서 서버까지 같이 돌려 보기: `node tools/build_site.js` → `npx wrangler dev` → http://localhost:8787
-- 근처 가게 지도: 카카오 개발자 콘솔 → 내 애플리케이션 → 플랫폼 → Web에 새 배포 주소를 등록해야 지도가 떠요.
+- 근처 가게 지도: 카카오 개발자 콘솔 → 앱 → 플랫폼 키 → JavaScript 키 → JavaScript SDK 도메인에 배포 주소를 등록해야 지도가 떠요. PR 미리보기 주소는 브랜치마다 달라서, 지도를 미리보기에서 시험할 때만 그 주소를 따로 추가해요.
 - 주소가 바뀌면 브라우저 저장소(localStorage)도 새로 시작돼요. 예전 주소의 기록은 설정 → 백업으로 파일 저장 → 새 주소에서 불러오기로 옮겨요.
 
 ## 앞으로 할 일
