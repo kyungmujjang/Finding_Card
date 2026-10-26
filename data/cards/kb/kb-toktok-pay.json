@@ -1,0 +1,29 @@
+{
+  "id": "kb-toktok-pay",
+  "order": 700,
+  "status": "AI 초안",
+  "name": "KB국민 톡톡 Pay카드",
+  "short": "톡톡 Pay",
+  "color": "var(--kb)",
+  "ink": "#17213A",
+  "pool": null,
+  "issuer": "KB국민카드",
+  "kind": "신용",
+  "fee": 20000,
+  "say": ["톡톡페이", "톡톡 페이", "톡톡Pay"],
+  "note": "간편결제(KB Pay·삼성페이·네이버페이 등)로 내면 20%(실적 40만원)·40%(80만원) 할인. 할인 받은 결제는 전월실적에서 빠져요",
+  "source": {"text": "KB국민카드 상품설명서 PDF (구글 드라이브 pdfDATA/KB_Card_Manuals_All/20171221__09231__톡톡 Pay카드.pdf, 2020-09-15 심의)", "checked_at": null, "checked_by": null},
+  "perf_exclude": {"cats": ["생활요금", "대중교통"], "why": "상품설명서: 세금·공과금, 교통요금 무승인전표는 전월 이용실적 제외"},
+  "perf_rules": ["톡톡 Pay카드로 할인 받은 이용건(해당 이용금액 전체)", "상품권·선불카드(선불전자지급수단 포함) 구입·충전", "아파트 관리비, 국세·지방세, 공과금(전기·수도 등), 4대 사회보험료", "초·중·고 학교 납입금, 대학(원) 등록금, 정부지원금(보육료·바우처 등)", "현금서비스·카드론, 각종 수수료·이자·연체료·연회비, 취소금액"],
+  "pools": {
+    "TTP_PAY": [[400000, 800000, 7000], [800000, null, 15000]]
+  },
+  "benefits": [
+    {"id": "TTP-01", "grp": "간편결제", "cat": "간편결제", "merch": "KB Pay 결제 (온·오프라인)", "rate": 0.2, "perf": "40만원 이상", "perf_below": 800000, "all": true, "ex_cats": ["생활요금"], "pay": "KB Pay로 결제", "typ": "청구할인", "pool": "TTP_PAY", "day_lim": 5000, "noperf": true, "etc": "일 5천원 한도. ISP 결제 제외. 첫 사용등록일부터 다음 달 말일까지는 1구간 제공"},
+    {"id": "TTP-02", "grp": "간편결제", "cat": "간편결제", "merch": "KB Pay 결제 (온·오프라인)", "rate": 0.4, "perf": "80만원 이상", "all": true, "ex_cats": ["생활요금"], "pay": "KB Pay로 결제", "typ": "청구할인", "pool": "TTP_PAY", "day_lim": 5000, "noperf": true},
+    {"id": "TTP-03", "grp": "간편결제", "cat": "간편결제", "merch": "삼성페이, 네이버페이, 카카오페이, SSG페이", "rate": 0.2, "perf": "40만원 이상", "perf_below": 800000, "typ": "청구할인", "pool": "TTP_PAY", "day_lim": 5000, "noperf": true, "check": "KB Pay 말고 다른 간편결제는 앱이 결제 수단을 몰라서, '네이버페이 2만원'처럼 간편결제 이름을 말했을 때만 계산해요"},
+    {"id": "TTP-04", "grp": "간편결제", "cat": "간편결제", "merch": "삼성페이, 네이버페이, 카카오페이, SSG페이", "rate": 0.4, "perf": "80만원 이상", "typ": "청구할인", "pool": "TTP_PAY", "day_lim": 5000, "noperf": true},
+    {"id": "TTP-05", "grp": "대중교통", "cat": "대중교통", "merch": "버스, 지하철", "typ": "청구할인", "rate": 0.1, "mon_lim": 7000, "perf": "40만원 이상", "noperf": true, "etc": "택시·시외·고속버스 제외"},
+    {"id": "TTP-06", "grp": "편의점", "cat": "편의점", "merch": "GS25, CU", "typ": "청구할인", "rate": 0.1, "mon_lim": 5000, "perf": "40만원 이상", "noperf": true}
+  ]
+}

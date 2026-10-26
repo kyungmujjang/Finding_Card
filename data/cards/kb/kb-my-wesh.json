@@ -1,0 +1,41 @@
+{
+  "id": "kb-my-wesh",
+  "order": 280,
+  "status": "AI 초안",
+  "name": "KB국민 My WE:SH",
+  "short": "My WE:SH",
+  "color": "var(--kb)",
+  "ink": "#17213A",
+  "pool": null,
+  "issuer": "KB국민카드",
+  "kind": "신용",
+  "fee": 15000,
+  "say": ["마이위시", "마이 위시", "My WESH", "my wesh"],
+  "note": "할인 받은 결제는 전월실적에서 빠져요. 생일 달엔 '더욱 진심' 한도 2배",
+  "packs": [{"id": "먹는데", "label": "배달앱·커피 5%"}, {"id": "노는데", "label": "택시·커피 5%, 영화관 30%"}, {"id": "관리에", "label": "미용실·스포츠·온라인서점·올리브영 5%"}],
+  "source": {"text": "KB국민카드 상품설명서 PDF (구글 드라이브 pdfDATA/KB_Card_Manuals_All/20221226__09923__My WE_SH 카드.pdf, 2024-12-06 심의)", "checked_at": null, "checked_by": null},
+  "perf_exclude": {"cats": ["생활요금"], "why": "상품설명서: 아파트 관리비·국세·지방세·공과금은 전월 이용실적 제외"},
+  "perf_rules": ["My WE:SH 카드로 '나한테 진심·더욱 진심' 할인 받은 이용금액 전체", "무이자할부는 할인 제외(실적은 포함)", "상품권·선불카드(선불전자지급수단 포함) 구입·충전", "아파트 관리비, 국세·지방세, 공과금(전기·수도 등), 4대 사회보험료", "초·중·고 학교 납입금, 대학(원) 등록금, 정부지원금(보육료·바우처 등)", "현금서비스·카드론, 각종 수수료·이자·연체료·연회비, 취소금액", "무승인전표(교통요금·자판기·터널통행료·기내 이용 등)"],
+  "pools": {
+    "MWS_FOOD": [[400000, null, 5000]],
+    "MWS_COMM": [[400000, null, 5000]],
+    "MWS_DLV": [[400000, null, 5000]],
+    "MWS_PLAY": [[400000, null, 5000]],
+    "MWS_CARE": [[400000, null, 10000]]
+  },
+  "benefits": [
+    {"id": "MWS-01", "grp": "나한테 진심", "cat": "간편결제", "merch": "KB Pay 국내 결제", "typ": "청구할인", "rate": 0.1, "per_max": 2500, "mon_lim": 5000, "perf": "40만원 이상", "all": true, "ex_cats": ["생활요금"], "noperf": true, "stack": "다른 할인과 동시 적용", "pay": "KB Pay로 결제", "etc": "첫 사용등록일부터 다음 달 말일까지는 실적 40만원 미만이어도 제공. 해외 가맹점 제외"},
+    {"id": "MWS-02", "grp": "나한테 진심", "cat": "외식", "merch": "음식점 업종(한식·일식·중식·양식·뷔페·패밀리레스토랑·일반음식점)", "typ": "청구할인", "rate": 0.1, "per_max": 2500, "pool": "MWS_FOOD", "perf": "40만원 이상", "noperf": true, "etc": "백화점·대형마트 입점 매장 제외"},
+    {"id": "MWS-03", "grp": "나한테 진심", "cat": "편의점", "merch": "GS25, CU", "typ": "청구할인", "rate": 0.1, "per_max": 2500, "pool": "MWS_FOOD", "perf": "40만원 이상", "noperf": true},
+    {"id": "MWS-04", "grp": "나한테 진심", "cat": "통신", "merch": "SKT, KT, LG U+, Liiv M 이동통신 자동납부", "typ": "청구할인", "rate": 0.1, "per_max": 2500, "pool": "MWS_COMM", "perf": "40만원 이상", "noperf": true, "etc": "인터넷·IPTV 결합상품 제외"},
+    {"id": "MWS-05", "grp": "나한테 진심", "cat": "OTT", "merch": "넷플릭스, 유튜브 프리미엄, 웨이브, 티빙, 디즈니플러스", "typ": "청구할인", "rate": 0.3, "per_max": 2500, "pool": "MWS_COMM", "perf": "40만원 이상", "noperf": true, "pay": "공식 홈페이지 정기결제 (간편결제·인앱결제 제외)"},
+    {"id": "MWS-06", "grp": "더욱 진심", "cat": "배달", "merch": "배달의민족, 요기요, 마켓컬리", "typ": "청구할인", "rate": 0.05, "pool": "MWS_DLV", "perf": "40만원 이상", "noperf": true, "pack": "먹는데", "etc": "배달 현장결제·상품권(선물하기) 제외"},
+    {"id": "MWS-07", "grp": "더욱 진심", "cat": "커피", "merch": "커피·음료전문점 업종", "typ": "청구할인", "rate": 0.05, "pool": "MWS_DLV", "perf": "40만원 이상", "noperf": true, "pack": "먹는데"},
+    {"id": "MWS-08", "grp": "더욱 진심", "cat": "택시", "merch": "택시 업종", "typ": "청구할인", "rate": 0.05, "pool": "MWS_PLAY", "perf": "40만원 이상", "noperf": true, "pack": "노는데"},
+    {"id": "MWS-09", "grp": "더욱 진심", "cat": "커피", "merch": "커피·음료전문점 업종", "typ": "청구할인", "rate": 0.05, "pool": "MWS_PLAY", "perf": "40만원 이상", "noperf": true, "pack": "노는데"},
+    {"id": "MWS-10", "grp": "더욱 진심", "cat": "영화", "merch": "CGV, 롯데시네마, 메가박스", "typ": "청구할인", "rate": 0.3, "pool": "MWS_PLAY", "yr_cnt": 4, "perf": "40만원 이상", "noperf": true, "pack": "노는데", "etc": "연 4회(연 2만원) 이내. 매점·관람권·예매대행사이트 제외", "check": "월 한도 표에서 영화관 30%가 택시·커피와 같은 월 5천원 한도를 쓰는지 애매해요. 같은 한도로 넣었어요 (YOU Wish와 같은 방식)"},
+    {"id": "MWS-11", "grp": "더욱 진심", "cat": "뷰티", "merch": "미용실 업종, 올리브영", "typ": "청구할인", "rate": 0.05, "pool": "MWS_CARE", "perf": "40만원 이상", "noperf": true, "pack": "관리에", "etc": "백화점·대형마트 입점 매장 제외"},
+    {"id": "MWS-12", "grp": "더욱 진심", "cat": "운동", "merch": "스포츠 업종(종합스포츠센터·골프연습장·테니스장·수영장·요가·볼링장·스포츠용품점)", "typ": "청구할인", "rate": 0.05, "pool": "MWS_CARE", "perf": "40만원 이상", "noperf": true, "pack": "관리에"},
+    {"id": "MWS-13", "grp": "더욱 진심", "cat": "도서", "merch": "교보문고, YES24 (온라인)", "typ": "청구할인", "rate": 0.05, "pool": "MWS_CARE", "perf": "40만원 이상", "noperf": true, "pack": "관리에", "etc": "오프라인 매장 제외"}
+  ]
+}

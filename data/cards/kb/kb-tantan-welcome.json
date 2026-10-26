@@ -1,0 +1,38 @@
+{
+  "id": "kb-tantan-welcome",
+  "order": 720,
+  "status": "AI 초안",
+  "name": "KB국민 탄탄대로 웰컴카드",
+  "short": "탄탄대로 웰컴",
+  "color": "var(--kb)",
+  "ink": "#17213A",
+  "pool": null,
+  "issuer": "KB국민카드",
+  "kind": "신용",
+  "fee": 15000,
+  "say": ["탄탄대로웰컴", "웰컴카드"],
+  "note": "국내 거주 외국인 선호 혜택을 담은 카드. 대형마트·백화점 10%, 관광지·놀이공원 할인",
+  "source": {"text": "KB국민카드 상품설명서 PDF (구글 드라이브 pdfDATA/KB_Card_Manuals_All/UNDATED__09214__탄탄대로 웰컴카드.pdf, 2024-10-08 심의)", "checked_at": null, "checked_by": null},
+  "perf_exclude": {"cats": ["생활요금"], "why": "상품설명서: 세금·공과금·관리비는 전월 이용실적 제외"},
+  "perf_rules": ["대형마트·백화점 할인 받은 이용건(해당 매출 전체)", "상품권·선불카드(선불전자지급수단 포함) 구입·충전", "아파트 관리비, 국세·지방세, 공과금(전기·수도 등), 4대 사회보험료", "초·중·고 학교 납입금, 대학(원) 등록금, 정부지원금(보육료·바우처 등)", "현금서비스·카드론, 각종 수수료·이자·연체료·연회비, 취소금액"],
+  "pools": {
+    "TTW_MART": [[300000, 600000, 7000], [600000, null, 14000]],
+    "TTW_DEPT": [[300000, 600000, 7000], [600000, null, 14000]],
+    "TTW_FAV": [[300000, null, 5000]],
+    "TTW_TR": [[300000, null, 3000]]
+  },
+  "benefits": [
+    {"id": "TTW-01", "grp": "Shopping", "cat": "대형마트", "merch": "이마트, 롯데마트, 홈플러스 (오프라인)", "rate": 0.1, "pool": "TTW_MART", "noperf": true, "typ": "청구할인", "perf": "30만원 이상", "etc": "온라인·상품권·임대매장·SSM 제외. 첫 사용등록일부터 다음 달 말일까지는 1구간 제공"},
+    {"id": "TTW-02", "grp": "Shopping", "cat": "백화점", "merch": "롯데백화점, 신세계백화점, 현대백화점 (오프라인)", "rate": 0.1, "pool": "TTW_DEPT", "noperf": true, "typ": "청구할인", "perf": "30만원 이상"},
+    {"id": "TTW-03", "grp": "Favorite", "cat": "편의점", "merch": "편의점 업종", "rate": 0.05, "pool": "TTW_FAV", "typ": "청구할인", "perf": "30만원 이상"},
+    {"id": "TTW-04", "grp": "Favorite", "cat": "면세점", "merch": "면세점 업종", "rate": 0.05, "pool": "TTW_FAV", "typ": "청구할인", "perf": "30만원 이상"},
+    {"id": "TTW-05", "grp": "Favorite", "cat": "홈쇼핑", "merch": "현대홈쇼핑, GS홈쇼핑, CJ오쇼핑", "rate": 0.05, "pool": "TTW_FAV", "typ": "청구할인", "perf": "30만원 이상"},
+    {"id": "TTW-06", "grp": "Daily", "cat": "대중교통", "merch": "버스, 지하철", "rate": 0.05, "pool": "TTW_TR", "typ": "청구할인", "perf": "30만원 이상", "etc": "택시와 합쳐 월 3천원. 시외·고속버스 제외"},
+    {"id": "TTW-07", "grp": "Daily", "cat": "택시", "merch": "택시 업종", "rate": 0.05, "pool": "TTW_TR", "typ": "청구할인", "perf": "30만원 이상"},
+    {"id": "TTW-08", "grp": "Daily", "cat": "통신", "merch": "SKT, KT, LG U+ 이동통신 자동납부", "rate": 0.05, "mon_lim": 3000, "typ": "청구할인", "perf": "30만원 이상"},
+    {"id": "TTW-09", "grp": "Fun", "cat": "여행·레저", "merch": "경복궁, 창경궁, 덕수궁, N서울타워 전망대, 서울 시티투어 버스 (현장 구매)", "rate": 0.2, "mon_lim": 3000, "typ": "청구할인", "perf": "30만원 이상"},
+    {"id": "TTW-10", "grp": "Fun", "cat": "놀이공원", "merch": "에버랜드 (페스티벌 월드 자유이용권)", "typ": "현장할인", "rate": 0.5, "day_cnt": 1, "yr_cnt": 10, "perf": "30만원 이상", "etc": "카드별 1일 1매, 회원별 연 10매"},
+    {"id": "TTW-11", "grp": "Fun", "cat": "놀이공원", "merch": "캐리비안베이 (입장권)", "typ": "현장할인", "rate": 0.3, "day_cnt": 1, "perf": "30만원 이상", "etc": "카드별 1일 1매"},
+    {"id": "TTW-20", "grp": "Fun", "cat": "외식", "merch": "외국인 선호 지역 음식점", "typ": "멤버십", "perf": "30만원 이상", "etc": "서울 용산구·영등포구, 안산 단원구 음식점 업종 5% (월 3천원). 지역 조건이라 계산하지 않아요"}
+  ]
+}

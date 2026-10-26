@@ -1,0 +1,35 @@
+{
+  "id": "kb-wesh-daily",
+  "order": 520,
+  "status": "AI 초안",
+  "name": "KB국민 WE:SH Daily",
+  "short": "WE:SH Daily",
+  "color": "var(--kb)",
+  "ink": "#17213A",
+  "pool": null,
+  "issuer": "KB국민카드",
+  "kind": "신용",
+  "fee": 15000,
+  "say": ["위시데일리", "위시 데일리", "WE:SH Daily"],
+  "note": "국내 0.5% + 6개 영역 중 1개 10% (KB Pay 결제). 데일리 스탬프 20개면 다음 달 실적 10만원 채워줌",
+  "packs": [{"id": "쇼핑", "label": "쇼핑"}, {"id": "편의", "label": "편의"}, {"id": "커피", "label": "커피"}, {"id": "생활", "label": "생활"}, {"id": "먹빵", "label": "먹빵"}, {"id": "취향", "label": "취향"}],
+  "source": {"text": "KB국민카드 상품설명서 PDF (사용자 업로드 09570__prdctOpmn_20261020.pdf, 2026-01-23 심의)", "checked_at": null, "checked_by": null},
+  "perf_exclude": {"cats": ["생활요금", "대중교통"], "why": "상품설명서: 아파트 관리비·세금·공과금, 무승인 교통요금은 전월 이용실적 제외"},
+  "perf_rules": ["WE:SH Daily 카드로 선택 할인 받은 이용건(해당 이용금액 전체)", "상품권·선불카드(선불전자지급수단 포함) 구입·충전", "아파트 관리비, 국세·지방세, 공과금(전기·수도 등), 4대 사회보험료", "초·중·고 학교 납입금, 대학(원) 등록금, 정부지원금(보육료·바우처 등)", "현금서비스·카드론, 각종 수수료·이자·연체료·연회비, 취소금액", "무승인전표(교통요금·자판기·터널통행료·기내 이용 등)"],
+  "pools": {
+    "WSD_SEL": [[400000, 800000, 7000], [800000, null, 12000]]
+  },
+  "benefits": [
+    {"id": "WSD-01", "grp": "기본 할인", "cat": "전체", "merch": "국내 가맹점", "typ": "청구할인", "rate": 0.005, "perf": "없음", "all": true, "ex_cats": ["생활요금"], "stack": "선택 할인과 동시 적용", "etc": "실적·한도 없음"},
+    {"id": "WSD-02", "grp": "선택 할인 [쇼핑]", "cat": "온라인쇼핑", "merch": "KB Pay 쇼핑, G마켓, 11번가, SSG.COM", "typ": "청구할인", "rate": 0.1, "per_max": 5000, "pool": "WSD_SEL", "perf": "40만원 이상", "noperf": true, "pack": "쇼핑", "pay": "KB Pay로 결제", "etc": "상품권·여행·티켓·도서·팝업 사이트 제외. 첫 사용등록일부터 다음 달 말일까지는 실적 40만원 미만이어도 월 3,500원 한도로 제공"},
+    {"id": "WSD-03", "grp": "선택 할인 [편의]", "cat": "편의점", "merch": "GS25, CU (오프라인)", "typ": "청구할인", "rate": 0.1, "per_max": 5000, "pool": "WSD_SEL", "perf": "40만원 이상", "noperf": true, "pack": "편의", "pay": "KB Pay로 결제", "etc": "온라인·백화점/대형마트 입점 매장 제외"},
+    {"id": "WSD-04", "grp": "선택 할인 [커피]", "cat": "커피", "merch": "스타벅스, 커피빈 (사이렌오더·퍼플오더 포함)", "typ": "청구할인", "rate": 0.1, "per_max": 5000, "pool": "WSD_SEL", "perf": "40만원 이상", "noperf": true, "pack": "커피", "pay": "KB Pay로 결제", "etc": "백화점/대형마트 입점 매장 제외"},
+    {"id": "WSD-05", "grp": "선택 할인 [생활]", "cat": "뷰티", "merch": "올리브영", "typ": "청구할인", "rate": 0.1, "per_max": 5000, "pool": "WSD_SEL", "perf": "40만원 이상", "noperf": true, "pack": "생활", "pay": "KB Pay로 결제", "etc": "오프라인 매장·공식 홈페이지·앱"},
+    {"id": "WSD-06", "grp": "선택 할인 [생활]", "cat": "온라인쇼핑", "merch": "다이소몰 (온라인)", "typ": "청구할인", "rate": 0.1, "per_max": 5000, "pool": "WSD_SEL", "perf": "40만원 이상", "noperf": true, "pack": "생활", "pay": "KB Pay로 결제", "etc": "오프라인 매장 제외"},
+    {"id": "WSD-07", "grp": "선택 할인 [먹빵]", "cat": "커피", "merch": "제과·아이스크림 업종", "typ": "청구할인", "rate": 0.1, "per_max": 5000, "pool": "WSD_SEL", "perf": "40만원 이상", "noperf": true, "pack": "먹빵", "pay": "KB Pay로 결제", "etc": "백화점/대형마트 입점 매장 제외"},
+    {"id": "WSD-08", "grp": "선택 할인 [먹빵]", "cat": "패스트푸드", "merch": "패스트푸드 업종", "typ": "청구할인", "rate": 0.1, "per_max": 5000, "pool": "WSD_SEL", "perf": "40만원 이상", "noperf": true, "pack": "먹빵", "pay": "KB Pay로 결제"},
+    {"id": "WSD-09", "grp": "선택 할인 [취향]", "cat": "온라인쇼핑", "merch": "오늘의집 (공식 홈페이지·앱)", "typ": "청구할인", "rate": 0.1, "per_max": 5000, "pool": "WSD_SEL", "perf": "40만원 이상", "noperf": true, "pack": "취향", "pay": "KB Pay로 결제"},
+    {"id": "WSD-10", "grp": "선택 할인 [취향]", "cat": "패션", "merch": "29CM (공식 홈페이지·앱)", "typ": "청구할인", "rate": 0.1, "per_max": 5000, "pool": "WSD_SEL", "perf": "40만원 이상", "noperf": true, "pack": "취향", "pay": "KB Pay로 결제"},
+    {"id": "WSD-11", "grp": "선택 할인 [취향]", "cat": "콘텐츠", "merch": "인터파크티켓, 티켓링크", "typ": "청구할인", "rate": 0.1, "per_max": 5000, "pool": "WSD_SEL", "perf": "40만원 이상", "noperf": true, "pack": "취향", "pay": "KB Pay로 결제", "etc": "공연·전시·스포츠 예매만"}
+  ]
+}
