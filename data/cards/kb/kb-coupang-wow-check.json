@@ -1,0 +1,26 @@
+{
+  "id": "kb-coupang-wow-check",
+  "order": 320,
+  "status": "AI 초안",
+  "name": "쿠팡 와우 KB체크카드",
+  "short": "쿠팡 와우 체크",
+  "color": "var(--kb)",
+  "ink": "#17213A",
+  "pool": null,
+  "issuer": "KB국민카드",
+  "kind": "체크",
+  "fee": 0,
+  "say": ["쿠팡와우체크", "쿠팡 체크카드"],
+  "note": "국내외 가맹점 0.5% 쿠팡캐시 적립 (실적 조건 없음). 발급하려면 쿠팡 와우 멤버십 필요",
+  "source": {"text": "KB국민카드 상품설명서 PDF (구글 드라이브 pdfDATA/KB_Card_Manuals_All/20250930__09673__쿠팡 와우 KB체크카드.pdf, 상품설명서 B-20250626)", "checked_at": null, "checked_by": null},
+  "perf_rules": ["실적 조건이 없는 카드예요"],
+  "pools": {
+    "CWC_CPN": [[0, null, 5000]]
+  },
+  "benefits": [
+    {"id": "CWC-01", "grp": "쿠팡 적립", "cat": "온라인쇼핑", "merch": "쿠팡", "typ": "포인트적립", "rate": 0.005, "pool": "CWC_CPN", "perf": "없음", "etc": "쿠팡캐시로 적립 (쿠팡·쿠팡이츠·쿠팡플레이에서 현금처럼 사용)"},
+    {"id": "CWC-02", "grp": "쿠팡 적립", "cat": "배달", "merch": "쿠팡이츠", "typ": "포인트적립", "rate": 0.005, "pool": "CWC_CPN", "perf": "없음", "etc": "쿠팡캐시로 적립 (쿠팡·쿠팡이츠·쿠팡플레이에서 현금처럼 사용)"},
+    {"id": "CWC-03", "grp": "쿠팡 적립", "cat": "OTT", "merch": "쿠팡플레이", "typ": "포인트적립", "rate": 0.005, "pool": "CWC_CPN", "perf": "없음", "etc": "쿠팡캐시로 적립 (쿠팡·쿠팡이츠·쿠팡플레이에서 현금처럼 사용)"},
+    {"id": "CWC-04", "grp": "기본 적립", "cat": "전체", "merch": "국내외 가맹점 (쿠팡 외)", "typ": "포인트적립", "rate": 0.005, "mon_lim": 5000, "perf": "없음", "all": true, "ex_cats": ["생활요금"], "etc": "쿠팡캐시로 적립 (쿠팡·쿠팡이츠·쿠팡플레이에서 현금처럼 사용). 후불교통·관리비·세금·상품권 등 제외"}
+  ]
+}

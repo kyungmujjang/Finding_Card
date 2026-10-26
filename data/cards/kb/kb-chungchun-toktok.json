@@ -1,0 +1,31 @@
+{
+  "id": "kb-chungchun-toktok",
+  "order": 710,
+  "status": "AI 초안",
+  "name": "KB국민 청춘대로 톡톡카드",
+  "short": "청춘대로 톡톡",
+  "color": "var(--kb)",
+  "ink": "#17213A",
+  "pool": null,
+  "issuer": "KB국민카드",
+  "kind": "신용",
+  "fee": 10000,
+  "say": ["청춘대로", "청춘대로톡톡", "톡톡카드"],
+  "note": "스타벅스 50%, 버거·패스트푸드 20%, 간편결제 10%(다른 할인과 중복). 할인 받은 결제는 전월실적에서 빠져요",
+  "source": {"text": "KB국민카드 상품설명서 PDF (구글 드라이브 pdfDATA/KB_Card_Manuals_All/20170126__09174__청춘대로 톡톡카드.pdf, 2024-10-08 심의)", "checked_at": null, "checked_by": null},
+  "perf_exclude": {"cats": ["생활요금", "대중교통"], "why": "상품설명서: 세금·공과금·관리비, 대중교통 무승인전표는 전월 이용실적 제외"},
+  "perf_rules": ["청춘대로 톡톡카드로 할인 받은 이용건(해당 매출 전체)", "상품권·선불카드(선불전자지급수단 포함) 구입·충전", "아파트 관리비, 국세·지방세, 공과금(전기·수도 등), 4대 사회보험료", "초·중·고 학교 납입금, 대학(원) 등록금, 정부지원금(보육료·바우처 등)", "현금서비스·카드론, 각종 수수료·이자·연체료·연회비, 취소금액"],
+  "pools": {
+    "CTT_PAY": [[300000, null, 5000]],
+    "CTT_TR": [[300000, null, 5000]]
+  },
+  "benefits": [
+    {"id": "CTT-01", "grp": "Great", "cat": "커피", "merch": "스타벅스", "rate": 0.5, "mon_lim": 10000, "typ": "청구할인", "perf": "30만원 이상", "noperf": true, "etc": "상품권·임대매장 제외. 첫 사용등록일부터 다음 달 말일까지는 실적 없이도 제공"},
+    {"id": "CTT-02", "grp": "Enjoy", "cat": "패스트푸드", "merch": "패스트푸드 업종(맥도날드, 버거킹, 롯데리아, 쉐이크쉑 등)", "rate": 0.2, "mon_lim": 5000, "typ": "청구할인", "perf": "30만원 이상", "noperf": true},
+    {"id": "CTT-03", "grp": "Check", "cat": "간편결제", "merch": "KB Pay 결제 (온·오프라인)", "rate": 0.1, "pool": "CTT_PAY", "typ": "청구할인", "perf": "30만원 이상", "noperf": true, "all": true, "ex_cats": ["생활요금"], "stack": "다른 할인과 동시 적용", "pay": "KB Pay로 결제", "etc": "ISP·MISP 제외. 한도는 서비스별로 따로 차감"},
+    {"id": "CTT-04", "grp": "Check", "cat": "간편결제", "merch": "삼성페이, 네이버페이, 카카오페이", "rate": 0.1, "pool": "CTT_PAY", "typ": "청구할인", "perf": "30만원 이상", "noperf": true, "stack": "다른 할인과 동시 적용"},
+    {"id": "CTT-05", "grp": "Basic", "cat": "대중교통", "merch": "버스, 지하철", "rate": 0.1, "pool": "CTT_TR", "typ": "청구할인", "perf": "30만원 이상", "noperf": true, "etc": "택시와 합쳐 월 5천원. 시외·고속버스·모바일티머니(후불형) 제외"},
+    {"id": "CTT-06", "grp": "Basic", "cat": "택시", "merch": "택시 업종", "rate": 0.1, "pool": "CTT_TR", "typ": "청구할인", "perf": "30만원 이상", "noperf": true},
+    {"id": "CTT-07", "grp": "Basic", "cat": "통신", "merch": "SKT, KT, LG U+ 이동통신 자동납부", "rate": 0.1, "mon_lim": 5000, "typ": "청구할인", "perf": "30만원 이상", "noperf": true, "etc": "인터넷·IPTV 결합상품, 알뜰폰 제외"}
+  ]
+}
