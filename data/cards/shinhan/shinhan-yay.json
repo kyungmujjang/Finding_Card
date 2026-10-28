@@ -1,0 +1,29 @@
+{
+  "id": "shinhan-yay",
+  "order": 6560,
+  "status": "AI 초안",
+  "name": "신한카드 YaY",
+  "short": "YaY",
+  "color": "var(--shinhan)",
+  "ink": "#fff",
+  "pool": null,
+  "issuer": "신한카드",
+  "kind": "신용",
+  "fee": 23000,
+  "say": ["예이", "yay", "예이카드"],
+  "note": "모바일 단독. OTT 30%, 배달·밀키트 15~30%, 앱마켓·게임·홈카페·인테리어 10%, 온라인쇼핑 5만원 이상 2,500P",
+  "source": {"text": "신한카드 상품설명서 PDF (구글 드라이브 pdfDATA/Shinhan_Card_Manuals_All/PDFs/Credit/00919__신한카드 YaY(예이).pdf, 2026-06-24 심의)", "checked_at": null, "checked_by": null},
+  "perf_rules": ["단기·장기 카드대출, 연회비, 각종 수수료·이자, 기프트카드·상품권·선불카드 구매·충전, 거래 취소금액", "국세·지방세·수도요금·4대보험, 스쿨뱅킹"],
+  "pools": {
+    "SHYA_HOMEBAR": [[500000, null, 10000]]
+  },
+  "benefits": [
+    {"id": "SHYA-01", "grp": "마리아쥬", "cat": "OTT", "merch": "넷플릭스, 유튜브 프리미엄, 왓챠 (공식 홈페이지 정기결제)", "typ": "포인트적립", "rate": 0.3, "perf": "50만원 이상", "mon_lim": 5000, "etc": "월 5천P. 인앱결제 제외"},
+    {"id": "SHYA-02", "grp": "마리아쥬", "cat": "배달", "merch": "배달의민족, 요기요, 쿡솜씨, 프레딧 (공식 앱 결제)", "typ": "포인트적립", "rate": 0.15, "perf": "50만원 이상", "mon_lim": 10000, "mon_cnt": 2, "etc": "월 1만P, 월 2회. 같은 달 OTT도 쓰면 15% 추가(총 30%, 추가분 월 1만P)", "check": "OTT를 같이 써야 받는 추가 15%는 앱이 알 수 없어서 기본 15%만 계산해요"},
+    {"id": "SHYA-03", "grp": "홈DIY", "cat": "앱스토어", "merch": "구글 플레이스토어, 애플 앱스토어, NC소프트 N샵, 레고 온라인스토어", "typ": "포인트적립", "rate": 0.1, "perf": "50만원 이상", "mon_lim": 10000, "mon_cnt": 3, "etc": "홈게임방: 월 1만P, 월 3회"},
+    {"id": "SHYA-04", "grp": "홈DIY", "cat": "커피", "merch": "스타벅스 사이렌오더", "typ": "포인트적립", "rate": 0.1, "perf": "50만원 이상", "pool": "SHYA_HOMEBAR", "mon_cnt": 3, "cnt_ids": ["SHYA-04", "SHYA-05"], "etc": "홈바/홈카페: 와인앤모어와 합쳐 월 1만P, 월 3회"},
+    {"id": "SHYA-05", "grp": "홈DIY", "cat": "생활", "merch": "와인앤모어 (오프라인)", "typ": "포인트적립", "rate": 0.1, "perf": "50만원 이상", "pool": "SHYA_HOMEBAR", "mon_cnt": 3, "cnt_ids": ["SHYA-04", "SHYA-05"]},
+    {"id": "SHYA-06", "grp": "홈DIY", "cat": "생활", "merch": "런드리고, 오늘의집", "typ": "포인트적립", "rate": 0.1, "perf": "50만원 이상", "mon_lim": 10000, "mon_cnt": 3, "etc": "홈테리어: 월 1만P, 월 3회"},
+    {"id": "SHYA-07", "grp": "온라인쇼핑 지원", "cat": "온라인쇼핑", "merch": "쿠팡, G마켓, 11번가, 롯데ON, SSG.COM, 마켓컬리, 오아시스마켓", "typ": "포인트적립", "fixed": 2500, "min": 50000, "day_cnt": 1, "mon_cnt": 5, "perf": "50만원 이상", "etc": "건당 5만원 이상 2,500P, 일 1회·월 5회"}
+  ]
+}

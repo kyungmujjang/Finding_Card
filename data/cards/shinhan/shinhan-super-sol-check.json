@@ -1,0 +1,31 @@
+{
+  "id": "shinhan-super-sol-check",
+  "order": 6140,
+  "status": "AI 초안",
+  "name": "신한 슈퍼SOL 체크카드",
+  "short": "슈퍼SOL 체크",
+  "color": "var(--shinhan)",
+  "ink": "#fff",
+  "pool": null,
+  "issuer": "신한카드",
+  "kind": "체크",
+  "fee": 0,
+  "say": ["슈퍼쏠체크", "슈퍼쏠", "슈퍼sol"],
+  "note": "국내외 0.3%, 마트·백화점·온라인몰 1%, 통신·대중교통·도시가스 2%, 해외 1% (월 3만P). 결제계좌는 신한은행만",
+  "source": {"text": "신한카드 상품설명서 PDF (구글 드라이브 pdfDATA/Shinhan_Card_Manuals_All/PDFs/Check/00922__신한 슈퍼SOL 체크카드.pdf, 2026-08-26 심의)", "checked_at": null, "checked_by": null},
+  "perf_rules": ["각종 수수료·이자, 상품권·기프트카드·선불카드·선불전자지급수단 구매·충전, 거래 취소금액"],
+  "pools": {
+    "SHSU_ALL": [[300000, null, 30000]]
+  },
+  "benefits": [
+    {"id": "SHSU-01", "grp": "기본 적립", "cat": "전체", "merch": "국내외 가맹점", "typ": "포인트적립", "rate": 0.003, "pool": "SHSU_ALL", "perf": "30만원 이상", "all": true, "etc": "국세·지방세·수도요금, 무이자할부, 할인 받은 거래 제외"},
+    {"id": "SHSU-02", "grp": "쇼핑 가맹점", "cat": "대형마트", "merch": "이마트, 롯데마트, 홈플러스", "typ": "포인트적립", "rate": 0.01, "pool": "SHSU_ALL", "perf": "30만원 이상", "etc": "SSM·상품권 제외. 기본 0.3% + 추가 0.7%"},
+    {"id": "SHSU-03", "grp": "쇼핑 가맹점", "cat": "백화점", "merch": "롯데백화점, 현대백화점, 신세계백화점", "typ": "포인트적립", "rate": 0.01, "pool": "SHSU_ALL", "perf": "30만원 이상", "etc": "상품권 제외. 기본 0.3% + 추가 0.7%"},
+    {"id": "SHSU-04", "grp": "쇼핑 가맹점", "cat": "온라인쇼핑", "merch": "11번가, G마켓, 옥션, 쿠팡, 티몬", "typ": "포인트적립", "rate": 0.01, "pool": "SHSU_ALL", "perf": "30만원 이상", "etc": "기본 0.3% + 추가 0.7%. 사이트·앱 직접 결제만"},
+    {"id": "SHSU-05", "grp": "쇼핑 가맹점", "cat": "홈쇼핑", "merch": "롯데홈쇼핑", "typ": "포인트적립", "rate": 0.01, "pool": "SHSU_ALL", "perf": "30만원 이상", "etc": "기본 0.3% + 추가 0.7%"},
+    {"id": "SHSU-06", "grp": "생활 가맹점", "cat": "통신", "merch": "SKT, KT, LG U+ 이동통신요금 자동이체", "typ": "포인트적립", "rate": 0.02, "pool": "SHSU_ALL", "perf": "30만원 이상", "etc": "알뜰폰 제외. 기본 0.3% + 추가 1.7%", "check": "PDF 글자가 두 단으로 섞여서 쇼핑(0.7%)·생활(1.7%) 가맹점을 짝지었어요. 통신·대중교통·도시가스가 생활, 마트·백화점·온라인몰이 쇼핑으로 봤어요"},
+    {"id": "SHSU-07", "grp": "생활 가맹점", "cat": "대중교통", "merch": "버스, 지하철 (후불교통)", "typ": "포인트적립", "rate": 0.02, "pool": "SHSU_ALL", "perf": "30만원 이상", "etc": "기본 0.3% + 추가 1.7%"},
+    {"id": "SHSU-08", "grp": "생활 가맹점", "cat": "생활요금", "merch": "도시가스", "typ": "포인트적립", "rate": 0.02, "pool": "SHSU_ALL", "perf": "30만원 이상", "etc": "기본 0.3% + 추가 1.7%"},
+    {"id": "SHSU-09", "grp": "해외", "cat": "해외", "merch": "해외 일시불 (해외사이트 포함)", "typ": "포인트적립", "rate": 0.01, "pool": "SHSU_ALL", "perf": "30만원 이상", "etc": "기본 0.3% + 추가 0.7%. 해외겸용(Master)만"}
+  ]
+}

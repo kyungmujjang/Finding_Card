@@ -1,0 +1,24 @@
+{
+  "id": "shinhan-homeplus-special",
+  "order": 6880,
+  "status": "AI 초안",
+  "name": "홈플러스 Special 신한카드",
+  "short": "홈플러스 Special",
+  "color": "var(--shinhan)",
+  "ink": "#fff",
+  "pool": null,
+  "issuer": "신한카드",
+  "kind": "신용",
+  "fee": 15000,
+  "say": ["홈플러스카드", "홈플러스 신한"],
+  "note": "홈플러스(온라인몰 포함) 7% 마이홈플러스 포인트(월 1만5천~3만P), 그 밖 0.3% 할인(실적·한도 없음)",
+  "source": {"text": "신한카드 상품설명서 PDF (구글 드라이브 pdfDATA/Shinhan_Card_Manuals_All/PDFs/Credit/00918__홈플러스 Special 신한카드.pdf, 2026-06-16 심의)", "checked_at": null, "checked_by": null},
+  "perf_rules": ["단기·장기 카드대출, 연회비, 각종 수수료·이자, 기프트카드·선불카드·상품권 구매·충전, 거래 취소금액", "국세·지방세·4대보험, 스쿨뱅킹·대학 등록금", "아파트관리비·도시가스·전기요금·TV수신료·수도요금"],
+  "pools": {
+    "SHHO_HP": [[500000, 1000000, 15000], [1000000, 1500000, 20000], [1500000, null, 30000]]
+  },
+  "benefits": [
+    {"id": "SHHO-01", "grp": "홈플러스 적립", "cat": "대형마트", "merch": "홈플러스, 홈플러스 온라인몰", "typ": "포인트적립", "rate": 0.07, "pool": "SHHO_HP", "perf": "50만원 이상", "etc": "익스프레스·365PLUS 제외. 상품권·무이자할부 제외"},
+    {"id": "SHHO-02", "grp": "그 밖 할인", "cat": "전체", "merch": "홈플러스 외 국내외 가맹점", "typ": "결제일할인", "rate": 0.003, "all": true, "ex_cats": ["생활요금"], "perf": "없음", "etc": "실적·한도 없음"}
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "id": "shinhan-the-classic-s",
+  "order": 6530,
+  "status": "AI 초안",
+  "name": "신한카드 The CLASSIC-S",
+  "short": "The CLASSIC-S",
+  "color": "var(--shinhan)",
+  "ink": "#fff",
+  "pool": null,
+  "issuer": "신한카드",
+  "kind": "신용",
+  "fee": 97000,
+  "say": ["더클래식s", "클래식s", "classic-s"],
+  "note": "프리미엄(연회비 9만7천원~). 실적 없이 1%, 300만원 이상 1.5%. 해외·면세점 2% 추가(월 5만P), 공항라운지 연 5회",
+  "source": {"text": "신한카드 상품설명서 PDF (구글 드라이브 pdfDATA/Shinhan_Card_Manuals_All/PDFs/Credit/00916__신한카드 The CLASSIC-S.pdf, 2026-07-29 심의)", "checked_at": null, "checked_by": null},
+  "perf_rules": ["단기·장기 카드대출, 연회비, 각종 수수료·이자, 기프트카드·상품권·선불카드 구매·충전, 거래 취소금액", "국세·4대보험"],
+  "pools": {
+    "SHCZ_TRAVEL": [[500000, null, 50000]]
+  },
+  "benefits": [
+    {"id": "SHCZ-01", "grp": "기본 적립", "cat": "전체", "merch": "국내외 가맹점", "typ": "포인트적립", "rate": 0.01, "all": true, "ex_cats": ["생활요금"], "perf": "없음", "perf_below": 3000000, "etc": "실적 조건 없음. 지방세·수도요금·관리비·가스·전기, 무이자할부 제외"},
+    {"id": "SHCZ-02", "grp": "기본 적립", "cat": "전체", "merch": "국내외 가맹점", "typ": "포인트적립", "rate": 0.015, "all": true, "ex_cats": ["생활요금"], "perf": "300만원 이상", "etc": "기본 1% + 추가 0.5%"},
+    {"id": "SHCZ-03", "grp": "Travel 적립", "cat": "해외", "merch": "해외 일시불", "typ": "포인트적립", "rate": 0.02, "pool": "SHCZ_TRAVEL", "perf": "50만원 이상", "stack": "기본 적립과 동시 적용", "etc": "기본 적립에 2% 추가, 면세점과 합쳐 월 5만P"},
+    {"id": "SHCZ-04", "grp": "Travel 적립", "cat": "면세점", "merch": "롯데면세점, 신라면세점, 신세계면세점", "typ": "포인트적립", "rate": 0.02, "pool": "SHCZ_TRAVEL", "perf": "50만원 이상", "stack": "기본 적립과 동시 적용", "etc": "간편결제 제외"},
+    {"id": "SHCZ-05", "grp": "Bonus 적립", "cat": "생활", "merch": "분기 이용금액 1천만원 이상이면 2만5천P", "typ": "무료제공", "perf": "분기 이용금액 조건"},
+    {"id": "SHCZ-06", "grp": "공항라운지", "cat": "여행·레저", "merch": "The Lounge Members 공항라운지 본인+동반 1인 무료 (연 5회)", "typ": "무료제공", "perf": "50만원 이상"}
+  ]
+}

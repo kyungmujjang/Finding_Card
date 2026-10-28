@@ -1,0 +1,26 @@
+{
+  "id": "shinhan-gs-all",
+  "order": 6910,
+  "status": "AI 초안",
+  "name": "GS ALL 신한카드",
+  "short": "GS ALL",
+  "color": "var(--shinhan)",
+  "ink": "#fff",
+  "pool": null,
+  "issuer": "신한카드",
+  "kind": "신용",
+  "fee": 15000,
+  "say": ["gs올카드", "gs all"],
+  "note": "GS25 10%, GS SHOP·GS더프레시 5% GS ALL 포인트(월 2만P), GS Pay로 내면 2% 더, 그 밖 0.1%",
+  "source": {"text": "신한카드 상품설명서 PDF (구글 드라이브 pdfDATA/Shinhan_Card_Manuals_All/PDFs/Credit/01136__GS ALL 신한카드.pdf, 2025-04-14 심의)", "checked_at": null, "checked_by": null},
+  "perf_rules": ["단기·장기 카드대출, 연회비, 각종 수수료·이자, 기프트카드·선불카드·상품권 구매·충전, 거래 취소금액", "국세·지방세·4대보험, 스쿨뱅킹·대학 등록금", "아파트관리비·도시가스·전기요금·TV수신료·수도요금"],
+  "pools": {
+    "SHGS_GS": [[400000, null, 20000]]
+  },
+  "benefits": [
+    {"id": "SHGS-01", "grp": "GS리테일 특별 적립", "cat": "편의점", "merch": "GS25 (우리동네GS앱 포함)", "typ": "포인트적립", "rate": 0.1, "min": 5000, "day_lim": 10000, "pool": "SHGS_GS", "perf": "40만원 이상", "etc": "5천원 이상, 하루 1만P까지. 담배·종량제봉투·교통카드 충전·복권 제외", "check": "GS Pay로 내면 2% 추가(월 5천P, 실적 없음)인데, 결제수단 조건이라 계산에 넣지 않았어요(적게 잡는 쪽)"},
+    {"id": "SHGS-02", "grp": "GS리테일 특별 적립", "cat": "홈쇼핑", "merch": "GS SHOP", "typ": "포인트적립", "rate": 0.05, "min": 10000, "day_lim": 10000, "pool": "SHGS_GS", "perf": "40만원 이상"},
+    {"id": "SHGS-03", "grp": "GS리테일 특별 적립", "cat": "대형마트", "merch": "GS THE FRESH(GS더프레시)", "typ": "포인트적립", "rate": 0.05, "min": 10000, "day_lim": 10000, "pool": "SHGS_GS", "perf": "40만원 이상"},
+    {"id": "SHGS-04", "grp": "기본 적립", "cat": "전체", "merch": "GS리테일 외 국내외 가맹점", "typ": "포인트적립", "rate": 0.001, "all": true, "ex_cats": ["생활요금"], "perf": "40만원 이상"}
+  ]
+}

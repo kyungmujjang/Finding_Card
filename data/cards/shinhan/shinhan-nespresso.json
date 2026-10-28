@@ -1,0 +1,34 @@
+{
+  "id": "shinhan-nespresso",
+  "order": 6930,
+  "status": "AI 초안",
+  "name": "네스프레소 신한카드",
+  "short": "네스프레소",
+  "color": "var(--shinhan)",
+  "ink": "#fff",
+  "pool": null,
+  "issuer": "신한카드",
+  "kind": "신용",
+  "fee": 15000,
+  "say": ["네스프레소카드", "네스프레소 신한"],
+  "note": "네스프레소 5~15%(월 1회, 생활 영역 10만원 이상이면 +5%), 쿠팡·11번가·홈쇼핑·백화점·편의점·잡화·배달·서점 5%(월 7천~2만원)",
+  "source": {"text": "신한카드 상품설명서 PDF (구글 드라이브 pdfDATA/Shinhan_Card_Manuals_All/PDFs/Credit/01094__네스프레소 신한카드.pdf, 2026-01-12 심의)", "checked_at": null, "checked_by": null},
+  "perf_exclude": {"cats": ["생활요금"], "why": "상품설명서: 아파트관리비·도시가스·전기요금·수도요금은 전월 이용금액에서 제외"},
+  "perf_rules": ["단기·장기 카드대출, 연회비, 각종 수수료·이자, 기프트카드·선불카드·상품권 구매·충전, 거래 취소금액", "국세·지방세·4대보험, 스쿨뱅킹·대학 등록금", "아파트관리비·도시가스·전기요금·TV수신료·수도요금"],
+  "pools": {
+    "SHNP_LIFE": [[400000, 800000, 7000], [800000, 1200000, 15000], [1200000, null, 20000]]
+  },
+  "benefits": [
+    {"id": "SHNP-01", "grp": "네스프레소 할인", "cat": "커피", "merch": "네스프레소 부티크, Nespresso.com", "typ": "결제일할인", "rate": 0.05, "min": 50000, "mon_cnt": 1, "mon_lim": 5000, "cnt_ids": ["SHNP-01", "SHNP-02", "SHNP-03"], "perf": "40만원 이상", "etc": "5만원 이상, 월 1회. 전월 생활 영역 10만원 이상이면 5% 추가", "perf_below": 800000, "check": "전월에 생활 서비스 영역을 10만원 이상 쓰면 5% 더(최대 20%)인데, 앱은 기본 할인율만 계산해요"},
+    {"id": "SHNP-02", "grp": "네스프레소 할인", "cat": "커피", "merch": "네스프레소 부티크, Nespresso.com", "typ": "결제일할인", "rate": 0.1, "min": 50000, "mon_cnt": 1, "mon_lim": 10000, "cnt_ids": ["SHNP-01", "SHNP-02", "SHNP-03"], "perf": "80만원 이상", "etc": "5만원 이상, 월 1회. 전월 생활 영역 10만원 이상이면 5% 추가", "perf_below": 1200000},
+    {"id": "SHNP-03", "grp": "네스프레소 할인", "cat": "커피", "merch": "네스프레소 부티크, Nespresso.com", "typ": "결제일할인", "rate": 0.15, "min": 50000, "mon_cnt": 1, "mon_lim": 15000, "cnt_ids": ["SHNP-01", "SHNP-02", "SHNP-03"], "perf": "120만원 이상", "etc": "5만원 이상, 월 1회. 전월 생활 영역 10만원 이상이면 5% 추가"},
+    {"id": "SHNP-04", "grp": "생활 서비스", "cat": "온라인쇼핑", "merch": "쿠팡, 11번가", "typ": "결제일할인", "rate": 0.05, "per_max": 1500, "day_cnt": 1, "mon_cnt": 3, "pool": "SHNP_LIFE", "perf": "40만원 이상", "etc": "1회 최대 1,500원, 영역별 일 1회·월 3회", "cnt_ids": ["SHNP-04", "SHNP-05"]},
+    {"id": "SHNP-05", "grp": "생활 서비스", "cat": "홈쇼핑", "merch": "GS SHOP, CJ온스타일", "typ": "결제일할인", "rate": 0.05, "per_max": 1500, "day_cnt": 1, "mon_cnt": 3, "pool": "SHNP_LIFE", "perf": "40만원 이상", "etc": "1회 최대 1,500원, 영역별 일 1회·월 3회", "cnt_ids": ["SHNP-04", "SHNP-05"]},
+    {"id": "SHNP-06", "grp": "생활 서비스", "cat": "백화점", "merch": "롯데백화점, 현대백화점, 신세계백화점, 갤러리아백화점 (오프라인)", "typ": "결제일할인", "rate": 0.05, "per_max": 1500, "day_cnt": 1, "mon_cnt": 3, "pool": "SHNP_LIFE", "perf": "40만원 이상", "etc": "1회 최대 1,500원, 영역별 일 1회·월 3회"},
+    {"id": "SHNP-07", "grp": "생활 서비스", "cat": "편의점", "merch": "GS25, CU (오프라인)", "typ": "결제일할인", "rate": 0.05, "per_max": 1000, "day_cnt": 1, "mon_cnt": 3, "pool": "SHNP_LIFE", "perf": "40만원 이상", "etc": "1회 최대 1,000원, 영역별 일 1회·월 3회", "cnt_ids": ["SHNP-07", "SHNP-08"]},
+    {"id": "SHNP-08", "grp": "생활 서비스", "cat": "뷰티", "merch": "올리브영 (오프라인)", "typ": "결제일할인", "rate": 0.05, "per_max": 1000, "day_cnt": 1, "mon_cnt": 3, "pool": "SHNP_LIFE", "perf": "40만원 이상", "etc": "1회 최대 1,000원, 영역별 일 1회·월 3회", "cnt_ids": ["SHNP-07", "SHNP-08"]},
+    {"id": "SHNP-09", "grp": "생활 서비스", "cat": "생활", "merch": "다이소 (오프라인)", "typ": "결제일할인", "rate": 0.05, "per_max": 1000, "day_cnt": 1, "mon_cnt": 3, "pool": "SHNP_LIFE", "perf": "40만원 이상", "etc": "1회 최대 1,000원, 영역별 일 1회·월 3회"},
+    {"id": "SHNP-10", "grp": "생활 서비스", "cat": "배달", "merch": "요기요, 땡겨요 (앱 내 카드결제)", "typ": "결제일할인", "rate": 0.05, "per_max": 1000, "day_cnt": 1, "mon_cnt": 3, "pool": "SHNP_LIFE", "perf": "40만원 이상", "etc": "1회 최대 1,000원, 영역별 일 1회·월 3회"},
+    {"id": "SHNP-11", "grp": "생활 서비스", "cat": "도서", "merch": "교보문고, YES24, 알라딘 (온라인)", "typ": "결제일할인", "rate": 0.05, "per_max": 1000, "day_cnt": 1, "mon_cnt": 3, "pool": "SHNP_LIFE", "perf": "40만원 이상", "etc": "1회 최대 1,000원, 영역별 일 1회·월 3회"}
+  ]
+}

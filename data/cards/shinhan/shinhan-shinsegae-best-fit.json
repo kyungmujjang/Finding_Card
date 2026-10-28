@@ -1,0 +1,26 @@
+{
+  "id": "shinhan-shinsegae-best-fit",
+  "order": 6480,
+  "status": "AI 초안",
+  "name": "신세계 신한카드 Best Fit",
+  "short": "신세계 Best Fit",
+  "color": "var(--shinhan)",
+  "ink": "#fff",
+  "pool": null,
+  "issuer": "신한카드",
+  "kind": "신용",
+  "fee": 15000,
+  "say": ["베스트핏", "best fit", "신세계 베스트핏"],
+  "note": "신세계백화점 2.5%(SSGPAY 3%), 국내 0.7%, 해외 2% — 한도 없음, 실적 30만원",
+  "source": {"text": "신한카드 상품설명서 PDF (구글 드라이브 pdfDATA/Shinhan_Card_Manuals_All/PDFs/Credit/01184__신세계 신한카드 Best Fit.pdf, 2025-10-23 심의)", "checked_at": null, "checked_by": null},
+  "perf_exclude": {"cats": ["생활요금"], "why": "상품설명서: 아파트관리비·도시가스·전기요금·수도요금은 전월 이용금액에서 제외"},
+  "perf_rules": ["단기·장기 카드대출, 연회비, 각종 수수료·이자, 기프트카드·상품권·선불카드 구매·충전, 거래 취소금액", "국세·지방세·4대보험, 스쿨뱅킹·대학 등록금", "아파트관리비·도시가스·전기요금·TV수신료·수도요금"],
+  "pools": {},
+  "benefits": [
+    {"id": "SHBF-01", "grp": "신세계백화점", "cat": "백화점", "merch": "신세계백화점 (오프라인)", "typ": "결제일할인", "rate": 0.025, "perf": "30만원 이상", "etc": "한도 없음. SSGPAY로 내면 3%. 임대매장·상품권·문화센터 제외"},
+    {"id": "SHBF-02", "grp": "신세계백화점", "cat": "온라인쇼핑", "merch": "신세계백화점몰 (SSG.COM department.ssg.com)", "typ": "결제일할인", "rate": 0.01, "perf": "30만원 이상", "etc": "다른 상품과 함께 결제하면 제외"},
+    {"id": "SHBF-03", "grp": "신세계백화점", "cat": "교육", "merch": "신세계백화점 아카데미 (온·오프라인)", "typ": "결제일할인", "rate": 0.027, "perf": "30만원 이상"},
+    {"id": "SHBF-04", "grp": "국내 적립", "cat": "전체", "merch": "국내 가맹점", "typ": "포인트적립", "rate": 0.007, "all": true, "ex_cats": ["생활요금"], "perf": "30만원 이상", "etc": "한도 없음. 신세계백화점 할인 받은 결제 제외"},
+    {"id": "SHBF-05", "grp": "해외 할인", "cat": "해외", "merch": "해외 일시불 (해외사이트 포함)", "typ": "결제일할인", "rate": 0.02, "perf": "30만원 이상", "etc": "한도 없음. 해외겸용(Mastercard)만"}
+  ]
+}

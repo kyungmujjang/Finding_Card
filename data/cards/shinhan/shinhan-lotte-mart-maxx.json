@@ -1,0 +1,29 @@
+{
+  "id": "shinhan-lotte-mart-maxx",
+  "order": 6650,
+  "status": "AI 초안",
+  "name": "롯데마트 맥스 신한카드",
+  "short": "롯데마트 맥스",
+  "color": "var(--shinhan)",
+  "ink": "#fff",
+  "pool": null,
+  "issuer": "신한카드",
+  "kind": "신용",
+  "fee": 17000,
+  "say": ["롯데마트맥스", "맥스카드", "maxx"],
+  "note": "롯데마트 MAXX 5%/12%(실적 50만/100만원), 롯데마트·롯데슈퍼 5%, 커피·배달앱 5%",
+  "source": {"text": "신한카드 상품설명서 PDF (구글 드라이브 pdfDATA/Shinhan_Card_Manuals_All/PDFs/Credit/01068__롯데마트 맥스 신한카드.pdf, 2024-03-04 심의)", "checked_at": null, "checked_by": null},
+  "perf_exclude": {"cats": ["생활요금"], "why": "상품설명서: 아파트관리비·도시가스·전기요금·수도요금은 전월 이용금액에서 제외"},
+  "perf_rules": ["단기·장기 카드대출, 연회비, 각종 수수료·이자, 기프트카드·상품권·선불카드 구매·충전, 거래 취소금액", "국세·지방세·4대보험, 스쿨뱅킹·대학 등록금", "아파트관리비·도시가스·전기요금·수도요금"],
+  "pools": {
+    "SHLM_SHOP": [[500000, 1000000, 20000], [1000000, null, 30000]],
+    "SHLM_LIFE": [[500000, null, 10000]]
+  },
+  "benefits": [
+    {"id": "SHLM-01", "grp": "쇼핑 할인", "cat": "대형마트", "merch": "롯데마트 맥스(MAXX) (오프라인)", "typ": "결제일할인", "rate": 0.05, "min": 50000, "day_lim": 5000, "day_cnt": 1, "mon_cnt": 5, "cnt_ids": ["SHLM-01", "SHLM-02", "SHLM-03"], "pool": "SHLM_SHOP", "perf": "50만원 이상", "perf_below": 1000000, "etc": "5만원 이상, 일 5천원·월 2만원. 쇼핑 할인 합쳐 일 1회·월 5회"},
+    {"id": "SHLM-02", "grp": "쇼핑 할인", "cat": "대형마트", "merch": "롯데마트 맥스(MAXX) (오프라인)", "typ": "결제일할인", "rate": 0.12, "min": 50000, "day_lim": 7000, "day_cnt": 1, "mon_cnt": 5, "cnt_ids": ["SHLM-01", "SHLM-02", "SHLM-03"], "pool": "SHLM_SHOP", "perf": "100만원 이상", "etc": "5만원 이상, 일 7천원·월 3만원"},
+    {"id": "SHLM-03", "grp": "쇼핑 할인", "cat": "대형마트", "merch": "롯데마트, 롯데슈퍼 (온·오프라인)", "typ": "결제일할인", "rate": 0.05, "min": 50000, "day_lim": 5000, "mon_lim": 20000, "day_cnt": 1, "mon_cnt": 5, "cnt_ids": ["SHLM-01", "SHLM-02", "SHLM-03"], "pool": "SHLM_SHOP", "perf": "50만원 이상", "etc": "5만원 이상, 일 5천원·월 2만원 (실적 100만원 이상이어도 2만원)"},
+    {"id": "SHLM-04", "grp": "생활 할인", "cat": "커피", "merch": "스타벅스(사이렌오더 포함), 투썸플레이스, 커피빈, 엔제리너스", "typ": "결제일할인", "rate": 0.05, "min": 10000, "day_lim": 2000, "day_cnt": 1, "mon_cnt": 5, "cnt_ids": ["SHLM-04", "SHLM-05"], "pool": "SHLM_LIFE", "perf": "50만원 이상", "etc": "1만원 이상, 일 2천원. 커피·배달 합쳐 일 1회·월 5회, 월 1만원"},
+    {"id": "SHLM-05", "grp": "생활 할인", "cat": "배달", "merch": "배달의민족, 요기요, 땡겨요 (앱 내 카드결제)", "typ": "결제일할인", "rate": 0.05, "min": 10000, "day_lim": 2000, "day_cnt": 1, "mon_cnt": 5, "cnt_ids": ["SHLM-04", "SHLM-05"], "pool": "SHLM_LIFE", "perf": "50만원 이상"}
+  ]
+}

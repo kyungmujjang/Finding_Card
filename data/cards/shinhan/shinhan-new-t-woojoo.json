@@ -1,0 +1,30 @@
+{
+  "id": "shinhan-new-t-woojoo",
+  "order": 6610,
+  "status": "AI 초안",
+  "name": "New T 우주 신한카드",
+  "short": "New T 우주",
+  "color": "var(--shinhan)",
+  "ink": "#fff",
+  "pool": null,
+  "issuer": "신한카드",
+  "kind": "신용",
+  "fee": 18000,
+  "say": ["t우주", "티우주", "t 우주"],
+  "note": "T 우주 구독료 월 1만3,900/1만8,900원 할인, 배달앱·편의점·다이소·올리브영 10%(월 2천/4천원)",
+  "source": {"text": "신한카드 상품설명서 PDF (구글 드라이브 pdfDATA/Shinhan_Card_Manuals_All/PDFs/Credit/01137__New T 우주 신한카드.pdf, 2025-04-22 심의)", "checked_at": null, "checked_by": null},
+  "perf_exclude": {"cats": ["생활요금"], "why": "상품설명서: 아파트관리비·도시가스·전기요금·수도요금은 전월 이용금액에서 제외"},
+  "perf_rules": ["단기·장기 카드대출, 연회비, 각종 수수료·이자, 기프트카드·상품권·선불카드 구매·충전, 거래 취소금액", "국세·지방세·4대보험, 스쿨뱅킹·대학 등록금", "아파트관리비·도시가스·전기요금·TV수신료·수도요금", "포인트·캐시 충전"],
+  "pools": {
+    "SHTU_TWOOJOO": [[400000, 800000, 13900], [800000, null, 18900]],
+    "SHTU_LIFE": [[400000, 800000, 2000], [800000, null, 4000]]
+  },
+  "benefits": [
+    {"id": "SHTU-01", "grp": "T 우주 구독", "cat": "멤버십", "merch": "T 우주 월 정기구독료 (SKT 대리점·T 우주 홈페이지 가입)", "typ": "결제일할인", "rate": 1.0, "pool": "SHTU_TWOOJOO", "perf": "40만원 이상", "etc": "한도 안에서 100%. 인앱결제·통신요금 합산 결제 제외"},
+    {"id": "SHTU-02", "grp": "배달앱·생활편의", "cat": "배달", "merch": "배달의민족, 요기요, 쿠팡이츠, 땡겨요 (앱 내 카드결제)", "typ": "결제일할인", "rate": 0.1, "pool": "SHTU_LIFE", "perf": "40만원 이상"},
+    {"id": "SHTU-03", "grp": "배달앱·생활편의", "cat": "편의점", "merch": "GS25, CU (오프라인)", "typ": "결제일할인", "rate": 0.1, "pool": "SHTU_LIFE", "perf": "40만원 이상"},
+    {"id": "SHTU-04", "grp": "배달앱·생활편의", "cat": "생활", "merch": "다이소 (오프라인)", "typ": "결제일할인", "rate": 0.1, "pool": "SHTU_LIFE", "perf": "40만원 이상"},
+    {"id": "SHTU-05", "grp": "배달앱·생활편의", "cat": "뷰티", "merch": "올리브영 (오프라인)", "typ": "결제일할인", "rate": 0.1, "pool": "SHTU_LIFE", "perf": "40만원 이상"},
+    {"id": "SHTU-06", "grp": "배달앱·생활편의", "cat": "커피", "merch": "스타벅스 자동충전", "typ": "결제일할인", "rate": 0.1, "pool": "SHTU_LIFE", "perf": "40만원 이상"}
+  ]
+}
