@@ -1,0 +1,28 @@
+{
+  "id": "shinhan-simple-platinum",
+  "order": 6750,
+  "status": "AI 초안",
+  "name": "신한카드 Simple Platinum#",
+  "short": "Simple Platinum#",
+  "color": "var(--shinhan)",
+  "ink": "#fff",
+  "pool": null,
+  "issuer": "신한카드",
+  "kind": "신용",
+  "fee": 27000,
+  "say": ["심플플래티넘", "심플 플래티넘"],
+  "note": "실적 없이 1% 캐시백, 마트·통신·대중교통 1.7%, CGV·메가박스 온라인 예매 최대 3천원",
+  "source": {"text": "신한카드 상품설명서 PDF (구글 드라이브 pdfDATA/Shinhan_Card_Manuals_All/PDFs/Credit/00404__신한카드 Simple Platinum#.pdf, 2026-07-15 심의)", "checked_at": null, "checked_by": null},
+  "perf_rules": ["단기·장기 카드대출, 연회비, 각종 수수료·이자, 기프트카드·선불카드 구매·충전, 거래 취소금액"],
+  "pools": {},
+  "benefits": [
+    {"id": "SHSZ-01", "grp": "캐시백", "cat": "전체", "merch": "국내외 가맹점", "typ": "캐시백", "rate": 0.01, "all": true, "perf": "없음", "etc": "실적·한도 없음. 무이자할부·지방세·수도요금 제외", "check": "발급 여부 확인 필요 (오래된 상품이에요. 단종 뉴스는 찾지 못했어요)"},
+    {"id": "SHSZ-02", "grp": "생활밀착 캐시백", "cat": "대형마트", "merch": "홈플러스, 이마트, 롯데마트 (SSM·온라인 포함)", "typ": "캐시백", "rate": 0.017, "perf": "없음", "etc": "기본 1% + 추가 0.7%"},
+    {"id": "SHSZ-03", "grp": "생활밀착 캐시백", "cat": "통신", "merch": "SKT, KT, LG U+ 이동통신요금 자동이체", "typ": "캐시백", "rate": 0.017, "perf": "없음", "etc": "기본 1% + 추가 0.7%"},
+    {"id": "SHSZ-04", "grp": "생활밀착 캐시백", "cat": "대중교통", "merch": "버스, 지하철", "typ": "캐시백", "rate": 0.017, "perf": "없음", "etc": "기본 1% + 추가 0.7%"},
+    {"id": "SHSZ-05", "grp": "영화", "cat": "영화", "merch": "CGV, 메가박스 (공식 홈페이지·앱 예매)", "typ": "결제일할인", "fixed": 1500, "min": 9000, "under": 18000, "day_cnt": 1, "mon_cnt": 5, "yr_cnt": 12, "cnt_ids": ["SHSZ-05", "SHSZ-06"], "perf": "30만원 이상"},
+    {"id": "SHSZ-06", "grp": "영화", "cat": "영화", "merch": "CGV, 메가박스 (공식 홈페이지·앱 예매)", "typ": "결제일할인", "fixed": 3000, "min": 18000, "day_cnt": 1, "mon_cnt": 5, "yr_cnt": 12, "cnt_ids": ["SHSZ-05", "SHSZ-06"], "perf": "30만원 이상"},
+    {"id": "SHSZ-07", "grp": "Coin-Save", "cat": "생활", "merch": "편의점·병원·약국·주요 커피&베이커리 2만원 이상 결제 시 1천원 미만 금액 할인 (월 10회)", "typ": "무료제공", "perf": "없음", "check": "결제금액 끝자리로 정해지는 할인이라 안내만 해요. 이 할인을 받은 결제는 캐시백이 없어요"},
+    {"id": "SHSZ-08", "grp": "테마파크", "cat": "놀이공원", "merch": "서울랜드 자유이용권 50% (일 1회·연 3회), 인천공항 발레파킹·커피, 지정 주차장 무료, 지정 거리 패션·요식 2% 적립", "typ": "무료제공", "perf": "30만원 이상"}
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": "shinhan-yolo-tasty",
+  "order": 6760,
+  "status": "AI 초안",
+  "name": "신한카드 YOLO Tasty",
+  "short": "YOLO Tasty",
+  "color": "var(--shinhan)",
+  "ink": "#fff",
+  "pool": null,
+  "issuer": "신한카드",
+  "kind": "신용",
+  "fee": 10000,
+  "say": ["욜로테이스티", "yolo tasty", "욜로 테이스티"],
+  "note": "SPA·쿠팡·올리브영·외식 10%, 커피·베이커리·KFC 20%, 택시 10%, CGV 5천원 (통합 월 1만~4만원)",
+  "source": {"text": "신한카드 상품설명서 PDF (구글 드라이브 pdfDATA/Shinhan_Card_Manuals_All/PDFs/Credit/00429__신한카드 YOLO Tasty.pdf, 2026-07-28 심의)", "checked_at": null, "checked_by": null},
+  "perf_rules": ["단기·장기 카드대출, 연회비, 각종 수수료·이자, 기프트카드·선불카드 구매·충전, 거래 취소금액", "할인 받은 금액(할인 후 금액만 실적)"],
+  "pools": {
+    "SHYT_ALL": [[300000, 600000, 10000], [600000, 900000, 20000], [900000, 1200000, 30000], [1200000, null, 40000]]
+  },
+  "benefits": [
+    {"id": "SHYT-01", "grp": "Trendy", "cat": "패션", "merch": "유니클로, H&M, 자라(ZARA) (가두매장)", "typ": "결제일할인", "rate": 0.1, "pool": "SHYT_ALL", "perf": "30만원 이상", "per_max": 10000, "mon_cnt": 3, "etc": "온라인·입점 매장 제외. 1회 10만원까지, 월 3회", "check": "발급 여부 확인 필요 (오래된 상품이에요. 단종 뉴스는 찾지 못했어요)"},
+    {"id": "SHYT-02", "grp": "Trendy", "cat": "온라인쇼핑", "merch": "쿠팡, 티몬, SSG.COM (사이트·앱 직접)", "typ": "결제일할인", "rate": 0.1, "pool": "SHYT_ALL", "perf": "30만원 이상", "per_max": 10000, "mon_cnt": 3},
+    {"id": "SHYT-03", "grp": "Trendy", "cat": "뷰티", "merch": "올리브영, 시코르 (가두매장)", "typ": "결제일할인", "rate": 0.1, "pool": "SHYT_ALL", "perf": "30만원 이상", "per_max": 10000, "mon_cnt": 3},
+    {"id": "SHYT-04", "grp": "다이닝", "cat": "외식", "merch": "포잉 (앱 결제 레스토랑)", "typ": "결제일할인", "rate": 0.1, "pool": "SHYT_ALL", "perf": "30만원 이상", "per_max": 10000, "mon_cnt": 3, "cnt_ids": ["SHYT-04", "SHYT-05"]},
+    {"id": "SHYT-05", "grp": "다이닝", "cat": "외식", "merch": "SG다인힐 (투뿔등심, 붓처스컷, 삼원가든 등)", "typ": "결제일할인", "rate": 0.1, "pool": "SHYT_ALL", "perf": "30만원 이상", "per_max": 10000, "mon_cnt": 3, "cnt_ids": ["SHYT-04", "SHYT-05"]},
+    {"id": "SHYT-06", "grp": "몰링", "cat": "외식", "merch": "코엑스몰, 도심공항, 파르나스몰, 타임스퀘어 안 식음료 업종", "typ": "결제일할인", "rate": 0.1, "pool": "SHYT_ALL", "perf": "30만원 이상", "per_max": 10000, "mon_cnt": 3, "etc": "스타벅스 제외"},
+    {"id": "SHYT-07", "grp": "영화", "cat": "영화", "merch": "CGV 영화 예매", "typ": "결제일할인", "pool": "SHYT_ALL", "perf": "30만원 이상", "fixed": 5000, "day_cnt": 1, "mon_cnt": 4, "etc": "매점·상품권 제외"},
+    {"id": "SHYT-08", "grp": "영푸드", "cat": "패스트푸드", "merch": "KFC", "typ": "결제일할인", "rate": 0.2, "pool": "SHYT_ALL", "perf": "30만원 이상", "per_max": 2000, "mon_cnt": 3, "etc": "1회 1만원까지"},
+    {"id": "SHYT-09", "grp": "영푸드", "cat": "커피", "merch": "커피전문점, 제과점 업종", "typ": "결제일할인", "rate": 0.2, "pool": "SHYT_ALL", "perf": "30만원 이상", "per_max": 2000, "day_cnt": 1, "mon_cnt": 8, "etc": "1회 1만원까지, 일 1회·월 8회"},
+    {"id": "SHYT-10", "grp": "택시", "cat": "택시", "merch": "택시 업종", "typ": "결제일할인", "rate": 0.1, "pool": "SHYT_ALL", "perf": "30만원 이상", "per_max": 5000, "day_cnt": 1, "mon_cnt": 5, "etc": "후불교통·비교통 카드 모두. 1회 5만원까지"}
+  ]
+}

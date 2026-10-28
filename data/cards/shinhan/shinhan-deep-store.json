@@ -1,0 +1,32 @@
+{
+  "id": "shinhan-deep-store",
+  "order": 6710,
+  "status": "단종",
+  "name": "신한카드 Deep Store",
+  "short": "Deep Store",
+  "color": "var(--shinhan)",
+  "ink": "#fff",
+  "pool": null,
+  "issuer": "신한카드",
+  "kind": "신용",
+  "fee": 13000,
+  "say": ["딥스토어", "딥 스토어"],
+  "note": "2026-06-25 신규·갱신 발급 중단. 동네 마트·편의점 10%(5만원 이상 15%), 커피·제과 10%, 주말 마트·복합쇼핑몰 10%, 주말 롯데시네마 5천원",
+  "source": {"text": "신한카드 상품설명서 PDF (구글 드라이브 pdfDATA/Shinhan_Card_Manuals_All/PDFs/Credit/00368__신한카드 Deep Store.pdf, 2026-09-30 심의)", "checked_at": null, "checked_by": null},
+  "perf_exclude": {"cats": ["생활요금"], "why": "상품설명서: 아파트관리비·국세·지방세·수도요금·4대보험, 할인 받은 금액은 실적에서 제외"},
+  "perf_rules": ["단기·장기 카드대출, 연회비, 각종 수수료·이자, 기프트카드·선불카드 구매·충전, 거래 취소금액", "할인 적용 매출, 아파트관리비, 국세·지방세·수도요금·4대보험"],
+  "pools": {
+    "SHDR_ALL": [[300000, 600000, 15000], [600000, 900000, 25000], [900000, 1200000, 35000], [1200000, null, 50000]]
+  },
+  "benefits": [
+    {"id": "SHDR-01", "cat": "생활", "merch": "슈퍼마켓, 정육점, 생활잡화, 식품잡화, 수입상품점, 주류판매, 청과물, 농수산물, 농협(마트) 업종 (오프라인, 동네 유통점)", "typ": "결제일할인", "rate": 0.1, "pool": "SHDR_ALL", "perf": "30만원 이상", "noperf": true, "grp": "생활쇼핑", "per_max": 10000, "mon_cnt": 8, "cnt_ids": ["SHDR-01", "SHDR-02", "SHDR-03", "SHDR-04"], "under": 50000, "etc": "1회 10만원까지. 3대 할인점·창고형·입점 매장·온라인 제외. 생활쇼핑 합쳐 월 8회"},
+    {"id": "SHDR-02", "cat": "생활", "merch": "슈퍼마켓, 정육점, 생활잡화, 식품잡화, 수입상품점, 주류판매, 청과물, 농수산물, 농협(마트) 업종 (오프라인, 동네 유통점)", "typ": "결제일할인", "rate": 0.15, "pool": "SHDR_ALL", "perf": "30만원 이상", "noperf": true, "grp": "생활쇼핑", "per_max": 15000, "min": 50000, "mon_cnt": 4, "cnt_ids": ["SHDR-01", "SHDR-02", "SHDR-03", "SHDR-04"], "etc": "5만원 이상이면 15%(월 8회 중 최대 4회), 1회 10만원까지"},
+    {"id": "SHDR-03", "cat": "편의점", "merch": "편의점 업종 (오프라인)", "typ": "결제일할인", "rate": 0.1, "pool": "SHDR_ALL", "perf": "30만원 이상", "noperf": true, "grp": "생활쇼핑", "per_max": 10000, "mon_cnt": 8, "cnt_ids": ["SHDR-01", "SHDR-02", "SHDR-03", "SHDR-04"], "under": 50000, "etc": "생활쇼핑 가맹점 업종에 편의점 포함. 월 8회"},
+    {"id": "SHDR-04", "cat": "편의점", "merch": "편의점 업종 (오프라인)", "typ": "결제일할인", "rate": 0.15, "pool": "SHDR_ALL", "perf": "30만원 이상", "noperf": true, "grp": "생활쇼핑", "per_max": 15000, "min": 50000, "mon_cnt": 4, "cnt_ids": ["SHDR-01", "SHDR-02", "SHDR-03", "SHDR-04"]},
+    {"id": "SHDR-05", "cat": "커피", "merch": "커피전문점, 제과점 업종", "typ": "결제일할인", "rate": 0.1, "pool": "SHDR_ALL", "perf": "30만원 이상", "noperf": true, "grp": "커피", "min": 10000, "per_max": 5000, "day_cnt": 1, "mon_cnt": 3, "etc": "1만원 이상, 1회 5만원까지. 입점 매장 제외"},
+    {"id": "SHDR-06", "cat": "백화점", "merch": "스타필드 하남·고양, 롯데월드몰(잠실), 롯데몰 은평·김포공항·수원", "typ": "결제일할인", "rate": 0.1, "pool": "SHDR_ALL", "perf": "30만원 이상", "noperf": true, "grp": "주말", "min": 10000, "per_max": 5000, "day_cnt": 1, "mon_cnt": 3, "date": "주말", "etc": "토·일만. 임대매장·복합몰 안 스타벅스 제외. 1회 5만원까지"},
+    {"id": "SHDR-07", "cat": "대형마트", "merch": "이마트, 롯데마트, 홈플러스, 트레이더스 홀세일 클럽, 롯데마트 맥스", "typ": "결제일할인", "rate": 0.1, "pool": "SHDR_ALL", "perf": "30만원 이상", "noperf": true, "grp": "주말", "min": 10000, "per_max": 5000, "day_cnt": 1, "mon_cnt": 3, "date": "주말", "etc": "토·일만. SSM·온라인몰·상품권 제외. 1회 5만원까지"},
+    {"id": "SHDR-08", "cat": "영화", "merch": "롯데시네마 현장 예매", "typ": "결제일할인", "pool": "SHDR_ALL", "perf": "30만원 이상", "noperf": true, "grp": "주말", "fixed": 5000, "min": 10000, "day_cnt": 1, "mon_cnt": 3, "date": "주말", "etc": "토·일 현장 예매만. 온라인·매점 제외"},
+    {"id": "SHDR-09", "grp": "해외", "cat": "해외", "merch": "해외 일시불 해외서비스 수수료(0.18%)만큼 마이신한포인트 적립 (Mastercard만)", "typ": "수수료면제", "perf": "없음"}
+  ]
+}

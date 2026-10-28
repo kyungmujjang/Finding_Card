@@ -1,0 +1,26 @@
+{
+  "id": "shinhan-twosome-check",
+  "order": 6440,
+  "status": "AI 초안",
+  "name": "투썸플레이스 신한카드 체크",
+  "short": "투썸 체크",
+  "color": "var(--shinhan)",
+  "ink": "#fff",
+  "pool": null,
+  "issuer": "신한카드",
+  "kind": "체크",
+  "fee": 0,
+  "say": ["투썸체크", "투썸 체크"],
+  "note": "투썸플레이스 매장·투썸오더 20% 캐시백(1회 최대 2천원), OTT 1천원",
+  "source": {"text": "신한카드 상품설명서 PDF (구글 드라이브 pdfDATA/Shinhan_Card_Manuals_All/PDFs/Credit/00981__투썸플레이스 신한카드(신용_체크).pdf, 2026-09-18 심의)", "checked_at": null, "checked_by": null},
+  "perf_exclude": {"cats": ["생활요금"], "why": "상품설명서: 아파트관리비·도시가스·전기요금·수도요금은 전월 이용금액에서 제외"},
+  "perf_rules": ["단기·장기 카드대출, 연회비, 각종 수수료·이자, 기프트카드·상품권·선불카드 구매·충전, 거래 취소금액", "국세·지방세·4대보험, 스쿨뱅킹·대학 등록금", "아파트관리비·도시가스·전기요금·TV수신료·수도요금"],
+  "pools": {
+    "SHTQ_TWOSOME": [[300000, 600000, 3000], [600000, null, 6000]],
+    "SHTQ_OTT": [[300000, 600000, 1000], [600000, null, 2000]]
+  },
+  "benefits": [
+    {"id": "SHTQ-01", "grp": "투썸플레이스", "cat": "커피", "merch": "투썸플레이스 (매장, 투썸하트 앱 투썸오더·홀케이크 예약)", "typ": "캐시백", "rate": 0.2, "per_max": 2000, "day_cnt": 1, "pool": "SHTQ_TWOSOME", "perf": "30만원 이상", "etc": "1회 1만원까지(최대 2천원), 일 1회. 기프트카드·선물하기는 3%"},
+    {"id": "SHTQ-02", "grp": "생활", "cat": "OTT", "merch": "유튜브 프리미엄, 넷플릭스 (공식 사이트 정기결제)", "typ": "캐시백", "fixed": 1000, "min": 5000, "mon_cnt": 1, "pool": "SHTQ_OTT", "perf": "30만원 이상"}
+  ]
+}

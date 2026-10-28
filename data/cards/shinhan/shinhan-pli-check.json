@@ -1,0 +1,25 @@
+{
+  "id": "shinhan-pli-check",
+  "order": 6250,
+  "status": "AI 초안",
+  "name": "신한카드 플리 체크",
+  "short": "플리 체크",
+  "color": "var(--shinhan)",
+  "ink": "#fff",
+  "pool": null,
+  "issuer": "신한카드",
+  "kind": "체크",
+  "fee": 0,
+  "say": ["플리체크", "플리 체크"],
+  "note": "국내 0.2%(SOL페이 0.3%), 해외 0.2% 실적·한도 없음 (결제일에 계좌로 캐시백)",
+  "source": {"text": "신한카드 상품설명서 PDF (구글 드라이브 pdfDATA/Shinhan_Card_Manuals_All/PDFs/Credit/01004__신한카드 플리(신용_체크).pdf, 2026-09-23 심의)", "checked_at": null, "checked_by": null},
+  "perf_rules": ["연회비, 단기·장기 카드대출, 각종 수수료·이자, 기프트카드·상품권·선불카드 구매·충전", "국세·지방세·수도요금·4대보험, 스쿨뱅킹·대학 등록금", "아파트관리비·도시가스·전기요금", "신차판매·제약회사 업종"],
+  "pools": {},
+  "benefits": [
+    {"id": "SHPZ-01", "grp": "Daily 할인", "cat": "전체", "merch": "국내 가맹점", "typ": "캐시백", "rate": 0.002, "all": true, "ex_cats": ["생활요금"], "perf": "없음", "etc": "실적·한도 없음"},
+    {"id": "SHPZ-02", "grp": "Daily 할인", "cat": "간편결제", "merch": "신한 SOL페이, 슈퍼SOL (터치·QR·바코드·NFC 결제)", "typ": "캐시백", "rate": 0.003, "perf": "없음", "etc": "SOL페이로 내면 0.2% 대신 0.3%"},
+    {"id": "SHPZ-03", "grp": "Daily 할인", "cat": "해외", "merch": "해외 일시불", "typ": "캐시백", "rate": 0.002, "perf": "없음", "etc": "실적·한도 없음, 해외겸용만"},
+    {"id": "SHPZ-04", "grp": "Weekly 쿠폰", "cat": "생활", "merch": "신한 SOL페이에서 받는 할인 쿠폰 (1천원 2장, 1만원 이상 결제, 월 최대 2천원)", "typ": "무료제공", "perf": "30만원 이상"},
+    {"id": "SHPZ-05", "grp": "단골 적립", "cat": "생활", "merch": "오프라인 단골 가맹점 3·6·9번째 이용 때 1천P (1만원 이상, 월 최대 3회)", "typ": "무료제공", "perf": "30만원 이상"}
+  ]
+}

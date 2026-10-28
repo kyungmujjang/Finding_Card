@@ -897,5 +897,1102 @@
   "best": "kb-the-easy",
   "value": 210,
   "why": "The Easy 0.7% > NEED Global 0.5% (둘 다 실적 없음)"
+ },
+ {
+  "cards": [
+   "shinhan-deep-dream",
+   "shinhan-simple-plan"
+  ],
+  "last": 400000,
+  "say": "올리브영 2만원",
+  "best": "shinhan-deep-dream",
+  "value": 420,
+  "why": "Deep Dream DREAM 영역 2.1% > Simple Plan 1%"
+ },
+ {
+  "cards": [
+   "shinhan-deep-dream",
+   "shinhan-simple-plan"
+  ],
+  "last": 400000,
+  "date": "2026-10-24",
+  "say": "SK에너지 5만원",
+  "best": "shinhan-deep-dream",
+  "value": 2350,
+  "why": "Deep Dream 주말 주유 리터당 80원(약 4.7% 환산)"
+ },
+ {
+  "cards": [
+   "shinhan-deep-dream-check"
+  ],
+  "last": 300000,
+  "say": "스벅 1만원",
+  "best": "shinhan-deep-dream-check",
+  "value": 60,
+  "why": "Deep Dream 체크 커피 업종 DREAM 0.6%"
+ },
+ {
+  "cards": [
+   "shinhan-deep-on-platinum-plus",
+   "shinhan-deep-dream"
+  ],
+  "last": 400000,
+  "say": "GS25 1만원",
+  "best": "shinhan-deep-on-platinum-plus",
+  "value": 2000,
+  "why": "Deep On Platinum+ 편의점 20% (1만원 이상)"
+ },
+ {
+  "cards": [
+   "shinhan-deep-on-platinum-plus",
+   "shinhan-simple-plan"
+  ],
+  "last": 400000,
+  "say": "쿠팡 3만원",
+  "best": "shinhan-simple-plan",
+  "value": 300,
+  "why": "Deep On은 쿠팡 '정기배송'만 할인 → 일반 쿠팡 결제는 Simple Plan 1%"
+ },
+ {
+  "cards": [
+   "shinhan-deep-on-check"
+  ],
+  "last": 700000,
+  "say": "CU 1만원",
+  "best": "shinhan-deep-on-check",
+  "value": 200,
+  "why": "Deep On 체크 특별적립 실적 60만원 이상 2%"
+ },
+ {
+  "cards": [
+   "shinhan-hey-young-check",
+   "shinhan-deep-dream-check"
+  ],
+  "last": 300000,
+  "say": "메가커피 1만원",
+  "best": "shinhan-hey-young-check",
+  "value": 1000,
+  "why": "Hey Young 카페 1만원 이상 1천원 캐시백"
+ },
+ {
+  "cards": [
+   "shinhan-discount-plan",
+   "shinhan-simple-plan"
+  ],
+  "last": 500000,
+  "say": "다이소 3만원",
+  "best": "shinhan-discount-plan",
+  "value": 3000,
+  "why": "Discount Plan 잡화 10% (1회 5만원까지)"
+ },
+ {
+  "cards": [
+   "shinhan-discount-plan-plus",
+   "shinhan-discount-plan"
+  ],
+  "last": 900000,
+  "say": "주차 2만원",
+  "best": "shinhan-discount-plan-plus",
+  "value": 1000,
+  "why": "Discount Plan+만 주차 5%"
+ },
+ {
+  "cards": [
+   "shinhan-point-plan",
+   "shinhan-simple-plan"
+  ],
+  "last": 500000,
+  "say": "동네 세탁소 40만원",
+  "best": "shinhan-point-plan",
+  "value": 8000,
+  "why": "Point Plan 건당 30만원 이상 2% (실적 40만~80만원 월 1만P 한도)"
+ },
+ {
+  "cards": [
+   "shinhan-point-plan-plus",
+   "shinhan-point-plan"
+  ],
+  "last": 500000,
+  "say": "동네 세탁소 15만원",
+  "best": "shinhan-point-plan-plus",
+  "value": 2250,
+  "why": "Point Plan+ 건당 10만원 이상 1.5% > Point Plan 1%"
+ },
+ {
+  "cards": [
+   "shinhan-sol-plan",
+   "shinhan-simple-plan"
+  ],
+  "last": 500000,
+  "say": "쿠팡 5만원",
+  "best": "shinhan-sol-plan",
+  "value": 1250,
+  "why": "SOL Plan 온라인쇼핑 특별 적립 2.5% (실적 40만원 이상)"
+ },
+ {
+  "cards": [
+   "shinhan-cheoeum",
+   "shinhan-deep-dream"
+  ],
+  "last": 400000,
+  "say": "올리브영 2만원",
+  "best": "shinhan-cheoeum",
+  "value": 1000,
+  "why": "처음 일상 속 5% > Deep Dream 2.1%"
+ },
+ {
+  "cards": [
+   "shinhan-modu",
+   "shinhan-simple-plan"
+  ],
+  "last": 400000,
+  "say": "버스 1500원",
+  "best": "shinhan-modu",
+  "value": 150,
+  "why": "모두의카드 대중교통 10%"
+ },
+ {
+  "cards": [
+   "shinhan-the-best-xo",
+   "shinhan-simple-plan"
+  ],
+  "last": 600000,
+  "say": "택시 2만원",
+  "best": "shinhan-the-best-xo",
+  "value": 1400,
+  "why": "The BEST-XO 택시 7%"
+ },
+ {
+  "cards": [
+   "shinhan-super-sol-check",
+   "shinhan-simple-plan"
+  ],
+  "last": 400000,
+  "say": "통신비 5만원",
+  "best": "shinhan-super-sol-check",
+  "value": 1000,
+  "why": "슈퍼SOL 체크 이동통신 자동이체 2% > Simple Plan 1%"
+ },
+ {
+  "cards": [
+   "shinhan-mr-life",
+   "shinhan-simple-plan"
+  ],
+  "last": 400000,
+  "say": "GS25 1만원",
+  "best": "shinhan-mr-life",
+  "value": 1000,
+  "why": "Mr.Life 편의점 10% (1회 1만원까지, 최대 1천원)"
+ },
+ {
+  "cards": [
+   "shinhan-mr-life",
+   "shinhan-simple-plan"
+  ],
+  "last": 400000,
+  "date": "2026-10-24",
+  "say": "SK에너지 5만원",
+  "best": "shinhan-mr-life",
+  "value": 1750,
+  "why": "Mr.Life 주말 주유 리터당 60원(약 3.5% 환산)"
+ },
+ {
+  "cards": [
+   "shinhan-toss-mr-life",
+   "shinhan-simple-plan"
+  ],
+  "last": 400000,
+  "say": "동네 약국 2만원",
+  "best": "shinhan-toss-mr-life",
+  "value": 1000,
+  "why": "토스 Mr.Life 병원·약국 업종 10% (1회 1만원까지, 최대 1천원)"
+ },
+ {
+  "cards": [
+   "shinhan-deep-once",
+   "shinhan-simple-plan"
+  ],
+  "last": 500000,
+  "say": "넷플릭스 1만원",
+  "best": "shinhan-deep-once",
+  "value": 2000,
+  "why": "Deep Once 디지털 구독 건당 2천P (실적 40만~80만원)"
+ },
+ {
+  "cards": [
+   "shinhan-deep-oil",
+   "shinhan-simple-plan"
+  ],
+  "last": 400000,
+  "say": "GS칼텍스 5만원",
+  "best": "shinhan-deep-oil",
+  "value": 5000,
+  "why": "Deep Oil 고른 정유사(기본 GS칼텍스) 10%"
+ },
+ {
+  "cards": [
+   "shinhan-sol-travel",
+   "shinhan-simple-plan"
+  ],
+  "last": 500000,
+  "say": "아고다 20만원",
+  "best": "shinhan-sol-travel",
+  "value": 4000,
+  "why": "SOL트래블 국내 추가 적립 2%"
+ },
+ {
+  "cards": [
+   "shinhan-eats-more",
+   "shinhan-simple-plan"
+  ],
+  "last": 500000,
+  "say": "요기요 3만원",
+  "best": "shinhan-eats-more",
+  "value": 1000,
+  "why": "Eats More 배달앱 3만원 이상 1천P"
+ },
+ {
+  "cards": [
+   "shinhan-coupang-check",
+   "shinhan-deep-on-platinum-plus"
+  ],
+  "last": 400000,
+  "say": "쿠팡 3만원",
+  "best": "shinhan-coupang-check",
+  "value": 900,
+  "why": "쿠팡 체크 3% (Deep On은 쿠팡 정기배송만)"
+ },
+ {
+  "cards": [
+   "shinhan-subscribe-like",
+   "shinhan-simple-plan"
+  ],
+  "last": 500000,
+  "say": "넷플릭스 1만원",
+  "best": "shinhan-subscribe-like",
+  "value": 10000,
+  "why": "구독 좋아요 디지털 구독 100% (한도 1만2천원 안)"
+ },
+ {
+  "cards": [
+   "shinhan-altteul-more",
+   "shinhan-simple-plan"
+  ],
+  "last": 500000,
+  "say": "알뜰폰 요금 2만원",
+  "best": "shinhan-altteul-more",
+  "value": 10000,
+  "why": "알뜰More 알뜰폰 요금 월 1만원 할인 (실적 40만~70만원)"
+ },
+ {
+  "cards": [
+   "shinhan-altteul-more",
+   "shinhan-simple-plan"
+  ],
+  "last": 500000,
+  "say": "통신비 5만원",
+  "best": "shinhan-simple-plan",
+  "value": 500,
+  "why": "알뜰More는 알뜰폰만이라 SKT 등 통신비엔 0원 → Simple Plan 1%"
+ },
+ {
+  "cards": [
+   "shinhan-fit",
+   "shinhan-simple-plan"
+  ],
+  "last": 500000,
+  "say": "아웃백 5만원",
+  "best": "shinhan-fit",
+  "value": 800,
+  "why": "핏 요식 Stamp (5번에 4천P → 1건 800P로 계산)"
+ },
+ {
+  "cards": [
+   "shinhan-kakaopay-check"
+  ],
+  "last": 0,
+  "say": "카카오페이 1만원",
+  "best": "shinhan-kakaopay-check",
+  "value": 200,
+  "why": "카카오페이 체크 카카오페이 결제 2% (실적 조건 없음)"
+ },
+ {
+  "cards": [
+   "shinhan-naverpay-check-s2"
+  ],
+  "last": 700000,
+  "say": "네이버페이 3만원",
+  "best": "shinhan-naverpay-check-s2",
+  "value": 600,
+  "why": "네이버페이 체크S2 실적 60만원 이상 2%"
+ },
+ {
+  "cards": [
+   "shinhan-deep-dream-platinum-plus",
+   "shinhan-deep-dream"
+  ],
+  "last": 1200000,
+  "say": "올리브영 2만원",
+  "best": "shinhan-deep-dream-platinum-plus",
+  "value": 540,
+  "why": "Deep Dream Platinum+ 실적 100만~150만원 DREAM 2.7% > Deep Dream 2.1%"
+ },
+ {
+  "cards": [
+   "shinhan-simple-plus",
+   "shinhan-simple-plan"
+  ],
+  "last": 400000,
+  "say": "통신비 5만원",
+  "best": "shinhan-simple-plus",
+  "value": 700,
+  "why": "Simple+ 통신 자동이체 1.4% > Simple Plan 1%"
+ },
+ {
+  "cards": [
+   "shinhan-kakaobank-jupjup",
+   "shinhan-deep-dream-check"
+  ],
+  "last": 0,
+  "say": "동네 세탁소 3만원",
+  "best": "shinhan-kakaobank-jupjup",
+  "value": 300,
+  "why": "줍줍 실적 없이 1% > Deep Dream 체크 0.2%"
+ },
+ {
+  "cards": [
+   "shinhan-baemin-bapchingu",
+   "shinhan-simple-plan"
+  ],
+  "last": 300000,
+  "say": "배민 3만원",
+  "best": "shinhan-baemin-bapchingu",
+  "value": 1500,
+  "why": "배민 밥친구 배달의민족 5%"
+ },
+ {
+  "cards": [
+   "shinhan-emart",
+   "shinhan-simple-plan"
+  ],
+  "last": 500000,
+  "say": "이마트 10만원",
+  "best": "shinhan-emart",
+  "value": 15000,
+  "why": "이마트 신한 15% (월 2만원 한도 안)"
+ },
+ {
+  "cards": [
+   "shinhan-emart",
+   "shinhan-deep-dream"
+  ],
+  "last": 500000,
+  "say": "이마트 에브리데이 2만원",
+  "best": "shinhan-emart",
+  "value": 3000,
+  "why": "이마트 신한은 에브리데이도 15%, Deep Dream은 SSM 제외"
+ },
+ {
+  "cards": [
+   "shinhan-starfield",
+   "shinhan-simple-plan"
+  ],
+  "last": 500000,
+  "say": "스타필드 5만원",
+  "best": "shinhan-starfield",
+  "value": 5000,
+  "why": "스타필드 10% (하루 1만원까지)"
+ },
+ {
+  "cards": [
+   "shinhan-aliexpress",
+   "shinhan-simple-plan"
+  ],
+  "last": 400000,
+  "say": "알리익스프레스 3만원",
+  "best": "shinhan-aliexpress",
+  "value": 3000,
+  "why": "알리익스프레스 신한 10%"
+ },
+ {
+  "cards": [
+   "shinhan-twosome",
+   "shinhan-simple-plan"
+  ],
+  "last": 400000,
+  "say": "투썸 1만원",
+  "best": "shinhan-twosome",
+  "value": 3000,
+  "why": "투썸 신한 30% (1회 최대 3천원)"
+ },
+ {
+  "cards": [
+   "shinhan-cj-one-prism",
+   "shinhan-simple-plan"
+  ],
+  "last": 500000,
+  "say": "CGV 2만원",
+  "best": "shinhan-cj-one-prism",
+  "value": 6000,
+  "why": "CJ ONE 프리즘 CGV 30%"
+ },
+ {
+  "cards": [
+   "shinhan-shinsegae-best-fit",
+   "shinhan-simple-plan"
+  ],
+  "last": 400000,
+  "say": "신세계백화점 20만원",
+  "best": "shinhan-shinsegae-best-fit",
+  "value": 5000,
+  "why": "Best Fit 신세계백화점 2.5% (백화점몰 1%가 아니라)"
+ },
+ {
+  "cards": [
+   "shinhan-kakaobank-time",
+   "shinhan-simple-plan"
+  ],
+  "last": 500000,
+  "say": "버스 1500원",
+  "best": "shinhan-kakaobank-time",
+  "value": 150,
+  "why": "카뱅 Time 버스·지하철 10%"
+ },
+ {
+  "cards": [
+   "shinhan-coway",
+   "shinhan-simple-plan"
+  ],
+  "last": 500000,
+  "say": "코웨이 3만원",
+  "best": "shinhan-coway",
+  "value": 13000,
+  "why": "코웨이 렌탈요금 월 1만3천원 할인 (실적 30만~70만원)"
+ },
+ {
+  "cards": [
+   "shinhan-my-car",
+   "shinhan-simple-plan"
+  ],
+  "last": 500000,
+  "say": "주차 5천원",
+  "best": "shinhan-my-car",
+  "value": 2000,
+  "why": "MY CAR 주차장 건당 2천원"
+ },
+ {
+  "cards": [
+   "shinhan-the-classic-s"
+  ],
+  "last": 600000,
+  "say": "신라면세점 10만원",
+  "best": "shinhan-the-classic-s",
+  "value": 3000,
+  "why": "The CLASSIC-S 기본 1% + 면세점 2% 추가"
+ },
+ {
+  "cards": [
+   "shinhan-labe",
+   "shinhan-simple-plan"
+  ],
+  "last": 600000,
+  "say": "배민 3만원",
+  "best": "shinhan-labe",
+  "value": 3000,
+  "why": "LABE 배달앱 10% (월 5천원)"
+ },
+ {
+  "cards": [
+   "shinhan-yay",
+   "shinhan-simple-plan"
+  ],
+  "last": 600000,
+  "say": "넷플릭스 1만원",
+  "best": "shinhan-yay",
+  "value": 3000,
+  "why": "YaY OTT 30% (월 5천P)"
+ },
+ {
+  "cards": [
+   "shinhan-climate-credit",
+   "shinhan-simple-plan"
+  ],
+  "last": 500000,
+  "say": "SSG.COM 3만원",
+  "best": "shinhan-climate-credit",
+  "value": 3000,
+  "why": "기후동행 신용 온라인 쇼핑 10% (1회 최대 3천원)"
+ },
+ {
+  "cards": [
+   "shinhan-puzzle"
+  ],
+  "last": 0,
+  "say": "동네 세탁소 10만원",
+  "best": "shinhan-puzzle",
+  "value": 600,
+  "why": "Puzzle 실적 없이 0.6%"
+ },
+ {
+  "cards": [
+   "shinhan-everywhere",
+   "shinhan-simple-plan"
+  ],
+  "last": 500000,
+  "say": "전기차 충전 3만원",
+  "best": "shinhan-everywhere",
+  "value": 9000,
+  "why": "EVerywhere 전기차 충전 30% (실적 40만~80만원)"
+ },
+ {
+  "cards": [
+   "shinhan-everywhere",
+   "shinhan-simple-plan"
+  ],
+  "last": 500000,
+  "say": "넷플릭스 1만원",
+  "best": "shinhan-everywhere",
+  "value": 2000,
+  "why": "EVerywhere 디지털 구독 20% (생활 한도 월 5천원)"
+ },
+ {
+  "cards": [
+   "shinhan-new-t-woojoo",
+   "shinhan-simple-plan"
+  ],
+  "last": 500000,
+  "say": "올리브영 1만원",
+  "best": "shinhan-new-t-woojoo",
+  "value": 1000,
+  "why": "New T 우주 생활편의 10%"
+ },
+ {
+  "cards": [
+   "shinhan-cu-npay",
+   "shinhan-simple-plan"
+  ],
+  "last": 500000,
+  "say": "CU 1만원",
+  "best": "shinhan-cu-npay",
+  "value": 1500,
+  "why": "CU Npay CU 15% 현장할인"
+ },
+ {
+  "cards": [
+   "shinhan-shinsegae-simon",
+   "shinhan-simple-plan"
+  ],
+  "last": 500000,
+  "say": "이마트 3만원",
+  "best": "shinhan-shinsegae-simon",
+  "value": 2100,
+  "why": "신세계사이먼 카드 이마트 7% (1회 최대 3천원)"
+ },
+ {
+  "cards": [
+   "shinhan-lotte-mart-maxx",
+   "shinhan-simple-plan"
+  ],
+  "last": 1200000,
+  "say": "롯데마트 맥스 10만원",
+  "best": "shinhan-lotte-mart-maxx",
+  "value": 7000,
+  "why": "MAXX 12%지만 하루 7천원 한도"
+ },
+ {
+  "cards": [
+   "shinhan-lotte-mart-maxx",
+   "shinhan-simple-plan"
+  ],
+  "last": 1200000,
+  "say": "롯데마트 10만원",
+  "best": "shinhan-lotte-mart-maxx",
+  "value": 5000,
+  "why": "일반 롯데마트는 5%(일 5천원) — MAXX 12%가 잡히면 안 돼요"
+ },
+ {
+  "cards": [
+   "shinhan-himart",
+   "shinhan-simple-plan"
+  ],
+  "last": 600000,
+  "say": "하이마트 50만원",
+  "best": "shinhan-himart",
+  "value": 15000,
+  "why": "하이마트 일시불 3%"
+ },
+ {
+  "cards": [
+   "shinhan-premium-pet",
+   "shinhan-simple-plan"
+  ],
+  "last": 500000,
+  "say": "동물병원 2만원",
+  "best": "shinhan-premium-pet",
+  "value": 6000,
+  "why": "The Premium PET 동물병원 30%"
+ },
+ {
+  "cards": [
+   "shinhan-kapick",
+   "shinhan-simple-plan"
+  ],
+  "last": 500000,
+  "say": "카카오페이 1만5천원",
+  "best": "shinhan-kapick",
+  "value": 200,
+  "why": "Kapick 카카오페이 1만원 이상 일 200원 캐시백 > Simple Plan 1%(150원)"
+ },
+ {
+  "cards": [
+   "shinhan-shinsegae-simon",
+   "shinhan-simple-plan"
+  ],
+  "last": 500000,
+  "say": "주차장 3만원",
+  "best": "shinhan-simple-plan",
+  "value": 300,
+  "why": "신세계사이먼 아울렛 10%는 주차장 제외 — 아울렛 할인이 잡히면 안 돼요"
+ },
+ {
+  "cards": [
+   "shinhan-hey-young-check",
+   "shinhan-simple-plan"
+  ],
+  "last": 300000,
+  "say": "고속버스 2만원",
+  "best": "shinhan-simple-plan",
+  "value": 200,
+  "why": "Hey Young 대중교통 5%는 고속버스 제외"
+ },
+ {
+  "cards": [
+   "shinhan-everywhere",
+   "shinhan-simple-plan"
+  ],
+  "last": 500000,
+  "say": "기차 5만원",
+  "best": "shinhan-simple-plan",
+  "value": 500,
+  "why": "'기차'가 '전기차' 안에 있어도 전기차 충전 30%가 잡히면 안 돼요 (OTHER_BRANDS 전기차)"
+ },
+ {
+  "cards": [
+   "kb-voltup-ev",
+   "shinhan-simple-plan"
+  ],
+  "last": 400000,
+  "say": "기차 5만원",
+  "best": "shinhan-simple-plan",
+  "value": 500,
+  "why": "기존 KB 전기차 카드도 '기차'에 잡히면 안 돼요"
+ },
+ {
+  "cards": [
+   "shinhan-oasis",
+   "shinhan-simple-plan"
+  ],
+  "last": 600000,
+  "say": "오아시스 3만원",
+  "best": "shinhan-oasis",
+  "value": 4500,
+  "why": "오아시스 신한카드 오아시스마켓 15%"
+ },
+ {
+  "cards": [
+   "shinhan-oasis-check"
+  ],
+  "last": 400000,
+  "say": "스타벅스 1만원",
+  "best": "shinhan-oasis-check",
+  "value": 500,
+  "why": "오아시스 체크 스타벅스 5% (1만원 이상)"
+ },
+ {
+  "cards": [
+   "shinhan-deep-store",
+   "shinhan-simple-plan"
+  ],
+  "last": 400000,
+  "say": "정육점 3만원",
+  "best": "shinhan-deep-store",
+  "value": 3000,
+  "why": "Deep Store 생활쇼핑(정육점 업종) 10%"
+ },
+ {
+  "cards": [
+   "shinhan-hi-point"
+  ],
+  "last": 1200000,
+  "say": "이마트 5만원",
+  "best": "shinhan-hi-point",
+  "value": 1750,
+  "why": "Hi-Point 실적 100만~150만원 할인점 3.5%"
+ },
+ {
+  "cards": [
+   "shinhan-love",
+   "shinhan-simple-plan"
+  ],
+  "last": 500000,
+  "say": "스타벅스 1만원",
+  "best": "shinhan-love",
+  "value": 2000,
+  "why": "Love 스타벅스 20%"
+ },
+ {
+  "cards": [
+   "shinhan-simple"
+  ],
+  "last": 0,
+  "say": "통신비 5만원",
+  "best": "shinhan-simple",
+  "value": 500,
+  "why": "Simple 통신 자동납부 1% (실적 없음)"
+ },
+ {
+  "cards": [
+   "shinhan-simple-platinum",
+   "shinhan-simple-plan"
+  ],
+  "last": 0,
+  "say": "이마트 10만원",
+  "best": "shinhan-simple-platinum",
+  "value": 1700,
+  "why": "Simple Platinum# 마트 1.7% (실적 없음)"
+ },
+ {
+  "cards": [
+   "shinhan-yolo-tasty",
+   "shinhan-simple-plan"
+  ],
+  "last": 400000,
+  "say": "KFC 1만원",
+  "best": "shinhan-yolo-tasty",
+  "value": 2000,
+  "why": "YOLO Tasty KFC 20%"
+ },
+ {
+  "cards": [
+   "shinhan-yolo-i",
+   "shinhan-simple-plan"
+  ],
+  "last": 400000,
+  "say": "GS25 1만원",
+  "best": "shinhan-yolo-i",
+  "value": 2000,
+  "why": "YOLOⓘ 기본 선택 편의점 20%"
+ },
+ {
+  "cards": [
+   "shinhan-big-plus-check"
+  ],
+  "last": 200000,
+  "say": "CGV 2만원",
+  "best": "shinhan-big-plus-check",
+  "value": 3000,
+  "why": "Big Plus 체크 CGV 1만8천원 이상 3천원"
+ },
+ {
+  "cards": [
+   "shinhan-all-pass",
+   "shinhan-simple-plan"
+  ],
+  "last": 400000,
+  "say": "고속버스 2만원",
+  "best": "shinhan-all-pass",
+  "value": 5000,
+  "why": "All Pass 고속버스 앱 30%(6천원)지만 실적 30만~50만원 특화 한도 월 5천원"
+ },
+ {
+  "cards": [
+   "shinhan-love-check",
+   "shinhan-simple-plan"
+  ],
+  "last": 400000,
+  "say": "이마트 5만원",
+  "best": "shinhan-love-check",
+  "value": 2500,
+  "why": "Love 체크 대형마트 5%"
+ },
+ {
+  "cards": [
+   "shinhan-deep-making"
+  ],
+  "last": 500000,
+  "say": "학원비 20만원",
+  "best": "shinhan-deep-making",
+  "value": 2000,
+  "why": "Deep Making 기본 선택값(모든 영역 1%)으로 교육 1%"
+ },
+ {
+  "cards": [
+   "shinhan-deep-taking",
+   "shinhan-simple-plan"
+  ],
+  "last": 500000,
+  "say": "학원비 20만원",
+  "best": "shinhan-deep-taking",
+  "value": 4000,
+  "why": "Deep Taking 교육 영역 2% (가장 많이 쓴 5개 영역이라고 가정)"
+ },
+ {
+  "cards": [
+   "shinhan-deep-eco",
+   "shinhan-simple-plan"
+  ],
+  "last": 400000,
+  "say": "따릉이 5천원",
+  "best": "shinhan-deep-eco",
+  "value": 250,
+  "why": "Deep ECO 공유 모빌리티 5%"
+ },
+ {
+  "cards": [
+   "shinhan-naverpay-check"
+  ],
+  "last": 0,
+  "say": "동네 세탁소 3만원",
+  "best": "shinhan-naverpay-check",
+  "value": 300,
+  "why": "네이버페이 체크(예전판) 실적 없이 1%"
+ },
+ {
+  "cards": [
+   "shinhan-kakaobank",
+   "shinhan-simple-plan"
+  ],
+  "last": 500000,
+  "say": "배민 2만원",
+  "best": "shinhan-kakaobank",
+  "value": 3000,
+  "why": "카카오뱅크 신한카드 배달앱 5천원 이상 3천원"
+ },
+ {
+  "cards": [
+   "shinhan-lpay",
+   "shinhan-simple-plan"
+  ],
+  "last": 400000,
+  "say": "롯데마트 5만원",
+  "best": "shinhan-lpay",
+  "value": 1500,
+  "why": "L.pay 신용 롯데 더드림 L.PAY 오프라인 3%"
+ },
+ {
+  "cards": [
+   "shinhan-lpay-check"
+  ],
+  "last": 400000,
+  "say": "롯데마트 5만원",
+  "best": "shinhan-lpay-check",
+  "value": 500,
+  "why": "L.pay 체크 롯데 더드림 L.PAY 오프라인 1%"
+ },
+ {
+  "cards": [
+   "shinhan-homeplus-special",
+   "shinhan-simple-plan"
+  ],
+  "last": 600000,
+  "say": "홈플러스 10만원",
+  "best": "shinhan-homeplus-special",
+  "value": 7000,
+  "why": "홈플러스 Special 7% 적립"
+ },
+ {
+  "cards": [
+   "shinhan-ikea",
+   "shinhan-simple-plan"
+  ],
+  "last": 400000,
+  "say": "이케아 10만원",
+  "best": "shinhan-ikea",
+  "value": 10000,
+  "why": "IKEA 신한카드 IKEA 매장 10% (5만원 이상)"
+ },
+ {
+  "cards": [
+   "shinhan-amorepacific",
+   "shinhan-simple-plan"
+  ],
+  "last": 400000,
+  "say": "이니스프리 3만원",
+  "best": "shinhan-amorepacific",
+  "value": 3600,
+  "why": "아모레퍼시픽 계열 12%"
+ },
+ {
+  "cards": [
+   "shinhan-gs-all",
+   "shinhan-simple-plan"
+  ],
+  "last": 500000,
+  "say": "GS25 1만원",
+  "best": "shinhan-gs-all",
+  "value": 1000,
+  "why": "GS ALL GS25 10%"
+ },
+ {
+  "cards": [
+   "shinhan-t-membership-life",
+   "shinhan-simple-plan"
+  ],
+  "last": 400000,
+  "say": "아웃백 5만원",
+  "best": "shinhan-t-membership-life",
+  "value": 10000,
+  "why": "T 멤버십 라이프 외식브랜드 20% (실적 30만~60만원)"
+ },
+ {
+  "cards": [
+   "shinhan-nespresso",
+   "shinhan-simple-plan"
+  ],
+  "last": 500000,
+  "say": "네스프레소 6만원",
+  "best": "shinhan-nespresso",
+  "value": 3000,
+  "why": "네스프레소 5% (실적 40만~80만원, 월 5천원)"
+ },
+ {
+  "cards": [
+   "shinhan-ceragem",
+   "shinhan-simple-plan"
+  ],
+  "last": 500000,
+  "say": "세라젬 2만원",
+  "best": "shinhan-ceragem",
+  "value": 13000,
+  "why": "세라젬 구독료 월 1만3천원 할인"
+ },
+ {
+  "cards": [
+   "shinhan-ikea"
+  ],
+  "last": 400000,
+  "say": "이케아 푸드 2만원",
+  "best": "shinhan-ikea",
+  "value": 3000,
+  "why": "IKEA 신한카드 이케아 푸드 15%"
+ },
+ {
+  "cards": [
+   "shinhan-marriott-best"
+  ],
+  "last": 400000,
+  "say": "스타벅스 1만원",
+  "best": "shinhan-marriott-best",
+  "value": 30,
+  "why": "메리어트 더 베스트 카페 1천원당 3P (1P=1원으로 계산)"
+ },
+ {
+  "cards": [
+   "shinhan-marriott-classic"
+  ],
+  "last": 0,
+  "say": "동네 세탁소 10만원",
+  "best": "shinhan-marriott-classic",
+  "value": 100,
+  "why": "메리어트 더 클래식 1천원당 1P (실적 없음)"
+ },
+ {
+  "cards": [
+   "shinhan-shinsegae-blossom",
+   "shinhan-simple-plan"
+  ],
+  "last": 1200000,
+  "say": "신세계백화점 10만원",
+  "best": "shinhan-shinsegae-blossom",
+  "value": 6000,
+  "why": "The BLOSSOM 신세계백화점 6% (실적 100만~150만원)"
+ },
+ {
+  "cards": [
+   "shinhan-ak-plaza-plus",
+   "shinhan-simple-plan"
+  ],
+  "last": 500000,
+  "say": "AK플라자 10만원",
+  "best": "shinhan-ak-plaza-plus",
+  "value": 7000,
+  "why": "AK PLAZA 7%"
+ },
+ {
+  "cards": [
+   "shinhan-lge-com",
+   "shinhan-simple-plan"
+  ],
+  "last": 600000,
+  "say": "LG전자 베스트샵 100만원",
+  "best": "shinhan-lge-com",
+  "value": 30000,
+  "why": "LGE.COM 신한카드 LG전자 3% 적립"
+ },
+ {
+  "cards": [
+   "shinhan-coway-life-solution",
+   "shinhan-simple-plan"
+  ],
+  "last": 400000,
+  "say": "코웨이라이프솔루션 3만원",
+  "best": "shinhan-coway-life-solution",
+  "value": 7000,
+  "why": "코웨이라이프솔루션 월 납부금 7천원 할인 (실적 30만~50만원)"
+ },
+ {
+  "cards": [
+   "shinhan-chungho-nais",
+   "shinhan-simple-plan"
+  ],
+  "last": 400000,
+  "say": "청호나이스 3만원",
+  "best": "shinhan-chungho-nais",
+  "value": 12000,
+  "why": "청호나이스 렌탈요금 1만2천원 할인"
+ },
+ {
+  "cards": [
+   "shinhan-hanwha-eagles"
+  ],
+  "last": 400000,
+  "say": "야구 티켓 2만원",
+  "best": "shinhan-hanwha-eagles",
+  "value": 5000,
+  "why": "한화이글스 홈경기 티켓 5천원"
+ },
+ {
+  "cards": [
+   "shinhan-d-day",
+   "shinhan-simple-plan"
+  ],
+  "last": 400000,
+  "date": "2026-10-23",
+  "say": "아웃백 5만원",
+  "best": "shinhan-d-day",
+  "value": 2500,
+  "why": "D-day 금요일 음식점 5%"
+ },
+ {
+  "cards": [
+   "shinhan-d-day",
+   "shinhan-simple-plan"
+  ],
+  "last": 400000,
+  "date": "2026-10-24",
+  "say": "아웃백 5만원",
+  "best": "shinhan-simple-plan",
+  "value": 500,
+  "why": "D-day 음식점 5%는 금요일만 — 토요일엔 Simple Plan 1%"
+ },
+ {
+  "cards": [
+   "shinhan-simple-platinum-splendor"
+  ],
+  "last": 0,
+  "say": "이마트 10만원",
+  "best": "shinhan-simple-platinum-splendor",
+  "value": 1700,
+  "why": "Splendor Plus 마트 1.7% (실적 없음)"
  }
 ]

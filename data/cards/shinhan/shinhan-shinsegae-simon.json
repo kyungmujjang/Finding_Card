@@ -1,0 +1,30 @@
+{
+  "id": "shinhan-shinsegae-simon",
+  "order": 6640,
+  "status": "AI 초안",
+  "name": "신세계사이먼 프리미엄 아울렛 신한카드",
+  "short": "신세계사이먼 아울렛",
+  "color": "var(--shinhan)",
+  "ink": "#fff",
+  "pool": null,
+  "issuer": "신한카드",
+  "kind": "신용",
+  "fee": 20000,
+  "say": ["신세계사이먼", "신세계아울렛카드", "사이먼카드"],
+  "note": "신세계사이먼 프리미엄 아울렛 10%(월 2만~5만원), 이마트·트레이더스·에브리데이·이마트24·SSG.COM 7%, GS칼텍스·S-OIL 리터당 40원",
+  "source": {"text": "신한카드 상품설명서 PDF (구글 드라이브 pdfDATA/Shinhan_Card_Manuals_All/PDFs/Credit/01025__신세계사이먼 프리미엄 아울렛.pdf, 2022-12-12 심의)", "checked_at": null, "checked_by": null},
+  "perf_rules": ["단기·장기 카드대출, 연회비, 각종 수수료·이자, 기프트카드·상품권·선불카드 구매·충전, 거래 취소금액"],
+  "pools": {
+    "SHSO_OUTLET": [[400000, 800000, 20000], [800000, 1200000, 30000], [1200000, null, 50000]],
+    "SHSO_SSG": [[400000, 800000, 7000], [800000, 1200000, 15000], [1200000, null, 30000]],
+    "SHSO_FUEL": [[400000, 800000, 4000], [800000, 1200000, 7000], [1200000, null, 10000]]
+  },
+  "benefits": [
+    {"id": "SHSO-01", "grp": "아울렛 할인", "cat": "백화점", "merch": "신세계사이먼 프리미엄 아울렛", "typ": "결제일할인", "rate": 0.1, "day_cnt": 1, "mon_cnt": 6, "pool": "SHSO_OUTLET", "perf": "40만원 이상", "etc": "입점 임대매장·주차장 제외. 일 1회·월 6회"},
+    {"id": "SHSO-02", "grp": "신세계 계열사", "cat": "대형마트", "merch": "이마트, 트레이더스 홀세일 클럽 (오프라인)", "typ": "결제일할인", "rate": 0.07, "per_max": 3000, "day_cnt": 1, "mon_cnt": 3, "pool": "SHSO_SSG", "perf": "40만원 이상", "etc": "1회 최대 3천원, 영역별 일 1회·월 3회"},
+    {"id": "SHSO-03", "grp": "신세계 계열사", "cat": "대형마트", "merch": "이마트 에브리데이 (오프라인)", "typ": "결제일할인", "rate": 0.07, "per_max": 3000, "day_cnt": 1, "mon_cnt": 3, "pool": "SHSO_SSG", "perf": "40만원 이상", "etc": "1회 최대 3천원, 영역별 일 1회·월 3회"},
+    {"id": "SHSO-04", "grp": "신세계 계열사", "cat": "편의점", "merch": "이마트24 (오프라인)", "typ": "결제일할인", "rate": 0.07, "per_max": 3000, "day_cnt": 1, "mon_cnt": 3, "pool": "SHSO_SSG", "perf": "40만원 이상", "etc": "1회 최대 3천원, 영역별 일 1회·월 3회"},
+    {"id": "SHSO-05", "grp": "신세계 계열사", "cat": "온라인쇼핑", "merch": "SSG.COM", "typ": "결제일할인", "rate": 0.07, "per_max": 3000, "day_cnt": 1, "mon_cnt": 3, "pool": "SHSO_SSG", "perf": "40만원 이상", "etc": "신세계백화점몰 제외. 1회 최대 3천원, 영역별 일 1회·월 3회"},
+    {"id": "SHSO-06", "grp": "주유 할인", "cat": "주유", "merch": "GS칼텍스, S-OIL (휘발유·경유·등유)", "typ": "결제일할인", "rate": 0.024, "per_max": 3000, "day_cnt": 1, "mon_cnt": 4, "pool": "SHSO_FUEL", "perf": "40만원 이상", "etc": "LPG 제외. 리터당 40원, 1회 최대 3천원, 일 1회·월 4회", "check": "리터당 40원을 휘발유 약 1,700원 기준 약 2.4%로 환산"}
+  ]
+}

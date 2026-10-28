@@ -1,0 +1,21 @@
+{
+  "id": "shinhan-pay-account-check",
+  "order": 6310,
+  "status": "AI 초안",
+  "name": "신한 Pay 계좌결제 신한카드 체크",
+  "short": "Pay 계좌결제 체크",
+  "color": "var(--shinhan)",
+  "ink": "#fff",
+  "pool": null,
+  "issuer": "신한카드",
+  "kind": "체크",
+  "fee": 0,
+  "say": ["계좌결제체크", "pay 계좌결제"],
+  "note": "모바일 전용(신한 SOL페이). 실적 없이 0.2% 적립, 월 1만P",
+  "source": {"text": "신한카드 상품설명서 PDF (구글 드라이브 pdfDATA/Shinhan_Card_Manuals_All/PDFs/Check/00957__신한 Pay 계좌결제 신한카드 체크.pdf, 2021-04-09 심의)", "checked_at": null, "checked_by": null},
+  "perf_rules": ["단기·장기 카드대출, 연회비, 각종 수수료·이자, 기프트카드·상품권·선불카드 구매·충전, 거래 취소금액"],
+  "pools": {},
+  "benefits": [
+    {"id": "SHPG-01", "grp": "적립", "cat": "전체", "merch": "국내외 가맹점 (신한 SOL페이 모바일 결제)", "typ": "포인트적립", "rate": 0.002, "mon_lim": 10000, "all": true, "ex_cats": ["생활요금"], "perf": "없음", "etc": "실적 조건 없음, 월 1만P. 후불교통·통신요금 등 무승인 거래는 이용 불가", "check": "발급 여부 확인 필요 (2021년 심의본. 신한페이판이 신한 SOL페이로 바뀐 뒤에도 발급되는지 확인 못 했어요)"}
+  ]
+}
