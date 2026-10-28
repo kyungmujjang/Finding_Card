@@ -1,0 +1,22 @@
+{
+  "id": "shinhan-coupang-check",
+  "order": 6260,
+  "status": "AI 초안",
+  "name": "쿠팡 신한카드 체크",
+  "short": "쿠팡 체크",
+  "color": "var(--shinhan)",
+  "ink": "#fff",
+  "pool": null,
+  "issuer": "신한카드",
+  "kind": "체크",
+  "fee": 0,
+  "say": ["쿠팡체크", "쿠팡 체크"],
+  "note": "쿠팡 3% 쿠팡캐시(한도 없음), 스타벅스 10%(월 5천원). 실적 20만원",
+  "source": {"text": "신한카드 상품설명서 PDF (구글 드라이브 pdfDATA/Shinhan_Card_Manuals_All/PDFs/Check/00553__쿠팡 신한카드 체크.pdf, 2026-06-18 심의)", "checked_at": null, "checked_by": null},
+  "perf_rules": ["각종 수수료·이자, 기프트카드 구매·선불카드 충전, 거래 취소금액"],
+  "pools": {},
+  "benefits": [
+    {"id": "SHCG-01", "grp": "쿠팡 적립", "cat": "온라인쇼핑", "merch": "쿠팡", "typ": "포인트적립", "rate": 0.03, "perf": "20만원 이상", "etc": "쿠팡캐시로 다음 달 15일 적립. 한도·횟수 제한 없음", "check": "쿠팡이츠·쿠팡 와우 멤버십이 포함되는지 PDF에 없어서 쿠팡 쇼핑에만 넣었어요"},
+    {"id": "SHCG-02", "grp": "스타벅스 캐시백", "cat": "커피", "merch": "스타벅스", "typ": "캐시백", "rate": 0.1, "mon_lim": 5000, "perf": "20만원 이상", "etc": "월 5천원, 횟수 제한 없음"}
+  ]
+}

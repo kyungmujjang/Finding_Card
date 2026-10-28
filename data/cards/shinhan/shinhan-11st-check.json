@@ -1,0 +1,22 @@
+{
+  "id": "shinhan-11st-check",
+  "order": 6470,
+  "status": "AI 초안",
+  "name": "11번가 신한카드 체크",
+  "short": "11번가 체크",
+  "color": "var(--shinhan)",
+  "ink": "#fff",
+  "pool": null,
+  "issuer": "신한카드",
+  "kind": "체크",
+  "fee": 0,
+  "say": ["11번가체크"],
+  "note": "실적·한도 없이 국내외 0.1%, 11번가에서 11pay로 결제하면 0.5% (11pay 포인트)",
+  "source": {"text": "신한카드 상품설명서 PDF (구글 드라이브 pdfDATA/Shinhan_Card_Manuals_All/PDFs/Credit/00856__11번가 신한카드.pdf, 2026-06-29 심의)", "checked_at": null, "checked_by": null},
+  "perf_rules": ["단기·장기 카드대출, 연회비, 각종 수수료·이자, 선불카드 충전·기프트카드 구매"],
+  "pools": {},
+  "benefits": [
+    {"id": "SHXJ-01", "grp": "기본 적립", "cat": "전체", "merch": "국내외 가맹점", "typ": "포인트적립", "rate": 0.001, "all": true, "ex_cats": ["생활요금"], "perf": "없음", "etc": "실적·한도 없음. 무이자할부 제외"},
+    {"id": "SHXJ-02", "grp": "특별 적립", "cat": "온라인쇼핑", "merch": "11번가 (11pay 결제)", "typ": "포인트적립", "rate": 0.005, "perf": "없음", "pay": "11번가에서 11pay로 결제", "etc": "실적·한도 없음. 특별 적립 가맹점은 기본 적립 제외"}
+  ]
+}

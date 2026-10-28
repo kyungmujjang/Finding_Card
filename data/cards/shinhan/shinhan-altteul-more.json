@@ -1,0 +1,22 @@
+{
+  "id": "shinhan-altteul-more",
+  "order": 6280,
+  "status": "AI 초안",
+  "name": "신한카드 알뜰 More",
+  "short": "알뜰모아",
+  "color": "var(--shinhan)",
+  "ink": "#fff",
+  "pool": null,
+  "issuer": "신한카드",
+  "kind": "신용",
+  "fee": 20000,
+  "say": ["알뜰모아", "알뜰more", "알뜰 모아"],
+  "note": "알뜰폰 요금 자동이체 월 1만/1만5천원 할인 (실적 40만/70만원)",
+  "source": {"text": "신한카드 상품설명서 PDF (구글 드라이브 pdfDATA/Shinhan_Card_Manuals_All/PDFs/Credit/01023__신한카드 알뜰 More(알뜰모아).pdf, 2022-11-21 심의)", "checked_at": null, "checked_by": null},
+  "perf_rules": ["단기·장기 카드대출, 연회비, 각종 수수료·이자, 기프트카드·상품권·선불카드 구매·충전, 거래 취소금액"],
+  "pools": {},
+  "benefits": [
+    {"id": "SHAT-01", "grp": "알뜰폰 할인", "cat": "알뜰폰", "merch": "알뜰폰 통신요금 자동이체", "typ": "결제일할인", "rate": 1.0, "mon_lim": 10000, "mon_cnt": 1, "perf": "40만원 이상", "perf_below": 700000, "etc": "월 1회, 이 카드로 처음 결제되는 자동이체 건만. 요금이 한도보다 적으면 요금만큼", "check": "SKT·KT·LG U+ 요금과 헷갈리지 않게 새 분류 '알뜰폰'으로 넣었어요. '알뜰폰 요금 3만원'처럼 말해야 잡혀요"},
+    {"id": "SHAT-02", "grp": "알뜰폰 할인", "cat": "알뜰폰", "merch": "알뜰폰 통신요금 자동이체", "typ": "결제일할인", "rate": 1.0, "mon_lim": 15000, "mon_cnt": 1, "perf": "70만원 이상", "etc": "월 1회. 요금이 한도보다 적으면 요금만큼"}
+  ]
+}
