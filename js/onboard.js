@@ -222,8 +222,11 @@ function renderCardsStep(el){
   const chipsHTML=()=>OB.mine.map(n=>{ const c=CARDS.find(x=>x.name===n); return c?`<span>${esc(c.short)}</span>`:""; }).join("");
 
   // 카드 한 줄 (체크박스). withIssuer: 검색 결과처럼 여러 카드사가 섞일 때 카드사·종류도 같이 보여줘요.
+  // 혜택 설명(note)은 넣지 않아요. 여기서는 "내가 가진 카드"를 찾는 게 목적이라 이름만 보면 되고,
+  // 설명까지 나오면 한 줄이 서너 줄로 길어져서 목록이 훨씬 길어져요.
+  // 연회비는 이름이 비슷한 카드(예: Deep Once / Deep Once Plus)를 구분하는 데 도움이 돼서 남겨요.
   const cardRow=(c,withIssuer)=>{
-    const sub=[withIssuer?`${c.issuer} ${c.kind}`:"", c.discontinued?"단종":"", c.fee?`연회비 ${won(c.fee)}원`:"", c.note||""].filter(Boolean);
+    const sub=[withIssuer?`${c.issuer} ${c.kind}`:"", c.discontinued?"단종":"", c.fee?`연회비 ${won(c.fee)}원`:""].filter(Boolean);
     return `<label class="ob-card ${has(c.name)?"on":""}"><input type="checkbox" data-card="${esc(c.name)}" ${has(c.name)?"checked":""}>
         ${withIssuer?issuerIcon(c.issuer):""}<span>${esc(pickLabel(c))}<small>${sub.map(esc).join(" · ")}</small></span></label>
       ${(c.packs && has(c.name)) ? `<select class="pk" data-pack="${esc(c.name)}" aria-label="${esc(c.short)} 서비스팩">${c.packs.map(p=>`<option value="${esc(p.id)}" ${packOf(c.name)===p.id?"selected":""}>${esc(p.label)}</option>`).join("")}</select>` : ""}`;
