@@ -427,3 +427,12 @@ details.fold[open]>summary::after{content:" ▴"}
 .nearinfo li{margin:4px 0}
 .neartest{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;color:var(--warn);background:var(--warnbg);border-radius:999px;padding:2px 8px;vertical-align:middle}
 label[hidden]{display:none}
+
+/* 카드 고르기: 검색창·체크/신용 탭 (onboard.js renderCardsStep) */
+.ob-q{width:100%;box-sizing:border-box;margin:10px 0 0;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font-size:16px}  /* 16px 미만이면 아이폰이 화면을 확대해요 */
+.ob-tabs{display:flex;gap:6px;margin:12px 0 6px}
+.ob-tabs button{flex:1;padding:9px 6px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font-size:14px}
+.ob-tabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+.ob-tabs small{font-size:11.5px;opacity:.8}
+.ob-card .iicon{width:26px;height:26px;font-size:9.5px}
+.ob-more .ob-card{margin-left:4px}

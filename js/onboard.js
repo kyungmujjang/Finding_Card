@@ -5,7 +5,7 @@
  *
  *   1. 시작 화면      앱 소개
  *   2. 동의           필수 동의 4개 (legal.js)
- *   3. 내 카드        카드사 선택 → 카드 종류(체크·신용) → 카드 선택, 그다음 지난달 실적
+ *   3. 내 카드        카드 이름 검색 또는 카드사 선택 → 카드 선택(체크·신용 탭), 그다음 지난달 실적
  *                    (나라사랑카드를 고른 경우에만 군 급여 은행·IBK 현역병 질문)
  *   4. 소비 유형 설문  4문항, 건너뛰기 가능 (survey.js)
  *   5. 완료           유형 결과 보여주고 시작
@@ -27,8 +27,9 @@ const OB = {
   q: SURVEY_FIRST,     // 지금 보여주는 설문 질문 id
   qPath: [],           // 지나온 질문 id (뒤로 가기용)
   returning: false,    // 이미 기록이 있는 사용자인지
-  // 카드 고르기 안의 화면: issuers(카드사 목록) → kinds(체크/신용) → cards(카드 목록) → info(실적 입력)
-  pick: { view:"issuers", issuer:null, kind:null },
+  // 카드 고르기 안의 화면: issuers(검색창 + 카드사 목록) → cards(카드 목록) → info(실적 입력)
+  // q: 검색어, kind: 카드 목록 탭(전체·체크·신용), open: 법인·단종 접힌 칸을 열었는지
+  pick: { view:"issuers", issuer:null, kind:"전체", q:"", open:{} },
   only: false,         // 설정에서 "카드 고르기"만 열었을 때 true (끝나면 바로 닫기)
 };
 
@@ -39,7 +40,7 @@ function openOnboard(startStep){
   OB.returning = S.usage.length>0 || !!S.profile || !!S.myCards;
   OB.only = startStep==="cardsOnly";
   if(OB.only) startStep="cards";
-  OB.pick = { view:"issuers", issuer:null, kind:null };
+  OB.pick = { view:"issuers", issuer:null, kind:"전체", q:"", open:{} };
   OB.consent = {...((S.consent && S.consent.items) || {})};
   // 처음 쓰는 사람은 빈 상태에서 직접 고르고, 이미 쓰던 사람은 지금 카드가 골라진 상태로 시작
   OB.mine = OB.returning ? myCards().map(c=>c.name) : [];
@@ -183,66 +184,134 @@ function profileHint(){
 }
 
 // ---------- 3단계 "내 카드" 화면들 ----------
+// 카드가 500장이 넘어서, 한 줄로 쭉 늘어놓으면 찾기 힘들어요. 그래서
+//   ① 맨 위 검색창: 카드 이름 일부나 초성("ㄷㅁ")으로 모든 카드사에서 바로 찾기
+//   ② 카드사를 누르면 바로 카드 목록 (체크/신용은 목록 위 탭으로. 예전엔 따로 한 화면이었어요)
+//   ③ 거의 안 고르는 법인카드·단종 카드는 목록 맨 아래 접힌 칸에
+// 으로 나눠 보여줘요.
+
+// 검색용 글자 다듬기: 띄어쓰기·기호를 빼고 영어는 소문자로 ("Deep Dream" → "deepdream")
+function pickNorm(s){ return String(s||"").toLowerCase().replace(/[^0-9a-z가-힣ㄱ-ㅎ]/g,""); }
+// 한글 → 초성 ("더모아" → "ㄷㅁㅇ"). 한글이 아닌 글자는 그대로 둬요.
+const CHO = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
+function chosung(s){ return [...s].map(ch=>{ const k=ch.charCodeAt(0)-0xAC00; return (k>=0 && k<11172) ? CHO[Math.floor(k/588)] : ch; }).join(""); }
+// 검색어와 맞는 카드 찾기. 짧은 이름(short)과 전체 이름(name)을 같이 봐요.
+//   - 검색어가 자음만("ㄷㅁㅇ")이면 초성으로 비교해요.
+//   - 이름 앞부분이 맞는 카드 → 중간에 들어 있는 카드 순서, 법인·단종 카드는 맨 뒤로 보내요.
+function searchCards(q){
+  const k=pickNorm(q); if(!k) return [];
+  const onlyCho=/^[ㄱ-ㅎ]+$/.test(k);
+  const hits=[];
+  CARDS.forEach((c,i)=>{
+    const names=[pickNorm(c.short), pickNorm(c.name)].map(n=>onlyCho?chosung(n):n);
+    const at=Math.min(...names.map(n=>{ const p=n.indexOf(k); return p<0?Infinity:p; }));
+    if(at===Infinity) return;
+    hits.push({c, rank:(pickSection(c)==="main"?0:2) + (at===0?0:1), i});
+  });
+  return hits.sort((a,b)=>a.rank-b.rank || a.i-b.i).map(h=>h.c);
+}
+// 카드를 목록의 어느 칸에 둘지: main(보통 카드) | biz(법인카드) | old(단종)
+// 법인카드는 따로 표시하는 필드가 없어서 정식 이름(name)에 "법인"이 있는지로 봐요
+// (결제전용·T&E 카드도 모두 이름에 "법인"이 들어 있어요).
+function pickSection(c){ return c.discontinued ? "old" : /법인/.test(c.name) ? "biz" : "main"; }
+
 function renderCardsStep(el){
   const P=OB.pick, has=n=>OB.mine.includes(n);
   const nPicked=list=>list.filter(c=>has(c.name)).length;
   // 고른 카드 요약 (칩)
-  const chips = OB.mine.length ? `<div class="ob-chips">${OB.mine.map(n=>{ const c=CARDS.find(x=>x.name===n); return c?`<span>${esc(c.short)}</span>`:""; }).join("")}</div>` : "";
+  const chipsHTML=()=>OB.mine.map(n=>{ const c=CARDS.find(x=>x.name===n); return c?`<span>${esc(c.short)}</span>`:""; }).join("");
 
-  // ① 카드사 목록
+  // 카드 한 줄 (체크박스). withIssuer: 검색 결과처럼 여러 카드사가 섞일 때 카드사·종류도 같이 보여줘요.
+  const cardRow=(c,withIssuer)=>{
+    const sub=[withIssuer?`${c.issuer} ${c.kind}`:"", c.discontinued?"단종":"", c.fee?`연회비 ${won(c.fee)}원`:"", c.note||""].filter(Boolean);
+    return `<label class="ob-card ${has(c.name)?"on":""}"><input type="checkbox" data-card="${esc(c.name)}" ${has(c.name)?"checked":""}>
+        ${withIssuer?issuerIcon(c.issuer):""}<span>${esc(pickLabel(c))}<small>${sub.map(esc).join(" · ")}</small></span></label>
+      ${(c.packs && has(c.name)) ? `<select class="pk" data-pack="${esc(c.name)}" aria-label="${esc(c.short)} 서비스팩">${c.packs.map(p=>`<option value="${esc(p.id)}" ${packOf(c.name)===p.id?"selected":""}>${esc(p.label)}</option>`).join("")}</select>` : ""}`;
+  };
+  // 체크박스를 누르면 고른 카드 목록(OB.mine)을 바꾸고 redraw()로 필요한 부분만 다시 그려요
+  const bindRows=(root,redraw)=>{
+    bindPackSelects(root);
+    root.querySelectorAll("[data-card]").forEach(c=>c.onchange=()=>{
+      OB.mine = c.checked ? [...new Set([...OB.mine, c.dataset.card])] : OB.mine.filter(n=>n!==c.dataset.card);
+      redraw();
+    });
+  };
+
+  // ① 카드사 목록 + 검색창
   if(P.view==="issuers"){
     el.innerHTML = obFrame(`
-      <h2>어느 카드사 카드를 쓰세요?</h2>
-      <p class="ob-sub">카드사를 누르고 가진 카드를 골라 주세요. 여러 카드사를 골라도 돼요.</p>
-      ${chips}
-      <div class="ob-list2">
+      <h2>어떤 카드를 쓰세요?</h2>
+      <p class="ob-sub">카드 이름으로 찾거나, 카드사를 눌러 골라 주세요. 여러 장 골라도 돼요.</p>
+      <input type="search" class="ob-q" id="ob-q" placeholder="카드 이름 검색 (예: 더모아, Deep, ㄷㅁㅇ)" aria-label="카드 이름 검색" value="${esc(P.q||"")}" autocomplete="off">
+      <div class="ob-chips" id="ob-chips">${chipsHTML()}</div>
+      <div id="ob-res"></div>`,
+      `<button type="button" class="ob-main" id="ob-next"></button>`, {back:!OB.only});
+
+    // 검색창 아래 부분만 다시 그려요. 화면 전체를 다시 그리면 입력하는 중에 키보드가 닫혀요.
+    const drawRes=()=>{
+      const res=$("ob-res"), q=P.q||"";
+      if(pickNorm(q)){
+        const hits=searchCards(q);
+        res.innerHTML = hits.length
+          ? `<p class="ob-kind">${hits.length}장 찾았어요</p>${hits.slice(0,60).map(c=>cardRow(c,true)).join("")}
+             ${hits.length>60?`<p class="ob-sub">더 있어요. 이름을 조금 더 적어 주세요.</p>`:""}`
+          : `<p class="ob-sub">"${esc(q)}"(으)로 찾은 카드가 없어요. 아래 카드사에서 찾아보거나, 이름을 다르게 적어 보세요.<br>영어 이름 카드는 영어로 적어야 찾아져요 (예: 딥드림 → Deep Dream).</p>`;
+        bindRows(res, ()=>{ drawRes(); drawBar(); });
+      } else res.innerHTML="";
+      // 카드사 목록은 검색 중에도 아래에 그대로 둬요 (찾는 카드가 안 나올 때 바로 고를 수 있게)
+      res.insertAdjacentHTML("beforeend", `<div class="ob-list2">
         ${issuers().map(is=>{
           // 카드 데이터가 있는 카드사는 누를 수 있고, 없는 카드사는 "준비 중"
           if(!is.ready) return `<div class="ob-row off">${issuerIcon(is.name)}<span>${esc(is.name)}</span><em>준비 중</em></div>`;
           const n=nPicked(cardsOf(is.name));
           return `<button type="button" class="ob-row" data-issuer="${esc(is.name)}">${issuerIcon(is.name)}<span>${esc(is.name)}</span><em>${n?`${n}장 고름`:`${cardsOf(is.name).length}종`}</em><b>›</b></button>`; }).join("")}
-      </div>`,
-      `<button type="button" class="ob-main" id="ob-next" ${OB.mine.length?"":"disabled"}>${OB.mine.length?`${OB.mine.length}장 골랐어요 · 다음`:"카드를 골라 주세요"}</button>`, {back:!OB.only});
-    el.querySelectorAll("[data-issuer]").forEach(b=>b.onclick=()=>{ P.issuer=b.dataset.issuer; P.view="kinds"; renderOnboard(); });
+      </div>`);
+      res.querySelectorAll("[data-issuer]").forEach(b=>b.onclick=()=>{ P.issuer=b.dataset.issuer; P.kind="전체"; P.view="cards"; renderOnboard(); });
+    };
+    // 고른 카드 칩과 아래 버튼
+    const drawBar=()=>{
+      $("ob-chips").innerHTML=chipsHTML();
+      const b=$("ob-next"); b.disabled=!OB.mine.length;
+      b.textContent = OB.mine.length ? `${OB.mine.length}장 골랐어요 · 다음` : "카드를 골라 주세요";
+    };
+    drawRes(); drawBar();
+    $("ob-q").oninput=e=>{ P.q=e.target.value; drawRes(); };
     if($("ob-back")) $("ob-back").onclick=()=>{ OB.step="consent"; renderOnboard(); };
     $("ob-next").onclick=()=>{ P.view="info"; renderOnboard(); };
     return;
   }
 
-  // ② 카드 종류 (체크 / 신용)
-  if(P.view==="kinds"){
+  // ② 카드 목록: 위에 전체·체크·신용 탭, 아래에 법인·단종 카드 접힌 칸
+  if(P.view==="cards"){
+    const all=cardsOf(P.issuer);
+    const kinds=["체크","신용"].filter(k=>all.some(c=>c.kind===k));
+    if(P.kind!=="전체" && !kinds.includes(P.kind)) P.kind="전체";
+    const list=cardsOf(P.issuer, P.kind==="전체"?null:P.kind);
+    const sec={main:[], biz:[], old:[]};
+    list.forEach(c=>sec[pickSection(c)].push(c));
+    // 접힌 칸: 고른 카드가 들어 있거나, 위에 보통 카드가 하나도 없으면 펼쳐 둬요.
+    // 사용자가 직접 열고 닫은 상태(P.open)는 체크할 때마다 다시 그려도 그대로 유지해요.
+    P.open=P.open||{};
+    const fold=(key,title,cards)=>{
+      if(!cards.length) return "";
+      const open = P.open[key]!==undefined ? P.open[key] : (!sec.main.length || nPicked(cards)>0);
+      return `<details class="ob-more" data-fold="${key}" ${open?"open":""}><summary>${title} ${cards.length}장${nPicked(cards)?` · ${nPicked(cards)}장 고름`:""}</summary>
+        ${cards.map(c=>cardRow(c)).join("")}</details>`;
+    };
     el.innerHTML = obFrame(`
       <p class="ob-qn ob-ih">${issuerIcon(P.issuer)}${esc(P.issuer)}</p>
-      <h2>카드 종류를 골라 주세요</h2>
-      <div class="ob-list2">
-        ${["체크","신용"].map(k=>{ const list=cardsOf(P.issuer,k), n=nPicked(list);
-          return list.length ? `<button type="button" class="ob-row" data-kind="${k}"><span>${k}카드</span><em>${n?`${n}장 고름`:`${list.length}종`}</em><b>›</b></button>`
-                             : `<div class="ob-row off"><span>${k}카드</span><em>준비 중</em></div>`; }).join("")}
-      </div>`,
-      `<button type="button" class="ob-main ghost" id="ob-next">카드사 목록으로</button>`);
-    el.querySelectorAll("[data-kind]").forEach(b=>b.onclick=()=>{ P.kind=b.dataset.kind; P.view="cards"; renderOnboard(); });
-    $("ob-back").onclick=$("ob-next").onclick=()=>{ P.view="issuers"; renderOnboard(); };
-    return;
-  }
-
-  // ③ 카드 목록 (체크박스, 서비스팩 카드는 팩 고르기)
-  if(P.view==="cards"){
-    const list=cardsOf(P.issuer,P.kind);
-    el.innerHTML = obFrame(`
-      <p class="ob-qn ob-ih">${issuerIcon(P.issuer)}${esc(P.issuer)} · ${esc(P.kind)}카드</p>
       <h2>가진 카드를 골라 주세요</h2>
-      ${list.map(c=>`
-        <label class="ob-card ${has(c.name)?"on":""}"><input type="checkbox" data-card="${esc(c.name)}" ${has(c.name)?"checked":""}>
-          <span>${esc(pickLabel(c))}<small>${[c.fee?`연회비 ${won(c.fee)}원`:"",c.note||""].filter(Boolean).map(esc).join(" · ")}</small></span></label>
-        ${(c.packs && has(c.name)) ? `<select class="pk" data-pack="${esc(c.name)}" aria-label="${esc(c.short)} 서비스팩">${c.packs.map(p=>`<option value="${esc(p.id)}" ${packOf(c.name)===p.id?"selected":""}>${esc(p.label)}</option>`).join("")}</select>` : ""}`).join("")}`,
+      ${kinds.length>1 ? `<div class="ob-tabs" role="tablist">${["전체",...kinds].map(k=>{
+        const n=nPicked(k==="전체"?all:all.filter(c=>c.kind===k));
+        return `<button type="button" role="tab" aria-selected="${P.kind===k}" class="${P.kind===k?"on":""}" data-kind="${k}">${k==="전체"?"전체":k+"카드"}${n?` <small>${n}</small>`:""}</button>`; }).join("")}</div>` : ""}
+      ${sec.main.map(c=>cardRow(c)).join("")}
+      ${fold("biz","법인카드",sec.biz)}
+      ${fold("old","예전에 나온 카드 (단종)",sec.old)}`,
       `<button type="button" class="ob-main" id="ob-next">선택 완료</button>`);
-    bindPackSelects(el);
-    el.querySelectorAll("[data-card]").forEach(c=>c.onchange=()=>{
-      OB.mine = c.checked ? [...new Set([...OB.mine, c.dataset.card])] : OB.mine.filter(n=>n!==c.dataset.card);
-      renderOnboard();
-    });
-    $("ob-back").onclick=()=>{ P.view="kinds"; renderOnboard(); };
-    $("ob-next").onclick=()=>{ P.view="issuers"; P.kind=null; renderOnboard(); };
+    bindRows(el, renderOnboard);
+    el.querySelectorAll("[data-kind]").forEach(b=>b.onclick=()=>{ P.kind=b.dataset.kind; renderOnboard(); });
+    el.querySelectorAll("[data-fold]").forEach(d=>d.ontoggle=()=>{ P.open[d.dataset.fold]=d.open; });
+    $("ob-back").onclick=$("ob-next").onclick=()=>{ P.view="issuers"; P.open={}; renderOnboard(); };
     return;
   }
 
