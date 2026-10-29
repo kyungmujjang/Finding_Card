@@ -8,7 +8,8 @@
 //      → 진짜 선호는 회귀모형이 나중에 기록에서 찾아내야 하는 값이에요.
 //   3. 사용자는 결제를 다 기록하지 않아요 (record_rate). 앱은 기록된 것만 알아요.
 //      실제로 받은 혜택은 "기록 안 한 결제까지 모두" 넣고 날짜 순서로 다시 계산해서 구해요 (recalcAll).
-//   4. 같은 결제·같은 무작위 값으로 추천 기준(체감 가치 / 금액만)만 바꿔서 비교해요.
+//   4. 같은 결제·같은 무작위 값으로 추천 기준만 바꿔서 비교해요:
+//      체감 가치 + 내 기록 조정(model.js, 지금 앱 기본값) / 체감 가치만(조정 끔) / 금액만
 //   5. 지금 손으로 만든 근사가 얼마나 맞는지 진단해요 (회귀모형이 고칠 곳):
 //      ③ 다음 달 가치: "이 결제로 실적 구간을 넘는다"는 예측이 월말에 실제로 맞았는지
 //      ② 기회비용 수요: 월 중간에 예상한 "남은 기간 그 혜택 결제 건수"가 실제와 얼마나 다른지
@@ -33,14 +34,10 @@ function loadApp() {
     localStorage: { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } },
     document: fakeEl, window: {}, navigator: { userAgent: "node" }, location: { search: "", hash: "" } };
   ctx.window = ctx; vm.createContext(ctx);
-  for (const f of ["data", "util", "state", "parse", "calc", "score", "legal", "survey", "recommend", "alerts"]) {
+  for (const f of ["data", "util", "state", "parse", "calc", "score", "model", "legal", "survey", "recommend", "alerts"]) {
     const src = fs.readFileSync(path.join(ROOT, "js", f + ".js"), "utf8").replace(/^(const|let) /gm, "var ");
     vm.runInContext(src, ctx, { filename: f + ".js" });
   }
-  // 가게 이름 → 혜택 찾기(findBenefits)는 결과가 가게 이름에만 달려 있는데, 기회비용 계산이 기록마다 다시 불러서 느려요.
-  // 시뮬레이터 안에서만 결과를 기억해 둬요 (앱 코드는 그대로). 함수 선언은 전역 객체 속성이라 바꿔 끼우면 앱 안의 호출도 이걸 써요.
-  const fb = ctx.findBenefits, memo = new Map();
-  ctx.findBenefits = place => { const k = String(place); if (!memo.has(k)) memo.set(k, fb(place)); return memo.get(k); };
   return ctx;
 }
 const app = loadApp();
@@ -93,11 +90,15 @@ function trueEff(prefs, b, value) {
 }
 
 // 앱 상태 새로 만들기 (가상 사용자 한 명의 기기)
+const POLICIES = { model: { scoreMode: "value", useModel: true, label: "체감+기록 조정(지금)" },
+                   value: { scoreMode: "value", useModel: false, label: "체감 가치만     " },
+                   amount: { scoreMode: "amount", useModel: false, label: "금액만          " } };
 function freshState(persona, mode) {
   const names = persona.cards.map(id => ID2NAME[id]);
   const last = {}, lastSrc = {}; names.forEach(n => { last[n] = persona.start_last; lastSrc[n] = "user"; });
   return { ...structuredClone(app.DEFAULT), myCards: names, salary: persona.salary || "", ibkSoldier: true, payApps: {}, packs: {},
-    usage: [], last, lastSrc, base: {}, baseMonth: monthOf(OPT.start), scoreMode: mode, testDate: OPT.start, lastByMonth: {} };
+    usage: [], last, lastSrc, base: {}, baseMonth: monthOf(OPT.start), scoreMode: POLICIES[mode].scoreMode, useModel: POLICIES[mode].useModel,
+    testDate: OPT.start, lastByMonth: {} };
 }
 
 // 카드별 그 달 실적 (실적 제외 분류는 빼요). 진짜 기록(모든 결제)으로 계산.
@@ -138,7 +139,8 @@ function runUser(persona, stream, mode, userSeed, diag) {
       demandDone[curMonth] = true;
       for (const b of app.DATA.benefits.filter(b => names.includes(b.card) && b.mon_cnt && b.mon_cnt < 9999 && app.packOK(b))) {
         const dm = app.demandOf(b, D(t.date));
-        demand.push({ b, from: t.date, month: curMonth, est: dm.perMonth * app.periodLeft("month", D(t.date)), n: dm.n });
+        const left = app.periodLeft("month", D(t.date));
+        demand.push({ b, from: t.date, month: curMonth, est: dm.perMonth * left, estNow: dm.n / 2 * left, n: dm.n });
       }
     }
     // 사용자의 선택: 진짜 체감 가치 / noise + follow(1위면) + 굼벨 오차 → 가장 큰 카드
@@ -155,7 +157,8 @@ function runUser(persona, stream, mode, userSeed, diag) {
     if (diag) for (const r of res.rank) {
       const tiers = (app.DATA.pools[r.card.pool] || []).map(x => x[0]).filter(x => x > 0);
       if (!tiers.length || !r.counts) continue;
-      pivotal.push({ card: r.card.name, month: curMonth, date: t.date, amount: t.amount, chosen: r === pick.r, pred: r.nm.gain > 0, tiers, li: ledger.length - 1 });
+      const mp = app.modelNextGain(r.card.name, t.amount, D(t.date), r.counts).p, w = app.modelWeight(D(t.date));
+      pivotal.push({ card: r.card.name, month: curMonth, date: t.date, amount: t.amount, chosen: r === pick.r, pred: r.nm.gain > 0, mp, w, tiers, li: ledger.length - 1 });
     }
     // 기록할지 (record_rate). 기록하면 ui.js pay()와 같은 모양으로 앱 기록에 넣어요 (선택지 전체 rec.alts 포함)
     if (rngOf(hashSeed(userSeed, idx, "rec"))() < persona.behavior.record_rate) {
@@ -184,7 +187,7 @@ function runUser(persona, stream, mode, userSeed, diag) {
       const f = app.findBenefits(u.place); if (!f.list || !f.list.some(b => b.id === x.b.id)) return false;
       return !(x.b.min && u.amount < x.b.min) && !(x.b.under && u.amount >= x.b.under);
     }).length;
-    return { id: x.b.id, est: x.est, n: x.n, actual };
+    return { id: x.b.id, est: x.est, estNow: x.estNow, n: x.n, actual };
   });
   return { n, follow, recorded: st.usage.length, nominal, util, records: st.usage, ledger, piv, dem };
 }
@@ -210,28 +213,32 @@ for (const persona of P) {
   for (let k = 0; k < OPT.users; k++) {
     const userSeed = hashSeed(OPT.seed, persona.id, k);
     const stream = genStream(persona, userSeed);
-    for (const mode of ["value", "amount"]) {
-      const r = runUser(persona, stream, mode, userSeed, mode === "value");
+    for (const mode of Object.keys(POLICIES)) {
+      const r = runUser(persona, stream, mode, userSeed, mode === "model");
       const a = agg[mode] = agg[mode] || { n: 0, follow: 0, recorded: 0, nominal: 0, util: 0 };
       for (const key of Object.keys(a)) a[key] += r[key];
-      if (mode === "value") { diagPiv.push(...r.piv); diagDem.push(...r.dem);
+      if (mode === "model") { diagPiv.push(...r.piv); diagDem.push(...r.dem);
         if (OPT.dump) dumps.push({ user: k, records: r.records, ledger: r.ledger }); }
     }
   }
   const um = OPT.users * OPT.months;
   console.log(`■ ${persona.name}  [${persona.id}]  카드: ${persona.cards.map(id => ID2NAME[id]).join(", ")}`);
   if (unknown.length) console.log(`  (앱이 모르는 가게라 모든 가맹점 혜택만 계산: ${unknown.join(", ")})`);
-  console.log(`  한 달 평균 결제 ${(agg.value.n / um).toFixed(0)}건, 그중 기록 ${pct(agg.value.recorded / agg.value.n)}`);
-  console.log(`  추천 기준       1위 따른 비율   실제 받은 혜택/월   진짜 체감 가치/월`);
-  for (const mode of ["value", "amount"]) {
+  console.log(`  한 달 평균 결제 ${(agg.model.n / um).toFixed(0)}건, 그중 기록 ${pct(agg.model.recorded / agg.model.n)}`);
+  console.log(`  추천 기준               1위 따른 비율   실제 받은 혜택/월   진짜 체감 가치/월`);
+  for (const mode of Object.keys(POLICIES)) {
     const a = agg[mode];
-    console.log(`  ${mode === "value" ? "체감 가치(지금)" : "금액만        "}   ${pct(a.follow / a.n).padStart(6)}         ${won(a.nominal / um).padStart(8)}원          ${won(a.util / um).padStart(8)}원`);
+    console.log(`  ${POLICIES[mode].label}   ${pct(a.follow / a.n).padStart(6)}         ${won(a.nominal / um).padStart(8)}원          ${won(a.util / um).padStart(8)}원`);
   }
   // 진단 ③: 다음 달 가치 (지금 방식 = "지금까지 기록된 실적 + 이번 금액"이 구간을 넘으면 넘는다고 봄)
   if (diagPiv.length) {
     const tp = diagPiv.filter(p => p.pred && p.actual).length, fp = diagPiv.filter(p => p.pred && !p.actual).length, fn = diagPiv.filter(p => !p.pred && p.actual).length;
     console.log(`  ③ 다음 달 가치 진단 (결제×카드 ${diagPiv.length}쌍): "이 결제로 구간을 넘긴다" 예측 ${tp + fp}번 중 실제로 맞음 ${tp}번` +
       (tp + fp ? ` (${pct(tp / (tp + fp))})` : "") + `, 실제로 구간을 넘긴 결제 ${tp + fn}번 중 예측함 ${tp}번` + (tp + fn ? ` (${pct(tp / (tp + fn))})` : ""));
+    // 확률 예측의 정확도: 브라이어 점수 (예측 확률 − 실제(0/1))² 평균. 작을수록 좋아요.
+    const brier = f => diagPiv.reduce((s, p) => s + (f(p) - (p.actual ? 1 : 0)) ** 2, 0) / diagPiv.length;
+    const avgW = diagPiv.reduce((s, p) => s + p.w, 0) / diagPiv.length;
+    console.log(`     브라이어 점수(작을수록 정확): 지금 방식 ${brier(p => p.pred ? 1 : 0).toFixed(4)} · 모형만 ${brier(p => p.mp).toFixed(4)} · 섞은 값(앱이 쓰는 값, 평균 반영도 ${pct(avgW)}) ${brier(p => (1 - p.w) * (p.pred ? 1 : 0) + p.w * p.mp).toFixed(4)}`);
   } else console.log(`  ③ 다음 달 가치 진단: 실적 구간이 있는 통합한도 카드가 없어요`);
   // 진단 ②: 기회비용 수요 (지금 방식 = 최근 60일 기록 건수 ÷ 2 × 남은 기간 비율, 기록 3건 미만이면 안 씀)
   if (diagDem.length) {
@@ -239,8 +246,11 @@ for (const persona of P) {
     const mae = used.length ? used.reduce((s, x) => s + Math.abs(x.est - x.actual), 0) / used.length : NaN;
     const bias = used.length ? used.reduce((s, x) => s + (x.est - x.actual), 0) / used.length : NaN;
     const avgAct = diagDem.reduce((s, x) => s + x.actual, 0) / diagDem.length;
-    console.log(`  ② 기회비용 수요 진단 (월 횟수 제한 혜택 × 달 ${diagDem.length}개): 기록이 적어 계산 안 한 경우 ${pct(1 - used.length / diagDem.length)}` +
-      (used.length ? `, 계산한 경우 남은 건수 예측 오차 평균 ${mae.toFixed(1)}건 (치우침 ${bias >= 0 ? "+" : ""}${bias.toFixed(1)}건, 실제 평균 ${avgAct.toFixed(1)}건)` : ""));
+    const maeNow = used.length ? used.reduce((s, x) => s + Math.abs(x.estNow - x.actual), 0) / used.length : NaN;
+    const biasNow = used.length ? used.reduce((s, x) => s + (x.estNow - x.actual), 0) / used.length : NaN;
+    const sg = v => (v >= 0 ? "+" : "") + v.toFixed(1);
+    console.log(`  ② 기회비용 수요 진단 (월 횟수 제한 혜택 × 달 ${diagDem.length}개): 기록이 적어 계산 안 한 경우 ${pct(1 - used.length / diagDem.length)}, 실제 평균 ${avgAct.toFixed(1)}건` +
+      (used.length ? `\n     남은 건수 예측 오차: 지금 방식 평균 ${maeNow.toFixed(2)}건 (치우침 ${sg(biasNow)}) → 섞은 값 ${mae.toFixed(2)}건 (치우침 ${sg(bias)})` : ""));
   } else console.log(`  ② 기회비용 수요 진단: 월 횟수 제한 혜택이 없어요`);
   console.log("");
   if (OPT.dump) {

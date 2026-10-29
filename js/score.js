@@ -49,12 +49,12 @@ function itemWeight(b){
 // 최근 60일 가계부에서 이 혜택이 적용됐을 결제가 얼마나 자주, 얼마짜리였는지로 예상해요.
 let _demandCache=null, _demandKey="";
 function demandOf(b, d){
-  const key=S.usage.length+"|"+iso(d);
+  const key=S.usage.length+"|"+iso(d)+"|"+(S.useModel===false?0:1);
   if(key!==_demandKey){ _demandCache={}; _demandKey=key; }
   if(_demandCache[b.id]) return _demandCache[b.id];
   const from=new Date(d); from.setDate(from.getDate()-60);
   const fromS=iso(from), toS=iso(d);
-  const vals=[];
+  const vals=[], dates=[];
   for(const u of S.usage){
     if(u.card==="현금" || u.date<fromS || u.date>toS) continue;
     const f=findBenefits(u.place); if(!f.list || !f.list.some(x=>x.id===b.id)) continue;
@@ -62,10 +62,12 @@ function demandOf(b, d){
     if(b.under && u.amount>=b.under) continue;
     let v = b.rate ? u.amount*b.rate : (b.fixed||0);
     if(b.per_max) v=Math.min(v,b.per_max);
-    vals.push(Math.floor(v));
+    vals.push(Math.floor(v)); dates.push(u.date);
   }
   vals.sort((a,c)=>a-c);
-  const r={perMonth: vals.length/2, typical: vals.length? vals[Math.floor(vals.length/2)] : 0, n: vals.length};
+  // 한 달 건수: 지금 방식(60일 ÷ 2)에 기록 기간으로 나눈 예측을 조금 섞어요 (model.js modelPerMonth, 기록이 짧으면 그대로)
+  const perMonth = modelPerMonth(b, d, vals.length/2, from=>dates.filter(x=>x>=from).length);
+  const r={perMonth, typical: vals.length? vals[Math.floor(vals.length/2)] : 0, n: vals.length};
   return (_demandCache[b.id]=r);
 }
 function periodLeft(period, d){
@@ -114,11 +116,18 @@ function scoreCard(r, d){
     nominalForms.push({x, w, form:formOf(x.b), prep:prepOf(x.b)});
     const o=oppCost(x,d); if(o.cost>0){ opp+=o.cost; oppInfo=o.info; }
   }
-  const fut = (r.counts && r.nm && r.nm.gain>0) ? r.nm.gain*poolUseRate(r.card.name,d) : 0;
+  // 다음 달 가치: 지금 방식("지금까지 실적 + 이번 금액"이 구간을 넘으면)에
+  // "이 달 남은 지출까지 생각한 구간 도달 확률" 예측을 조금 섞어요 (model.js, 반영도 w는 최대 30%)
+  const use = r.counts && r.nm ? poolUseRate(r.card.name,d) : 0;
+  const futNow = (r.counts && r.nm && r.nm.gain>0) ? r.nm.gain*use : 0;
+  const w = modelWeight(d);
+  const mg = (w && r.counts && r.nm) ? modelNextGain(r.card.name, r.nm.after-r.nm.before, d, r.counts) : {gain:0, p:0};
+  const futModel = mg.gain*use;
+  const fut = (1-w)*futNow + w*futModel;
   // α(기회비용 반영도)와 β(다음 달 가치 반영도)도 설문 결과로 사람마다 조금씩 달라요
   const W=userWeights();
   const score = eff - W.alpha*opp + W.beta*fut;
-  return {score, eff, opp, oppInfo, fut, parts:nominalForms};
+  return {score, eff, opp, oppInfo, fut, futNow, futModel, w, parts:nominalForms};
 }
 
 // 순위가 금액 순서와 다를 때 이유 설명
@@ -136,7 +145,8 @@ function scoreReason(rank){
     const o=lead.sc.oppInfo, per=o.period==="month"?"이번 달":o.period==="quarter"?"이번 분기":"올해";
     why.push(`${lead.card.short} 혜택은 ${per} ${o.lim}회뿐이라, 평소 결제(혜택 약 ${won(o.typical)}원)를 위해 아껴두는 게 나아요`);
   }
-  if(top.sc.fut>0 && top.nm) why.push(`${top.card.short}로 내면 다음 달 통합한도가 ${won(top.nm.gain)}원 올라가요`);
+  if(top.sc.fut>0 && top.nm && top.nm.gain>0) why.push(`${top.card.short}로 내면 다음 달 통합한도가 ${won(top.nm.gain)}원 올라가요`);
+  else if(top.sc.fut>0) why.push(`최근 기록을 보면 ${top.card.short}는 이번 달 실적 구간에 가까워서, 이 결제가 다음 달 통합한도에 도움이 될 수 있어요 (내 기록 기준 예측)`);
   if(!why.length) return "";
   return `금액은 ${lead.card.short}가 ${won(lead.total-top.total)}원 더 많지만, ${why.join(". ")}. 그래서 ${top.card.short} 카드를 추천해요.`;
 }

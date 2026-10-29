@@ -11,7 +11,7 @@
 //    (예전엔 index.html에 <script>를 줄줄이 적었는데, 이제 이 목록이 그 역할을 해요)
 
 const APP_SCRIPTS = [
-  "util", "state", "parse", "calc", "score", "legal", "survey", "recommend", "ui", "explain",
+  "util", "state", "parse", "calc", "score", "model", "legal", "survey", "recommend", "ui", "explain",
   "book", "voice", "rollover", "plan", "cards", "alerts", "backup", "install", "onboard", "map",
   "main",   // 항상 마지막
 ];

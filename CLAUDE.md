@@ -33,7 +33,7 @@
 `index.html`은 `js/boot.js` 하나만 불러요. boot.js가 **카드 데이터를 먼저 준비**하고, 나머지 JS 파일을 `APP_SCRIPTS` 목록 **순서대로** 불러요. 순서를 바꾸면 안 돼요.
 
 ```
-(카드 데이터: 서버 /api/data, 안 되면 js/data.js) → util → state → parse → calc → score → legal → survey
+(카드 데이터: 서버 /api/data, 안 되면 js/data.js) → util → state → parse → calc → score → model → legal → survey
 → recommend → ui → explain → book → voice → rollover → plan → cards → alerts → backup → install → onboard → map → main(항상 마지막)
 ```
 
@@ -51,6 +51,7 @@
 | `js/parse.js` | 입력 해석(금액·날짜·가맹점·어떤 카드로 냈는지), 혜택 받는 방식(`payoutOf`) |
 | `js/calc.js` | 혜택 하나 계산(한도·횟수·실적·날짜), 결제 조건(`PAY_APPS`), 모든 가맹점 혜택(`universalFor`), 기록 전체 다시 계산(`recalcAll`) |
 | `js/score.js` | 체감 가치 점수 |
+| `js/model.js` | 내 기록으로 추천 살짝 조정 (다음 달 가치·기회비용 수요 예측, 반영도 최대 30%, 기기 안에서만) |
 | `js/recommend.js` | 카드 순위 매기기 |
 | `js/ui.js` | 추천 결과 화면, 기록하기 |
 | `js/cards.js` | 내 카드 상자(테마·실적·한도·혜택 전체), 금액 없는 검색의 혜택 모아 보기 |

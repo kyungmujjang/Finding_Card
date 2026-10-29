@@ -14,6 +14,7 @@ const DEFAULT = {
   //   "kept"   : 지난달 기록이 없어 그 전 값을 그대로 둠
   lastSrc:{},
   scoreMode:"value", // 추천 기준: value(체감 가치) / amount(금액만)
+  useModel:true,     // 내 기록으로 추천 살짝 조정 (model.js, 기기 안에서만 계산)
   noPoints:false, // IBK 현역병 인정 (장병내일준비적금 보유 또는 서류 제출)
   baseMonth:null, testDate:"", speak:true, budget:0, shinhanPay:"next20",
   payApps:{},   // 혜택 조건이 되는 결제 앱을 쓰는지 (예: {kbpay:true}). 안 쓰면 그 앱 전용 혜택은 0원으로 계산
