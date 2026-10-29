@@ -248,6 +248,9 @@ function entryBenefits(u){
     counts:countsForPerf(u.card, list, u.cat, u.place, combo)};   // 실적에 들어가는지 (실적 제외 업종·noperf 혜택)
 }
 function recalcAll(){
+  // 기록이 바뀌었으니 기록으로 계산해 둔 값(기회비용 수요 score.js, 내 기록 예측 model.js)을 버려요.
+  // (기록 개수가 같아도 금액·날짜를 고쳤을 수 있어서요)
+  if(typeof _demandKey!=="undefined") _demandKey=""; if(typeof _mKey!=="undefined") _mKey="";
   const all=S.usage;
   const order=all.map((u,i)=>[u,i]).sort((a,b)=>a[0].date.localeCompare(b[0].date)||a[1]-b[1]).map(x=>x[0]);
   S.usage=[];

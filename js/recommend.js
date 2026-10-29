@@ -88,6 +88,10 @@ function recommend(text){
       else if(!MODEL.canChangeTop){ res.modelWould={from:base[0].card.name, to:rank[0].card.name}; rank.splice(0, rank.length, ...base); }
       else res.modelChanged={from:base[0].card.name, fromTotal:base[0].total};   // 비슷한 카드 사이에서 조정이 1위를 정했어요 (원래 1위)
     }
+    // 조정 없는 순서를 쓰는 경우(관찰 모드·안전장치)에는 화면 설명("체감 ○원", 순위가 바뀐 이유)과 저장하는 선택지도
+    // 조정 없는 점수로 맞춰요. 안 그러면 "최근 기록을 보면…" 같은 이유가 실제 순위와 다르게 나올 수 있어요.
+    // 예측이 섞인 점수는 r.scModel에 남겨 둬요 (시뮬레이터·나중 분석용).
+    if(!MODEL.canChangeTop || res.modelGuard) rank.forEach(r=>{ r.scModel=r.sc; r.sc=r.sc0; });
   }
   if(tied.length>1 && rank[0].total===top && (S.scoreMode==="amount" || rank.filter(r=>r.total===top && Math.abs(r.sc.score-rank[0].sc.score)<0.5).length>1)) res.tie = tied.length;
   res.reason = S.scoreMode==="amount" ? "" : scoreReason(rank);
