@@ -71,7 +71,9 @@ function recommend(text){
   const mw = S.scoreMode==="amount" ? 0 : modelWeight(d);
   rank.forEach(r=>{ r.counts=countsForPerf(r.card.name, r.list, res.cat, res.place, r.combo); r.nm=nextMonthGain(r.card.name, amount, d, r.counts); r.sc=scoreCard(r,d);
     r.sc0 = mw ? withoutModel(()=>scoreCard(r,d)) : r.sc; });
-  const byScore = key => (a,b)=> key(b).score-key(a).score || b.total-a.total || b.nm.gain-a.nm.gain || a.nm.gap-b.nm.gap;
+  // 같은 점수·같은 금액이면: 다음 달 통합한도 → 실적 채우기로 살아나는 혜택(기록을 못 믿어 점수에 안 넣은 것 포함) → 다음 구간까지 가까운 순
+  const fillRaw = r => (r.sc && r.sc.fill) ? r.sc.fill.raw : 0;
+  const byScore = key => (a,b)=> key(b).score-key(a).score || b.total-a.total || b.nm.gain-a.nm.gain || fillRaw(b)-fillRaw(a) || a.nm.gap-b.nm.gap;
   if(S.scoreMode==="amount") rank.sort((a,b)=> b.total-a.total || b.nm.gain-a.nm.gain || a.nm.gap-b.nm.gap);
   else { rank.sort(byScore(r=>r.sc)); keepCloseByAmount(rank); }
   // 잘못된 추천을 줄이는 안전장치: 내 기록 조정(예측)이 1위를 바꿀 수 있는 건 아래 둘을 모두 지킬 때뿐이에요.
@@ -92,6 +94,12 @@ function recommend(text){
     // 조정 없는 점수로 맞춰요. 안 그러면 "최근 기록을 보면…" 같은 이유가 실제 순위와 다르게 나올 수 있어요.
     // 예측이 섞인 점수는 r.scModel에 남겨 둬요 (시뮬레이터·나중 분석용).
     if(!MODEL.canChangeTop || res.modelGuard) rank.forEach(r=>{ r.scModel=r.sc; r.sc=r.sc0; });
+  }
+  // 실적 채우기 안내: 기록을 못 믿어서 점수에 안 넣었지만, 넣었다면 1위였을 카드가 있으면 한 줄로 알려줘요 (ui.js)
+  if(S.scoreMode!=="amount"){
+    const beta=userWeights().beta;
+    const h=rank.slice(1).find(r=>r.sc.fill && !r.sc.fill.trusted && r.sc.score + beta*r.sc.fill.raw*r.sc.fill.factor > rank[0].sc.score);
+    if(h) res.fillHint={card:h.card, level:h.sc.fill.level, now:h.nm.before, raw:h.sc.fill.raw, coverage:h.sc.fill.coverage};
   }
   if(tied.length>1 && rank[0].total===top && (S.scoreMode==="amount" || rank.filter(r=>r.total===top && Math.abs(r.sc.score-rank[0].sc.score)<0.5).length>1)) res.tie = tied.length;
   res.reason = S.scoreMode==="amount" ? "" : scoreReason(rank);

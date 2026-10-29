@@ -236,11 +236,15 @@ function bestForCard(results, amount, d, ev){
 }
 
 // 기록을 날짜 순서대로 다시 계산 (설정·기록이 바뀔 때)
+// 기록 한 건(u)을 카드(card)로 냈을 때 해당하는 혜택 줄 (가게 혜택 + 모든 가맹점 기본 혜택)
+function benefitsFor(u, card){
+  const f=findBenefits(u.place);
+  const list=(f.list||DATA.benefits.filter(b=>b.cat===u.cat && genericOK(b))).filter(b=>b.card===card);
+  return [...list, ...universalFor(card, u.cat).filter(b=>!list.includes(b))];   // 모든 가맹점 기본 혜택
+}
 function entryBenefits(u){
   if(u.card==="현금") return {items:[], value:0, counts:false};
-  const f=findBenefits(u.place);
-  let list=(f.list||DATA.benefits.filter(b=>b.cat===u.cat && genericOK(b))).filter(b=>b.card===u.card);
-  list=[...list, ...universalFor(u.card, u.cat).filter(b=>!list.includes(b))];   // 모든 가맹점 기본 혜택
+  const list=benefitsFor(u, u.card);
   if(!list.length) return {items:[], value:0, counts:countsForPerf(u.card, list, u.cat, u.place)};
   const d=D(u.date), results=list.map(b=>calc(b,u.amount,d,u.cuEvent));
   const combo=bestForCard(results,u.amount,d,u.cuEvent);

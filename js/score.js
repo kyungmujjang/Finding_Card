@@ -108,6 +108,97 @@ function poolUseRate(cardName, d){
   return rates.length ? rates.reduce((a,b)=>a+b,0)/rates.length : 0.6;
 }
 
+// ---------- 실적 채우기: 혜택별 "지난달 실적 ○만원 이상" 조건 ----------
+// 대부분의 카드(500장 중 421장)는 통합한도 구간이 아니라 혜택 줄마다 "지난달 실적 30만원 이상" 같은 조건이 있어요.
+// 이번 결제로 그 카드의 이번 달 실적이 조건 금액을 넘으면, 다음 달에 그 혜택들이 살아나요.
+// 예전에는 이 가치를 0으로 쳐서, 월말에 "조금만 더 쓰면 되는 카드"를 채우는 게 이득인 경우를 놓쳤어요.
+//
+// 계산 (예측이 아니라 계산이에요):
+//   1. 이 결제로 넘는 조건 금액이 있는지: 이번 달 실적(기록 기준) < 조건 ≤ 이번 달 실적 + 이번 금액
+//   2. 다음 달에 살아나는 혜택의 크기: 최근 30일 기록을 "그 카드의 지난달 실적이 넘었을 때 / 안 넘었을 때"로 한 건씩 다시 계산
+//      → 넘었을 때 더 받는 금액에서, 그 결제에 쓸 수 있는 다른 카드의 혜택을 빼고(어차피 그 카드로 냈을 수도 있으니) 남는 것만 더해요
+//      → 혜택 줄마다 월 한도·월 횟수, 통합한도로 잘라요. 기록이 없으면 0원 (근거 없이 숫자를 만들지 않아요)
+//   3. 월말일수록 크게: 남은 날이 7일 이하면 100%, 그보다 많으면 줄어서 24일 이상 남으면 30%
+//      (월초에는 다른 결제로도 어차피 넘을 가능성이 커서요)
+// 통합한도 구간(DATA.pools, nextMonthGain)의 다음 달 가치에도 3번 월말 배수를 똑같이 써요.
+//   4. 기록을 믿을 수 있을 때만 점수에 넣어요 (잘못된 추천 막기):
+//      "이번 달 실적"은 앱에 기록한 결제로만 알아요. 기록을 빠뜨리면 실제로는 이미 조건을 넘었는데
+//      아직 못 넘었다고 보고, 지금 덜 받는 카드를 추천하게 돼요 (시뮬레이션에서 실제로 그랬어요).
+//      그래서 지난달 기록 합계가 카드사 앱에서 확인한 지난달 실적의 90% 이상인 카드만 믿어요(recordCoverage).
+//      못 믿으면 점수에는 안 넣고, 받는 금액이 같을 때 순서를 정하는 데만 쓰고 안내 한 줄만 보여줘요(res.fillHint).
+const PERF_FILL = { window:30, endDays:7, rampDays:17, minFactor:0.3, trust:0.9 };
+// 기록이 실제 결제를 얼마나 담고 있는지 = 지난달 기록 합계 ÷ 확인한 지난달 실적 (확인 안 했으면 null = 모름)
+function recordCoverage(card, d){
+  if(!S.lastSrc || S.lastSrc[card]!=="user") return null;
+  const conf=S.last[card]||0; if(conf<=0) return null;
+  const pm=iso(new Date(d.getFullYear(), d.getMonth()-1, 15)).slice(0,7);
+  const rec=S.usage.filter(u=>u.card===card && u.date.startsWith(pm) && u.counts!==false && u.id!=="_probe").reduce((t,u)=>t+u.amount,0);
+  return rec/conf;
+}
+function monthEndFactor(d){
+  const left=new Date(d.getFullYear(), d.getMonth()+1, 0).getDate()-d.getDate();
+  if(left<=PERF_FILL.endDays) return 1;
+  return Math.max(PERF_FILL.minFactor, 1-(left-PERF_FILL.endDays)/PERF_FILL.rampDays*(1-PERF_FILL.minFactor));
+}
+// 카드의 실적 조건 금액들 (원). 예: [100000, 300000]
+function perfLevelsOf(card){
+  const set=new Set();
+  for(const b of DATA.benefits) if(b.card===card && packOK(b)){ const m=String(b.perf||"").match(/(\d+)만원 이상/); if(m) set.add(+m[1]*10000); if(b.perf_below) set.add(b.perf_below); }
+  return [...set].sort((a,c)=>a-c);
+}
+// 그 카드의 지난달 실적이 lo일 때와 hi일 때, 최근 기록으로 본 한 달 혜택 차이 (다른 카드로 받을 수 있는 몫은 빼고)
+let _fillCache={}, _fillKey="";
+function unlockValue(card, lo, hi, d){
+  const ckey=S.usage.length+"|"+iso(d); if(ckey!==_fillKey){ _fillCache={}; _fillKey=ckey; }
+  const k=card+"|"+lo+"|"+hi; if(_fillCache[k]!=null) return _fillCache[k];
+  const from=iso(new Date(d.getFullYear(), d.getMonth(), d.getDate()-PERF_FILL.window)), to=iso(d);
+  const recs=S.usage.filter(u=>u.card!=="현금" && u.date>=from && u.date<=to && u.id!=="_probe");
+  if(!recs.length) return (_fillCache[k]=0);
+  const months=[...new Set(recs.map(u=>u.date.slice(0,7)))];
+  const keep={usage:S.usage, last:S.last, lbm:S.lastByMonth};
+  const others=myCards().map(c=>c.name).filter(n=>n!==card);
+  // 한 건 계산: 한도·횟수는 아래에서 한 달 단위로 따로 자르려고 기록을 비우고 계산해요
+  const best=(u, k2)=>{ const list=benefitsFor(u,k2); if(!list.length) return {value:0, combo:[]};
+    const dd=D(u.date), res=list.map(b=>calc(b,u.amount,dd,u.cuEvent)), combo=bestForCard(res,u.amount,dd,u.cuEvent);
+    return {value:combo.reduce((t,x)=>t+x.value,0), combo}; };
+  const withPerf=(P, fn)=>{ S.last={...keep.last, [card]:P}; S.lastByMonth={...(keep.lbm||{})};
+    for(const m of months) S.lastByMonth[m]={...(S.lastByMonth[m]||{}), [card]:P}; return fn(); };
+  let inc=0; const byItem={};
+  try{
+    S.usage=[];
+    for(const u of recs){
+      const h=withPerf(hi, ()=>best(u, card)), l=withPerf(lo, ()=>best(u, card));
+      if(h.value<=l.value) continue;
+      S.last=keep.last; S.lastByMonth=keep.lbm;
+      const other=Math.max(0, ...others.map(n=>best(u,n).value));
+      const add=h.value-Math.max(l.value, other); if(add<=0) continue;
+      inc+=add;
+      for(const x of h.combo){ const it=byItem[x.b.id]=byItem[x.b.id]||{b:x.b, vals:[]}; it.vals.push(x.value); }
+    }
+  } finally { S.usage=keep.usage; S.last=keep.last; S.lastByMonth=keep.lbm; }
+  // 혜택 줄마다 월 횟수·월 한도, 통합한도로 자르기 (최근 30일 = 한 달로 봐요)
+  let cap=0; const poolUse={};
+  for(const {b, vals} of Object.values(byItem)){
+    let v=vals.sort((a,c)=>c-a); if(b.mon_cnt && b.mon_cnt<9999) v=v.slice(0,b.mon_cnt);
+    let t=v.reduce((a,c)=>a+c,0); if(b.mon_lim) t=Math.min(t,b.mon_lim);
+    if(b.pool){ const lim=poolLimit(b.pool, hi), left=Math.max(0, lim-(poolUse[b.pool]||0)); t=Math.min(t,left); poolUse[b.pool]=(poolUse[b.pool]||0)+t; }
+    cap+=t;
+  }
+  return (_fillCache[k]=Math.floor(Math.min(inc, cap)));
+}
+// 이 결제(r: 추천의 카드 한 줄)로 혜택별 실적 조건을 넘는지, 넘으면 다음 달 가치는 얼마인지
+//   반환: null 또는 {value: 점수에 넣을 값(월말 배수 적용), raw: 다음 달 더 받을 금액(최근 기록 기준), level: 넘는 조건 금액}
+function perfFill(r, d){
+  if(SCORE.perfFill===false || !r.counts || !r.nm) return null;
+  const card=r.card.name, now=r.nm.before, after=r.nm.after;
+  const crossed=perfLevelsOf(card).filter(L=>now<L && after>=L);
+  if(!crossed.length) return null;
+  const raw=unlockValue(card, now, after, d);
+  if(raw<=0) return null;
+  const cov=recordCoverage(card, d), trusted = cov!=null && cov>=PERF_FILL.trust;
+  return {value: trusted ? raw*monthEndFactor(d) : 0, raw, factor: monthEndFactor(d), level: crossed[crossed.length-1], trusted, coverage: cov};
+}
+
 // ---------- 카드 하나의 점수 ----------
 function scoreCard(r, d){
   let eff=0, opp=0, oppInfo=null, nominalForms=[];
@@ -119,15 +210,18 @@ function scoreCard(r, d){
   // 다음 달 가치: 지금 방식("지금까지 실적 + 이번 금액"이 구간을 넘으면)에
   // "이 달 남은 지출까지 생각한 구간 도달 확률" 예측을 조금 섞어요 (model.js, 반영도 w는 최대 30%)
   const use = r.counts && r.nm ? poolUseRate(r.card.name,d) : 0;
-  const futNow = (r.counts && r.nm && r.nm.gain>0) ? r.nm.gain*use : 0;
+  // 통합한도 구간: 이번 결제로 구간을 넘으면 늘어나는 한도 × 사용률 × 월말 배수 (월초엔 어차피 넘을 가능성이 커서 작게)
+  const futNow = (r.counts && r.nm && r.nm.gain>0) ? r.nm.gain*use*monthEndFactor(d) : 0;
   const w = modelWeight(d);
   const mg = (w && r.counts && r.nm) ? modelNextGain(r.card.name, r.nm.after-r.nm.before, d, r.counts) : {gain:0, p:0};
   const futModel = mg.gain*use;
-  const fut = (1-w)*futNow + w*futModel;
+  // 혜택별 실적 조건 채우기 (계산이라 예측 반영도 w와 상관없이 그대로 넣어요)
+  const fill = perfFill(r, d), futFill = fill ? fill.value : 0;
+  const fut = (1-w)*futNow + w*futModel + futFill;
   // α(기회비용 반영도)와 β(다음 달 가치 반영도)도 설문 결과로 사람마다 조금씩 달라요
   const W=userWeights();
   const score = eff - W.alpha*opp + W.beta*fut;
-  return {score, eff, opp, oppInfo, fut, futNow, futModel, w, parts:nominalForms};
+  return {score, eff, opp, oppInfo, fut, futNow, futModel, futFill, fill, w, parts:nominalForms};
 }
 
 // 순위가 금액 순서와 다를 때 이유 설명
@@ -145,10 +239,11 @@ function scoreReason(rank){
     const o=lead.sc.oppInfo, per=o.period==="month"?"이번 달":o.period==="quarter"?"이번 분기":"올해";
     why.push(`${lead.card.short} 혜택은 ${per} ${o.lim}회뿐이라, 평소 결제(혜택 약 ${won(o.typical)}원)를 위해 아껴두는 게 나아요`);
   }
-  if(top.sc.fut>0 && top.nm && top.nm.gain>0) why.push(`${top.card.short}로 내면 다음 달 통합한도가 ${won(top.nm.gain)}원 올라가요`);
-  else if(top.sc.fut>0) why.push(`최근 기록을 보면 ${top.card.short}는 이번 달 실적 구간에 가까워서, 이 결제가 다음 달 통합한도에 도움이 될 수 있어요 (내 기록 기준 예측)`);
+  if(top.sc.fill && top.sc.fill.trusted) why.push(`${josa(top.card.short,"은","는")} 이번 결제로 이번 달 실적이 ${man(top.sc.fill.level)}을 넘어서, 다음 달 혜택이 살아나요 (최근 기록으로 보면 한 달 약 ${won(top.sc.fill.raw)}원 더)`);
+  if(top.sc.fut>top.sc.futFill && top.nm && top.nm.gain>0) why.push(`${josa(top.card.short,"으로","로")} 내면 다음 달 통합한도가 ${won(top.nm.gain)}원 올라가요`);
+  else if(top.sc.fut>top.sc.futFill) why.push(`최근 기록을 보면 ${josa(top.card.short,"은","는")} 이번 달 실적 구간에 가까워서, 이 결제가 다음 달 통합한도에 도움이 될 수 있어요 (내 기록 기준 예측)`);
   if(!why.length) return "";
-  return `금액은 ${lead.card.short}가 ${won(lead.total-top.total)}원 더 많지만, ${why.join(". ")}. 그래서 ${top.card.short} 카드를 추천해요.`;
+  return `금액은 ${josa(lead.card.short,"이","가")} ${won(lead.total-top.total)}원 더 많지만, ${why.join(". ")}. 그래서 ${top.card.short} 카드를 추천해요.`;
 }
 
 // ---------- 결제할 때 보여준 선택지 전체 저장 (나중에 회귀모형으로 개인 가중치를 배울 때 써요) ----------

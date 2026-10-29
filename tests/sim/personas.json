@@ -12,68 +12,490 @@
     {
       "id": "soldier",
       "name": "군 장병 (나라사랑카드 3장)",
-      "cards": ["shinhan-narasarang", "kb-narasarang", "ibk-narasarang"],
+      "cards": [
+        "shinhan-narasarang",
+        "kb-narasarang",
+        "ibk-narasarang"
+      ],
       "salary": "KB",
       "start_last": 150000,
       "spend": [
-        {"places": ["PX"], "per_week": 3, "amt": [8000, 0.5]},
-        {"places": ["GS25", "CU"], "per_week": 4, "amt": [4000, 0.5]},
-        {"places": ["스타벅스", "메가커피"], "per_week": 1.5, "amt": [5500, 0.3], "wk": [2, 0.5, 0.5, 0.5, 0.5, 1, 2]},
-        {"places": ["배달의민족"], "per_week": 0.8, "amt": [22000, 0.3], "wk": [2, 0.5, 0.5, 0.5, 0.5, 1.5, 2]},
-        {"places": ["쿠팡"], "per_week": 0.7, "amt": [25000, 0.7], "payday": 2.5},
-        {"places": ["버스"], "per_week": 1, "amt": [1500, 0.1]},
-        {"places": ["올리브영"], "per_week": 0.4, "amt": [18000, 0.5], "payday": 2}
+        {
+          "places": [
+            "PX"
+          ],
+          "per_week": 3,
+          "amt": [
+            8000,
+            0.5
+          ]
+        },
+        {
+          "places": [
+            "GS25",
+            "CU"
+          ],
+          "per_week": 4,
+          "amt": [
+            4000,
+            0.5
+          ]
+        },
+        {
+          "places": [
+            "스타벅스",
+            "메가커피"
+          ],
+          "per_week": 1.5,
+          "amt": [
+            5500,
+            0.3
+          ],
+          "wk": [
+            2,
+            0.5,
+            0.5,
+            0.5,
+            0.5,
+            1,
+            2
+          ]
+        },
+        {
+          "places": [
+            "배달의민족"
+          ],
+          "per_week": 0.8,
+          "amt": [
+            22000,
+            0.3
+          ],
+          "wk": [
+            2,
+            0.5,
+            0.5,
+            0.5,
+            0.5,
+            1.5,
+            2
+          ]
+        },
+        {
+          "places": [
+            "쿠팡"
+          ],
+          "per_week": 0.7,
+          "amt": [
+            25000,
+            0.7
+          ],
+          "payday": 2.5
+        },
+        {
+          "places": [
+            "버스"
+          ],
+          "per_week": 1,
+          "amt": [
+            1500,
+            0.1
+          ]
+        },
+        {
+          "places": [
+            "올리브영"
+          ],
+          "per_week": 0.4,
+          "amt": [
+            18000,
+            0.5
+          ],
+          "payday": 2
+        }
       ],
-      "behavior": {"record_rate": 0.75, "confirm_last": 0.3},
+      "behavior": {
+        "record_rate": 0.75,
+        "confirm_last": 0.3
+      },
       "prefs": {
-        "form": {"instant": 1.0, "cash": 0.95, "point": 0.7, "partner": 0.5, "coupon": 0.4},
-        "check": 0.8, "effort": {"none": 1.0, "once": 0.9, "each": 0.6},
-        "follow": 1.0, "noise": 150
+        "form": {
+          "instant": 1.0,
+          "cash": 0.95,
+          "point": 0.7,
+          "partner": 0.5,
+          "coupon": 0.4
+        },
+        "check": 0.8,
+        "effort": {
+          "none": 1.0,
+          "once": 0.9,
+          "each": 0.6
+        },
+        "follow": 1.0,
+        "noise": 150
+      }
+    },
+    {
+      "id": "young",
+      "name": "사회초년 장병 (나라사랑 + 체크카드, 실적 조건 근처)",
+      "cards": [
+        "kb-narasarang",
+        "kb-ssoyoung-check"
+      ],
+      "salary": "KB",
+      "start_last": 60000,
+      "spend": [
+        {
+          "places": [
+            "PX"
+          ],
+          "per_week": 2,
+          "amt": [
+            7000,
+            0.4
+          ]
+        },
+        {
+          "places": [
+            "CU",
+            "GS25"
+          ],
+          "per_week": 3,
+          "amt": [
+            3500,
+            0.5
+          ]
+        },
+        {
+          "places": [
+            "맥도날드",
+            "롯데리아"
+          ],
+          "per_week": 0.8,
+          "amt": [
+            8000,
+            0.3
+          ]
+        },
+        {
+          "places": [
+            "버스"
+          ],
+          "per_week": 1.5,
+          "amt": [
+            1500,
+            0.1
+          ]
+        },
+        {
+          "places": [
+            "스터디카페"
+          ],
+          "per_week": 0.5,
+          "amt": [
+            6000,
+            0.3
+          ]
+        },
+        {
+          "places": [
+            "유튜브 프리미엄"
+          ],
+          "monthly": {
+            "day": 7,
+            "amount": 14900
+          }
+        },
+        {
+          "places": [
+            "쿠팡"
+          ],
+          "per_week": 0.4,
+          "amt": [
+            20000,
+            0.6
+          ],
+          "payday": 2
+        }
+      ],
+      "behavior": {
+        "record_rate": 0.8,
+        "confirm_last": 0.3
+      },
+      "prefs": {
+        "form": {
+          "instant": 1.0,
+          "cash": 0.95,
+          "point": 0.75,
+          "partner": 0.5,
+          "coupon": 0.4
+        },
+        "check": 0.8,
+        "effort": {
+          "none": 1.0,
+          "once": 0.9,
+          "each": 0.6
+        },
+        "follow": 1.2,
+        "noise": 120
       }
     },
     {
       "id": "worker",
       "name": "직장인 (신용카드 4장)",
-      "cards": ["hana-jade-classic", "kb-you-wish", "shinhan-mr-life", "kb-all"],
+      "cards": [
+        "hana-jade-classic",
+        "kb-you-wish",
+        "shinhan-mr-life",
+        "kb-all"
+      ],
       "salary": "",
       "start_last": 500000,
       "spend": [
-        {"places": ["스타벅스"], "per_week": 3, "amt": [6000, 0.3], "wk": [0.3, 1.2, 1.2, 1.2, 1.2, 1.2, 0.3]},
-        {"places": ["GS25", "CU"], "per_week": 3, "amt": [5000, 0.6]},
-        {"places": ["쿠팡"], "per_week": 1.2, "amt": [35000, 0.8], "payday": 2},
-        {"places": ["이마트"], "per_week": 0.8, "amt": [70000, 0.5], "wk": [2, 0.5, 0.5, 0.5, 0.5, 1, 2]},
-        {"places": ["SK에너지"], "per_week": 0.7, "amt": [60000, 0.2]},
-        {"places": ["택시"], "per_week": 1, "amt": [12000, 0.4], "wk": [0.5, 1, 1, 1, 1, 2, 1]},
-        {"places": ["동네 식당"], "per_week": 4, "amt": [11000, 0.4]},
-        {"monthly": {"day": 25, "amount": 220000}, "places": ["관리비"]},
-        {"monthly": {"day": 3, "amount": 17000}, "places": ["넷플릭스"]}
+        {
+          "places": [
+            "스타벅스"
+          ],
+          "per_week": 3,
+          "amt": [
+            6000,
+            0.3
+          ],
+          "wk": [
+            0.3,
+            1.2,
+            1.2,
+            1.2,
+            1.2,
+            1.2,
+            0.3
+          ]
+        },
+        {
+          "places": [
+            "GS25",
+            "CU"
+          ],
+          "per_week": 3,
+          "amt": [
+            5000,
+            0.6
+          ]
+        },
+        {
+          "places": [
+            "쿠팡"
+          ],
+          "per_week": 1.2,
+          "amt": [
+            35000,
+            0.8
+          ],
+          "payday": 2
+        },
+        {
+          "places": [
+            "이마트"
+          ],
+          "per_week": 0.8,
+          "amt": [
+            70000,
+            0.5
+          ],
+          "wk": [
+            2,
+            0.5,
+            0.5,
+            0.5,
+            0.5,
+            1,
+            2
+          ]
+        },
+        {
+          "places": [
+            "SK에너지"
+          ],
+          "per_week": 0.7,
+          "amt": [
+            60000,
+            0.2
+          ]
+        },
+        {
+          "places": [
+            "택시"
+          ],
+          "per_week": 1,
+          "amt": [
+            12000,
+            0.4
+          ],
+          "wk": [
+            0.5,
+            1,
+            1,
+            1,
+            1,
+            2,
+            1
+          ]
+        },
+        {
+          "places": [
+            "동네 식당"
+          ],
+          "per_week": 4,
+          "amt": [
+            11000,
+            0.4
+          ]
+        },
+        {
+          "monthly": {
+            "day": 25,
+            "amount": 220000
+          },
+          "places": [
+            "관리비"
+          ]
+        },
+        {
+          "monthly": {
+            "day": 3,
+            "amount": 17000
+          },
+          "places": [
+            "넷플릭스"
+          ]
+        }
       ],
-      "behavior": {"record_rate": 0.6, "confirm_last": 0.5},
+      "behavior": {
+        "record_rate": 0.6,
+        "confirm_last": 0.5
+      },
       "prefs": {
-        "form": {"instant": 1.0, "cash": 1.0, "point": 0.9, "partner": 0.7, "coupon": 0.5},
-        "check": 0.85, "effort": {"none": 1.0, "once": 0.95, "each": 0.8},
-        "follow": 0.5, "noise": 300
+        "form": {
+          "instant": 1.0,
+          "cash": 1.0,
+          "point": 0.9,
+          "partner": 0.7,
+          "coupon": 0.5
+        },
+        "check": 0.85,
+        "effort": {
+          "none": 1.0,
+          "once": 0.95,
+          "each": 0.8
+        },
+        "follow": 0.5,
+        "noise": 300
       }
     },
     {
       "id": "student",
       "name": "대학생 (체크카드 3장)",
-      "cards": ["kb-nori2-student-check", "kb-k-pass-check", "shinhan-deep-dream-check"],
+      "cards": [
+        "kb-nori2-student-check",
+        "kb-k-pass-check",
+        "shinhan-deep-dream-check"
+      ],
       "salary": "",
       "start_last": 250000,
       "spend": [
-        {"places": ["버스", "지하철"], "per_week": 8, "amt": [1500, 0.1], "wk": [0.3, 1.2, 1.2, 1.2, 1.2, 1.2, 0.5]},
-        {"places": ["스타벅스", "이디야"], "per_week": 2, "amt": [4500, 0.3]},
-        {"places": ["GS25", "CU"], "per_week": 3, "amt": [3500, 0.5]},
-        {"places": ["배달의민족"], "per_week": 1, "amt": [18000, 0.3]},
-        {"places": ["넷플릭스"], "monthly": {"day": 15, "amount": 13500}},
-        {"places": ["올리브영", "다이소"], "per_week": 0.7, "amt": [12000, 0.6]}
+        {
+          "places": [
+            "버스",
+            "지하철"
+          ],
+          "per_week": 8,
+          "amt": [
+            1500,
+            0.1
+          ],
+          "wk": [
+            0.3,
+            1.2,
+            1.2,
+            1.2,
+            1.2,
+            1.2,
+            0.5
+          ]
+        },
+        {
+          "places": [
+            "스타벅스",
+            "이디야"
+          ],
+          "per_week": 2,
+          "amt": [
+            4500,
+            0.3
+          ]
+        },
+        {
+          "places": [
+            "GS25",
+            "CU"
+          ],
+          "per_week": 3,
+          "amt": [
+            3500,
+            0.5
+          ]
+        },
+        {
+          "places": [
+            "배달의민족"
+          ],
+          "per_week": 1,
+          "amt": [
+            18000,
+            0.3
+          ]
+        },
+        {
+          "places": [
+            "넷플릭스"
+          ],
+          "monthly": {
+            "day": 15,
+            "amount": 13500
+          }
+        },
+        {
+          "places": [
+            "올리브영",
+            "다이소"
+          ],
+          "per_week": 0.7,
+          "amt": [
+            12000,
+            0.6
+          ]
+        }
       ],
-      "behavior": {"record_rate": 0.8, "confirm_last": 0.2},
+      "behavior": {
+        "record_rate": 0.8,
+        "confirm_last": 0.2
+      },
       "prefs": {
-        "form": {"instant": 1.0, "cash": 0.9, "point": 0.6, "partner": 0.4, "coupon": 0.3},
-        "check": 0.7, "effort": {"none": 1.0, "once": 0.85, "each": 0.5},
-        "follow": 1.5, "noise": 100
+        "form": {
+          "instant": 1.0,
+          "cash": 0.9,
+          "point": 0.6,
+          "partner": 0.4,
+          "coupon": 0.3
+        },
+        "check": 0.7,
+        "effort": {
+          "none": 1.0,
+          "once": 0.85,
+          "each": 0.5
+        },
+        "follow": 1.5,
+        "noise": 100
       }
     }
   ]

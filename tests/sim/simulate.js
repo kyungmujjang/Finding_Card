@@ -1,6 +1,7 @@
 // 가상 사용자 시뮬레이터 — 회귀모형을 넣기 전에 "넣으면 나아질 여지가 얼마나 있는지"를 먼저 재 봐요.
 // 실행: node tests/sim/simulate.js [--users 5] [--months 4] [--seed 1] [--persona soldier] [--dump]
 //        [--record 1] [--confirm 1]  ← 모든 유형의 기록 비율·지난달 실적 확인 비율을 이 값으로 바꿔서 실험
+//        [--obey]  ← 사용자가 항상 1위 추천을 따라요. "추천 자체가 맞았는지"(따랐을 때 실제로 더 받는지)를 볼 때 써요
 //
 // 무엇을 하나요
 //   1. 가상 사용자(tests/sim/personas.json)가 몇 달 동안 결제해요. 언제·어디서·얼마 쓸지는 정해 둔 확률로 뽑아요.
@@ -24,7 +25,7 @@ const ROOT = path.join(__dirname, "..", "..");
 // ---------- 실행 옵션 ----------
 const arg = (k, d) => { const i = process.argv.indexOf("--" + k); return i < 0 ? d : (process.argv[i + 1] && !process.argv[i + 1].startsWith("--") ? process.argv[i + 1] : true); };
 const OPT = { users: +arg("users", 5), months: +arg("months", 4), seed: +arg("seed", 1), persona: arg("persona", ""), dump: !!arg("dump", false),
-              start: arg("start", "2026-03-01"), record: arg("record", null), confirm: arg("confirm", null) };
+              start: arg("start", "2026-03-01"), record: arg("record", null), confirm: arg("confirm", null), obey: !!arg("obey", false) };
 
 // ---------- 앱 계산 코드 불러오기 ----------
 function loadApp() {
@@ -93,6 +94,7 @@ function trueEff(prefs, b, value) {
 // trial: 예측으로 1위를 바꿀 수 있게 켠 경우 (앱 기본은 관찰 모드라 1위를 안 바꿔요, model.js MODEL.canChangeTop)
 const POLICIES = { trial: { scoreMode: "value", useModel: true, canChangeTop: true, label: "예측으로 1위 변경  " },
                    model: { scoreMode: "value", useModel: true, label: "체감+예측 관찰(지금)" },
+                   nofill: { scoreMode: "value", useModel: true, perfFill: false, label: "실적 채우기 끔     " },
                    value: { scoreMode: "value", useModel: false, label: "체감 가치만     " },
                    amount: { scoreMode: "amount", useModel: false, label: "금액만          " } };
 function freshState(persona, mode) {
@@ -112,11 +114,14 @@ function spendOf(ledger, card, month) {
 function runUser(persona, stream, mode, userSeed, diag) {
   const names = persona.cards.map(id => ID2NAME[id]);
   const st = freshState(persona, mode); app.S = st; app.MODEL.canChangeTop = !!POLICIES[mode].canChangeTop;
+  app.SCORE.perfFill = POLICIES[mode].perfFill !== false;   // 혜택별 실적 조건 채우기 (score.js perfFill)
   const ledger = [];      // 진짜 결제 전부 (앱은 모름)
   let follow = 0, n = 0, curMonth = null, idx = 0;
   // 잘못된 추천 지표: lessNow = 1위가 "지금 받는 금액"이 가장 큰 카드가 아님, lessNowWon = 그때 덜 받는 금액 합
   //                  changed = 내 기록 조정이 1위를 바꿈, changedWon = 그때 원래 1위보다 지금 덜 받는 금액 합, guarded = 안전장치가 막음
   let lessNow = 0, lessNowWon = 0, changed = 0, changedWon = 0, guarded = 0;
+  // fillTop = 1위가 "실적 채우기" 가치를 받은 결제, fillLess = 그중 지금 덜 받는 카드가 1위가 된 결제(그때 덜 받은 금액 fillLessWon)
+  let fillTop = 0, fillLess = 0, fillLessWon = 0;
   const pivotal = [];     // 진단 ③용: 결제마다 카드별 "구간을 넘긴다" 예측
   const demand = [];      // 진단 ②용: 월 중간 예측 vs 실제
   let demandDone = {};
@@ -143,6 +148,7 @@ function runUser(persona, stream, mode, userSeed, diag) {
     if (res.rank[0].total < maxNow) { lessNow++; lessNowWon += maxNow - res.rank[0].total; }
     if (res.modelChanged) { changed++; changedWon += Math.max(0, res.modelChanged.fromTotal - res.rank[0].total); }
     if (res.modelGuard) guarded++;
+    if (res.rank[0].sc && res.rank[0].sc.fill) { fillTop++; if (res.rank[0].total < maxNow) { fillLess++; fillLessWon += maxNow - res.rank[0].total; } }
     // 진단 ②: 그 달 15일 이후 첫 결제 때, 횟수 제한(월) 혜택마다 "남은 기간 예상 건수"를 적어 둬요
     if (diag && D(t.date).getDate() >= 15 && !demandDone[curMonth]) {
       demandDone[curMonth] = true;
@@ -198,7 +204,7 @@ function runUser(persona, stream, mode, userSeed, diag) {
     }).length;
     return { id: x.b.id, est: x.est, estNow: x.estNow, n: x.n, actual };
   });
-  return { n, follow, recorded: st.usage.length, nominal, util, lessNow, lessNowWon, changed, changedWon, guarded, records: st.usage, ledger, piv, dem };
+  return { n, follow, recorded: st.usage.length, nominal, util, lessNow, lessNowWon, changed, changedWon, guarded, fillTop, fillLess, fillLessWon, records: st.usage, ledger, piv, dem };
 }
 
 // ---------- 4. 실행 ----------
@@ -206,6 +212,7 @@ const P = JSON.parse(fs.readFileSync(path.join(__dirname, "personas.json"), "utf
 for (const p of P) {
   if (OPT.record != null) p.behavior.record_rate = +OPT.record;
   if (OPT.confirm != null) p.behavior.confirm_last = +OPT.confirm;
+  if (OPT.obey) p.prefs.follow = 1e9;   // 1위를 고르는 경향을 아주 크게 → 항상 1위
 }
 if (!P.length) { console.error("그런 persona가 없어요:", OPT.persona); process.exit(1); }
 const won = n => Math.round(n).toLocaleString("ko-KR");
@@ -224,7 +231,7 @@ for (const persona of P) {
     const stream = genStream(persona, userSeed);
     for (const mode of Object.keys(POLICIES)) {
       const r = runUser(persona, stream, mode, userSeed, mode === "model");
-      const a = agg[mode] = agg[mode] || { n: 0, follow: 0, recorded: 0, nominal: 0, util: 0, lessNow: 0, lessNowWon: 0, changed: 0, changedWon: 0, guarded: 0 };
+      const a = agg[mode] = agg[mode] || { n: 0, follow: 0, recorded: 0, nominal: 0, util: 0, lessNow: 0, lessNowWon: 0, changed: 0, changedWon: 0, guarded: 0, fillTop: 0, fillLess: 0, fillLessWon: 0 };
       for (const key of Object.keys(a)) a[key] += r[key];
       if (mode === "model") { diagPiv.push(...r.piv); diagDem.push(...r.dem);
         if (OPT.dump) dumps.push({ user: k, records: r.records, ledger: r.ledger }); }
@@ -239,6 +246,9 @@ for (const persona of P) {
     const a = agg[mode];
     console.log(`  ${POLICIES[mode].label} | ${pct(a.follow / a.n).padStart(6)}   | ${won(a.nominal / um).padStart(9)}원      | ${won(a.util / um).padStart(9)}원      | ${pct(a.lessNow / a.n).padStart(4)} (${won(a.lessNowWon / um)}원)`);
   }
+  const f = agg.model, nf = agg.nofill;
+  console.log(`  실적 채우기: 1위가 실적 채우기 가치를 받은 결제 ${f.fillTop}건, 그중 지금 덜 받는 카드를 1위로 ${f.fillLess}건 (그때 덜 받은 금액 월 ${won(f.fillLessWon / um)}원)` +
+    ` → 실제 받은 혜택 끔 대비 월 ${(f.nominal - nf.nominal >= 0 ? "+" : "") + won((f.nominal - nf.nominal) / um)}원`);
   const m = agg.trial;
   console.log(`  예측으로 1위 변경을 켰다면: 1위를 바꾼 결제 ${m.changed}건 / ${m.n}건 (${(m.changed / m.n * 100).toFixed(1)}%), 그때 원래 1위보다 지금 덜 받은 금액 월 ${won(m.changedWon / um)}원 · 안전장치가 막은 결제 ${m.guarded}건`);
   // 진단 ③: 다음 달 가치 (지금 방식 = "지금까지 기록된 실적 + 이번 금액"이 구간을 넘으면 넘는다고 봄)
