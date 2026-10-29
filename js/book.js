@@ -152,7 +152,7 @@ function renderSettings(){
   <div class="full prof"><span>소비 유형: <b>${esc(profileLabel())}</b></span><button type="button" id="redoSurvey">${S.profile?"설문 다시 하기":"설문 하기"}</button></div>
   <label class="full">추천 기준<select id="scoreMode"><option value="value" ${S.scoreMode!=="amount"?"selected":""}>체감 가치 (받는 형태·횟수 아끼기·다음 달 한도까지)</option><option value="amount" ${S.scoreMode==="amount"?"selected":""}>금액만</option></select></label>
   <label class="full chk"><span><input type="checkbox" id="noPoints" ${S.noPoints?"checked":""}> 포인트는 잘 안 써요</span></label>
-  <label class="full chk"><span><input type="checkbox" id="useModel" ${S.useModel!==false?"checked":""}> 내 기록으로 추천 살짝 조정
+  <label class="full chk"><span><input type="checkbox" id="useModel" ${S.useModel!==false?"checked":""}> 내 기록으로 추천 조정 (시험 중)
     <small class="muted">${modelInfo()}</small></span></label>
   ${appsInMine().map(a=>`<label class="full chk"><span><input type="checkbox" data-app="${a.id}" ${usesApp(a.id)?"checked":""}> ${esc(a.setting)}</span></label>`).join("")}
   ${hasIBK?`<label class="full chk"><span><input type="checkbox" id="ibkSoldier" ${S.ibkSoldier!==false?"checked":""}> IBK 현역병 인정 (IBK 장병내일준비적금 보유, 또는 복무확인서 제출)</span></label>`:""}

@@ -90,7 +90,9 @@ function trueEff(prefs, b, value) {
 }
 
 // 앱 상태 새로 만들기 (가상 사용자 한 명의 기기)
-const POLICIES = { model: { scoreMode: "value", useModel: true, label: "체감+기록 조정(지금)" },
+// trial: 예측으로 1위를 바꿀 수 있게 켠 경우 (앱 기본은 관찰 모드라 1위를 안 바꿔요, model.js MODEL.canChangeTop)
+const POLICIES = { trial: { scoreMode: "value", useModel: true, canChangeTop: true, label: "예측으로 1위 변경  " },
+                   model: { scoreMode: "value", useModel: true, label: "체감+예측 관찰(지금)" },
                    value: { scoreMode: "value", useModel: false, label: "체감 가치만     " },
                    amount: { scoreMode: "amount", useModel: false, label: "금액만          " } };
 function freshState(persona, mode) {
@@ -109,9 +111,12 @@ function spendOf(ledger, card, month) {
 // ---------- 3. 한 사용자 × 한 추천 기준 ----------
 function runUser(persona, stream, mode, userSeed, diag) {
   const names = persona.cards.map(id => ID2NAME[id]);
-  const st = freshState(persona, mode); app.S = st;
+  const st = freshState(persona, mode); app.S = st; app.MODEL.canChangeTop = !!POLICIES[mode].canChangeTop;
   const ledger = [];      // 진짜 결제 전부 (앱은 모름)
   let follow = 0, n = 0, curMonth = null, idx = 0;
+  // 잘못된 추천 지표: lessNow = 1위가 "지금 받는 금액"이 가장 큰 카드가 아님, lessNowWon = 그때 덜 받는 금액 합
+  //                  changed = 내 기록 조정이 1위를 바꿈, changedWon = 그때 원래 1위보다 지금 덜 받는 금액 합, guarded = 안전장치가 막음
+  let lessNow = 0, lessNowWon = 0, changed = 0, changedWon = 0, guarded = 0;
   const pivotal = [];     // 진단 ③용: 결제마다 카드별 "구간을 넘긴다" 예측
   const demand = [];      // 진단 ②용: 월 중간 예측 vs 실제
   let demandDone = {};
@@ -134,6 +139,10 @@ function runUser(persona, stream, mode, userSeed, diag) {
     const res = app.recommend(`${t.place} ${t.amount}원`);
     if (!res.rank || !res.rank.length) continue;
     n++;
+    const maxNow = Math.max(...res.rank.map(r => r.total));
+    if (res.rank[0].total < maxNow) { lessNow++; lessNowWon += maxNow - res.rank[0].total; }
+    if (res.modelChanged) { changed++; changedWon += Math.max(0, res.modelChanged.fromTotal - res.rank[0].total); }
+    if (res.modelGuard) guarded++;
     // 진단 ②: 그 달 15일 이후 첫 결제 때, 횟수 제한(월) 혜택마다 "남은 기간 예상 건수"를 적어 둬요
     if (diag && D(t.date).getDate() >= 15 && !demandDone[curMonth]) {
       demandDone[curMonth] = true;
@@ -189,7 +198,7 @@ function runUser(persona, stream, mode, userSeed, diag) {
     }).length;
     return { id: x.b.id, est: x.est, estNow: x.estNow, n: x.n, actual };
   });
-  return { n, follow, recorded: st.usage.length, nominal, util, records: st.usage, ledger, piv, dem };
+  return { n, follow, recorded: st.usage.length, nominal, util, lessNow, lessNowWon, changed, changedWon, guarded, records: st.usage, ledger, piv, dem };
 }
 
 // ---------- 4. 실행 ----------
@@ -215,7 +224,7 @@ for (const persona of P) {
     const stream = genStream(persona, userSeed);
     for (const mode of Object.keys(POLICIES)) {
       const r = runUser(persona, stream, mode, userSeed, mode === "model");
-      const a = agg[mode] = agg[mode] || { n: 0, follow: 0, recorded: 0, nominal: 0, util: 0 };
+      const a = agg[mode] = agg[mode] || { n: 0, follow: 0, recorded: 0, nominal: 0, util: 0, lessNow: 0, lessNowWon: 0, changed: 0, changedWon: 0, guarded: 0 };
       for (const key of Object.keys(a)) a[key] += r[key];
       if (mode === "model") { diagPiv.push(...r.piv); diagDem.push(...r.dem);
         if (OPT.dump) dumps.push({ user: k, records: r.records, ledger: r.ledger }); }
@@ -225,11 +234,13 @@ for (const persona of P) {
   console.log(`■ ${persona.name}  [${persona.id}]  카드: ${persona.cards.map(id => ID2NAME[id]).join(", ")}`);
   if (unknown.length) console.log(`  (앱이 모르는 가게라 모든 가맹점 혜택만 계산: ${unknown.join(", ")})`);
   console.log(`  한 달 평균 결제 ${(agg.model.n / um).toFixed(0)}건, 그중 기록 ${pct(agg.model.recorded / agg.model.n)}`);
-  console.log(`  추천 기준               1위 따른 비율   실제 받은 혜택/월   진짜 체감 가치/월`);
+  console.log(`  추천 기준             | 1위 따름 | 실제 받은 혜택/월 | 진짜 체감 가치/월 | 지금 덜 받는 카드를 1위로 (덜 받은 금액/월)`);
   for (const mode of Object.keys(POLICIES)) {
     const a = agg[mode];
-    console.log(`  ${POLICIES[mode].label}   ${pct(a.follow / a.n).padStart(6)}         ${won(a.nominal / um).padStart(8)}원          ${won(a.util / um).padStart(8)}원`);
+    console.log(`  ${POLICIES[mode].label} | ${pct(a.follow / a.n).padStart(6)}   | ${won(a.nominal / um).padStart(9)}원      | ${won(a.util / um).padStart(9)}원      | ${pct(a.lessNow / a.n).padStart(4)} (${won(a.lessNowWon / um)}원)`);
   }
+  const m = agg.trial;
+  console.log(`  예측으로 1위 변경을 켰다면: 1위를 바꾼 결제 ${m.changed}건 / ${m.n}건 (${(m.changed / m.n * 100).toFixed(1)}%), 그때 원래 1위보다 지금 덜 받은 금액 월 ${won(m.changedWon / um)}원 · 안전장치가 막은 결제 ${m.guarded}건`);
   // 진단 ③: 다음 달 가치 (지금 방식 = "지금까지 기록된 실적 + 이번 금액"이 구간을 넘으면 넘는다고 봄)
   if (diagPiv.length) {
     const tp = diagPiv.filter(p => p.pred && p.actual).length, fp = diagPiv.filter(p => p.pred && !p.actual).length, fn = diagPiv.filter(p => !p.pred && p.actual).length;
