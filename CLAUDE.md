@@ -64,6 +64,7 @@
 | `tools/card_doc.py` | 카드 파일 → 카드별 계산 설명서 `data/cards/<카드사>/<카드 id>.md` (아래쪽은 직접 적는 곳) |
 | `tools/export_sql.py` | 카드 파일 → SQL 표 (`build/cards.sqlite`, 설계도 `data/schema.sql`) |
 | `tests/cases.json` · `tests/run_cases.js` | 정답 테스트 (대표 문장 → 1위 카드·금액) |
+| `tests/sim/simulate.js` · `tests/sim/personas.json` | 가상 사용자 시뮬레이터 (회귀모형 계획용. 추천 기준 비교·지금 근사 진단, `--dump`로 기록 저장) |
 | `src/index.js` · `src/data.js` · `wrangler.jsonc` | 서버 코드(Cloudflare Worker)와 배포 설정. `/api/`만 서버가 처리하고 나머지는 사이트 파일. 카드 데이터는 D1(`card-db`)에서 읽어요 |
 | `js/boot.js` | 앱 시작 준비: 카드 데이터 받기(서버 → 안 되면 data.js) + JS 파일 순서(`APP_SCRIPTS`) |
 | `tools/export_d1.py` · `tests/check_api.mjs` | 서버 DB용 SQL 만들기 / 서버 데이터가 data.js와 같은지·API가 잘 되는지 확인 |

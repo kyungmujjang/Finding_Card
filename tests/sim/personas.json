@@ -1,0 +1,80 @@
+{
+  "_설명": [
+    "가상 사용자 유형 (tests/sim/simulate.js가 읽어요). 숫자는 실제 통계가 아니라 시뮬레이션용으로 정한 값이에요.",
+    "cards: data/cards의 카드 id / salary: 군 급여 받는 은행(나라사랑카드용, 없으면 \"\") / start_last: 시작 전 달 카드별 실적(원)",
+    "spend: 소비 분류마다 places(앱에 말하는 가게 이름 중 하나를 고름), per_week(일주일 평균 횟수), amt([중앙값 원, 로그 표준편차]),",
+    "       wk(일~토 요일별 배수, 없으면 모두 1), payday(급여일 다음 3일 동안 배수), monthly({day, amount}: 매달 같은 날 고정 지출)",
+    "behavior: record_rate(결제를 앱에 기록하는 확률), confirm_last(달이 바뀔 때 지난달 실적을 카드사 앱 보고 정확히 넣는 확률)",
+    "prefs(진짜 선호 = 회귀모형이 찾아내야 하는 값): form(받는 형태별 가치), check(확인 필요 혜택 배수), effort(none/once/each 수고 배수),",
+    "       follow(1위로 보여준 카드를 그냥 고르는 경향, 효용 단위), noise(선택의 무작위성, 원 단위. 클수록 아무 카드나 골라요)"
+  ],
+  "personas": [
+    {
+      "id": "soldier",
+      "name": "군 장병 (나라사랑카드 3장)",
+      "cards": ["shinhan-narasarang", "kb-narasarang", "ibk-narasarang"],
+      "salary": "KB",
+      "start_last": 150000,
+      "spend": [
+        {"places": ["PX"], "per_week": 3, "amt": [8000, 0.5]},
+        {"places": ["GS25", "CU"], "per_week": 4, "amt": [4000, 0.5]},
+        {"places": ["스타벅스", "메가커피"], "per_week": 1.5, "amt": [5500, 0.3], "wk": [2, 0.5, 0.5, 0.5, 0.5, 1, 2]},
+        {"places": ["배달의민족"], "per_week": 0.8, "amt": [22000, 0.3], "wk": [2, 0.5, 0.5, 0.5, 0.5, 1.5, 2]},
+        {"places": ["쿠팡"], "per_week": 0.7, "amt": [25000, 0.7], "payday": 2.5},
+        {"places": ["버스"], "per_week": 1, "amt": [1500, 0.1]},
+        {"places": ["올리브영"], "per_week": 0.4, "amt": [18000, 0.5], "payday": 2}
+      ],
+      "behavior": {"record_rate": 0.75, "confirm_last": 0.3},
+      "prefs": {
+        "form": {"instant": 1.0, "cash": 0.95, "point": 0.7, "partner": 0.5, "coupon": 0.4},
+        "check": 0.8, "effort": {"none": 1.0, "once": 0.9, "each": 0.6},
+        "follow": 1.0, "noise": 150
+      }
+    },
+    {
+      "id": "worker",
+      "name": "직장인 (신용카드 4장)",
+      "cards": ["hana-jade-classic", "kb-you-wish", "shinhan-mr-life", "kb-all"],
+      "salary": "",
+      "start_last": 500000,
+      "spend": [
+        {"places": ["스타벅스"], "per_week": 3, "amt": [6000, 0.3], "wk": [0.3, 1.2, 1.2, 1.2, 1.2, 1.2, 0.3]},
+        {"places": ["GS25", "CU"], "per_week": 3, "amt": [5000, 0.6]},
+        {"places": ["쿠팡"], "per_week": 1.2, "amt": [35000, 0.8], "payday": 2},
+        {"places": ["이마트"], "per_week": 0.8, "amt": [70000, 0.5], "wk": [2, 0.5, 0.5, 0.5, 0.5, 1, 2]},
+        {"places": ["SK에너지"], "per_week": 0.7, "amt": [60000, 0.2]},
+        {"places": ["택시"], "per_week": 1, "amt": [12000, 0.4], "wk": [0.5, 1, 1, 1, 1, 2, 1]},
+        {"places": ["동네 식당"], "per_week": 4, "amt": [11000, 0.4]},
+        {"monthly": {"day": 25, "amount": 220000}, "places": ["관리비"]},
+        {"monthly": {"day": 3, "amount": 17000}, "places": ["넷플릭스"]}
+      ],
+      "behavior": {"record_rate": 0.6, "confirm_last": 0.5},
+      "prefs": {
+        "form": {"instant": 1.0, "cash": 1.0, "point": 0.9, "partner": 0.7, "coupon": 0.5},
+        "check": 0.85, "effort": {"none": 1.0, "once": 0.95, "each": 0.8},
+        "follow": 0.5, "noise": 300
+      }
+    },
+    {
+      "id": "student",
+      "name": "대학생 (체크카드 3장)",
+      "cards": ["kb-nori2-student-check", "kb-k-pass-check", "shinhan-deep-dream-check"],
+      "salary": "",
+      "start_last": 250000,
+      "spend": [
+        {"places": ["버스", "지하철"], "per_week": 8, "amt": [1500, 0.1], "wk": [0.3, 1.2, 1.2, 1.2, 1.2, 1.2, 0.5]},
+        {"places": ["스타벅스", "이디야"], "per_week": 2, "amt": [4500, 0.3]},
+        {"places": ["GS25", "CU"], "per_week": 3, "amt": [3500, 0.5]},
+        {"places": ["배달의민족"], "per_week": 1, "amt": [18000, 0.3]},
+        {"places": ["넷플릭스"], "monthly": {"day": 15, "amount": 13500}},
+        {"places": ["올리브영", "다이소"], "per_week": 0.7, "amt": [12000, 0.6]}
+      ],
+      "behavior": {"record_rate": 0.8, "confirm_last": 0.2},
+      "prefs": {
+        "form": {"instant": 1.0, "cash": 0.9, "point": 0.6, "partner": 0.4, "coupon": 0.3},
+        "check": 0.7, "effort": {"none": 1.0, "once": 0.85, "each": 0.5},
+        "follow": 1.5, "noise": 100
+      }
+    }
+  ]
+}

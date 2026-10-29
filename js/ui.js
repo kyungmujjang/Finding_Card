@@ -114,26 +114,6 @@ function switchWhy(res){
 }
 function esc(s){ return String(s).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m])); }
 
-// ---------- 결제할 때 보여준 선택지 전체 저장 (나중에 회귀모형으로 개인 가중치를 배울 때 써요) ----------
-// "이 사람이 여러 카드 중에 실제로 어떤 카드를 골랐는지"를 배우려면(조건부 로짓),
-// 고른 카드뿐 아니라 **그때 고를 수 있었던 카드 모두의 조건**이 필요해요.
-// 기록이 쌓여야 쓸 수 있어서, 계산에는 아직 안 쓰고 저장만 먼저 해요. 이 기기에만 저장돼요.
-//
-// 카드 1장 = 짧은 배열 하나 (기록이 600건까지 쌓여도 저장소를 적게 쓰려고 이름 없이 순서로 적어요)
-//   [카드 이름, 받는 금액, 받는 형태, 확인 필요(1/0), 수고(none/once/each), 기회비용, 다음 달 가치, 체감 점수]
-//   받는 금액이 0원인 카드는 [카드 이름, 0]만 적어요. 다만 다음 달 가치(실적 채우기)가 있으면
-//   [카드 이름, 0, 다음 달 가치]로 남겨요 (0원 카드를 고르는 이유가 보통 이거라서)
-//   받는 형태·수고는 그 카드에서 가장 큰 혜택 기준 (score.js formOf·prepOf)
-//   기회비용·다음 달 가치·체감 점수는 score.js scoreCard 값을 원 단위로 반올림
-// 배열 순서는 화면에 보여준 순위 그대로예요 (맨 앞이 1위).
-function choiceSet(rank){
-  return rank.map(r=>{
-    const b=r.combo[0] && r.combo[0].b, sc=r.sc||{};
-    if(!(r.total>0)){ const fut=Math.round(sc.fut||0); return fut>0 ? [r.card.name, 0, fut] : [r.card.name, 0]; }
-    return [r.card.name, r.total, b?formOf(b):null, r.combo.some(x=>x.b.check)?1:0, b?prepOf(b):"none",
-            Math.round(sc.opp||0), Math.round(sc.fut||0), Math.round(sc.score||0)];
-  });
-}
 function pay(cardName, quiet){
   if(!last || !last.rank) return;
   const r=last.rank.find(x=>x.card.name===cardName);
