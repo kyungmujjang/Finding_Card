@@ -170,7 +170,13 @@ function cardPerfOf(c){
 
 // ---------- 화면: 내 카드 (예전 "이번 달 현황"과 합쳤어요) ----------
 // 카드마다: 테마 · 이번 달 실적 막대 · 남은 통합한도 · 지난달 실적(고치기) · 혜택 보기
-const MC = {open:new Set()};
+// 카드가 몇 장만 돼도 목록이 너무 길어져서, 평소에는 카드 한 장 = 한 줄로 접어 둬요.
+//   접힌 줄: 카드 색 · 이름 · 체크/신용 · 이번 달 실적 한 마디 · 얇은 실적 막대 (+ 지난달 실적 부족이면 경고)
+//   줄을 누르면 펼쳐서 나머지(테마·통합한도·지난달 실적 고치기·혜택 모두 보기)를 보여줘요.
+// 카드가 2장 이하면 길지 않으니 처음부터 펼쳐 둬요.
+// open: "혜택 모두 보기"를 연 카드, exp: 사용자가 직접 펼치거나(true) 접은(false) 카드
+const MC = {open:new Set(), exp:new Map()};
+const MC_AUTO_OPEN = 2;
 function renderMyCards(){
   const el=$("mycards"); if(!el) return;
   const mine=myCards(), d=today();
@@ -195,8 +201,19 @@ function renderMyCards(){
     groups.sort((a,b)=>order(themeOf(a[0]))-order(themeOf(b[0])));
     const pack = c.packs ? `<label class="mcpack">서비스팩 <select data-pack="${esc(c.name)}">${c.packs.map(p=>`<option value="${esc(p.id)}" ${packOf(c.name)===p.id?"selected":""}>${esc(p.label)}</option>`).join("")}</select></label>` : "";
     const note = c.note ? `<p class="bnote">${esc(c.note)}</p>` : "";
+    // 접힌 줄에 보여줄 이번 달 실적 한 마디 + 얇은 막대
+    const short = ps ? (ps.done ? "실적 ✓" : `실적 ${man(ps.spend)} / ${man(ps.next)}`) : "실적 조건 없음";
+    const bar = ps ? `<span class="mcbar" aria-hidden="true"><i style="width:${Math.min(100,ps.spend/(ps.next||ps.max)*100)}%;background:${c.color}"></i></span>` : "";
+    // 지난달 실적이 모자라면 접힌 줄에서도 경고. 아직 안 넣은 거면 "입력 전"이라고 (부족한 게 아닐 수 있어서)
+    const lack = perf && have<need;
+    const ex = MC.exp.has(c.name) ? MC.exp.get(c.name) : mine.length<=MC_AUTO_OPEN;
+    const head = `<button type="button" class="mch" data-mcexp="${esc(c.name)}" aria-expanded="${ex}">
+        <span class="mcsw" style="background:${c.color}"></span><b>${esc(c.short)}</b><span class="mck">${esc(c.kind||"")}</span>
+        <span class="mcst">${lack?`<em class="warnc">⚠ ${lastBadge(c.name)==="입력 전"?"지난달 실적 입력 전":"지난달 실적 부족"}</em>`:esc(short)}</span><span class="mcarr" aria-hidden="true">${ex?"▴":"▾"}</span>
+        ${ex?"":bar}</button>`;   // 펼치면 아래에 큰 실적 막대가 있어서 얇은 막대는 빼요
+    if(!ex) return `<article class="mc fold">${head}</article>`;
     return `<article class="mc">
-      <div class="mch"><span class="mcsw" style="background:${c.color}"></span><b>${esc(c.short)}</b><span class="mck">${esc(c.kind||"")}</span></div>
+      ${head}
       <div class="themes">${th.length?th.map(t=>`<span class="theme">${t.icon} ${esc(t.id)}</span>`).join(""):`<span class="theme">기타</span>`}</div>
       <div class="mcs">${perfLine}${poolLine}</div>
       ${lastRow}
@@ -205,6 +222,7 @@ function renderMyCards(){
     </article>`;
   }).join("") || `<p class="empty">아직 고른 카드가 없어요. 설정에서 카드를 골라 주세요.</p>`;
   el.querySelectorAll("[data-mcopen]").forEach(b=>b.onclick=()=>{ const n=b.dataset.mcopen; MC.open.has(n)?MC.open.delete(n):MC.open.add(n); renderMyCards(); });
+  el.querySelectorAll("[data-mcexp]").forEach(b=>b.onclick=()=>{ const n=b.dataset.mcexp; MC.exp.set(n, b.getAttribute("aria-expanded")!=="true"); renderMyCards(); });
   bindPackSelects(el);
   bindLastEdit(el);
   // 빠른 검색 칩: 내 카드들의 테마 (많이 나오는 순서). 누르면 금액 없이 혜택 모아 보기
