@@ -32,21 +32,12 @@
   <div class="install" id="install" hidden></div>
   <h1>어디서 쓰세요?</h1>
 
-  <form class="ask" id="ask" autocomplete="off">
-    <label class="sr" for="q">사용처와 금액</label>
-    <span class="field"><input id="q" placeholder="예: 스벅 1만5천원, 카페" enterkeyhint="search"><button type="button" class="clr" id="clr" aria-label="입력 지우기" hidden>×</button></span>
-    <button type="button" class="mic" id="mic" aria-label="말로 입력하기">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
-    </button>
-  </form>
-  <p class="hint" id="hint" aria-live="polite">금액까지 말하면 한 장 골라 드리고, 금액 없이 말하면("카페", "여행") 혜택을 모아 보여줘요.</p>
+
   <!-- 근처 가게 지도 (js/map.js). 카카오 지도 키가 있을 때만 버튼이 보여요 -->
   <button type="button" class="nearbtn" id="nearBtn" hidden>📍 근처 가게 찾기</button>
   <div class="near" id="near" hidden></div>
   <!-- 혜택 모아 보기: 내 카드들의 테마 (js/cards.js) -->
   <div class="chips" id="bschips" aria-label="분야별 혜택 모아 보기"></div>
-  <!-- 금액까지 넣은 예시 -->
-  <div class="chips ex" id="chips" aria-label="예시"></div>
 
   <section id="result" aria-live="polite"></section>
 
@@ -56,6 +47,20 @@
 
   <h2>최근 기록</h2>
   <div id="hist"></div>
+
+  <!-- 입력창은 화면 아래에 붙어 있어요 (계산대 앞에서 엄지로 바로 누르게). 내용이 길어도 스크롤하면 따라와요 -->
+  <div class="dock">
+  <!-- 금액까지 넣은 예시 -->
+  <div class="chips ex" id="chips" aria-label="예시"></div>
+  <form class="ask" id="ask" autocomplete="off">
+    <label class="sr" for="q">사용처와 금액</label>
+    <span class="field"><input id="q" placeholder="예: 스벅 1만5천원, 카페" enterkeyhint="search"><button type="button" class="clr" id="clr" aria-label="입력 지우기" hidden>×</button></span>
+    <button type="button" class="mic" id="mic" aria-label="말로 입력하기">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+    </button>
+  </form>
+  <p class="hint" id="hint" aria-live="polite">"스벅 1만원"처럼 말하면 카드를 골라 드려요.</p>
+  </div>
   </section>
 
   <section id="tab-book" role="tabpanel" aria-labelledby="t-book" hidden>

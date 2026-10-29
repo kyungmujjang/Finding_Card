@@ -1,6 +1,8 @@
 // 어떤 카드 낼까 — 추천 결과 화면과 기록하기
 
 // ---------- 화면 ----------
+// 결과 카드가 바뀔 때만 "지갑에서 꺼내는" 움직임을 보여줘요 (같은 카드로 다시 그릴 때는 안 움직여요)
+let lastSlabCard=null;
 function renderResult(res){
   const el=$("result"); last=res;
   if(!res){ el.innerHTML=""; return; }
@@ -17,10 +19,13 @@ function renderResult(res){
   let slab, notes=[], tie="";
   if(res.top>0){
     const names=w.combo.map(x=>`${String(x.b.merch).replace(/\(.*?\)/g,"").trim()} ${x.b.rate?pct(x.b.rate):""} ${x.b.typ}`).join(" + ");
-    slab=`<div class="slab" style="background:${c.color};color:${c.ink}"><div class="name">${c.name}</div><div class="amt">${won(res.top)}<small>원 혜택</small></div><div class="what">${esc(names)}</div></div>`;
+    // 카드 위에: 카드사·체크/신용 → 카드 이름 → (한도가 걸렸으면) 한도 상태 → 금액 → 혜택 이름
+    const lim=limitedBy(w), isNew=lastSlabCard!==c.name; lastSlabCard=c.name;
+    slab=`<div class="pick">지갑에서 이 카드를 꺼내세요</div><div class="slab${isNew?" new":""}" style="background:${c.color};color:${c.ink}"><div class="meta">${esc(c.issuer||"")}${c.kind?` · ${esc(c.kind)}`:""}</div><div class="name">${c.name}</div>${lim?`<div class="lim">${esc(limitText(lim,res.d))}</div>`:""}<div class="amt">${won(res.top)}<small>원 아껴요</small></div><div class="what">${esc(names)}</div></div>`;
     w.combo.forEach(x=>x.notes.forEach(n=>notes.push(n)));
     w.combo.forEach(x=>{ if(x.poolLeft!=null) notes.push({t:`통합한도 남은 금액 ${won(x.poolLeft)}원 (이번 결제 전)`}); });
   } else {
+    lastSlabCard=null;
     slab=`<div class="slab none"><div class="name">어느 카드도 받을 혜택이 없어요</div><div class="amt">${c.short} 카드로 실적 채우기</div><div class="what">혜택이 같으니 다음 달 혜택에 도움 되는 카드를 골랐어요</div></div>`;
   }
   let payout="";
@@ -50,7 +55,9 @@ function renderResult(res){
     const L=limitedBy(r);
     if(L) sub=(r.total>0?sub+" · ":"")+limitText(L, res.d);
     if(S.scoreMode!=="amount" && r.total>0 && Math.abs(r.sc.score-r.total)>=Math.max(100,r.total*0.1)) sub+=` · 체감 ${won(Math.max(0,Math.round(r.sc.score)))}원`;
-    return `<div class="row"><span class="sw" style="background:${r.card.color}"></span><div><div class="n">${r.card.name}</div><div class="r">${esc(sub)}</div></div><div><div class="v">${won(r.total)}원</div><button class="p" data-pay="${r.card.name}">이 카드로 결제</button></div></div>`;
+    // 받는 금액이 있으면 카드사 색 띠, 0원이면 회색으로 낮춰요 (혜택 없는 카드가 눈에 띄지 않게)
+    const has=r.total>0, kind=r.card.kind?`<span class="k">${esc(r.card.kind)}</span>`:"";
+    return `<div class="row ${has?"strip":"zero"}"${has?` style="background:${r.card.color};color:${r.card.ink}"`:""}><span class="sw" style="background:${has?r.card.color:"var(--line)"}"></span><div><div class="n">${r.card.name}${kind}</div><div class="r">${esc(sub)}</div></div><div><div class="v">${has?`${won(r.total)}원`:"혜택 없음"}</div><button class="p" data-pay="${r.card.name}">이 카드로 결제</button></div></div>`;
   };
   // 2·3순위만 보이고, 나머지 카드는 접어 둬요
   const rest=res.rank.slice(3);
