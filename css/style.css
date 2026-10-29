@@ -2,7 +2,8 @@
    색은 :root의 변수(--ink, --shinhan 등)를 바꾸면 전체에 반영돼요. */
 :root{
   --bg:#E8ECF1; --surface:#F7F9FB; --ink:#17213A; --muted:#5B667A; --line:#CBD3DE; --warn:#8A5A00; --warnbg:#FFF4D6;
-  --dock:#FFFFFF; --dockshadow:rgba(23,33,58,.14);   /* 아래 입력창 칸: 배경보다 밝은 색 + 위로 그림자 */
+  /* 아래 입력 칸(dock): 화면 내용과 확실히 구분되게 진한 남색 판 위에 흰 입력창 */
+  --dock:#17213A; --dockink:#E6EBF3; --dockfield:#FFFFFF; --dockfieldink:#17213A; --dockshadow:rgba(23,33,58,.25);
   --shinhan:#0046FF; --hana:#007A72; --kb:#FFBC00; --ibk:#0A5BB4; --hyundai:#111111; --samsung:#1428A0;
   --display:"Do Hyeon","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
   --body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
@@ -11,9 +12,9 @@
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]){--bg:#0F1524;--surface:#18203299;--ink:#E6EBF3;--muted:#9AA5B8;--line:#2C364B;--warn:#FFD27A;--warnbg:#3A2E10;--dock:#1B2438;--dockshadow:rgba(0,0,0,.55);--shinhan:#3D72FF;--ibk:#4A8EE6;color-scheme:dark}
+  :root:not([data-theme="light"]){--bg:#0F1524;--surface:#18203299;--ink:#E6EBF3;--muted:#9AA5B8;--line:#2C364B;--warn:#FFD27A;--warnbg:#3A2E10;--dock:#2B3757;--dockink:#E6EBF3;--dockfield:#0F1524;--dockfieldink:#E6EBF3;--dockshadow:rgba(0,0,0,.6);--shinhan:#3D72FF;--ibk:#4A8EE6;color-scheme:dark}
 }
-:root[data-theme="dark"]{--bg:#0F1524;--surface:#18203299;--ink:#E6EBF3;--muted:#9AA5B8;--line:#2C364B;--warn:#FFD27A;--warnbg:#3A2E10;--dock:#1B2438;--dockshadow:rgba(0,0,0,.55);--shinhan:#3D72FF;--ibk:#4A8EE6;color-scheme:dark}
+:root[data-theme="dark"]{--bg:#0F1524;--surface:#18203299;--ink:#E6EBF3;--muted:#9AA5B8;--line:#2C364B;--warn:#FFD27A;--warnbg:#3A2E10;--dock:#2B3757;--dockink:#E6EBF3;--dockfield:#0F1524;--dockfieldink:#E6EBF3;--dockshadow:rgba(0,0,0,.6);--shinhan:#3D72FF;--ibk:#4A8EE6;color-scheme:dark}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *,*::before,*::after{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55;-webkit-text-size-adjust:100%}
@@ -80,19 +81,23 @@ h1{font-family:var(--display);font-weight:400;font-size:40px;line-height:1.1;mar
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .slab:not(.none),:root:not([data-theme="light"]) .row.strip{box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}}
 /* 입력창 독: 화면 아래에 붙어 있어요.
    예전엔 배경과 같은 색에 얇은 선만 있어서 화면 내용과 섞여 보였어요. 그래서
-   - 배경보다 밝은 판(--dock) + 위쪽 둥근 모서리 + 위로 퍼지는 그림자 → "떠 있는 입력 칸"처럼 보이게
-   - 입력창 테두리를 진하게, 누르면 바깥에 옅은 테두리가 한 겹 더
-   - 예시 버튼도 흐리게(opacity) 하지 않고 또렷하게 */
-.dock{position:sticky;bottom:0;z-index:5;margin:24px -18px 0;padding:12px 18px calc(10px + env(safe-area-inset-bottom,0px));background:var(--dock);border-radius:20px 20px 0 0;box-shadow:0 -6px 24px var(--dockshadow);border-top:1px solid var(--line)}
-.dock .chips.ex{padding:0 0 10px}
-.dock .chips.ex button{opacity:1;color:var(--ink);background:var(--bg);border-color:var(--line);font-weight:500}
-.dock .ask input{background:var(--dock);border-width:2px;transition:box-shadow .15s}
-.dock .ask input::placeholder{color:var(--muted);opacity:1}
-.dock .ask input:focus{outline:none;box-shadow:0 0 0 4px color-mix(in srgb, var(--ink) 18%, transparent)}
-.dock .mic{box-shadow:0 2px 8px var(--dockshadow)}
+   - 진한 남색 판(--dock, 어두운 화면에선 한 단계 밝은 남색) + 위쪽 둥근 모서리 + 위로 그림자
+     → 화면 내용(밝은 회색)과 색부터 달라서 "여기가 입력하는 곳"이 바로 보여요
+   - 그 위에 흰 입력창(--dockfield), 마이크 버튼도 판과 반대 색
+   - 예시 버튼·안내 문구는 판 위에서 읽히게 밝은 글자(--dockink) */
+.dock{position:sticky;bottom:0;z-index:5;margin:24px -18px 0;padding:14px 18px calc(12px + env(safe-area-inset-bottom,0px));background:var(--dock);color:var(--dockink);border-radius:22px 22px 0 0;box-shadow:0 -8px 28px var(--dockshadow)}
+.dock .chips.ex{padding:0 0 12px}
+.dock .chips.ex button{opacity:1;color:var(--dockink);background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.28);font-weight:500}
+.dock .ask input{background:var(--dockfield);color:var(--dockfieldink);border:2px solid var(--dockfield);transition:box-shadow .15s}
+.dock .ask input::placeholder{color:#7A8599;opacity:1}
+.dock .ask input:focus{outline:none;box-shadow:0 0 0 4px rgba(255,255,255,.35)}
+.dock .clr{background:#D5DBE5;color:#17213A}
+.dock .mic:not(.on){background:var(--dockink);color:var(--dock)}
+.dock .hint{color:var(--dockink);opacity:.8}
+.dock .hint.err{color:#FF9B8F;opacity:1}   /* 빨간 글자는 남색 판 위에서 안 읽혀서 밝은 빨강으로 */
 /* 처음 열었을 때 입력 칸이 어디인지 알 수 있게 테두리를 두 번 살짝 반짝여요 (움직임 줄이기 설정이면 안 해요) */
 @media (prefers-reduced-motion:no-preference){.dock .ask input:placeholder-shown:not(:focus){animation:askglow 1.4s ease-out .6s 2}}
-@keyframes askglow{0%{box-shadow:0 0 0 0 color-mix(in srgb, var(--ink) 35%, transparent)}100%{box-shadow:0 0 0 10px transparent}}
+@keyframes askglow{0%{box-shadow:0 0 0 0 rgba(255,255,255,.55)}100%{box-shadow:0 0 0 10px rgba(255,255,255,0)}}
 .dock .hint{font-size:13px;margin-top:6px}
 .dock .hint:empty{min-height:0;margin:0}
 .row{display:grid;grid-template-columns:8px 1fr auto;gap:12px;align-items:start;padding:12px 0;border-top:1px solid var(--line)}
