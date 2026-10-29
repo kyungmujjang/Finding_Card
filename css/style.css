@@ -87,7 +87,9 @@ h1{font-family:var(--display);font-weight:400;font-size:40px;line-height:1.1;mar
 .dock{position:sticky;bottom:0;z-index:5;margin:24px -18px 0;padding:12px 18px calc(10px + env(safe-area-inset-bottom,0px));background:var(--dock);border-radius:20px 20px 0 0;box-shadow:0 -6px 24px var(--dockshadow)}
 .dock .chips.ex{padding:0 0 10px}
 .dock .chips.ex button{opacity:1;color:var(--ink);background:var(--surface);border-color:var(--line);font-weight:500}
-.dock .ask input{background:var(--dock);border-width:2px;transition:box-shadow .15s}
+.dock .ask input{background:var(--dock);border-width:2px;transition:box-shadow .15s;padding:19px 16px;font-size:20px;border-radius:14px}   /* 엄지로 누르기 쉽게 조금 크게 (글자 18→20px, 높이 약 73px) */
+.dock .mic{width:72px;border-radius:14px}
+.dock .mic svg{width:30px;height:30px}
 .dock .ask input::placeholder{color:var(--muted);opacity:1}
 .dock .ask input:focus{outline:none;box-shadow:0 0 0 4px color-mix(in srgb, var(--ink) 18%, transparent)}
 /* 처음 열었을 때 입력 칸이 어디인지 알 수 있게 테두리를 두 번 살짝 반짝여요 (움직임 줄이기 설정이면 안 해요) */
