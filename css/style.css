@@ -360,9 +360,17 @@ body.ob-open{overflow:hidden}
 /* ---------- 내 카드 (js/cards.js) ---------- */
 .tabs button{margin-right:18px}
 .mc,.bscard{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
-.mch{display:flex;align-items:center;gap:8px;font-size:16px;margin-bottom:4px}
+/* 카드 머리줄(누르면 펼치기/접기). 접힌 카드는 이 줄 하나만 보여요 (cards.js renderMyCards) */
+.mch{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:16px;width:100%;padding:0;border:none;background:none;color:var(--ink);text-align:left;cursor:pointer}
+.mch b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mcst{margin-left:auto;font-size:12.5px;color:var(--muted);white-space:nowrap}
+.mcst em{font-style:normal}
+.mcarr{font-size:12px;color:var(--muted);width:12px;text-align:center}
+.mcbar{flex-basis:100%;height:3px;border-radius:2px;background:var(--line);overflow:hidden}   /* 접힌 줄 아래 얇은 실적 막대 */
+.mcbar i{display:block;height:100%}
+.mc.fold{padding:11px 14px;margin:6px 0}
 .mcsw{width:10px;height:22px;border-radius:3px;flex:none}
-.mck{margin-left:auto;font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 8px}
+.mck{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 8px}
 .themes{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 6px}
 .theme{font-size:13px;padding:3px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--line)}
 .themes .theme:first-child{border-color:var(--ink);font-weight:600}
