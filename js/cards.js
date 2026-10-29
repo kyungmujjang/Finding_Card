@@ -173,10 +173,10 @@ function cardPerfOf(c){
 // 카드가 몇 장만 돼도 목록이 너무 길어져서, 평소에는 카드 한 장 = 한 줄로 접어 둬요.
 //   접힌 줄: 카드 색 · 이름 · 체크/신용 · 이번 달 실적 한 마디 · 얇은 실적 막대 (+ 지난달 실적 부족이면 경고)
 //   줄을 누르면 펼쳐서 나머지(테마·통합한도·지난달 실적 고치기·혜택 모두 보기)를 보여줘요.
-// 카드가 2장 이하면 길지 않으니 처음부터 펼쳐 둬요.
-// open: "혜택 모두 보기"를 연 카드, exp: 사용자가 직접 펼치거나(true) 접은(false) 카드
+// 카드 수와 상관없이 처음엔 모두 접어 둬요. (예전엔 2장 이하면 펼쳐 뒀는데,
+// 나라사랑카드처럼 1~2장만 쓰는 사람이 많아서 "안 접힌다"고 느꼈어요)
+// open: "혜택 모두 보기"를 연 카드, exp: 사용자가 직접 펼친(true) 카드
 const MC = {open:new Set(), exp:new Map()};
-const MC_AUTO_OPEN = 2;
 function renderMyCards(){
   const el=$("mycards"); if(!el) return;
   const mine=myCards(), d=today();
@@ -206,7 +206,7 @@ function renderMyCards(){
     const bar = ps ? `<span class="mcbar" aria-hidden="true"><i style="width:${Math.min(100,ps.spend/(ps.next||ps.max)*100)}%;background:${c.color}"></i></span>` : "";
     // 지난달 실적이 모자라면 접힌 줄에서도 경고. 아직 안 넣은 거면 "입력 전"이라고 (부족한 게 아닐 수 있어서)
     const lack = perf && have<need;
-    const ex = MC.exp.has(c.name) ? MC.exp.get(c.name) : mine.length<=MC_AUTO_OPEN;
+    const ex = MC.exp.get(c.name)===true;
     const head = `<button type="button" class="mch" data-mcexp="${esc(c.name)}" aria-expanded="${ex}">
         <span class="mcsw" style="background:${c.color}"></span><b>${esc(c.short)}</b><span class="mck">${esc(c.kind||"")}</span>
         <span class="mcst">${lack?`<em class="warnc">⚠ ${lastBadge(c.name)==="입력 전"?"지난달 실적 입력 전":"지난달 실적 부족"}</em>`:esc(short)}</span><span class="mcarr" aria-hidden="true">${ex?"▴":"▾"}</span>
