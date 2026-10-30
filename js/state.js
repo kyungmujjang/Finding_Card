@@ -9,11 +9,13 @@ const DEFAULT = {
   myCards:null,   // 가진 카드 (null이면 전부)
   ibkSoldier:true,
   // 지난달 실적 값이 어디서 왔는지 카드별로 기록 (rollover.js의 lastSrc 참고)
-  //   "user"   : 사용자가 직접 입력하거나 확인함 (가장 정확)
+  //   "user"   : 사용자가 직접 입력함 (가장 정확)
+  //   "accepted": 새 달 확인 상자에서 기록 합계를 그대로 두고 "확인했어요"만 누름 (화면에선 "확인됨", 기록 믿음 판단엔 안 씀)
   //   "record" : 앱 가계부 기록으로 추정 (기록을 다 안 넣었으면 실제보다 작을 수 있음)
   //   "kept"   : 지난달 기록이 없어 그 전 값을 그대로 둠
   lastSrc:{},
   scoreMode:"value", // 추천 기준: value(체감 가치) / amount(금액만)
+  useModel:true,     // 내 기록으로 추천 살짝 조정 (model.js, 기기 안에서만 계산)
   noPoints:false, // IBK 현역병 인정 (장병내일준비적금 보유 또는 서류 제출)
   baseMonth:null, testDate:"", speak:true, budget:0, shinhanPay:"next20",
   payApps:{},   // 혜택 조건이 되는 결제 앱을 쓰는지 (예: {kbpay:true}). 안 쓰면 그 앱 전용 혜택은 0원으로 계산

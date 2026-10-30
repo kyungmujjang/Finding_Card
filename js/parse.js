@@ -170,7 +170,16 @@ function merchHas(merch, w){
   }
   return false;
 }
+// 가게 이름 → 혜택 찾기. 결과는 가게 이름과 카드 데이터에만 달려 있어서 기억해 둬요.
+// (기회비용 계산이 결제 기록마다 다시 불러서, 기록이 수백 건이면 추천 한 번에 수백 ms 걸렸어요)
+// 돌려준 결과는 고치지 말고 읽기만 해요 (filter·map처럼 새 배열을 만들어 쓰기).
+const _fbMemo = new Map();
 function findBenefits(place){
+  const key=String(place??"");
+  if(!_fbMemo.has(key)){ if(_fbMemo.size>2000) _fbMemo.clear(); _fbMemo.set(key, findBenefitsRaw(place)); }
+  return _fbMemo.get(key);
+}
+function findBenefitsRaw(place){
   const p = norm(place);
   if(!p) return {list:null,label:""};
   const catNames = new Set(DATA.benefits.map(b=>b.cat));

@@ -33,7 +33,7 @@
 `index.html`은 `js/boot.js` 하나만 불러요. boot.js가 **카드 데이터를 먼저 준비**하고, 나머지 JS 파일을 `APP_SCRIPTS` 목록 **순서대로** 불러요. 순서를 바꾸면 안 돼요.
 
 ```
-(카드 데이터: 서버 /api/data, 안 되면 js/data.js) → util → state → parse → calc → score → legal → survey
+(카드 데이터: 서버 /api/data, 안 되면 js/data.js) → util → state → parse → calc → score → model → legal → survey
 → recommend → ui → explain → book → voice → rollover → plan → cards → alerts → backup → install → onboard → map → main(항상 마지막)
 ```
 
@@ -50,7 +50,8 @@
 | `js/data.js` | **자동 생성 (직접 고치지 마세요).** 혜택·통합한도·분류·카드·줄임말·카드사·실적제외. 원본은 `data/cards/` |
 | `js/parse.js` | 입력 해석(금액·날짜·가맹점·어떤 카드로 냈는지), 혜택 받는 방식(`payoutOf`) |
 | `js/calc.js` | 혜택 하나 계산(한도·횟수·실적·날짜), 결제 조건(`PAY_APPS`), 모든 가맹점 혜택(`universalFor`), 기록 전체 다시 계산(`recalcAll`) |
-| `js/score.js` | 체감 가치 점수 |
+| `js/score.js` | 체감 가치 점수, 실적 채우기(`perfFill`: 이번 결제로 "지난달 실적 ○만원 이상"을 넘으면 다음 달 살아나는 혜택, 기록을 믿을 수 있을 때만) |
+| `js/model.js` | 내 기록으로 예측 (다음 달 가치·기회비용 수요, 반영도 최대 30%, 기기 안에서만). **지금은 관찰 모드**(`MODEL.canChangeTop=false`)라 1위 추천은 안 바꿔요. 켜기 전에 시뮬레이터로 손해 0 확인 |
 | `js/recommend.js` | 카드 순위 매기기 |
 | `js/ui.js` | 추천 결과 화면, 기록하기 |
 | `js/cards.js` | 내 카드 상자(테마·실적·한도·혜택 전체), 금액 없는 검색의 혜택 모아 보기 |
@@ -64,6 +65,7 @@
 | `tools/card_doc.py` | 카드 파일 → 카드별 계산 설명서 `data/cards/<카드사>/<카드 id>.md` (아래쪽은 직접 적는 곳) |
 | `tools/export_sql.py` | 카드 파일 → SQL 표 (`build/cards.sqlite`, 설계도 `data/schema.sql`) |
 | `tests/cases.json` · `tests/run_cases.js` | 정답 테스트 (대표 문장 → 1위 카드·금액) |
+| `tests/sim/simulate.js` · `tests/sim/personas.json` | 가상 사용자 시뮬레이터 (회귀모형 계획용. 추천 기준 비교·지금 근사 진단, `--dump`로 기록 저장) |
 | `src/index.js` · `src/data.js` · `wrangler.jsonc` | 서버 코드(Cloudflare Worker)와 배포 설정. `/api/`만 서버가 처리하고 나머지는 사이트 파일. 카드 데이터는 D1(`card-db`)에서 읽어요 |
 | `js/boot.js` | 앱 시작 준비: 카드 데이터 받기(서버 → 안 되면 data.js) + JS 파일 순서(`APP_SCRIPTS`) |
 | `tools/export_d1.py` · `tests/check_api.mjs` | 서버 DB용 SQL 만들기 / 서버 데이터가 data.js와 같은지·API가 잘 되는지 확인 |
@@ -135,6 +137,7 @@
 - **결제 조건이 있는 혜택**(`PAY_APPS`): 설정에서 안 켜면 0원으로 계산하고 "○○하면 N원 더"로만 안내해요. 1위로 올리지 않아요. 조건을 켜서 받는 큰 혜택이 있으면 작은 쪽은 `supersededByApp`으로 목록에서 숨겨요.
 - **같은 줄로 합치기**(`cards.js groupBenefits`): 서비스 묶음(`grp`)이 다르면 나눠요. "1구간·2구간"처럼 실적 구간만 다른 건 합쳐요. "실적 ○○이면" 태그는 **더 큰** 혜택일 때만 보여줘요.
 - **추천 카드가 바뀌는 이유는 꼭 보여줘요.** `calc()`는 한도·횟수에 걸리면 `r.limit`(원래 금액, 한도, 이미 받은 금액, 다시 생기는 단위)을 남겨요. 화면은 이걸로 "○○가 아닌 이유" 상자(`ui.js switchWhy`), 다른 카드 줄의 "이번 달 한도 4,500/5,000원 받음", 결제 전 "이번 결제 후 ○원어치만 남아요" 경고(`recommend.js limitEnd`)를 만들어요. 한도 계산을 고치면 `r.limit`도 같이 채워 주세요.
+- **"이번 달 실적"은 기록한 결제로만 알아요.** 기록을 빠뜨리면 실제보다 적어요. 이번 달 실적으로 추천을 바꾸는 계산(실적 채우기 등)은 기록을 믿을 수 있을 때만(`recordCoverage`) 지금 덜 받는 카드를 1위로 올려요.
 - **목록에 없는 가게**라도 `all` 혜택(1% 등)이 있는 카드가 있으면 추천해요.
 - **금액 없이 "썼어"**라고 하면 기록하지 말고 금액을 물어봐요.
 - 기록이나 설정이 바뀌면 `changed()` → `recalcAll()`이 모든 기록의 혜택과 실적 포함 여부(`counts`)를 날짜 순서로 다시 계산해요. 계산 규칙을 바꾸면 예전 기록도 같이 바뀌어요.

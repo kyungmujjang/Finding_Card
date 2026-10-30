@@ -72,10 +72,15 @@ function renderResult(res){
     notes.push({t:`${w.card.short} 지난달 실적(${won(S.last[w.card.name]||0)}원)이 ${lastBadge(w.card.name)} 값이에요. 카드사 앱 숫자로 고치면 추천이 더 정확해져요. (아래 내 카드 → 고치기)`, warn:true});
   // 다른 카드가 "지난달 실적 부족"으로 혜택이 빠졌는데, 그 실적이 확정 전이면 알려주기 (1개만)
   const perfMiss = res.rank.slice(1).find(r=>!lastConfirmed(r.card.name) && (r.results||[]).some(x=>/^지난달 실적 .*\(기준/.test(x.why)));
-  if(perfMiss) notes.push({t:`${perfMiss.card.short}는 지난달 실적(${won(S.last[perfMiss.card.name]||0)}원, ${lastBadge(perfMiss.card.name)})이 기준보다 낮아 빠진 혜택이 있어요. 실제 실적이 더 많다면 고쳐 주세요.`, warn:true});
+  if(perfMiss) notes.push({t:`${josa(perfMiss.card.short,"은","는")} 지난달 실적(${won(S.last[perfMiss.card.name]||0)}원, ${lastBadge(perfMiss.card.name)})이 기준보다 낮아 빠진 혜택이 있어요. 실제 실적이 더 많다면 고쳐 주세요.`, warn:true});
   let appHint="";
   if(res.appHint){ const h=res.appHint;
     appHint=`<div class="apphint"><span>${esc(h.app.gain)} <b>${esc(h.card.short)}</b> ${won(h.total)}원 (지금보다 ${won(h.more)}원 더)</span><button type="button" data-useapp="${h.app.id}">${esc(h.app.btn)}</button></div>`; }
+  // 실적 채우기 안내 (recommend.js fillHint): 기록만으로는 이번 달 실적을 확신할 수 없어서 추천에는 안 넣은 경우
+  //   "더 쓰세요"가 아니라, 이 결제를 어느 카드로 낼지 판단할 정보만 줘요.
+  if(res.fillHint){ const h=res.fillHint;
+    notes.push({t:`${josa(h.card.short,"은","는")} 기록상 이번 달 실적이 ${man(h.now)}이라, 이 결제로 ${man(h.level)}을 넘기면 다음 달 혜택이 살아날 수 있어요 (최근 기록 기준 한 달 약 ${won(h.raw)}원). `+
+      `기록하지 않은 결제가 있으면 이미 넘었을 수 있어서 추천에는 넣지 않았어요. 지난달 실적을 카드사 앱 숫자로 넣어 두면(아래 내 카드 → 고치기) 기록이 얼마나 빠졌는지 알 수 있어서 다음부터 추천에 넣을 수 있어요.`}); }
   if(res.unknown) notes.push({t:"혜택 목록에 없는 곳이라 모든 가맹점에 주는 기본 혜택만 계산했어요."});
   if(res.eventNote) notes.push({t:"행사상품이나 주요품목(간편식·음료·아이스크림)이면 추가 할인이 있어요. 기록한 뒤 가계부에서 그 기록을 눌러 체크하면 반영돼요."});
   { const seen=new Set(); notes=notes.filter(n=>!seen.has(n.t) && seen.add(n.t)); }   // 같은 안내 두 번 안 보이게
@@ -121,7 +126,8 @@ function pay(cardName, quiet){
   const value = r ? r.total : 0;
   const amount=last.amount;
   const top=last.rank[0];  // 그때 보여준 1위 (나중에 개인별 가중치 자동 보정에 써요)
-  const recInfo = top ? {card:top.card.name, total:top.total, form: top.combo[0]?formOf(top.combo[0].b):null, mode:S.scoreMode||"value"} : null;
+  const recInfo = top ? {card:top.card.name, total:top.total, form: top.combo[0]?formOf(top.combo[0].b):null, mode:S.scoreMode||"value",
+    alts: choiceSet(last.rank)} : null;
   S.usage.push({id:newId(), date:iso(last.d), card:cardName, place:last.label, cat:last.cat, amount, value, items, counts: r ? r.counts : false, memo:"", rec:recInfo});
   if(S.usage.length>600) S.usage=S.usage.slice(-600);
   if(S.baseMonth===null) S.baseMonth=iso(last.d).slice(0,7);
