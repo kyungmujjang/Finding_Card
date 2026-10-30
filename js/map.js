@@ -167,6 +167,7 @@ async function findNear(){
 }
 function nearMessage(t){ const m=$("near").querySelector(".nearmsg"); if(m) m.textContent=t; }
 function closeNear(){
+  mapFull(false);
   const box=$("near"); box.hidden=true; box.innerHTML="";
   // 위치와 가게 목록을 지워요 (저장하지 않는다는 약속)
   nearMap=null; nearMarkers=[]; nearPlaces=[]; nearMe=null;
@@ -215,13 +216,16 @@ function drawNear(){
   const list=nearPlaces.filter(p=>!nearKind || p.kind.code===nearKind);
   box.innerHTML=`<div class="nearhead"><b>📍 근처 가게 <small>${NEAR_RADIUS}m 안</small></b>${nearMe && nearMe.test?`<span class="neartest">테스트 위치: ${esc(nearMe.test)}</span>`:""}<span class="nearbtns"><button type="button" class="nearx" id="nearAgain">다시 찾기</button><button type="button" class="nearx" id="nearClose" aria-label="근처 가게 닫기">닫기</button></span></div>
     <div class="nearmap" id="nearMap" role="img" aria-label="근처 가게 지도"></div>
+    <button type="button" class="mapclose" id="mapClose" hidden>✕ 작게 보기</button>
+    <p class="nearmaptip">지도를 누르면 전체 화면으로 크게 볼 수 있어요.</p>
     ${kinds.length>1?`<div class="chips nearkinds"><button type="button" data-kind="" aria-pressed="${!nearKind}">전체</button>${kinds.map(k=>`<button type="button" data-kind="${k.code}" aria-pressed="${nearKind===k.code}">${esc(k.label)}</button>`).join("")}</div>`:""}
     ${list.length ? `<p class="nearnote">${man(NEAR_AMOUNT)}을 낸다면 내 카드 중 가장 이득인 카드예요. 가게를 누르면 혜택을 자세히 봐요.</p>
       <ol class="nearlist">${list.map(p=>nearRow(p)).join("")}</ol>
       <p class="nearnote">가게 분류는 카카오 지도 기준이라 카드사 분류와 다를 수 있어요. <b>업종 추정</b>은 브랜드를 못 알아봐서 업종 혜택으로 계산한 거예요 (확인 필요). 위치는 이번 검색에만 쓰고 저장하지 않아요.</p>`
       : `<p class="nearmsg">${NEAR_RADIUS}m 안에서 찾은 가게가 없어요. 가게 이름을 직접 입력해 주세요.</p>`}`;
   $("nearClose").onclick=closeNear;
-  $("nearAgain").onclick=()=>{ nearPlaces=[]; startNear(); };   // 자리를 옮겼을 때 새로 찾기
+  $("nearAgain").onclick=()=>{ mapFull(false); nearPlaces=[]; startNear(); };   // 자리를 옮겼을 때 새로 찾기
+  $("mapClose").onclick=()=>mapFull(false);
   box.querySelectorAll("[data-kind]").forEach(b=>b.onclick=()=>{ nearKind=b.dataset.kind; drawNear(); });
   box.querySelectorAll("[data-pid]").forEach(b=>b.onclick=()=>choosePlace(b.dataset.pid));
   drawNearMap(list);
@@ -247,11 +251,32 @@ function drawNearMap(list){
     bounds.extend(pos); return m;
   });
   if(list.length) nearMap.setBounds(bounds);
+  // 지도를 누르면 전체 화면으로 (전체 화면에서는 지도를 그대로 움직이고, "작게 보기"로 돌아와요)
+  kakao.maps.event.addListener(nearMap, "click", ()=>{ if(!mapIsFull()) mapFull(true); });
 }
+
+// ---------- 지도 전체 화면 ----------
+// 지도 칸(.nearmap)에 .full을 붙여 화면을 꽉 채우고, 오른쪽 위에 "작게 보기" 버튼을 보여줘요.
+// 휴대폰 "뒤로 가기"로도 닫히게 기록(history)을 하나 넣어요. (안 그러면 뒤로 가기에 앱 밖으로 나가요)
+// 크기가 바뀌면 카카오 지도는 relayout()을 불러야 새 크기로 다시 그려요. 보던 곳(가운데)은 그대로 둬요.
+function mapIsFull(){ const el=$("nearMap"); return !!(el && el.classList.contains("full")); }
+function mapFull(on, fromBack){
+  const el=$("nearMap"), btn=$("mapClose"); if(!el || on===mapIsFull()) return;
+  const c = nearMap && nearMap.getCenter ? nearMap.getCenter() : null;
+  el.classList.toggle("full", on);
+  if(btn) btn.hidden=!on;
+  document.body.classList.toggle("mapfull", on);
+  if(on) history.pushState({mapfull:1}, "");
+  else if(!fromBack && history.state && history.state.mapfull) history.back();
+  if(nearMap && nearMap.relayout){ nearMap.relayout(); if(c) nearMap.setCenter(c); }
+}
+window.addEventListener("popstate", ()=>{ if(mapIsFull()) mapFull(false, true); });
+document.addEventListener("keydown", e=>{ if(e.key==="Escape" && mapIsFull()) mapFull(false); });
 
 // 가게를 고르면: 입력창에 이름을 넣고 기존 검색(run)으로 → 금액 버튼까지 그대로 이어져요
 function choosePlace(id){
   const p=nearPlaces.find(x=>String(x.id)===String(id)); if(!p) return;
+  mapFull(false);   // 전체 화면에서 핀을 눌렀으면 먼저 닫고 카드 추천 탭으로
   // 브랜드를 알면 → 브랜드 이름("스타벅스")으로 혜택 모아 보기 + 금액 버튼
   // 모르면 → "카페 1만원"처럼 업종 + 기준 금액으로 바로 추천.
   //   (금액 없이 "카페"로 찾으면 테마 묶음이 열려서 스타벅스 전용 혜택까지 보이는데,
