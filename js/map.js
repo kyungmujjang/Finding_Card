@@ -161,7 +161,7 @@ async function findNear(){
   try{ await loadKakao(); }
   catch(e){ nearMessage("지도를 불러오지 못했어요. 인터넷 연결을 확인해 주세요. (지도 키가 이 주소에 등록되지 않았을 수도 있어요)"); return; }
   try{ nearPlaces = await searchNear(nearMe); }
-  catch(e){ nearMessage("근처 가게를 찾지 못했어요. 잠시 뒤 다시 눌러 주세요."); return; }
+  catch(e){ nearMessage("카카오 장소 검색이 안 됐어요. 잠시 뒤 위의 \"근처 가게 찾기\"를 눌러 주세요. 계속 안 되면 가게 이름을 직접 입력해 주세요."); return; }
   nearKind="";
   drawNear();
 }
@@ -178,10 +178,16 @@ function closeNear(){
 function searchNear(me){
   const ps=new kakao.maps.services.Places(), at=new kakao.maps.LatLng(me.lat, me.lng);
   const St=kakao.maps.services.Status;
+  // 종류마다 결과와 상태를 같이 받아요. "결과 없음"(ZERO_RESULT)과 "오류"(ERROR)를 구분해야
+  // 화면에서 "근처에 가게가 없어요"와 "검색이 안 됐어요"를 다르게 알려줄 수 있어요.
+  // (예전엔 둘 다 빈 목록이라, 카카오가 검색을 거절해도 "가게가 없어요"로 보였어요)
   const one=k=>new Promise(ok=>ps.categorySearch(k.code, (data,status)=>{
-    ok(status===St.OK ? data.map(p=>({...p, kind:k})) : []);   // 결과 없음·오류는 빈 목록으로
+    ok({status, list: status===St.OK ? data.map(p=>({...p, kind:k})) : []});
   }, {location:at, radius:NEAR_RADIUS, sort:kakao.maps.services.SortBy.DISTANCE}));
-  return Promise.all(NEAR_KINDS.map(one)).then(all=>{
+  return Promise.all(NEAR_KINDS.map(one)).then(res=>{
+    // 모든 종류가 오류면 검색 자체가 실패한 거예요 → 위(startNear)에서 "검색이 안 됐어요"로 안내
+    if(res.every(r=>r.status!==St.OK && r.status!==St.ZERO_RESULT)) throw new Error("search "+res.map(r=>r.status).join(","));
+    const all=res.map(r=>r.list);
     const seen=new Set();
     return all.flat().filter(p=>!seen.has(p.id) && seen.add(p.id))
       .sort((a,b)=>(+a.distance||0)-(+b.distance||0)).slice(0,NEAR_MAX)
