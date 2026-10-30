@@ -1,8 +1,9 @@
 /* =====================================================================
  * 어떤 카드 낼까 — 근처 가게 지도 (map.js)
  * ---------------------------------------------------------------------
- * "📍 근처 가게" 버튼을 누르면
+ * "근처 가게" 탭을 열면 (main.js showTab → onNearTab)
  *   1) (처음 한 번) 위치를 어떻게 쓰는지 안내하고 동의를 받아요
+ *      이미 찾은 목록이 있으면 위치를 다시 묻지 않고 그대로 보여줘요 ("다시 찾기"로 새로 찾기)
  *   2) 브라우저에게 지금 위치를 한 번 물어봐요 (navigator.geolocation)
  *   3) 카카오 지도 API로 주변 300m 안의 카페·편의점·음식점·마트·주유소·약국을 찾아요
  *   4) 지도에 핀을 찍고, 아래 목록에 "1만원 낸다면 어떤 카드가 얼마"를 붙여요
@@ -12,7 +13,8 @@
  *   - 지도를 직접 만들 수는 없어서 카카오 지도(국내 가게 정보가 가장 많음)를 빌려 써요.
  *   - 이 앱은 "서버 없음, 개인정보를 밖으로 안 보냄"이 원칙이에요. 그런데 근처 가게를 찾으려면
  *     위치를 카카오로 보내야 해요. 그래서
- *       · 버튼을 눌렀을 때만 위치를 써요 (켜자마자 위치를 묻지 않아요)
+ *       · 근처 가게 탭을 열었을 때만 위치를 써요 (앱을 켜자마자 위치를 묻지 않아요)
+ *         탭을 여는 것 자체가 "내 주변을 보고 싶다"는 뜻이라, 버튼을 한 번 더 누르게 하지 않아요
  *       · 위치는 화면을 그리는 동안 변수에만 두고, 저장(localStorage·백업)하지 않아요
  *       · 처음 쓸 때 무엇이 어디로 가는지 안내해요 (S.locOK에 "안내를 봤어요"만 저장)
  *   - 위치를 이용한 서비스는 위치정보법(위치기반서비스사업 신고 등) 검토가 필요할 수 있어요.
@@ -60,9 +62,15 @@ function kakaoKey(){
   try{ return localStorage.getItem(MAP_DEV_KEY)||""; }catch(e){ return ""; }
 }
 // 버튼을 보여줄지: 키가 있고, 브라우저가 위치 기능을 지원할 때만
+// 근처 가게 탭(t-near)도 같은 조건일 때만 보여요. 못 쓰는 기기에서 빈 탭이 보이지 않게요.
+// 버튼은 "다시 시도"용이라, 찾는 중이거나 목록을 보여주는 중에는 숨겨요.
+// (안내를 취소했을 때, 위치·지도를 못 불러왔을 때, 목록을 닫았을 때 보여요)
+function nearAvailable(){ return !!(kakaoKey() && "geolocation" in navigator); }
 function renderNearBtn(){
   const b=$("nearBtn"); if(!b) return;
-  b.hidden = !(kakaoKey() && "geolocation" in navigator);
+  const ok = nearAvailable();
+  b.hidden = !ok || nearBusy || nearPlaces.length>0;
+  const t=$("t-near"); if(t){ t.hidden = !ok; if(!ok && !$("tab-near").hidden) showTab("reco"); }
 }
 
 // 카카오 지도 스크립트를 한 번만 불러와요. (autoload=false → kakao.maps.load로 준비가 끝난 뒤 시작)
@@ -120,14 +128,25 @@ function whereAmI(){
     e=>fail(e), {enableHighAccuracy:false, timeout:10000, maximumAge:60000}));
 }
 
-// ---------- 버튼 → 안내 → 위치 → 검색 ----------
+// ---------- 탭 열기(또는 다시 시도 버튼) → 안내 → 위치 → 검색 ----------
+// 탭을 열 때: 이미 목록이 있거나 찾는 중이면 아무것도 안 해요 (위치를 매번 다시 묻지 않게)
+let nearBusy=false;
+function onNearTab(){
+  if(!nearAvailable() || nearBusy || nearPlaces.length) return;
+  openNear();
+}
 function openNear(){
   if(!S.locOK){ $("neardlg").showModal(); return; }
   startNear();
 }
 async function startNear(){
+  if(nearBusy) return;
+  nearBusy=true;
+  try{ await findNear(); } finally { nearBusy=false; renderNearBtn(); }
+}
+async function findNear(){
   const box=$("near");
-  box.hidden=false;
+  box.hidden=false; renderNearBtn();
   box.innerHTML=`<div class="nearhead"><b>📍 근처 가게</b><button type="button" class="nearx" id="nearClose" aria-label="근처 가게 닫기">닫기</button></div><p class="nearmsg">위치를 확인하고 있어요…</p>`;
   $("nearClose").onclick=closeNear;
   try{
@@ -151,6 +170,7 @@ function closeNear(){
   const box=$("near"); box.hidden=true; box.innerHTML="";
   // 위치와 가게 목록을 지워요 (저장하지 않는다는 약속)
   nearMap=null; nearMarkers=[]; nearPlaces=[]; nearMe=null;
+  renderNearBtn();   // 닫으면 "다시 시도" 버튼이 보여요
 }
 
 // 카카오 "업종으로 장소 찾기"를 종류마다 한 번씩 (한 번에 최대 15곳) 부르고 거리순으로 합쳐요
@@ -193,7 +213,7 @@ function drawNear(){
   const box=$("near");
   const kinds=NEAR_KINDS.filter(k=>nearPlaces.some(p=>p.kind===k));
   const list=nearPlaces.filter(p=>!nearKind || p.kind.code===nearKind);
-  box.innerHTML=`<div class="nearhead"><b>📍 근처 가게 <small>${NEAR_RADIUS}m 안</small></b>${nearMe && nearMe.test?`<span class="neartest">테스트 위치: ${esc(nearMe.test)}</span>`:""}<button type="button" class="nearx" id="nearClose" aria-label="근처 가게 닫기">닫기</button></div>
+  box.innerHTML=`<div class="nearhead"><b>📍 근처 가게 <small>${NEAR_RADIUS}m 안</small></b>${nearMe && nearMe.test?`<span class="neartest">테스트 위치: ${esc(nearMe.test)}</span>`:""}<span class="nearbtns"><button type="button" class="nearx" id="nearAgain">다시 찾기</button><button type="button" class="nearx" id="nearClose" aria-label="근처 가게 닫기">닫기</button></span></div>
     <div class="nearmap" id="nearMap" role="img" aria-label="근처 가게 지도"></div>
     ${kinds.length>1?`<div class="chips nearkinds"><button type="button" data-kind="" aria-pressed="${!nearKind}">전체</button>${kinds.map(k=>`<button type="button" data-kind="${k.code}" aria-pressed="${nearKind===k.code}">${esc(k.label)}</button>`).join("")}</div>`:""}
     ${list.length ? `<p class="nearnote">${man(NEAR_AMOUNT)}을 낸다면 내 카드 중 가장 이득인 카드예요. 가게를 누르면 혜택을 자세히 봐요.</p>
@@ -201,6 +221,7 @@ function drawNear(){
       <p class="nearnote">가게 분류는 카카오 지도 기준이라 카드사 분류와 다를 수 있어요. <b>업종 추정</b>은 브랜드를 못 알아봐서 업종 혜택으로 계산한 거예요 (확인 필요). 위치는 이번 검색에만 쓰고 저장하지 않아요.</p>`
       : `<p class="nearmsg">${NEAR_RADIUS}m 안에서 찾은 가게가 없어요. 가게 이름을 직접 입력해 주세요.</p>`}`;
   $("nearClose").onclick=closeNear;
+  $("nearAgain").onclick=()=>{ nearPlaces=[]; startNear(); };   // 자리를 옮겼을 때 새로 찾기
   box.querySelectorAll("[data-kind]").forEach(b=>b.onclick=()=>{ nearKind=b.dataset.kind; drawNear(); });
   box.querySelectorAll("[data-pid]").forEach(b=>b.onclick=()=>choosePlace(b.dataset.pid));
   drawNearMap(list);
@@ -236,6 +257,8 @@ function choosePlace(id){
   //   (금액 없이 "카페"로 찾으면 테마 묶음이 열려서 스타벅스 전용 혜택까지 보이는데,
   //    동네 카페에서는 못 받는 혜택이라 헷갈려요. 금액이 있으면 업종 공통 혜택만 계산해요)
   const q=p.pick.brand ? p.pick.q : `${p.pick.q} ${man(NEAR_AMOUNT)}`;
+  // 결과는 카드 추천 탭에 나와요. 근처 가게 목록은 그대로 두니 다시 근처 가게 탭으로 돌아와 다른 가게를 고를 수 있어요.
+  showTab("reco");
   $("q").value=q; syncClr();
   run(q, false);
   // run이 힌트를 지우지 않게, 검색이 끝난 뒤에 안내를 적어요
