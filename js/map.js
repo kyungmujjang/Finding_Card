@@ -60,9 +60,12 @@ function kakaoKey(){
   try{ return localStorage.getItem(MAP_DEV_KEY)||""; }catch(e){ return ""; }
 }
 // 버튼을 보여줄지: 키가 있고, 브라우저가 위치 기능을 지원할 때만
+// 근처 가게 탭(t-near)도 같은 조건일 때만 보여요. 못 쓰는 기기에서 빈 탭이 보이지 않게요.
 function renderNearBtn(){
   const b=$("nearBtn"); if(!b) return;
-  b.hidden = !(kakaoKey() && "geolocation" in navigator);
+  const ok = !!(kakaoKey() && "geolocation" in navigator);
+  b.hidden = !ok;
+  const t=$("t-near"); if(t){ t.hidden = !ok; if(!ok && !$("tab-near").hidden) showTab("reco"); }
 }
 
 // 카카오 지도 스크립트를 한 번만 불러와요. (autoload=false → kakao.maps.load로 준비가 끝난 뒤 시작)
@@ -236,6 +239,8 @@ function choosePlace(id){
   //   (금액 없이 "카페"로 찾으면 테마 묶음이 열려서 스타벅스 전용 혜택까지 보이는데,
   //    동네 카페에서는 못 받는 혜택이라 헷갈려요. 금액이 있으면 업종 공통 혜택만 계산해요)
   const q=p.pick.brand ? p.pick.q : `${p.pick.q} ${man(NEAR_AMOUNT)}`;
+  // 결과는 카드 추천 탭에 나와요. 근처 가게 목록은 그대로 두니 다시 근처 가게 탭으로 돌아와 다른 가게를 고를 수 있어요.
+  showTab("reco");
   $("q").value=q; syncClr();
   run(q, false);
   // run이 힌트를 지우지 않게, 검색이 끝난 뒤에 안내를 적어요

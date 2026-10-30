@@ -2,10 +2,10 @@
  * 어떤 카드 낼까 — 가계부 (book.js)
  * ---------------------------------------------------------------------
  * 화면 순서 (위 → 아래)
- *   1. 이번 달 받을 수 있는 혜택   plan.js renderBookBenefits
- *   2. 이 달에 쓴 돈·아낀 돈·예산
- *   3. 가계부 달력                renderBookCal   날짜마다 쓴 금액과 🎯💰⏳ 표시
- *   4. 고른 날의 상세             renderBookDay   그날 기록, 그날 혜택, "이 날 기록 추가"
+ *   1. 가계부 달력                renderBookCal   날짜마다 쓴 금액과 🎯💰⏳ 표시
+ *   2. 고른 날의 상세             renderBookDay   그날 기록, 그날 혜택, "이 날 기록 추가"
+ *   3. 이 달에 쓴 돈·아낀 돈·예산
+ *   ("이번 달 받을 수 있는 혜택"은 따로 "이번 달 혜택" 탭으로 옮겼어요 → plan.js renderBookBenefits)
  *   5. 받는 방식별 합계, 들어올 돈, 분류별·카드별 합계
  *   6. 이 달 전체 내역 (접어 둠), 직접 기록하기, 설정
  * ===================================================================== */
@@ -50,7 +50,6 @@ function renderBook(){
   const byCard={}; list.forEach(u=>{ byCard[u.card]=byCard[u.card]||{a:0,v:0}; byCard[u.card].a+=u.amount; byCard[u.card].v+=u.value||0; });
   $("cardsum").innerHTML=Object.entries(byCard).sort((a,b)=>b[1].a-a[1].a).map(([n,o])=>`<span><i style="background:${payColor(n)}"></i>${esc(payName(n))} ${won(o.a)}원${o.v?` · 혜택 ${won(o.v)}원`:""}</span>`).join("");
   // 이번 달 혜택 상자와 달력
-  renderBookBenefits(m);
   renderBookCal(m, list);
   // 이 달 전체 내역 (접어 둔 목록)
   let html="", lastDay="";

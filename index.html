@@ -23,7 +23,9 @@
   <div class="top"><span id="today"></span><span class="topr"><span id="sync">이 기기에 저장 중</span><button type="button" class="tipbtn" id="tipBtn">💡 TIP</button></span></div>
   <nav class="tabs" role="tablist">
     <button role="tab" id="t-reco" aria-controls="tab-reco" aria-selected="true">카드 추천</button>
+    <button role="tab" id="t-near" aria-controls="tab-near" aria-selected="false" hidden>근처 가게</button>
     <button role="tab" id="t-book" aria-controls="tab-book" aria-selected="false">가계부</button>
+    <button role="tab" id="t-plan" aria-controls="tab-plan" aria-selected="false">이번 달 혜택</button>
   </nav>
   <!-- 💡 TIP 버튼을 누르면 중요도 순서로 한 개씩 (js/alerts.js) -->
   <div class="tipcard" id="tip" role="status" hidden></div>
@@ -32,10 +34,6 @@
   <div class="install" id="install" hidden></div>
   <h1>어디서 쓰세요?</h1>
 
-
-  <!-- 근처 가게 지도 (js/map.js). 카카오 지도 키가 있을 때만 버튼이 보여요 -->
-  <button type="button" class="nearbtn" id="nearBtn" hidden>📍 근처 가게 찾기</button>
-  <div class="near" id="near" hidden></div>
   <!-- 혜택 모아 보기: 내 카드들의 테마 (js/cards.js) -->
   <div class="chips" id="bschips" aria-label="분야별 혜택 모아 보기"></div>
 
@@ -63,16 +61,22 @@
   </div>
   </section>
 
+  <!-- 근처 가게 탭 (js/map.js). 카카오 지도 키가 있고 브라우저가 위치 기능을 지원할 때만 탭이 보여요 -->
+  <section id="tab-near" role="tabpanel" aria-labelledby="t-near" hidden>
+    <h1>근처 가게</h1>
+    <p class="bs">지금 위치 주변 가게마다 내 카드 중 어떤 카드가 이득인지 보여줘요. 위치는 버튼을 누를 때만 써요.</p>
+    <button type="button" class="nearbtn" id="nearBtn" hidden>📍 근처 가게 찾기</button>
+    <div class="near" id="near" hidden></div>
+  </section>
+
   <section id="tab-book" role="tabpanel" aria-labelledby="t-book" hidden>
     <div class="mnav"><button type="button" id="mprev" aria-label="이전 달">‹</button><b id="mlabel"></b><button type="button" id="mnext" aria-label="다음 달">›</button></div>
-    <!-- 이번 달 받을 수 있는 혜택 (js/plan.js) -->
-    <div class="bkben" id="bk-benefits"></div>
-    <div class="big" id="spent"></div>
-    <p class="saved" id="saved"></p>
-    <div class="budget" id="budget"></div>
     <!-- 가계부 달력: 날짜를 누르면 아래에 그날 기록과 혜택이 나와요 (js/book.js) -->
     <div id="bk-cal"></div>
     <div class="bkday" id="bk-day"></div>
+    <div class="big" id="spent"></div>
+    <p class="saved" id="saved"></p>
+    <div class="budget" id="budget"></div>
     <div class="grid4" id="grid4"></div>
     <h2>들어올 돈</h2>
     <div class="up" id="upcoming"></div>
@@ -82,6 +86,11 @@
     <p class="remind" id="b-remind" hidden></p>
     <details class="alllist"><summary>이 달 전체 내역 보기</summary><div id="list"></div></details>
     <button type="button" class="add" id="addEntry">직접 기록하기 (현금·다른 카드도 가능)</button>
+  </section>
+
+  <!-- 이번 달 받을 수 있는 혜택 탭 (js/plan.js renderBookBenefits). 항상 이번 달 기준 -->
+  <section id="tab-plan" role="tabpanel" aria-labelledby="t-plan" hidden>
+    <div class="bkben" id="bk-benefits"></div>
   </section>
 
   <details id="settings">

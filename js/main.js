@@ -7,13 +7,15 @@
 });
 $("speakToggle").onclick=()=>{ S.speak=!S.speak; save(); renderSettings(); };
 // 탭은 두 개: "카드 추천"(검색 + 내 카드) · "가계부". 예전 "내 카드" 탭은 카드 추천에 합쳤어요.
+// 탭 4개: reco(카드 추천) · near(근처 가게) · book(가계부) · plan(이번 달 받을 수 있는 혜택)
+const TABS = ["reco","near","book","plan"];
 function showTab(n){
   if(n==="cards") n="reco";
-  ["reco","book"].forEach(k=>{ $("tab-"+k).hidden = k!==n; $("t-"+k).setAttribute("aria-selected", String(k===n)); });
+  TABS.forEach(k=>{ $("tab-"+k).hidden = k!==n; $("t-"+k).setAttribute("aria-selected", String(k===n)); });
   if(n==="book") renderBook();
+  if(n==="plan") renderBookBenefits(ymOf(today()));
 }
-$("t-reco").onclick=()=>showTab("reco");
-$("t-book").onclick=()=>showTab("book");
+TABS.forEach(k=>{ $("t-"+k).onclick=()=>showTab(k); });
 $("mprev").onclick=()=>shiftMonth(-1);
 $("mnext").onclick=()=>shiftMonth(1);
 $("addEntry").onclick=()=>openEntry(null);

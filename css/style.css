@@ -133,6 +133,10 @@ details[open] summary::after{content:" −"}
 .tabs{display:flex;margin:2px 0 16px;border-bottom:2px solid var(--ink)}
 .tabs button{border:none;background:none;padding:6px 0 10px;margin-right:22px;font-family:var(--display);font-size:22px;color:var(--muted);position:relative}
 .tabs button[aria-selected="true"]{color:var(--ink)}
+/* 탭이 4개라 좁은 화면(360px)에서도 한 줄에 들어가게 글자와 간격을 줄여요
+   (선택된 탭의 밑줄이 아래로 2px 튀어나와서, overflow로 옆으로 밀게 하면 밑줄이 잘려요) */
+.tabs button{font-size:18px;flex:none;white-space:nowrap}
+.tabs button[hidden]{display:none}
 .tabs button[aria-selected="true"]::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:5px;background:var(--ink);border-radius:3px 3px 0 0}
 [hidden]{display:none!important}
 .mnav{display:flex;align-items:center;justify-content:space-between}
@@ -358,7 +362,7 @@ body.ob-open{overflow:hidden}
 .apphint button{flex:none;font:inherit;font-size:13px;padding:7px 10px;border-radius:8px;border:1px solid var(--ink);background:transparent;color:var(--ink)}
 
 /* ---------- 내 카드 (js/cards.js) ---------- */
-.tabs button{margin-right:18px}
+.tabs button{margin-right:14px}
 .mc,.bscard{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
 /* 카드 머리줄(누르면 펼치기/접기). 접힌 카드는 이 줄 하나만 보여요 (cards.js renderMyCards) */
 .mch{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:16px;width:100%;padding:0;border:none;background:none;color:var(--ink);text-align:left;cursor:pointer}

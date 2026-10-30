@@ -5,7 +5,7 @@
  *
  *   - planEvents(달)   : 달력에 표시할 날 (매월 10일 PX 50%, 국군의날·현충일, 캐시백 입금일, 혜택 끝나는 날)
  *   - planList(날짜)   : 안 쓰면 사라지는 월·분기·연 단위 혜택과 남은 횟수
- *   - renderBookBenefits(달) : 가계부 맨 위 "이번 달 받을 수 있는 혜택" 상자
+ *   - renderBookBenefits(달) : "이번 달 혜택" 탭의 "이번 달 받을 수 있는 혜택" 상자 (main.js showTab)
  *
  * 문구 원칙: 소비를 부추기지 않아요. "지금 사세요"가 아니라 "어차피 살 거라면 이때·이 카드로".
  * 푸시 알림은 넣지 않았어요 (서버가 필요해서 보류). 앱을 열었을 때만 보여줘요.
@@ -131,8 +131,8 @@ function planEvents(ym){
   return ev;
 }
 
-// ---------- 가계부 맨 위 "이번 달 받을 수 있는 혜택" ----------
-// ym: 가계부에서 보고 있는 달. 이번 달일 때만 보여줘요 (지난 달은 이미 지나간 혜택이라).
+// ---------- "이번 달 혜택" 탭: 이번 달 받을 수 있는 혜택 ----------
+// ym: 보여줄 달. 탭에서는 항상 이번 달을 넘겨요 (지난 달은 이미 지나간 혜택이라 안 보여줘요).
 function renderBookBenefits(ym){
   const box=$("bk-benefits"), d=today();
   if(ym!==ymOf(d)){ box.hidden=true; return; }
@@ -158,6 +158,6 @@ function renderBookBenefits(ym){
     <div class="plist">${top.length?top.map(row).join(""):`<p class="empty">이번 달에 남은 횟수 제한 혜택이 없어요.</p>`}</div>
     ${more.length?`<details><summary>${more.length}개 더 보기</summary><div class="plist">${more.map(row).join("")}</div></details>`:""}
     ${endN?`<p class="bbend">⏳ ${md(endDay)}부터 혜택 ${endN}개가 차례로 끝나요.</p>`:""}
-    ${L.blockedByPerf?`<p class="remind">지난달 실적이 확인 전이라 빠진 혜택이 ${L.blockedByPerf}개 있어요. 카드 추천 탭의 이번 달 현황에서 실적을 고쳐 주세요.</p>`:""}`;
+    ${L.blockedByPerf?`<p class="remind">지난달 실적이 확인 전이라 빠진 혜택이 ${L.blockedByPerf}개 있어요. 카드 추천 탭 아래 "내 카드"에서 지난달 실적을 고쳐 주세요.</p>`:""}`;
   box.hidden=false;
 }
