@@ -460,9 +460,15 @@ details.fold[open]>summary::after{content:" ▴"}
 .nearbtns{display:flex;gap:6px;flex:none}
 .nearx{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:8px;padding:4px 10px;font-size:13px}
 .nearmsg{color:var(--muted);font-size:14px;margin:10px 0 2px;line-height:1.5}
-/* 지도: 화면 높이의 55% (작은 폰 280px ~ 큰 화면 460px). 누르면 전체 화면(.full) */
-.nearmap{height:clamp(280px,55vh,460px);border-radius:10px;margin-top:10px;background:var(--line);overflow:hidden}
-.nearmap.full{position:fixed;inset:0;height:auto;margin:0;border-radius:0;z-index:60}
+/* 지도: 화면 높이의 35% (240~300px). 누르거나 "크게 보기"를 누르면 전체 화면(.full)
+   전체 화면은 바깥 상자(.nearmapwrap)에 걸어요. 카카오 지도가 안쪽 칸(.nearmap)에 position 등을
+   직접(style 속성으로) 넣어서, 안쪽 칸에 걸면 우리 CSS가 덮여서 전체 화면이 안 됐어요. */
+.nearmapwrap{position:relative;height:clamp(240px,35vh,300px);margin-top:10px;border-radius:10px;overflow:hidden;background:var(--line)}
+.nearmapwrap.full{position:fixed;inset:0;height:auto;margin:0;border-radius:0;z-index:60}
+.nearmap{width:100%;height:100%}
+.mapbig{position:absolute;right:8px;bottom:8px;z-index:3;border:none;border-radius:999px;padding:7px 12px;
+  background:var(--ink);color:var(--bg);font-size:13px;font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.nearmapwrap.full .mapbig{display:none}
 .mapclose{position:fixed;z-index:61;top:calc(10px + env(safe-area-inset-top,0px));right:10px;border:none;border-radius:999px;padding:10px 14px;
   background:var(--ink);color:var(--bg);font-size:15px;font-weight:600;box-shadow:0 2px 10px rgba(0,0,0,.25)}
 .mapclose[hidden]{display:none}

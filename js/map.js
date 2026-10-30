@@ -215,9 +215,10 @@ function drawNear(){
   const kinds=NEAR_KINDS.filter(k=>nearPlaces.some(p=>p.kind===k));
   const list=nearPlaces.filter(p=>!nearKind || p.kind.code===nearKind);
   box.innerHTML=`<div class="nearhead"><b>📍 근처 가게 <small>${NEAR_RADIUS}m 안</small></b>${nearMe && nearMe.test?`<span class="neartest">테스트 위치: ${esc(nearMe.test)}</span>`:""}<span class="nearbtns"><button type="button" class="nearx" id="nearAgain">다시 찾기</button><button type="button" class="nearx" id="nearClose" aria-label="근처 가게 닫기">닫기</button></span></div>
-    <div class="nearmap" id="nearMap" role="img" aria-label="근처 가게 지도"></div>
+    <div class="nearmapwrap" id="nearMapWrap"><div class="nearmap" id="nearMap" role="img" aria-label="근처 가게 지도"></div>
+      <button type="button" class="mapbig" id="mapBig">⤢ 크게 보기</button></div>
     <button type="button" class="mapclose" id="mapClose" hidden>✕ 작게 보기</button>
-    <p class="nearmaptip">지도를 누르면 전체 화면으로 크게 볼 수 있어요.</p>
+    <p class="nearmaptip">지도를 누르거나 "크게 보기"를 누르면 전체 화면으로 볼 수 있어요.</p>
     ${kinds.length>1?`<div class="chips nearkinds"><button type="button" data-kind="" aria-pressed="${!nearKind}">전체</button>${kinds.map(k=>`<button type="button" data-kind="${k.code}" aria-pressed="${nearKind===k.code}">${esc(k.label)}</button>`).join("")}</div>`:""}
     ${list.length ? `<p class="nearnote">${man(NEAR_AMOUNT)}을 낸다면 내 카드 중 가장 이득인 카드예요. 가게를 누르면 혜택을 자세히 봐요.</p>
       <ol class="nearlist">${list.map(p=>nearRow(p)).join("")}</ol>
@@ -226,6 +227,7 @@ function drawNear(){
   $("nearClose").onclick=closeNear;
   $("nearAgain").onclick=()=>{ mapFull(false); nearPlaces=[]; startNear(); };   // 자리를 옮겼을 때 새로 찾기
   $("mapClose").onclick=()=>mapFull(false);
+  $("mapBig").onclick=()=>mapFull(true);
   box.querySelectorAll("[data-kind]").forEach(b=>b.onclick=()=>{ nearKind=b.dataset.kind; drawNear(); });
   box.querySelectorAll("[data-pid]").forEach(b=>b.onclick=()=>choosePlace(b.dataset.pid));
   drawNearMap(list);
@@ -256,12 +258,13 @@ function drawNearMap(list){
 }
 
 // ---------- 지도 전체 화면 ----------
-// 지도 칸(.nearmap)에 .full을 붙여 화면을 꽉 채우고, 오른쪽 위에 "작게 보기" 버튼을 보여줘요.
+// 지도를 감싼 바깥 상자(.nearmapwrap)에 .full을 붙여 화면을 꽉 채우고, 오른쪽 위에 "작게 보기" 버튼을 보여줘요.
+// (안쪽 지도 칸에 걸면 카카오가 직접 넣는 style 속성 때문에 전체 화면이 안 돼요)
 // 휴대폰 "뒤로 가기"로도 닫히게 기록(history)을 하나 넣어요. (안 그러면 뒤로 가기에 앱 밖으로 나가요)
 // 크기가 바뀌면 카카오 지도는 relayout()을 불러야 새 크기로 다시 그려요. 보던 곳(가운데)은 그대로 둬요.
-function mapIsFull(){ const el=$("nearMap"); return !!(el && el.classList.contains("full")); }
+function mapIsFull(){ const el=$("nearMapWrap"); return !!(el && el.classList.contains("full")); }
 function mapFull(on, fromBack){
-  const el=$("nearMap"), btn=$("mapClose"); if(!el || on===mapIsFull()) return;
+  const el=$("nearMapWrap"), btn=$("mapClose"); if(!el || on===mapIsFull()) return;
   const c = nearMap && nearMap.getCenter ? nearMap.getCenter() : null;
   el.classList.toggle("full", on);
   if(btn) btn.hidden=!on;
