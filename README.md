@@ -79,6 +79,7 @@
 | `tools/export_d1.py` | 카드 파일 → 서버 DB(D1)에 넣을 SQL (`build/d1.sql`) |
 | `wrangler.jsonc` | Cloudflare 배포 설정 |
 | `tools/build_site.js` | 사이트에 필요한 파일만 `dist/`로 모아요 (배포할 때 자동 실행) |
+| `tools/watch_events.py` | 카드사 이벤트 목록에서 새 이벤트 찾기. GitHub Actions가 하루 1번 돌려서 새 이벤트를 이슈로 알려줘요 (데이터는 사람이 넣어요) |
 
 `index.html`은 `js/boot.js`만 불러요. boot.js가 카드 데이터를 서버(`/api/data`)에서 받고(안 되면 `js/data.js`), 나머지 JS 파일을 `APP_SCRIPTS` 순서대로 불러요. 새 기능은 `js/기능이름.js`로 만들고 `APP_SCRIPTS`의 `"main"` 앞에 추가하면 돼요.
 

@@ -1,0 +1,58 @@
+# 카드사 새 이벤트 알림 — 하루 1번 카드사 이벤트 목록을 보고, 새 이벤트가 있으면 GitHub 이슈로 알려줘요.
+# 카드 데이터는 바꾸지 않아요. 이슈를 보고 넣을 만한 것만 사람이 PR로 넣어요 (tools/watch_events.py 설명 참고).
+# 손으로 돌리기: GitHub → Actions → "카드사 새 이벤트 알림" → Run workflow
+# 일정 실행(schedule)은 main에 합쳐진 뒤부터 돌아요.
+name: 카드사 새 이벤트 알림
+
+on:
+  schedule:
+    - cron: "17 1 * * *"   # 매일 한국 시간 오전 10시 17분 (UTC 01:17). 정각은 붐벼서 피했어요
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: watch-events
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # 지난번에 본 이벤트 목록(build/events_seen.json)을 캐시에서 꺼내요.
+      # 캐시가 없으면(처음, 또는 7일 넘게 안 돌아서 지워짐) 이번엔 기억만 하고 알리지 않아요.
+      - name: 지난번 기억 꺼내기
+        uses: actions/cache/restore@v4
+        with:
+          path: build/events_seen.json
+          key: events-seen-${{ github.run_id }}
+          restore-keys: events-seen-
+
+      - name: 새 이벤트 찾기
+        run: python3 tools/watch_events.py
+
+      # 캐시는 같은 이름으로 덮어쓸 수 없어서 실행마다 새 이름으로 저장해요 (오래된 건 GitHub이 지워요)
+      - name: 기억 저장
+        if: always() && hashFiles('build/events_seen.json') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: build/events_seen.json
+          key: events-seen-${{ github.run_id }}
+
+      - name: 새 이벤트가 있으면 이슈 만들기
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ ! -f build/events_new.md ]; then
+            echo "새 이벤트가 없어서 이슈를 만들지 않아요."
+            exit 0
+          fi
+          title="카드사 새 이벤트 $(TZ=Asia/Seoul date +%Y-%m-%d)"
+          gh issue create --title "$title" --body-file build/events_new.md
