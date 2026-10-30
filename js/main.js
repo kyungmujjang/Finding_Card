@@ -14,6 +14,7 @@ function showTab(n){
   TABS.forEach(k=>{ $("tab-"+k).hidden = k!==n; $("t-"+k).setAttribute("aria-selected", String(k===n)); });
   if(n==="book") renderBook();
   if(n==="plan") renderBookBenefits(ymOf(today()));
+  if(n==="near") onNearTab();   // 근처 가게 탭을 열면 바로 위치 확인 → 가게 찾기 (처음 한 번은 안내부터, map.js)
 }
 TABS.forEach(k=>{ $("t-"+k).onclick=()=>showTab(k); });
 $("mprev").onclick=()=>shiftMonth(-1);
