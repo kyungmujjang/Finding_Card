@@ -7,7 +7,12 @@
  * 그래서 이렇게 해요.
  *   1. 새 달이 되면 지난달 앱 기록으로 값을 미리 채워요 (추정, lastSrc="record").
  *   2. 첫 화면 맨 위에 "카드사 앱에서 확인해 넣어 주세요" 카드를 띄워요.
- *   3. 사용자가 고치거나 "확인했어요"를 누르면 확정 (lastSrc="user").
+ *   3. 사용자가 고치거나 "확인했어요"를 누르면 확정.
+ *      - 숫자를 직접 고쳐 넣은 카드: lastSrc="user" (카드사 앱에서 본 값)
+ *      - 미리 채운 기록 합계를 그대로 두고 "확인했어요"만 누른 카드: lastSrc="accepted"
+ *        화면에서는 "확인됨"으로 똑같이 다루지만, 실제 실적과 비교한 게 아닐 수 있어요.
+ *        그래서 "기록을 믿을 수 있나"(score.js recordCoverage)를 따질 때는 "user"만 인정해요.
+ *        (그대로 확인한 값은 기록 합계와 똑같아서, 기록이 빠져 있어도 "기록 100%"로 보이거든요)
  *   4. 확정 전에는 이번 달 현황과 추천 결과에 "추정값"이라고 계속 알려줘요.
  *
  * 지난달 실적을 고치는 곳은 세 군데이고, 모두 setLast()를 거쳐요.
@@ -16,11 +21,11 @@
 
 // ---------- 지난달 실적 값과 출처 ----------
 function lastSrc(card){ return (S.lastSrc||{})[card]; }
-function lastConfirmed(card){ return lastSrc(card)==="user"; }
+function lastConfirmed(card){ const s=lastSrc(card); return s==="user" || s==="accepted"; }
 // 화면에 보여줄 출처 이름
 function lastBadge(card){
   const s=lastSrc(card);
-  return s==="user" ? "확인됨" : s==="record" ? "앱 기록 추정" : s==="kept" ? "지난 값 유지" : "입력 전";
+  return (s==="user" || s==="accepted") ? "확인됨" : s==="record" ? "앱 기록 추정" : s==="kept" ? "지난 값 유지" : "입력 전";
 }
 // 지난달 실적 바꾸기. 바꾼 값은 이번 달 기록(lastByMonth)에도 같이 남겨요.
 function setLast(card, value, src="user"){
@@ -75,9 +80,11 @@ function renderRollover(){
     <div class="ib"><button type="button" id="roll-ok">확인했어요</button><button type="button" class="ghost" id="roll-later">나중에</button></div>`;
   box.hidden=false;
   box.querySelectorAll("[data-roll]").forEach(i=>i.onchange=()=>{ setLast(i.dataset.roll, i.value, "user"); changed(); });
-  // "확인했어요": 보이는 숫자를 모두 사용자가 확인한 값으로 확정
+  // "확인했어요": 보이는 숫자를 모두 확정. 직접 고친 카드는 "user", 미리 채운 값 그대로면 "accepted" (맨 위 설명 3번)
   $("roll-ok").onclick=()=>{
-    box.querySelectorAll("[data-roll]").forEach(i=>setLast(i.dataset.roll, i.value, "user"));
+    box.querySelectorAll("[data-roll]").forEach(i=>{ const c=i.dataset.roll;
+      const same = lastSrc(c)!=="user" && Math.round(+i.value||0)===(S.last[c]||0);
+      setLast(c, i.value, same ? "accepted" : "user"); });
     r.confirmed=true; changed(); hint(`${mo}월 실적을 확정했어요.`);
   };
   $("roll-later").onclick=()=>{ rolloverLater=true; renderRollover(); };

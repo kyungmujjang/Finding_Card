@@ -125,9 +125,13 @@ function poolUseRate(cardName, d){
 //      "이번 달 실적"은 앱에 기록한 결제로만 알아요. 기록을 빠뜨리면 실제로는 이미 조건을 넘었는데
 //      아직 못 넘었다고 보고, 지금 덜 받는 카드를 추천하게 돼요 (시뮬레이션에서 실제로 그랬어요).
 //      그래서 지난달 기록 합계가 카드사 앱에서 확인한 지난달 실적의 90% 이상인 카드만 믿어요(recordCoverage).
-//      못 믿으면 점수에는 안 넣고, 받는 금액이 같을 때 순서를 정하는 데만 쓰고 안내 한 줄만 보여줘요(res.fillHint).
+//      못 믿으면 점수에도, 동점 순서에도 안 쓰고 안내 한 줄만 보여줘요(res.fillHint).
+//      (동점 순서에만 써도 시뮬레이션에서 가끔 손해였어요: 사회초년 장병 월 −95 ~ −235원)
+//      새 달 확인 상자에서 기록 합계를 그대로 확인한 값은 "직접 넣은 값"이 아니라서 믿음 판단에 안 써요(rollover.js "accepted").
 const PERF_FILL = { window:30, endDays:7, rampDays:17, minFactor:0.3, trust:0.9 };
 // 기록이 실제 결제를 얼마나 담고 있는지 = 지난달 기록 합계 ÷ 확인한 지난달 실적 (확인 안 했으면 null = 모름)
+// 사용자가 숫자를 직접 넣은 값("user")만 인정해요. 새 달 확인 상자에서 기록 합계를 그대로 두고
+// "확인했어요"만 누른 값("accepted", rollover.js)은 기록 합계와 똑같아서 비교가 안 돼요.
 function recordCoverage(card, d){
   if(!S.lastSrc || S.lastSrc[card]!=="user") return null;
   const conf=S.last[card]||0; if(conf<=0) return null;
@@ -217,7 +221,10 @@ function scoreCard(r, d){
   const futModel = mg.gain*use;
   // 혜택별 실적 조건 채우기 (계산이라 예측 반영도 w와 상관없이 그대로 넣어요)
   const fill = perfFill(r, d), futFill = fill ? fill.value : 0;
-  const fut = (1-w)*futNow + w*futModel + futFill;
+  // 같은 결제가 통합한도 구간도 넘기면(나라사랑카드처럼 "10만원 이상" 혜택과 통합한도 10만원 구간이 같은 경우),
+  // 늘어나는 통합한도와 살아나는 혜택이 같은 이득이라 두 번 세지 않게 큰 쪽 하나만 써요.
+  const futPool = (1-w)*futNow + w*futModel;
+  const fut = (futFill && r.nm.gain>0) ? Math.max(futPool, futFill) : futPool + futFill;
   // α(기회비용 반영도)와 β(다음 달 가치 반영도)도 설문 결과로 사람마다 조금씩 달라요
   const W=userWeights();
   const score = eff - W.alpha*opp + W.beta*fut;

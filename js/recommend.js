@@ -71,8 +71,9 @@ function recommend(text){
   const mw = S.scoreMode==="amount" ? 0 : modelWeight(d);
   rank.forEach(r=>{ r.counts=countsForPerf(r.card.name, r.list, res.cat, res.place, r.combo); r.nm=nextMonthGain(r.card.name, amount, d, r.counts); r.sc=scoreCard(r,d);
     r.sc0 = mw ? withoutModel(()=>scoreCard(r,d)) : r.sc; });
-  // 같은 점수·같은 금액이면: 다음 달 통합한도 → 실적 채우기로 살아나는 혜택(기록을 못 믿어 점수에 안 넣은 것 포함) → 다음 구간까지 가까운 순
-  const fillRaw = r => (r.sc && r.sc.fill) ? r.sc.fill.raw : 0;
+  // 같은 점수·같은 금액이면: 다음 달 통합한도 → 실적 채우기로 살아나는 혜택 → 다음 구간까지 가까운 순
+  // 실적 채우기는 기록을 믿을 수 있을 때만 써요. 못 믿는 정보로 동점 순서를 정해도 시뮬레이션에서 가끔 손해였어요.
+  const fillRaw = r => (r.sc && r.sc.fill && r.sc.fill.trusted) ? r.sc.fill.raw : 0;
   const byScore = key => (a,b)=> key(b).score-key(a).score || b.total-a.total || b.nm.gain-a.nm.gain || fillRaw(b)-fillRaw(a) || a.nm.gap-b.nm.gap;
   if(S.scoreMode==="amount") rank.sort((a,b)=> b.total-a.total || b.nm.gain-a.nm.gain || a.nm.gap-b.nm.gap);
   else { rank.sort(byScore(r=>r.sc)); keepCloseByAmount(rank); }
