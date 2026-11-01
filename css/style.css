@@ -378,7 +378,7 @@ body.ob-open{overflow:hidden}
 .mcwrap:has(.mc.fold){margin:6px 0}
 .mcwrap>.mc{margin:0;position:relative;z-index:1;touch-action:pan-y;transition:transform .2s ease;
   background:linear-gradient(var(--surface),var(--surface)),var(--bg)}   /* 어두운 화면의 --surface는 반투명이라 아래 --bg를 깔아 빨간 버튼이 비치지 않게 */
-.mcwrap>.mc.drag{transition:none}
+.mcwrap>.mc.drag{transition:none;user-select:none;-webkit-user-select:none}   /* 미는 동안 글자가 선택되지 않게 */
 .mcdel{position:absolute;top:0;right:0;bottom:0;width:84px;border:none;border-radius:0 14px 14px 0;background:#D93025;color:#fff;font-size:15px;font-weight:700;cursor:pointer}
 /* 닫혀 있을 땐 버튼을 투명하게 (둥근 모서리 틈으로 빨간색이 살짝 비치지 않게). 투명해도 Tab으로는 갈 수 있어요 */
 .mcwrap:not(.open):not(.moving) .mcdel{opacity:0}

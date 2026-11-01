@@ -238,7 +238,7 @@ function renderMyCards(){
 // ---------- 카드 줄 밀어서 빼기 ----------
 // 휴대폰 앱에서 흔한 방식이에요: 카드 줄을 왼쪽으로 밀면 오른쪽에 빨간 "빼기" 버튼이 나오고, 그걸 눌러야 빠져요.
 // (밀기만 해서 바로 빠지면 스크롤하다 실수로 뺄 수 있어서, 버튼을 한 번 더 누르게 했어요)
-// - 위아래로 움직이는 건 화면 스크롤로 두고(touch-action: pan-y), 옆으로 더 많이 움직일 때만 밀기로 봐요.
+// - 위아래로 움직이는 건 화면 스크롤로 두고, 옆으로 더 많이 움직일 때만 밀기로 봐요.
 // - 민 뒤에 손을 떼면 손가락이 닿았던 버튼(펼치기 등)이 눌리지 않게 click을 한 번 막아요.
 // - 한 번에 한 줄만 열려 있어요. 다른 곳을 누르면 닫혀요.
 // - 키보드로 Tab을 눌러 "빼기" 버튼에 오면 줄이 열려서 버튼이 보여요 (손가락 없이도 쓸 수 있게).
@@ -248,34 +248,48 @@ function bindSwipeRemove(root){
   const closeAll=except=>root.querySelectorAll(".mcwrap.open").forEach(w=>{ if(w!==except){ w.classList.remove("open"); w.querySelector(".mc").style.transform=""; } });
   root.querySelectorAll(".mcwrap").forEach(w=>{
     const card=w.querySelector(".mc"), del=w.querySelector(".mcdel");
-    let x0=0, y0=0, dx=0, base=0, mode=null, pid=null, swipedAt=0;   // swipedAt: 마지막으로 밀기를 끝낸 시각   // mode: null(아직 모름) · "x"(옆으로 밀기) · "y"(스크롤)
-    card.addEventListener("pointerdown",e=>{
-      if(e.pointerType==="mouse" && e.button!==0) return;
+    let x0=0, y0=0, dx=0, base=0, mode=null, on=false, swipedAt=0;
+    // on: 손가락(마우스)이 눌려 있는지 · mode: null(아직 모름) · "x"(옆으로 밀기) · "y"(스크롤) · swipedAt: 마지막으로 밀기를 끝낸 시각
+    // 휴대폰은 touch 이벤트, PC는 mouse 이벤트로 받아요.
+    // (처음엔 pointer 이벤트 하나로 했는데, 아이폰 사파리·일부 안드로이드 브라우저에서 밀기가 안 됐어요.
+    //  touch 이벤트는 거의 모든 휴대폰 브라우저에서 똑같이 동작해요)
+    const start=(x,y,target)=>{
       // 입력칸·고르기 상자 안에서 시작한 건 밀기로 안 봐요 (글자 고르기·값 바꾸기 방해 안 하게)
-      if(e.target.closest("input,select,textarea")) return;
-      x0=e.clientX; y0=e.clientY; dx=0; mode=null; pid=e.pointerId;
+      if(target.closest("input,select,textarea")) return;
+      x0=x; y0=y; dx=0; mode=null; on=true;
       base = w.classList.contains("open") ? -SWIPE_W : 0;
-    });
-    card.addEventListener("pointermove",e=>{
-      if(e.pointerId!==pid) return;
-      const mx=e.clientX-x0, my=e.clientY-y0;
-      if(!mode){ if(Math.abs(mx)<8 && Math.abs(my)<8) return; mode = Math.abs(mx)>Math.abs(my) ? "x" : "y";
-        if(mode==="x"){ closeAll(w); card.classList.add("drag"); w.classList.add("moving"); try{ card.setPointerCapture(pid); }catch(err){} } }
-      if(mode!=="x") return;
-      dx=mx; e.preventDefault();
+    };
+    // 옆으로 미는 중이면 true (그때는 화면이 같이 움직이지 않게 막아요)
+    const move=(x,y)=>{
+      if(!on) return false;
+      const mx=x-x0, my=y-y0;
+      if(!mode){ if(Math.abs(mx)<8 && Math.abs(my)<8) return false;
+        mode = Math.abs(mx)>Math.abs(my) ? "x" : "y";
+        if(mode==="x"){ closeAll(w); card.classList.add("drag"); w.classList.add("moving"); } }
+      if(mode!=="x") return false;
+      dx=mx;
       card.style.transform=`translateX(${Math.min(0,Math.max(-SWIPE_W*1.3, base+dx))}px)`;
-    });
-    const end=e=>{
-      if(e.pointerId!==pid) return; pid=null;
-      if(mode!=="x") return;
+      return true;
+    };
+    const end=()=>{
+      if(!on) return; on=false;
+      if(mode!=="x"){ mode=null; return; }
       card.classList.remove("drag"); w.classList.remove("moving");
       // 절반 넘게 밀었으면 열고, 아니면 닫아요
       const open = base+dx < -SWIPE_W/2;
       w.classList.toggle("open",open); card.style.transform = open ? `translateX(${-SWIPE_W}px)` : "";
       swipedAt=Date.now(); mode=null;
     };
-    card.addEventListener("pointerup",end);
-    card.addEventListener("pointercancel",end);
+    card.addEventListener("touchstart",e=>{ if(e.touches.length===1) start(e.touches[0].clientX,e.touches[0].clientY,e.target); else end(); },{passive:true});
+    // passive:false 여야 preventDefault로 "옆으로 미는 동안 화면 스크롤"을 막을 수 있어요
+    card.addEventListener("touchmove",e=>{ const t=e.touches[0]; if(t && move(t.clientX,t.clientY) && e.cancelable) e.preventDefault(); },{passive:false});
+    card.addEventListener("touchend",end);
+    card.addEventListener("touchcancel",end);
+    // PC: 마우스로 끌어도 돼요. 카드 밖으로 끌고 나가도 놓치지 않게 움직임·떼기는 document에서 받아요
+    card.addEventListener("mousedown",e=>{ if(e.button!==0) return; start(e.clientX,e.clientY,e.target);
+      const mm=ev=>{ if(move(ev.clientX,ev.clientY)) ev.preventDefault(); };
+      const mu=()=>{ end(); document.removeEventListener("mousemove",mm); document.removeEventListener("mouseup",mu); };
+      document.addEventListener("mousemove",mm); document.addEventListener("mouseup",mu); });
     // 민 직후 바로 따라오는 click은 무시해요 (펼치기 버튼이 같이 눌리지 않게).
     // 열린 줄은 카드 부분을 누르면 닫기만 해요 (펼치기는 다시 눌렀을 때)
     card.addEventListener("click",ev=>{
@@ -288,7 +302,9 @@ function bindSwipeRemove(root){
   });
   // 카드 목록 바깥을 누르면 열린 줄을 닫아요 (한 번만 걸어 두면 돼요)
   if(!root.dataset.swipeOutside){ root.dataset.swipeOutside="1";
-    document.addEventListener("pointerdown",e=>{ if(!e.target.closest(".mcwrap.open")) root.querySelectorAll(".mcwrap.open").forEach(w=>{ w.classList.remove("open"); w.querySelector(".mc").style.transform=""; }); }); }
+    const outside=e=>{ if(!e.target.closest(".mcwrap.open")) root.querySelectorAll(".mcwrap.open").forEach(w=>{ w.classList.remove("open"); w.querySelector(".mc").style.transform=""; }); };
+    document.addEventListener("touchstart",outside,{passive:true});
+    document.addEventListener("mousedown",outside); }
 }
 // 내 카드에서 한 장 빼기. 마지막 한 장은 못 빼요
 // (myCards()는 고른 카드가 0장이면 나라사랑카드를 대신 보여줘서, 빼도 다른 카드가 생긴 것처럼 보여요)
