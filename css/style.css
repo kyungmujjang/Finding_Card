@@ -373,6 +373,16 @@ body.ob-open{overflow:hidden}
 .mcbar{flex-basis:100%;height:3px;border-radius:2px;background:var(--line);overflow:hidden}   /* 접힌 줄 아래 얇은 실적 막대 */
 .mcbar i{display:block;height:100%}
 .mc.fold{padding:11px 14px;margin:6px 0}
+/* 카드 줄 밀어서 빼기 (cards.js bindSwipeRemove): 감싸는 상자 뒤에 빨간 버튼을 깔고, 카드를 왼쪽으로 밀면 보여요 */
+.mcwrap{position:relative;overflow:hidden;border-radius:14px;margin:10px 0}
+.mcwrap:has(.mc.fold){margin:6px 0}
+.mcwrap>.mc{margin:0;position:relative;z-index:1;touch-action:pan-y;transition:transform .2s ease;
+  background:linear-gradient(var(--surface),var(--surface)),var(--bg)}   /* 어두운 화면의 --surface는 반투명이라 아래 --bg를 깔아 빨간 버튼이 비치지 않게 */
+.mcwrap>.mc.drag{transition:none}
+.mcdel{position:absolute;top:0;right:0;bottom:0;width:84px;border:none;border-radius:0 14px 14px 0;background:#D93025;color:#fff;font-size:15px;font-weight:700;cursor:pointer}
+/* 닫혀 있을 땐 버튼을 투명하게 (둥근 모서리 틈으로 빨간색이 살짝 비치지 않게). 투명해도 Tab으로는 갈 수 있어요 */
+.mcwrap:not(.open):not(.moving) .mcdel{opacity:0}
+.mcdel:focus-visible{outline:3px solid var(--ink);outline-offset:-5px}
 .mcsw{width:10px;height:22px;border-radius:3px;flex:none}
 .mck{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 8px}
 .themes{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 6px}
