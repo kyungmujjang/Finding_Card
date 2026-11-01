@@ -211,20 +211,23 @@ function renderMyCards(){
         <span class="mcsw" style="background:${c.color}"></span><b>${esc(c.short)}</b><span class="mck">${esc(c.kind||"")}</span>
         <span class="mcst">${lack?`<em class="warnc">⚠ ${lastBadge(c.name)==="입력 전"?"지난달 실적 입력 전":"지난달 실적 부족"}</em>`:esc(short)}</span><span class="mcarr" aria-hidden="true">${ex?"▴":"▾"}</span>
         ${ex?"":bar}</button>`;   // 펼치면 아래에 큰 실적 막대가 있어서 얇은 막대는 빼요
-    if(!ex) return `<article class="mc fold">${head}</article>`;
-    return `<article class="mc">
+    // 카드 줄을 왼쪽으로 밀면(스와이프) 뒤에 숨어 있던 빨간 "빼기" 버튼이 보여요 (bindSwipeRemove)
+    const del = `<button type="button" class="mcdel" data-mcdel="${esc(c.name)}" aria-label="${esc(c.short)} 카드를 내 카드에서 빼기">빼기</button>`;
+    if(!ex) return `<div class="mcwrap">${del}<article class="mc fold">${head}</article></div>`;
+    return `<div class="mcwrap">${del}<article class="mc">
       ${head}
       <div class="themes">${th.length?th.map(t=>`<span class="theme">${t.icon} ${esc(t.id)}</span>`).join(""):`<span class="theme">기타</span>`}</div>
       <div class="mcs">${perfLine}${poolLine}</div>
       ${lastRow}
       <button type="button" class="mcopen" data-mcopen="${esc(c.name)}" aria-expanded="${open}">${open?"혜택 접기":`혜택 모두 보기 (${groups.length})`}</button>
       ${open?`<div class="bens">${pack}${groups.map(g=>benefitRow(g, perf)).join("")}${note}<p class="bnote">줄을 누르면 원래 조건을 볼 수 있어요. 혜택은 바뀔 수 있으니 결제 전 카드사 앱에서 최종 확인하세요.</p></div>`:""}
-    </article>`;
+    </article></div>`;
   }).join("") || `<p class="empty">아직 고른 카드가 없어요. 설정에서 카드를 골라 주세요.</p>`;
   el.querySelectorAll("[data-mcopen]").forEach(b=>b.onclick=()=>{ const n=b.dataset.mcopen; MC.open.has(n)?MC.open.delete(n):MC.open.add(n); renderMyCards(); });
   el.querySelectorAll("[data-mcexp]").forEach(b=>b.onclick=()=>{ const n=b.dataset.mcexp; MC.exp.set(n, b.getAttribute("aria-expanded")!=="true"); renderMyCards(); });
   bindPackSelects(el);
   bindLastEdit(el);
+  bindSwipeRemove(el);
   // 빠른 검색 칩: 내 카드들의 테마 (많이 나오는 순서). 누르면 금액 없이 혜택 모아 보기
   const cnt=new Map(); mine.forEach(c=>cardThemes(c).forEach(t=>cnt.set(t,(cnt.get(t)||0)+1)));
   const chips=[...cnt.entries()].sort((a,b)=>b[1]-a[1]).map(([t])=>t).filter(t=>t.id!=="전 가맹점");
@@ -232,6 +235,74 @@ function renderMyCards(){
   if(bc){ bc.innerHTML=chips.map(t=>`<button type="button" data-bs="${esc(t.id)}">${t.icon} ${esc(t.id)}</button>`).join("");
     bc.querySelectorAll("[data-bs]").forEach(b=>b.onclick=()=>{ $("q").value=b.dataset.bs; syncClr(); hint(""); run(b.dataset.bs,false); }); }
 }
+// ---------- 카드 줄 밀어서 빼기 ----------
+// 휴대폰 앱에서 흔한 방식이에요: 카드 줄을 왼쪽으로 밀면 오른쪽에 빨간 "빼기" 버튼이 나오고, 그걸 눌러야 빠져요.
+// (밀기만 해서 바로 빠지면 스크롤하다 실수로 뺄 수 있어서, 버튼을 한 번 더 누르게 했어요)
+// - 위아래로 움직이는 건 화면 스크롤로 두고(touch-action: pan-y), 옆으로 더 많이 움직일 때만 밀기로 봐요.
+// - 민 뒤에 손을 떼면 손가락이 닿았던 버튼(펼치기 등)이 눌리지 않게 click을 한 번 막아요.
+// - 한 번에 한 줄만 열려 있어요. 다른 곳을 누르면 닫혀요.
+// - 키보드로 Tab을 눌러 "빼기" 버튼에 오면 줄이 열려서 버튼이 보여요 (손가락 없이도 쓸 수 있게).
+// 카드를 빼도 결제 기록·지난달 실적은 지우지 않아요. 설정 > 카드 고르기에서 다시 넣으면 그대로 이어져요.
+const SWIPE_W = 84;   // 열렸을 때 카드 줄이 왼쪽으로 밀리는 거리(px) = 빼기 버튼 너비
+function bindSwipeRemove(root){
+  const closeAll=except=>root.querySelectorAll(".mcwrap.open").forEach(w=>{ if(w!==except){ w.classList.remove("open"); w.querySelector(".mc").style.transform=""; } });
+  root.querySelectorAll(".mcwrap").forEach(w=>{
+    const card=w.querySelector(".mc"), del=w.querySelector(".mcdel");
+    let x0=0, y0=0, dx=0, base=0, mode=null, pid=null, swipedAt=0;   // swipedAt: 마지막으로 밀기를 끝낸 시각   // mode: null(아직 모름) · "x"(옆으로 밀기) · "y"(스크롤)
+    card.addEventListener("pointerdown",e=>{
+      if(e.pointerType==="mouse" && e.button!==0) return;
+      // 입력칸·고르기 상자 안에서 시작한 건 밀기로 안 봐요 (글자 고르기·값 바꾸기 방해 안 하게)
+      if(e.target.closest("input,select,textarea")) return;
+      x0=e.clientX; y0=e.clientY; dx=0; mode=null; pid=e.pointerId;
+      base = w.classList.contains("open") ? -SWIPE_W : 0;
+    });
+    card.addEventListener("pointermove",e=>{
+      if(e.pointerId!==pid) return;
+      const mx=e.clientX-x0, my=e.clientY-y0;
+      if(!mode){ if(Math.abs(mx)<8 && Math.abs(my)<8) return; mode = Math.abs(mx)>Math.abs(my) ? "x" : "y";
+        if(mode==="x"){ closeAll(w); card.classList.add("drag"); w.classList.add("moving"); try{ card.setPointerCapture(pid); }catch(err){} } }
+      if(mode!=="x") return;
+      dx=mx; e.preventDefault();
+      card.style.transform=`translateX(${Math.min(0,Math.max(-SWIPE_W*1.3, base+dx))}px)`;
+    });
+    const end=e=>{
+      if(e.pointerId!==pid) return; pid=null;
+      if(mode!=="x") return;
+      card.classList.remove("drag"); w.classList.remove("moving");
+      // 절반 넘게 밀었으면 열고, 아니면 닫아요
+      const open = base+dx < -SWIPE_W/2;
+      w.classList.toggle("open",open); card.style.transform = open ? `translateX(${-SWIPE_W}px)` : "";
+      swipedAt=Date.now(); mode=null;
+    };
+    card.addEventListener("pointerup",end);
+    card.addEventListener("pointercancel",end);
+    // 민 직후 바로 따라오는 click은 무시해요 (펼치기 버튼이 같이 눌리지 않게).
+    // 열린 줄은 카드 부분을 누르면 닫기만 해요 (펼치기는 다시 눌렀을 때)
+    card.addEventListener("click",ev=>{
+      if(Date.now()-swipedAt<400){ ev.stopPropagation(); ev.preventDefault(); return; }
+      if(w.classList.contains("open")){ ev.stopPropagation(); ev.preventDefault(); closeAll(); }
+    },true);
+    del.addEventListener("focus",()=>{ closeAll(w); w.classList.add("open"); card.style.transform=`translateX(${-SWIPE_W}px)`; });
+    del.addEventListener("blur",()=>{ setTimeout(()=>{ if(!w.contains(document.activeElement)){ w.classList.remove("open"); card.style.transform=""; } },0); });
+    del.onclick=()=>removeMyCard(del.dataset.mcdel);
+  });
+  // 카드 목록 바깥을 누르면 열린 줄을 닫아요 (한 번만 걸어 두면 돼요)
+  if(!root.dataset.swipeOutside){ root.dataset.swipeOutside="1";
+    document.addEventListener("pointerdown",e=>{ if(!e.target.closest(".mcwrap.open")) root.querySelectorAll(".mcwrap.open").forEach(w=>{ w.classList.remove("open"); w.querySelector(".mc").style.transform=""; }); }); }
+}
+// 내 카드에서 한 장 빼기. 마지막 한 장은 못 빼요
+// (myCards()는 고른 카드가 0장이면 나라사랑카드를 대신 보여줘서, 빼도 다른 카드가 생긴 것처럼 보여요)
+function removeMyCard(name){
+  const mine=myCards().map(c=>c.name);
+  if(!mine.includes(name)) return;
+  const c=CARDS.find(x=>x.name===name)||{};
+  if(mine.length<=1){ hint("카드가 한 장은 있어야 해요. 다른 카드로 바꾸려면 설정 > 카드 고르기에서 바꿔 주세요.",true); renderMyCards(); return; }
+  S.myCards=mine.filter(n=>n!==name);
+  MC.open.delete(name); MC.exp.delete(name);
+  changed();   // 저장 + 추천·가계부 화면 다시 그리기
+  hint(`${c.short||name} 카드를 내 카드에서 뺐어요. 결제 기록은 그대로 있고, 설정 > 카드 고르기에서 다시 넣을 수 있어요.`);
+}
+
 // "고치기": 그 자리에서 지난달 실적 입력칸으로 바꾸기
 function bindLastEdit(root){
   root.querySelectorAll("[data-editlast]").forEach(b=>b.onclick=()=>{
