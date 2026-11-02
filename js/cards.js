@@ -40,22 +40,21 @@ const iconOf = b => b.all ? "💳" : (CAT_ICON[b.cat] || themeOf(b).icon);
 
 // ---------- 혜택 줄 만들기 ----------
 // 같은 카드·같은 가맹점·같은 분류·같은 서비스 묶음의 혜택은 한 줄로 합쳐요.
-// 예: KB 나라사랑 PX 5%/10%/20%(금액 구간별) → "PX 5~20%", 첵첵 1구간 1,000원/2구간 2,000원 → "1,000~2,000원"
+// 예: KB 나라사랑 PX 5%/10%/20%(금액 구간별) → "PX 5~20%"
 // 서비스 묶음(grp)이 다르면 나눠요. 예: IBK 카카오T "현역병 우대 50% 연 1회"와 "All in One 10%"는 다른 혜택이에요.
-// (단 "1구간·2구간"처럼 실적 구간만 다른 건 합쳐요.) 결제 조건(KB Pay·하나페이 등)이 붙은 혜택도 따로 한 줄.
+// (단 "1구간·2구간"처럼 실적 구간만 다른 건 합쳐요.)
 const merchKey = m => norm(String(m||"").replace(/\(.*?\)/g,""));
 const grpKey = g => String(g||"").replace(/\s*\d+\s*구간/,"").trim();
 function groupBenefits(list){
   const map=new Map();
-  for(const b of list){ if(supersededByApp(b)) continue;   // 조건을 켜서 더 큰 버전을 받는 혜택의 작은 쪽은 안 보여줘요
-    const k=b.card+"|"+b.cat+"|"+merchKey(b.merch)+"|"+grpKey(b.grp)+"|"+((appOf(b)||{}).id||"")+"|"+(NOT_CALC.has(b.typ)?b.typ:"");
+  for(const b of list){
+    const k=b.card+"|"+b.cat+"|"+merchKey(b.merch)+"|"+grpKey(b.grp)+"|"+(NOT_CALC.has(b.typ)?b.typ:"");
     if(!map.has(k)) map.set(k,[]); map.get(k).push(b); }
   return [...map.values()];
 }
-// 지금 이 혜택을 받을 수 있는 상태인지 (실적·팩·기간). 못 받으면 짧은 이유.
+// 지금 이 혜택을 받을 수 있는 상태인지 (실적·기간). 못 받으면 짧은 이유.
 function stateOf(b){
   const d=today();
-  if(!packOK(b)) return {ok:false, why:"선택 안 한 팩"};
   if(b.until && iso(d)>b.until) return {ok:false, why:"기간 끝남"};
   if(b.from && iso(d)<b.from) return {ok:false, why:"기간 전"};
   const [ok,why]=checkPerf(b,d);
@@ -80,7 +79,6 @@ function valueText(vs){
 function tagsOf(vs, cardPerf){
   const b=vs[0], t=[];
   const same=k=>vs.every(x=>x[k]===b[k]);
-  const app=appOf(b); if(app) t.push({t:app.tag, app:!usesApp(app.id)});
   if(b.date && same("date")) t.push({t: b.date==="10일 외" ? "10일 제외" : b.date});
   if(vs.length>1 && !(same("min") && same("under"))) t.push({t:"금액별 다름"});
   else { if(b.min) t.push({t:bWon(b.min)+"↑ 결제"}); if(b.under) t.push({t:bWon(b.under)+" 미만"}); }
@@ -118,7 +116,7 @@ const benefitSize = b => NOT_CALC.has(b.typ) ? 0 : b.rate ? Math.min(Math.max(20
 function benefitRow(vs, cardPerf, theme){
   const live=vs.filter(b=>stateOf(b).ok), show=live.length?live:vs.filter(b=>!stateOf(b).higher);
   const use=show.length?show:vs, b=use[0], st=live.length?{ok:true}:stateOf(b);
-  // 실적을 더 채우면 받는 "더 큰" 구간만 (예: 첵첵 60만원↑이면 2,000원). 더 작은 혜택을 "이면"으로 보여주지 않아요.
+  // 실적을 더 채우면 받는 "더 큰" 구간만 (예: 지난달 30만원↑이면 더 큰 혜택). 더 작은 혜택을 "이면"으로 보여주지 않아요.
   const nowMax=Math.max(0,...live.map(benefitSize));
   const better = live.length ? vs.filter(x=>stateOf(x).why==="실적 부족" && benefitSize(x)>nowMax) : [];
   const tags=tagsOf(use, cardPerf);
@@ -138,7 +136,7 @@ function benefitRow(vs, cardPerf, theme){
 //  - 드문 정도: 거의 모든 카드에 있는 테마(통신·구독 등)는 낮게, 일부 카드만 주는 테마(군 복지·여행)는 높게.
 //    그래서 "이 카드만의 특징"이 테마로 떠요. (검색에서 쓰는 TF-IDF와 같은 생각)
 function themeRaw(c){
-  const groups=groupBenefits(DATA.benefits.filter(b=>b.card===c.name && packOK(b)));
+  const groups=groupBenefits(DATA.benefits.filter(b=>b.card===c.name));
   const sc=new Map();
   for(const g of groups){ const t=themeOf(g[0]); if(t===THEME_ETC) continue;
     // 모든 가맹점 1%는 어디서나 받으니 10배로 쳐요 (1% → 10점)
@@ -152,8 +150,8 @@ function themeIdf(t){
     _idf=new Map([...n].map(([x,k])=>[x, Math.log(1+CARDS.length/k)])); }
   return _idf.get(t)||1;
 }
-// 카드 이름·묶음이 테마를 직접 말하는 경우는 그 테마를 맨 앞에 (예: 나라사랑카드 → 군 복지, WE:SH Travel → 여행)
-const THEME_HINTS = [[c=>c.group==="나라사랑","군 복지"], [c=>/travel|트래블|JADE/i.test(c.name),"여행"], [c=>/\bALL$/.test(c.name),"전 가맹점"]];
+// 카드 묶음이 테마를 직접 말하는 경우는 그 테마를 맨 앞에 (나라사랑카드 → 군 복지)
+const THEME_HINTS = [[c=>c.group==="나라사랑","군 복지"]];
 function cardThemes(c){
   const list=[...themeRaw(c)].map(([t,v])=>[t, v*themeIdf(t)]).sort((a,b)=>b[1]-a[1]);
   for(const [test,id] of THEME_HINTS){ const i=list.findIndex(([t])=>t.id===id); if(test(c) && i>0) list.unshift([list.splice(i,1)[0][0], Infinity]); }
@@ -163,7 +161,7 @@ function cardThemes(c){
 }
 // 카드 전체에 공통인 실적 조건 (가장 많은 혜택이 쓰는 것). 줄마다 반복하지 않으려고요.
 function cardPerfOf(c){
-  const cnt={}; DATA.benefits.filter(b=>b.card===c.name && packOK(b)).forEach(b=>{ const p=String(b.perf||"없음"); cnt[p]=(cnt[p]||0)+1; });
+  const cnt={}; DATA.benefits.filter(b=>b.card===c.name).forEach(b=>{ const p=String(b.perf||"없음"); cnt[p]=(cnt[p]||0)+1; });
   const best=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];
   return best && /\d+만원 이상/.test(best[0]) ? best[0] : null;
 }
@@ -195,11 +193,10 @@ function renderMyCards(){
         <span class="badge ${lastConfirmed(c.name)?"ok":"est"}">${lastBadge(c.name)}</span>
         <button type="button" class="link" data-editlast="${esc(c.name)}">고치기</button></div>`;
     const open=MC.open.has(c.name);
-    const groups=groupBenefits(DATA.benefits.filter(b=>b.card===c.name && packOK(b)));
+    const groups=groupBenefits(DATA.benefits.filter(b=>b.card===c.name));
     // 테마 순서대로 줄 정렬: 카드의 대표 테마 먼저, "기타"는 맨 뒤
     const order=t=>{ if(t===THEME_ETC) return 99; const i=th.indexOf(t); return i<0 ? 10+THEMES.indexOf(t) : i; };
     groups.sort((a,b)=>order(themeOf(a[0]))-order(themeOf(b[0])));
-    const pack = c.packs ? `<label class="mcpack">서비스팩 <select data-pack="${esc(c.name)}">${c.packs.map(p=>`<option value="${esc(p.id)}" ${packOf(c.name)===p.id?"selected":""}>${esc(p.label)}</option>`).join("")}</select></label>` : "";
     const note = c.note ? `<p class="bnote">${esc(c.note)}</p>` : "";
     // 접힌 줄에 보여줄 이번 달 실적 한 마디 + 얇은 막대
     const short = ps ? (ps.done ? "실적 ✓" : `실적 ${man(ps.spend)} / ${man(ps.next)}`) : "실적 조건 없음";
@@ -220,12 +217,11 @@ function renderMyCards(){
       <div class="mcs">${perfLine}${poolLine}</div>
       ${lastRow}
       <button type="button" class="mcopen" data-mcopen="${esc(c.name)}" aria-expanded="${open}">${open?"혜택 접기":`혜택 모두 보기 (${groups.length})`}</button>
-      ${open?`<div class="bens">${pack}${groups.map(g=>benefitRow(g, perf)).join("")}${note}<p class="bnote">줄을 누르면 원래 조건을 볼 수 있어요. 혜택은 바뀔 수 있으니 결제 전 카드사 앱에서 최종 확인하세요.</p></div>`:""}
+      ${open?`<div class="bens">${groups.map(g=>benefitRow(g, perf)).join("")}${note}<p class="bnote">줄을 누르면 원래 조건을 볼 수 있어요. 혜택은 바뀔 수 있으니 결제 전 카드사 앱에서 최종 확인하세요.</p></div>`:""}
     </article></div>`;
   }).join("") || `<p class="empty">아직 고른 카드가 없어요. 설정에서 카드를 골라 주세요.</p>`;
   el.querySelectorAll("[data-mcopen]").forEach(b=>b.onclick=()=>{ const n=b.dataset.mcopen; MC.open.has(n)?MC.open.delete(n):MC.open.add(n); renderMyCards(); });
   el.querySelectorAll("[data-mcexp]").forEach(b=>b.onclick=()=>{ const n=b.dataset.mcexp; MC.exp.set(n, b.getAttribute("aria-expanded")!=="true"); renderMyCards(); });
-  bindPackSelects(el);
   bindLastEdit(el);
   bindSwipeRemove(el);
   // 빠른 검색 칩: 내 카드들의 테마 (많이 나오는 순서). 누르면 금액 없이 혜택 모아 보기
@@ -329,7 +325,7 @@ function searchBenefits(q){
     if(!f.list && !f.known) return {label:q, cards:[], unknown:true, anywhere:anywhere(mine,inferCat(q))};
     list=[...(f.list||[]), ...(f.branded||[])]; label=f.label||q; cat=inferCat(q);
   }
-  list=list.filter(b=>mine.has(b.card) && !b.all && packOK(b));
+  list=list.filter(b=>mine.has(b.card) && !b.all);
   const by=new Map(); for(const b of list){ if(!by.has(b.card)) by.set(b.card,[]); by.get(b.card).push(b); }
   // 지금 받을 수 있는 혜택이 있는 카드 먼저, 그다음 혜택이 큰 순서 (2만원 결제 기준으로 대충 비교)
   const cards=[...by.entries()].map(([name,vs])=>({c:CARDS.find(x=>x.name===name), groups:groupBenefits(vs), live:vs.some(b=>stateOf(b).ok), s:Math.max(...vs.map(benefitSize))}))
@@ -342,7 +338,7 @@ function anywhere(mine, cat){
 }
 // 검색 결과 본문 (카드별 혜택 줄 + 어디서나 받는 혜택). 추천 화면의 "혜택 조건 모두 보기"에도 같이 써요.
 function searchHTML(r){
-  const any = r.anywhere.length ? `<div class="bany">💳 어디서나: ${r.anywhere.map(b=>`${esc((CARDS.find(c=>c.name===b.card)||{}).short)} ${valueText([b])}${appOf(b)?` <small>(${esc(appOf(b).tag)})</small>`:""}`).join(" · ")}</div>` : "";
+  const any = r.anywhere.length ? `<div class="bany">💳 어디서나: ${r.anywhere.map(b=>`${esc((CARDS.find(c=>c.name===b.card)||{}).short)} ${valueText([b])}`).join(" · ")}</div>` : "";
   if(r.unknown || !r.cards.length) return {html:any, n:0};
   return {n:r.cards.length, html: r.cards.map(x=>{ const perf=cardPerfOf(x.c);
       return `<div class="bscard${x.live?"":" off"}"><div class="mch"><span class="mcsw" style="background:${x.c.color}"></span><b>${esc(x.c.short)}</b></div>${x.groups.map(g=>benefitRow(g,perf,r.themeObj)).join("")}</div>`; }).join("")+any};

@@ -184,7 +184,7 @@ function profileHint(){
 // 카드가 나라사랑카드 4장뿐이라(2026-11 군 장병 전용으로 바꿈), 예전의 검색창·카드사·첫 글자 버튼 대신
 // 한 화면에 4장을 큰 버튼으로 보여주고 가진 것만 누르게 했어요.
 //   ① pick : 가진 나라사랑카드 고르기 (여러 장 가능)
-//   ② info : 고른 카드의 지난달 실적 + 군 급여 받는 계좌(최대 2개) + IBK 현역병 + 결제 앱
+//   ② info : 고른 카드의 지난달 실적 + 군 급여 받는 계좌(최대 2개) + IBK 현역병
 function renderCardsStep(el){
   const P=OB.pick, has=n=>OB.mine.includes(n);
   if(P.view!=="info") P.view="pick";
@@ -214,7 +214,6 @@ function renderCardsStep(el){
     <div class="ob-field"><b>군 급여 받는 계좌 (최대 2개)</b>
       <small>급여를 받는 은행의 나라사랑카드는 실적 조건이 면제되거나 혜택이 더 커지는 게 있어요. 두 계좌로 나눠 받으면 둘 다 넣어 주세요.</small>
       ${salaryFormHtml("ob")}</div>
-    ${PAY_APPS.filter(a=>DATA.benefits.some(b=>OB.mine.includes(b.card) && appOf(b)===a)).map(a=>`<label class="ob-check"><input type="checkbox" data-obapp="${a.id}" ${usesApp(a.id)?"checked":""}> ${a.name}로 결제해요 <small>(${a.name}로 내야 받는 혜택이 있어요)</small></label>`).join("")}
     ${OB.mine.includes("IBK 나라사랑")?`<label class="ob-check"><input type="checkbox" id="ob-ibk" ${S.ibkSoldier!==false?"checked":""}> IBK 현역병 인정 (IBK 장병내일준비적금 보유 또는 복무확인서 제출)</label>`:""}`,
     `<button type="button" class="ob-main" id="ob-next">${OB.only?"저장":"다음"}</button>`);
   $("ob-back").onclick=()=>{ P.view="pick"; renderOnboard(); };
@@ -223,7 +222,6 @@ function renderCardsStep(el){
     S.myCards=[...OB.mine];
     setSalaryAccts(readSalaryForm("ob"));
     if($("ob-ibk")) S.ibkSoldier=$("ob-ibk").checked;
-    el.querySelectorAll("[data-obapp]").forEach(i=>{ S.payApps={...(S.payApps||{}), [i.dataset.obapp]:i.checked}; });
     if(!S.perfMonth) S.perfMonth=iso(today()).slice(0,7);   // 이번 달 실적으로 인정 (rollover.js)
     // 입력한 카드만 "직접 입력(확정)", 비워 둔 카드는 "입력 전"으로 남겨서 나중에 알려줘요
     el.querySelectorAll("[data-last]").forEach(i=>{ if(i.value!=="") setLast(i.dataset.last, i.value, "user"); });

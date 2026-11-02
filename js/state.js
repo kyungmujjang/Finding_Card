@@ -18,7 +18,6 @@ const DEFAULT = {
   useModel:true,     // 내 기록으로 추천 살짝 조정 (model.js, 기기 안에서만 계산)
   noPoints:false, // IBK 현역병 인정 (장병내일준비적금 보유 또는 서류 제출)
   baseMonth:null, testDate:"", speak:true, budget:0, shinhanPay:"next20",
-  payApps:{},   // 혜택 조건이 되는 결제 앱을 쓰는지 (예: {kbpay:true}). 안 쓰면 그 앱 전용 혜택은 0원으로 계산
   service:{},   // 군 복무: 입대일·군 종류·직접 고친 전역일/진급일 (service.js). 기기에만 저장
   savings:{},   // 장병내일준비적금: 첫 납입 달·계좌별 한 달 납입액·금리 (savings.js). 기기에만 저장
   pay:{},       // 월급: 사용자가 고친 계급별 봉급 (pay.js)
@@ -66,7 +65,7 @@ function today(){
 
 // 내가 가진 카드만 (설정에서 고르기)
 // S.myCards가 비어 있으면(예전 사용자) 나라사랑카드 4장을 가진 것으로 봐요.
-// 카드가 22장으로 늘어서 "전부"를 기본값으로 두면 안 가진 카드까지 비교하게 되거든요.
+// (가진 카드만 비교해야 해서, 고른 게 없을 때만 4장 전부로 봐요)
 const DEFAULT_MINE = CARDS.filter(c=>c.group==="나라사랑").map(c=>c.name);
 function myCards(){ const o=S.myCards || DEFAULT_MINE; const l=CARDS.filter(c=>o.includes(c.name)); return l.length?l:CARDS.filter(c=>DEFAULT_MINE.includes(c.name)); }
 
@@ -113,7 +112,3 @@ function readSalaryForm(p){
   return Object.values(m);
 }
 
-// 팩 선택 저장
-function bindPackSelects(root){
-  root.querySelectorAll("[data-pack]").forEach(sel=>sel.onchange=()=>{ S.packs=S.packs||{}; S.packs[sel.dataset.pack]=sel.value; changed(); });
-}

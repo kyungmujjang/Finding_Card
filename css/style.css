@@ -357,9 +357,6 @@ body.ob-open{overflow:hidden}
 .iicon{white-space:nowrap;overflow:hidden}
 .iicon.s{font-size:9px;letter-spacing:-.6px}
 
-/* 결제 앱(KB Pay 등)을 쓰면 더 받을 수 있을 때 안내 */
-.apphint{display:flex;align-items:center;gap:10px;justify-content:space-between;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0;font-size:14px}
-.apphint button{flex:none;font:inherit;font-size:13px;padding:7px 10px;border-radius:8px;border:1px solid var(--ink);background:transparent;color:var(--ink)}
 
 /* ---------- 내 카드 (js/cards.js) ---------- */
 /* 탭 5개(카드 추천·군 생활·근처 가게·가계부·이번 달 혜택): 간격은 margin 대신 gap으로, 좁은 폰(360px)에서도 한 줄에 */
@@ -396,8 +393,6 @@ body.ob-open{overflow:hidden}
 .okc{color:var(--ink)} .warnc{color:var(--warn)}
 .mcopen{margin-top:10px;width:100%;border:1px solid var(--ink);background:transparent;color:var(--ink);border-radius:10px;padding:9px;font-size:14px}
 .bens{margin-top:8px}
-.mcpack{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);margin:4px 0 6px}
-.mcpack select{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:7px;font-size:14px;width:100%;min-width:0}
 .brow{border-top:1px solid var(--line);margin:0;padding:0}
 .brow summary::after,.brow[open] summary::after{content:none}
 .brow summary{font-family:inherit;font-size:inherit}

@@ -27,7 +27,7 @@ function formOf(b){
 function prepOf(b){
   if(b.prep) return b.prep;
   const p=String(b.pay||"");
-  if(/메가오더|KB Pay/.test(p)) return "each";   // 매번 특정 앱(메가오더·KB Pay)으로 결제해야 하는 혜택
+  if(/메가오더/.test(p)) return "each";   // 매번 특정 앱(메가오더 등)으로 결제해야 하는 혜택
   if(/마이태그|인증|쿠폰|등록|외화 하나머니|해외겸용/.test(p)) return "once";
   return "none";
 }
@@ -109,7 +109,7 @@ function poolUseRate(cardName, d){
 }
 
 // ---------- 실적 채우기: 혜택별 "지난달 실적 ○만원 이상" 조건 ----------
-// 대부분의 카드(500장 중 421장)는 통합한도 구간이 아니라 혜택 줄마다 "지난달 실적 30만원 이상" 같은 조건이 있어요.
+// 나라사랑카드 혜택은 대부분 통합한도 구간이 아니라 혜택 줄마다 "지난달 실적 10만원 이상" 같은 조건이 있어요.
 // 이번 결제로 그 카드의 이번 달 실적이 조건 금액을 넘으면, 다음 달에 그 혜택들이 살아나요.
 // 예전에는 이 가치를 0으로 쳐서, 월말에 "조금만 더 쓰면 되는 카드"를 채우는 게 이득인 경우를 놓쳤어요.
 //
@@ -147,7 +147,7 @@ function monthEndFactor(d){
 // 카드의 실적 조건 금액들 (원). 예: [100000, 300000]
 function perfLevelsOf(card){
   const set=new Set();
-  for(const b of DATA.benefits) if(b.card===card && packOK(b)){ const m=String(b.perf||"").match(/(\d+)만원 이상/); if(m) set.add(+m[1]*10000); if(b.perf_below) set.add(b.perf_below); }
+  for(const b of DATA.benefits) if(b.card===card){ const m=String(b.perf||"").match(/(\d+)만원 이상/); if(m) set.add(+m[1]*10000); if(b.perf_below) set.add(b.perf_below); }
   return [...set].sort((a,c)=>a-c);
 }
 // 그 카드의 지난달 실적이 lo일 때와 hi일 때, 최근 기록으로 본 한 달 혜택 차이 (다른 카드로 받을 수 있는 몫은 빼고)

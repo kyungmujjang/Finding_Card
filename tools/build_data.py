@@ -109,7 +109,7 @@ BENEFIT_DOC = """  // 혜택 1개 = 1줄. id로 찾아 고치면 돼요. (원본
   //   day_lim/mon_lim(일·월 한도 금액) day_cnt/mon_cnt/q_cnt/yr_cnt(일·월·분기·연 횟수, _sal은 급여이체자용)
   //   pool(통합한도 이름) pool2(같이 쓰는 두 번째 통합한도) cnt_ids(횟수를 같이 쓰는 혜택 묶음)
   //   perf(전월실적 조건) perf_below(이 실적 이상이면 다른 구간 혜택으로 대체) perf_sal_free(급여이체 시 실적 면제)
-  //   all(모든 가맹점에 적용되는 기본 혜택) pack(서비스팩을 골라 쓰는 카드에서 이 팩일 때만)
+  //   all(모든 가맹점에 적용되는 기본 혜택, 지금 나라사랑카드 4장은 안 씀)
   //   stack("동시 적용" 등 다른 혜택과 함께 받는 경우) date/from/until(날짜·기간 조건)
   //   online(모든 가맹점 혜택 중 온라인 결제에만 적용) noperf(이 혜택을 받은 결제는 전월실적에서 빠짐) ex_cats(모든 가맹점 혜택에서 빠지는 분류)
 """
@@ -121,8 +121,6 @@ CARDS_DOC = """// 카드 정보
 //   bank   : 군 급여이체 은행 (나라사랑카드만)
 //   issuer : 카드사 / kind : 체크·신용 / group : 묶음 이름 (나라사랑)
 //   fee    : 연회비(원, 일반카드 기준) / note : 참고 문구
-//   packs  : 서비스팩을 골라 쓰는 카드의 팩 목록 (혜택의 pack 값과 같은 id)
-//   say    : 말로 부르는 다른 이름 ("제이드로 썼어" → JADE Classic)
 """
 
 ISSUER_DOC = """// 카드를 발급하는 국내 카드사·은행 목록 (원본: data/issuers.json)
@@ -196,7 +194,7 @@ def build_js(cards, issuers, dic):
 
 
 # ---------- 엑셀 만들기 ----------
-# 혜택목록 열: (엑셀 머리글, 필드). tools/card recommender.py가 머리글 이름으로 읽어요. 앞 24열은 순서를 바꾸지 마세요.
+# 혜택목록 열: (엑셀 머리글, 필드). 앞 24열은 예전 엑셀과 같은 순서예요 (사람이 보던 순서라 바꾸지 마세요).
 COLS = [("혜택ID", "id"), ("카드", "card"), ("서비스그룹", "grp"), ("사용처\n카테고리", "cat"), ("세부 가맹점", "merch"),
         ("혜택유형", "typ"), ("할인율", "rate"), ("정액\n할인(원)", "fixed"), ("건당 최소\n결제(원)", "min"),
         ("건당 결제\n미만(원)", "under"), ("1회 최대\n혜택(원)", "per_max"), ("일 한도\n(원)", "day_lim"), ("일 횟수", "day_cnt"),
@@ -205,7 +203,7 @@ COLS = [("혜택ID", "id"), ("카드", "card"), ("서비스그룹", "grp"), ("�
         ("기타조건", "etc"), ("확인필요", "check"), ("출처", "src"),
         # 25열부터: 예전 엑셀에 없던 필드 (앱 계산에 쓰여요)
         ("시작일", "from"), ("종료일", "until"), ("분기 횟수", "q_cnt"), ("두 번째\n통합한도", "pool2"),
-        ("횟수 공유", "cnt_ids"), ("실적 이상이면\n윗 구간", "perf_below"), ("서비스팩", "pack"), ("모든 가맹점", "all"),
+        ("횟수 공유", "cnt_ids"), ("실적 이상이면\n윗 구간", "perf_below"), ("모든 가맹점", "all"),
         ("온라인만", "online"), ("기본혜택\n제외 분류", "ex_cats"), ("실적 제외\n(받으면)", "noperf"), ("함께 안 됨", "nostack")]
 SAL = ["mon_cnt_sal", "yr_cnt_sal", "perf_sal_free"]
 
@@ -258,13 +256,12 @@ def build_xlsx(cards, issuers, dic):
         guide.append([t])
     guide.column_dimensions["A"].width = 110
 
-    ws = sheet(wb, "카드목록", ["카드", "짧은 이름", "카드사", "종류", "연회비(원)", "통합한도", "서비스팩", "참고",
+    ws = sheet(wb, "카드목록", ["카드", "짧은 이름", "카드사", "종류", "연회비(원)", "통합한도", "참고",
                              "카드 id", "상태", "출처", "마지막 확인일", "확인한 사람", "파일"],
-               [24, 16, 12, 8, 11, 12, 20, 40, 26, 8, 36, 12, 10, 40])
+               [24, 16, 12, 8, 11, 12, 40, 26, 8, 36, 12, 10, 40])
     for c in cards:
         s = c.get("source") or {}
-        ws.append([c["name"], c.get("short"), c.get("issuer"), c.get("kind"), c.get("fee") or None, c.get("pool"),
-                   ", ".join(p.get("label", p.get("id", "")) for p in c.get("packs") or []) or None, c.get("note"),
+        ws.append([c["name"], c.get("short"), c.get("issuer"), c.get("kind"), c.get("fee") or None, c.get("pool"), c.get("note"),
                    c.get("id"), c.get("status"), s.get("text"), s.get("checked_at"), s.get("checked_by"), c["_path"]])
 
     ws = sheet(wb, "혜택목록", [h for h, _ in COLS] + ["급여이체 조건"], [9, 20, 14, 10, 30, 10] + [9] * 16 + [30, 24, 24])

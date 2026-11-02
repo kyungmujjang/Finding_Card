@@ -32,10 +32,8 @@ for (const t of cases) {
   if (names.some(n=>!n)) { console.log(`✗ ${t.say}: 모르는 카드 id ${t.cards}`); fail++; continue; }
   // 앱에 안 들어가는 카드(초안·검수 중)는 앱 데이터(js/data.js)에 없어서 건너뛰어요. 공개로 바꾸면 자동으로 검사돼요.
   if (names.some(n=>!byId[n])) { console.log(`· ${t.say}: 공개 전 카드가 있어서 건너뜀 (${t.cards.filter(id=>!byId[ids[id]]).join(", ")})`); skip++; continue; }
-  // packs: {카드 id: 팩 id} (서비스팩 카드), date: "2026-10-23"처럼 날짜를 고정해야 하는 경우(요일·10일 혜택)
-  const packs = Object.fromEntries(Object.entries(t.packs||{}).map(([id,pk])=>[ids[id],pk]));
-  vm.runInContext(`S.myCards=${JSON.stringify(names)}; S.usage=[]; S.payApps=${JSON.stringify(t.apps||{})};
-    S.packs=${JSON.stringify(packs)}; S.testDate=${JSON.stringify(t.date||"")};
+  // date: "2026-10-23"처럼 날짜를 고정해야 하는 경우(요일·10일 혜택)
+  vm.runInContext(`S.myCards=${JSON.stringify(names)}; S.usage=[]; S.testDate=${JSON.stringify(t.date||"")};
     S.last={}; S.lastSrc={}; ${JSON.stringify(names)}.forEach(n=>{S.last[n]=${t.last ?? 600000}; S.lastSrc[n]="user";});`, ctx);
   ctx.__q = t.say;
   const r = vm.runInContext(`(()=>{ const res=recommend(__q); const w=res.rank&&res.rank[0];
@@ -46,5 +44,27 @@ for (const t of cases) {
   if (okCard && okVal) console.log(`✓ ${t.say} → ${r.card} ${r.top}원`);
   else { fail++; console.log(`✗ ${t.say}: 기대 ${want??"-"} ${t.value??""}원 → 실제 ${r.card} ${r.top}원${t.why?`  (${t.why})`:""}`); }
 }
-console.log(`\n정답 테스트 ${cases.length}개 중 실패 ${fail}개${skip?` · 공개 전 카드라 건너뜀 ${skip}개`:""}`);
+// ---------- 입력 해석 (사용처 이름·금액·어떤 카드로 냈는지) ----------
+// 예전 버그: 카드 별명 목록이 비어서 "종로 김밥"의 "로"까지 지웠어요 (2026-11). 카드사 이름 + 로/으로만 지워야 해요.
+const PARSE_CASES = [
+  ["종로 김밥 5천원", "종로 김밥", 5000, null],
+  ["세종로 스벅 1만원", "세종로 스벅", 10000, null],
+  ["아웃백 5만원", "아웃백", 50000, null],          // "백"을 숫자로 읽으면 안 돼요
+  ["스벅 만오천원", "스벅", 15000, null],
+  ["신한으로 편의점 5천원 썼어", "편의점", 5000, "신한 나라사랑"],
+  ["하나로 편의점 5천원 썼어", "편의점", 5000, "하나 나라사랑"],
+  ["IBK로 PX 2만원 냈어", "PX", 20000, "IBK 나라사랑"],
+  ["KB로 택시 1만원", "택시", 10000, "KB국민 나라사랑"],
+];
+vm.runInContext(`S.myCards=${JSON.stringify(Object.keys(byId))}`, ctx);
+let pfail=0;
+for (const [say, place, amount, card] of PARSE_CASES) {
+  ctx.__q = say;
+  const r = vm.runInContext(`({...parseQuery(__q), card:intentOf(__q).card})`, ctx);
+  const ok = r.place===place && r.amount===amount && r.card===card;
+  if (!ok) { pfail++; fail++; }
+  console.log(`${ok?"✓":"✗"} 입력 해석 "${say}" → 사용처 "${r.place}" · ${r.amount}원 · ${r.card||"카드 모름"}${ok?"":`  (기대: "${place}" · ${amount}원 · ${card||"카드 모름"})`}`);
+}
+
+console.log(`\n정답 테스트 ${cases.length}개 + 입력 해석 ${PARSE_CASES.length}개 중 실패 ${fail}개${skip?` · 공개 전 카드라 건너뜀 ${skip}개`:""}`);
 process.exit(fail?1:0);
