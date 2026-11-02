@@ -13,7 +13,7 @@ ctx.newId = () => Math.random().toString(36).slice(2);
 ctx.myCards = () => ctx.S.__mine || [];
 ctx.salaryAcctsOf = () => ctx.S.salaryAccts || [];
 ctx.salaryBanks = () => ctx.salaryAcctsOf().map(a => a.bank);
-for (const f of ["util", "service", "savings", "pay", "leave", "selfdev", "checklist", "quests"]) {
+for (const f of ["util", "service", "savings", "pay", "leave", "selfdev", "checklist", "quests", "discounts", "discounts_data"]) {
   // const/let은 vm 전역에 안 남아서 var로 바꿔 읽어요 (테스트에서만)
   const src = fs.readFileSync(path.join(ROOT, "js", f + ".js"), "utf8").replace(/^(const|let) /gm, "var ");
   vm.runInContext(src, ctx, { filename: f + ".js" });
@@ -116,6 +116,19 @@ eq("보여줄 퀘스트와 자동 완료 (구직 청원휴가는 전역 6개월 
 run(`S.quests={ebook:{steps:[true,true,true]}}`);
 eq("단계를 다 체크하면 완료", ql().includes("ebook✓"), true);
 eq("전역 6개월 전이면 구직 청원휴가가 보여요", run(`questList(svcDate("2027-03-01")).some(x=>x.q.id==="job-leave")`), true);
+
+// ---------- 장병 할인업소 ----------
+const dc = opt => run(`(()=>{ const r=discountsFilter(DISCOUNTS, ${JSON.stringify(opt)}); return {n:r.list.length, total:r.total, names:r.list.slice(0,3).map(p=>p.n), cats:r.cats}; })()`);
+const paju = dc({ src: "paju", cat: "전체", q: "", today: "2026-11-02" });
+eq("파주: 원본 186곳이 다 들어와요", paju.total, 186);
+eq("파주 미용 분류", dc({ src: "paju", cat: "미용", q: "", today: "2026-11-02" }).n, paju.cats["미용"]);
+eq("검색어는 띄어쓰기를 무시해요 ('양평 해장국' → 여명양평해장국 등)", dc({ src: "paju", cat: "전체", q: "양평 해장국", today: "2026-11-02" }).n >= 2, true);
+eq("포천: 대상(병사·부사관·장교) 칸을 읽어요", run(`DISCOUNTS.places.find(p=>p.s==="pocheon" && p.n==="카페베네(포천 일동점)").w`), "병사");
+// 전국 제휴는 종료일이 지나면 빠져요 (2026-07-31에 끝나는 에어부산 제휴: 7월엔 보이고 11월엔 안 보여요)
+const has = (today) => run(`DISCOUNTS.places.filter(p=>p.s==="mnd").some(p=>p.to==="2026-07-31") && discountsFilter(DISCOUNTS,{src:"mnd",cat:"전체",q:"",today:${JSON.stringify(today)}}).list.some(p=>p.to==="2026-07-31")`);
+eq("전국 제휴: 끝나기 전엔 보여요", has("2026-07-01"), true);
+eq("전국 제휴: 종료일이 지나면 빠져요", has("2026-11-02"), false);
+eq("원본에서 빠진 '~' 되살리기 ('40%75%' → '40%~75%')", run(`DISCOUNTS.places.some(p=>p.d.includes("40%75%"))`), false);
 
 console.log(`\n군 생활 계산 테스트 실패 ${fail}개`);
 process.exit(fail ? 1 : 0);

@@ -38,7 +38,8 @@
 
 ```
 (카드 데이터: 서버 /api/data, 안 되면 js/data.js) → util → state → parse → calc → score → model → legal → survey
-→ recommend → ui → explain → book → voice → rollover → plan → cards → alerts → backup → install → onboard → map → service → savings → pay → leave → selfdev → checklist → quests → main(항상 마지막)
+→ recommend → ui → explain → book → voice → rollover → plan → cards → alerts → backup → install → onboard → map → service → savings → pay → leave → selfdev → checklist → quests → discounts → main(항상 마지막)
+(js/discounts_data.js는 이 목록에 없어요. 군 생활 탭의 할인업소 칸을 처음 열 때만 따로 불러요)
 ```
 
 ### 카드 데이터가 오는 길
@@ -69,6 +70,8 @@
 | `js/selfdev.js` | 자기개발비: 기록마다 `u.selfdev`(대상)·`u.selfdevClaimed`(청구함). 교육·도서 결제는 "대상인가요?"로 물어봐요. 한도·비율은 사용자가 넣어요 |
 | `js/checklist.js` | 전역 준비: 전역일 기준 할 일(남은 휴가, 적금 마지막 달·해지·매칭 확인, 자기개발비 청구, 전역하면 못 받는 카드 혜택, 예비군 안내). 체크는 `S.checklist` |
 | `js/quests.js` | 퀘스트: `QUESTS` 표(제목·받는 것·단계·`show`/`auto` 조건). 단계 체크·완료·숨김은 `S.quests`. 앱이 알 수 있는 건 자동 완료(적금 넣음, 급여 은행 = 가진 카드 은행, 자기개발비 청구) |
+| `js/discounts.js` | 장병 할인업소: 지역 → 분류 → 검색 목록, 가게마다 전화·지도(카카오맵 링크)·"낼 카드". 지도 SDK·위치 권한 안 써요. `discountsFilter`(순수 함수)가 전국 제휴의 시작·종료일을 화면에서 걸러요 |
+| `js/discounts_data.js` | **자동 생성 (직접 고치지 마세요).** 원본은 `data/discounts/raw/*.csv` + `data/discounts/sources.json` → `python3 tools/build_discounts.py` |
 | `js/onboard.js` | 처음 켤 때 화면(동의 → 나라사랑카드 4장 중 고르기 → 실적·군 급여 계좌 → 설문) |
 | `data/cards/` | **카드 혜택 원본** (카드 1장 = JSON 1개). 형식은 `data/README.md` |
 | `tools/build_data.py` | 카드 파일 → `js/data.js` + 엑셀 |
@@ -94,7 +97,7 @@
 - **가계부**: 맨 위 달력(쓴 돈 + 혜택 날 + 입금일 + 끝나는 날) → 고른 날 상세 → 쓴 돈·예산 → 분류·카드별 합계
 - **이번 달 혜택** (`plan.js renderBookBenefits`): 이번 달 받을 수 있는 혜택. 항상 이번 달 기준
 
-- **군 생활** (`service.js renderSvcTab`): 위에서부터 D-day·진급 일정 → 🗺️ 퀘스트(`quests.js`) → 💵 월급(`pay.js`) → 💰 적금(`savings.js`) → 🏖️ 휴가(`leave.js`) → 📚 자기개발비(`selfdev.js`) → ✅ 전역 준비(`checklist.js`). 각 파일은 `○○Html()`·`bind○○()` 두 함수로 칸을 그리고, 값이 바뀌면 `svcChanged()`(저장 + 다시 그리기, 카드 혜택 재계산은 안 함)를 불러요. 입력 칸은 "저장/계산하기" 버튼으로 한 번에 저장해요(칸마다 저장하면 다시 그려져서 다음 칸을 못 눌러요). 펼친 칸은 `data-key`로 다시 그려도 펼친 채로 둬요. 달력의 💵·🏖️·💰·🎖️·🎉는 `serviceEvents()`가 모아요
+- **군 생활** (`service.js renderSvcTab`): 위에서부터 D-day·진급 일정 → 🗺️ 퀘스트(`quests.js`) → 💵 월급(`pay.js`) → 💰 적금(`savings.js`) → 🏖️ 휴가(`leave.js`) → 🏷️ 장병 할인업소(`discounts.js`) → 📚 자기개발비(`selfdev.js`) → ✅ 전역 준비(`checklist.js`). 각 파일은 `○○Html()`·`bind○○()` 두 함수로 칸을 그리고, 값이 바뀌면 `svcChanged()`(저장 + 다시 그리기, 카드 혜택 재계산은 안 함)를 불러요. 입력 칸은 "저장/계산하기" 버튼으로 한 번에 저장해요(칸마다 저장하면 다시 그려져서 다음 칸을 못 눌러요). 펼친 칸은 `data-key`로 다시 그려도 펼친 채로 둬요. 달력의 💵·🏖️·💰·🎖️·🎉는 `serviceEvents()`가 모아요
 
 - **탭 스와이프** (`main.js`): 화면을 옆으로 밀면 앞·뒤 탭으로 가요. 옆으로 스크롤되는 줄·지도·입력칸·카드 줄(밀면 "빼기")에서 시작하면 안 넘겨요(`SWIPE_SKIP`). 근처 가게 탭은 열자마자 위치를 물어서 스와이프로는 건너뛰어요
 
@@ -147,6 +150,13 @@
 8. 검사·빌드·테스트를 돌리고, README의 "지원 카드" 숫자 고치기
 
 
+### 장병 할인업소 데이터 (`data/discounts/`)
+- data.go.kr에서 받은 CSV를 **받은 그대로** `data/discounts/raw/<지역 id>.csv`에 넣어요 (인코딩 CP949·UTF-8 둘 다 돼요, 손으로 고치지 않아요)
+- `data/discounts/sources.json`에 지역 한 줄(id·label·kind·format·file·publisher·dataset·url). 칸 이름이 다른 새 원본이면 `tools/build_discounts.py`의 `FORMATS`에 읽는 함수 추가
+- `python3 tools/build_discounts.py` → `js/discounts_data.js`. PR마다 `--check`가 원본과 같은지·값(이름·할인 내용·날짜·좌표)을 검사해요
+- 국방복지포털 원본은 "40%~75%"의 "~"가 빠져 있어서 변환할 때 되살려요(`fix_range`). 종료일 지난 제휴는 데이터를 다시 안 만들어도 화면에서 빠져요
+- REST API로만 주는 곳(예: 영천시)은 앱이 직접 부르지 않아요. GitHub Actions가 받아서 raw 파일로 저장 → PR 만드는 방식으로 붙여요 (인증키는 GitHub Secrets)
+
 ## 6. 자주 틀리는 곳 (예전에 실제로 생긴 버그)
 
 - **적금 숫자는 "언제부터"가 중요해요** (`savings.js`). 한도는 2024-12까지 20만/40만원, 2025-01부터 30만/55만원. 매칭은 2022년 원리금 33%, 2023년 원리금 71%, 2024~2026년 원금 100% (2026년은 2026-11 사용자 확인). 2027년 이후는 100%로 가정하고 "확인 필요"를 띄워요. 새 해를 확인하면 `SAVINGS_MATCH`에 `confirmed:true`로 넣고 `SAVINGS_MATCH_LAST`를 올려요. 봉급(`pay.js PAY_TABLE`)도 같은 방식이에요 (지금은 2025년 표, `confirmed:false`)
@@ -166,7 +176,7 @@
 
 ## 7. 확인 방법
 
-데이터 검사: `python3 tools/check_data.py` · 정답 테스트: `node tests/run_cases.js` · 군 생활 계산(전역일·적금·월급·휴가·자기개발비·전역 준비): `node tests/check_service.js` · SQL 변환 확인: `python3 tools/export_sql.py` · 서버 API 확인: `python3 tools/export_d1.py --test && node tests/check_api.mjs`
+데이터 검사: `python3 tools/check_data.py` · 정답 테스트: `node tests/run_cases.js` · 군 생활 계산(전역일·적금·월급·휴가·자기개발비·전역 준비·퀘스트·할인업소): `node tests/check_service.js` · 할인업소 데이터: `python3 tools/build_discounts.py --check` · SQL 변환 확인: `python3 tools/export_sql.py` · 서버 API 확인: `python3 tools/export_d1.py --test && node tests/check_api.mjs`
 
 화면은 빌드 없이 `index.html`을 브라우저로 열면 돼요 (파일로 열면 서버가 없어서 자동으로 `js/data.js`를 써요). 서버까지 같이 보려면 `node tools/build_site.js` → `npx wrangler dev`. 한 파일로 합친 버전은 `python3 tools/bundle.py` → `build/card-app.html` (build/는 git에 안 올려요).
 

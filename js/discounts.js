@@ -1,0 +1,111 @@
+/* =====================================================================
+ * 어떤 카드 낼까 — 장병 할인업소 (discounts.js)
+ * ---------------------------------------------------------------------
+ * 지자체·국방복지포털이 공개한 "군장병 할인업소"를 지역 → 분류 → 검색으로 찾아보는 칸이에요 (군 생활 탭).
+ * 지도 대신 목록으로 만들었어요:
+ *   - 장병이 할인업소를 찾는 건 주로 외출·외박·휴가 전에 "부대 근처 읍내 어디 갈까" 정할 때라, 내 위치 300m보다 지역 목록이 맞아요
+ *   - 위치 권한이 필요 없어요 (부대 안에서 위치를 켜는 부담, 앱 스토어 심사 문구도 필요 없음)
+ *   - 할인 내용이 글이라 목록으로 읽는 게 편해요. 위치는 가게마다 "지도" 버튼(카카오맵 링크)으로 봐요
+ *
+ *   - discountsFilter(D, opt) : 고른 지역·분류·검색어로 가게 고르기 (순수 함수, tests/check_service.js가 검사)
+ *   - discountsHtml() / bindDiscounts() : "군 생활" 탭의 할인업소 칸 (service.js renderSvcTab이 불러요)
+ *
+ * 데이터: js/discounts_data.js (자동 생성, 원본은 data/discounts/ → tools/build_discounts.py)
+ *   100KB쯤 돼서 앱을 켤 때는 안 불러오고, 이 칸이 처음 그려질 때만 불러와요 (loadDiscounts)
+ * 저장: S.discount = { src:"paju", cat:"음식점" }  (고른 지역·분류만 기기에 저장)
+ * ===================================================================== */
+
+// 분류 → 카드 추천 탭에서 찾을 말 (이 분류의 내 카드 혜택 모아 보기). 없는 분류는 카드 버튼을 안 보여줘요
+const DC_CARD_WORD = {"음식점":"식당", "카페·간식":"카페", "미용":"미용실", "영화·공연":"영화"};
+const DC_PAGE = 20;             // 처음에 보여줄 가게 수 ("더 보기"로 늘어나요)
+let dcQuery = "", dcShow = DC_PAGE, dcLoading = false;
+
+function discountState(){ return S.discount || {}; }
+
+// ---------- 데이터 불러오기 (한 번만) ----------
+function loadDiscounts(){
+  if(window.DISCOUNTS || dcLoading) return;
+  dcLoading = true;
+  const s=document.createElement("script");
+  s.src="js/discounts_data.js";
+  s.onload=()=>{ dcLoading=false; renderSvcTab(); };
+  s.onerror=()=>{ dcLoading=false; const b=$("dcList"); if(b) b.innerHTML=`<p class="ddsub">할인업소 목록을 못 불러왔어요. 인터넷 연결을 확인하고 다시 열어 주세요.</p>`; };
+  document.body.appendChild(s);
+}
+
+// ---------- 고르기 (순수 함수) ----------
+// D: DISCOUNTS, opt: {src, cat("전체"|분류), q(검색어), today("YYYY-MM-DD")}
+// 전국 제휴는 시작일 전·종료일 지난 것을 빼요 (데이터를 다시 만들지 않아도 날짜가 지나면 저절로 빠지게, 화면에서 걸러요)
+function discountsFilter(D, opt){
+  const q=String(opt.q||"").replace(/\s+/g,"").toLowerCase();
+  const live=D.places.filter(p=>p.s===opt.src && (!p.to || p.to>=opt.today) && (!p.from || p.from<=opt.today));
+  const cats={}; live.forEach(p=>{ cats[p.c]=(cats[p.c]||0)+1; });
+  const list=live.filter(p=>(!opt.cat || opt.cat==="전체" || p.c===opt.cat)
+    && (!q || [p.n,p.m,p.area,p.a,p.d,p.k].join(" ").replace(/\s+/g,"").toLowerCase().includes(q)));
+  return {list, cats, total:live.length};
+}
+
+// 카카오맵 링크: 좌표가 있으면 그 자리, 없으면 이름 + 주소로 검색 (지도 SDK·키 없이 링크만 써요)
+function dcMapUrl(p){
+  if(p.lat!=null && p.lng!=null) return `https://map.kakao.com/link/map/${encodeURIComponent(p.n)},${p.lat},${p.lng}`;
+  return `https://map.kakao.com/link/search/${encodeURIComponent([p.n, (p.a||"").split(",")[0]].join(" ").trim())}`;
+}
+
+// ---------- "군 생활" 탭의 할인업소 칸 ----------
+function dcRow(p){
+  const word=DC_CARD_WORD[p.c];
+  const tel=(p.t||"").split("/")[0].replace(/[^0-9]/g,"");
+  const who=p.w ? (p.w.includes("병사") ? `대상: ${p.w}` : `⚠ 간부만 (${p.w})`) : "";
+  return `<div class="dcrow">
+    <div class="dch"><b>${esc(p.n)}</b><small class="muted">${esc([p.c, p.area].filter(Boolean).join(" · "))}</small></div>
+    <p class="dcd">${esc(p.d)}</p>
+    ${who||p.m?`<p class="ddnote">${esc([who, p.m?`주메뉴: ${p.m}`:""].filter(Boolean).join(" · "))}</p>`:""}
+    ${p.to?`<p class="ddnote">${esc(p.to)}까지</p>`:""}
+    <div class="svbtns">${tel?`<a class="ddx" href="tel:${tel}">📞 전화</a>`:""}
+      ${p.url?`<a class="ddx" href="${esc(p.url)}" target="_blank" rel="noopener">🔗 안내 페이지</a>`:`<a class="ddx" href="${esc(dcMapUrl(p))}" target="_blank" rel="noopener">🗺️ 지도</a>`}
+      ${word?`<button type="button" class="ddx" data-dccard="${esc(word)}">💳 낼 카드</button>`:""}</div></div>`;
+}
+function dcListHtml(r){
+  if(!r.list.length) return `<p class="ddsub">${dcQuery?`"${esc(dcQuery)}"(으)로 찾은 가게가 없어요.`:"이 분류에는 가게가 없어요."}</p>`;
+  return r.list.slice(0,dcShow).map(dcRow).join("")
+    + (r.list.length>dcShow ? `<button type="button" class="ddlink" id="dcMore">${r.list.length-dcShow}곳 더 보기</button>` : "");
+}
+function discountsHtml(){
+  const head=`<div class="ddh"><b>🏷️ 장병 할인업소</b></div>
+    <p class="ddsub">외출·외박·휴가 때 갈 수 있는 군장병 할인 가게예요. 위치 권한 없이 지역으로 찾아요.</p>`;
+  if(!window.DISCOUNTS){ loadDiscounts(); return head+`<div id="dcList"><p class="ddsub">목록을 불러오는 중이에요…</p></div>`; }
+  const D=window.DISCOUNTS, st=discountState();
+  const src=D.sources.find(s=>s.id===st.src) || D.sources[0];
+  // 저장된 분류가 이 지역에 없으면(지역을 바꾼 경우 등) "전체"로 보여줘요
+  const all=discountsFilter(D, {src:src.id, cat:"전체", q:dcQuery, today:iso(today())});
+  const cat = st.cat && all.cats[st.cat] ? st.cat : "전체";
+  const r = cat==="전체" ? all : discountsFilter(D, {src:src.id, cat, q:dcQuery, today:iso(today())});
+  const cats=Object.entries(r.cats).sort((a,b)=>b[1]-a[1]);
+  return head+`<div class="svform"><label>지역<select id="dcSrc">${D.sources.map(s=>`<option value="${s.id}" ${s.id===src.id?"selected":""}>${esc(s.label)} (${s.count}곳)</option>`).join("")}</select></label>
+      <label>검색 <small>가게 이름·메뉴·동네</small><input type="search" id="dcQ" value="${esc(dcQuery)}" placeholder="예: 짜장, 미용실, 문산" autocomplete="off"></label></div>
+    <div class="dcchips swipe-no">${[["전체",r.total], ...cats].map(([c,n])=>`<button type="button" class="${c===cat?"on":""}" data-dccat="${esc(c)}">${esc(c)} ${n}</button>`).join("")}</div>
+    <div id="dcList">${dcListHtml(r)}</div>
+    <p class="ddnote">출처: ${esc(src.publisher)} 공개 데이터 (${esc(src.updated||"기준일 모름")} 기준). 할인 내용은 가게 사정에 따라 바뀔 수 있어요. 가기 전에 가게에 확인해 주세요.</p>`;
+}
+function bindDiscounts(){
+  if(!window.DISCOUNTS) return;
+  const upd=patch=>{ S.discount={...discountState(), ...patch}; dcShow=DC_PAGE; save(); renderSvcTab(); };
+  if($("dcSrc")) $("dcSrc").onchange=e=>{ dcQuery=""; upd({src:e.target.value, cat:"전체"}); };
+  document.querySelectorAll("[data-dccat]").forEach(b=>b.onclick=()=>upd({cat:b.dataset.dccat}));
+  // 검색: 글자를 칠 때마다 아래 목록만 다시 그려요 (칸 전체를 다시 그리면 키보드가 닫혀요)
+  const drawList=()=>{
+    const D=window.DISCOUNTS, src=$("dcSrc").value, on=document.querySelector("[data-dccat].on");
+    $("dcList").innerHTML=dcListHtml(discountsFilter(D,{src, cat:on?on.dataset.dccat:"전체", q:dcQuery, today:iso(today())}));
+    bindDcList();
+  };
+  if($("dcQ")) $("dcQ").oninput=e=>{ dcQuery=e.target.value; dcShow=DC_PAGE; drawList(); };
+  const bindDcList=()=>{
+    if($("dcMore")) $("dcMore").onclick=()=>{ dcShow+=DC_PAGE; drawList(); };
+    // "낼 카드": 카드 추천 탭에서 그 분류의 내 카드 혜택을 보여줘요 (금액을 넣으면 한 장 골라 줘요)
+    document.querySelectorAll("[data-dccard]").forEach(b=>b.onclick=()=>{
+      showTab("reco"); window.scrollTo(0,0);
+      $("q").value=b.dataset.dccard; if(typeof syncClr==="function") syncClr(); run(b.dataset.dccard,false);
+    });
+  };
+  bindDcList();
+}

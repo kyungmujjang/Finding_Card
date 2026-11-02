@@ -12,7 +12,7 @@
 
 const APP_SCRIPTS = [
   "util", "state", "parse", "calc", "score", "model", "legal", "survey", "recommend", "ui", "explain",
-  "book", "voice", "rollover", "plan", "cards", "alerts", "backup", "install", "onboard", "map", "service", "savings", "pay", "leave", "selfdev", "checklist", "quests",
+  "book", "voice", "rollover", "plan", "cards", "alerts", "backup", "install", "onboard", "map", "service", "savings", "pay", "leave", "selfdev", "checklist", "quests", "discounts",
   "main",   // 항상 마지막
 ];
 
