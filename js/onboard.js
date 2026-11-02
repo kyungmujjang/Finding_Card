@@ -78,7 +78,7 @@ function renderOnboard(){
   if(s==="welcome"){
     el.innerHTML = obFrame(`
       <div class="ob-hero"><img src="icons/icon-192.png" alt="" width="72" height="72" onerror="this.remove()"><h2>어떤 카드 낼까</h2>
-      <p>가진 카드 중에 <b>지금 결제에 가장 이득인 카드</b>를 알려드려요.</p></div>
+      <p>가진 <b>나라사랑카드</b> 중에 <b>지금 결제에 가장 이득인 카드</b>를 알려드려요.</p></div>
       <ul class="ob-list">
         <li>🗣️ "스타벅스 만오천원"이라고 말하면 바로 추천</li>
         <li>📒 결제 기록이 가계부로 쌓이고, 받을 캐시백 일정까지</li>

@@ -1,0 +1,100 @@
+// 군 생활 기능 테스트 — 전역일·진급일(service.js), 장병내일준비적금(savings.js), 월급(pay.js), 휴가(leave.js),
+//   자기개발비(selfdev.js), 전역 준비(checklist.js) 계산이 맞는지 확인해요.
+// 실행: node tests/check_service.js   (GitHub Actions가 PR마다 실행해요)
+// 화면 없이 계산 함수만 써요. 기대값은 법·국방부 자료에 있는 예시로 정했어요.
+const fs = require("fs"), path = require("path"), vm = require("vm");
+const ROOT = path.join(__dirname, "..");
+const ctx = { console, Date, Math, JSON, Intl, S:{} };
+ctx.window = ctx;   // 화면 코드가 window[함수 이름]으로 다른 파일 함수를 찾아서, 전역과 같게 둬요
+vm.createContext(ctx);
+// newId(기록 id 만들기)는 state.js에 있는데, state.js는 저장소를 읽어서 여기선 흉내만 내요
+ctx.newId = () => Math.random().toString(36).slice(2);
+for (const f of ["util", "service", "savings", "pay", "leave", "selfdev", "checklist"]) {
+  // const/let은 vm 전역에 안 남아서 var로 바꿔 읽어요 (테스트에서만)
+  const src = fs.readFileSync(path.join(ROOT, "js", f + ".js"), "utf8").replace(/^(const|let) /gm, "var ");
+  vm.runInContext(src, ctx, { filename: f + ".js" });
+}
+let fail = 0;
+const eq = (name, got, want) => {
+  const ok = JSON.stringify(got) === JSON.stringify(want);
+  if (!ok) fail++;
+  console.log(`${ok ? "✓" : "✗"} ${name}${ok ? "" : ` → 기대 ${JSON.stringify(want)}, 실제 ${JSON.stringify(got)}`}`);
+};
+const run = code => vm.runInContext(code, ctx);
+
+// ---------- 전역일·진급일 ----------
+// 전역일 = 입대일 + 복무 개월 − 1일, 끝나는 달에 같은 날이 없으면 그 달 마지막 날 (민법 제160조)
+const svc = (start, branch, on = "2026-11-02") => run(`S.service=${JSON.stringify({ start, branch })};
+  (()=>{ const i=svcInfo(svcDate(${JSON.stringify(on)})); return {end:iso(i.end), promos:i.promos.map(p=>p.rank+" "+iso(p.date)), rank:i.rank}; })()`);
+eq("육군 2026-01-15 입대 → 2027-07-14 전역", svc("2026-01-15", "army").end, "2027-07-14");
+eq("육군 진급 예정일 (이병 2 → 일병 6 → 상병 6개월)", svc("2026-01-15", "army").promos, ["일병 2026-03-01", "상병 2026-09-01", "병장 2027-03-01"]);
+eq("해군 1월 31일 입대 → 9월 31일이 없어서 9월 30일", svc("2026-01-31", "navy").end, "2027-09-30");
+eq("육군 1일 입대 → 앞 달 마지막 날", svc("2024-12-01", "army").end, "2026-05-31");
+eq("공군 21개월", svc("2025-03-03", "air").end, "2026-12-02");
+eq("사회복무요원은 진급 없음", svc("2026-02-10", "social").promos, []);
+
+// ---------- 장병내일준비적금 ----------
+const calc = p => run(`savingsCalc(${JSON.stringify(p)})`);
+// 국방부 자료 예시: "'24년 납입금액부터, 육군 18개월 / 월 40만원" → 원금 720만 + 이자 28.5만 + 매칭 720만 = 약 1,468.5만원
+const ex = calc({ from: "2024-01", n: 18, a1: 200000, a2: 200000, rate: 0.05 });
+eq("자료 예시: 원금 720만원", ex.principal, 7200000);
+eq("자료 예시: 은행 이자(5%) 28.5만원", ex.interest, 285000);
+eq("자료 예시: 매칭지원금 720만원 (원금의 100%)", ex.match, 7200000);
+eq("자료 예시: 합계 1,468.5만원", ex.total, 14685000);
+eq("자료 예시: 2024년 한도(계좌당 20만, 합계 40만) 안이라 경고 없음", ex.warn, []);
+eq("2024~2025년 납입분은 확인된 비율이라 '확인 필요' 없음", calc({ from: "2024-07", n: 18, a1: 200000, a2: 200000, rate: 0.05 }).check, []);
+// 2025년 1월부터 한도: 계좌당 30만원, 한 사람 55만원
+eq("2025년: 계좌당 30만원 넘으면 경고", calc({ from: "2025-03", n: 18, a1: 350000, a2: 0, rate: 0.05 }).warn.length, 1);
+eq("2025년: 30만+25만=55만원은 괜찮음", calc({ from: "2025-03", n: 18, a1: 300000, a2: 250000, rate: 0.05 }).warn, []);
+eq("2024년: 계좌당 30만원은 그때 한도(20만원) 초과", calc({ from: "2024-03", n: 18, a1: 300000, a2: 0, rate: 0.05 }).warn.length > 0, true);
+eq("5만원 단위가 아니면 경고", calc({ from: "2025-03", n: 18, a1: 120000, a2: 0, rate: 0.05 }).warn.length, 1);
+// 2026년 이후 납입분 매칭 비율은 자료(2025-01 기준)에 없어서 100%로 가정 + "확인 필요"
+const y26 = calc({ from: "2025-07", n: 18, a1: 300000, a2: 250000, rate: 0.05 });
+eq("2026년 납입분은 원금의 100% (2026-11 확인) → '확인 필요' 없음", y26.check, []);
+eq("2025-07부터 18달 (2026-12까지) 매칭 = 원금", y26.match, 550000 * 18);
+// 2027년 이후 납입분 비율은 아직 확인 전 → 100%로 가정 + "확인 필요"
+const y27 = calc({ from: "2026-06", n: 18, a1: 300000, a2: 250000, rate: 0.05 });
+eq("2027년 이후 납입분이 있으면 '확인 필요'", y27.check.length, 1);
+eq("2027년 이후도 원금의 100%로 가정", y27.match, 550000 * 18);
+// 2023년 이전 납입분은 계산 방식이 달라서(원리금 기준) 빼요
+eq("2023년 납입분은 매칭에서 빼고 안내", calc({ from: "2023-07", n: 18, a1: 200000, a2: 0, rate: 0.05 }).match, 200000 * 12);
+
+// ---------- 월급 ----------
+// 육군 2026-01-15 입대: 2026-11은 상병(9/1 진급), 2027-03부터 병장. 적금 55만원이면 남는 돈 = 봉급 − 55만
+run(`S.service={start:"2026-01-15",branch:"army"}; S.savings={a1:300000,a2:250000}; S.pay={};`);
+const pay = on => run(`(()=>{ const p=payInfo(svcDate(${JSON.stringify(on)})); return p && {rank:p.rank, amount:p.amount, left:p.left, day:iso(p.day)}; })()`);
+eq("2026-11 월급: 상병, 10일", pay("2026-11-02"), { rank: "상병", amount: 1200000, left: 650000, day: "2026-11-10" });
+eq("2027-03 월급: 병장 (3/1 진급)", pay("2027-03-20").rank, "병장");
+eq("입대 전 달은 월급 없음", pay("2025-12-20"), null);
+eq("전역한 다음 달은 월급 없음", pay("2027-08-10"), null);
+run(`S.pay={amounts:{상병:1250000}}`);
+eq("직접 고친 봉급을 먼저 써요", pay("2026-11-02").amount, 1250000);
+eq("달력: 월급날 💵", run(`payEvents("2026-11").map(e=>e.day+e.icon)`), ["2026-11-10💵"]);
+
+// ---------- 휴가 ----------
+eq("휴가 날 수: 11/20~11/24 = 5일 (주말 포함)", run(`leaveDays("2026-11-20","2026-11-24")`), 5);
+run(`S.leave={grants:[{id:"g1",type:"연가",days:10},{id:"g2",type:"포상휴가",days:2}],
+  plans:[{id:"p1",type:"연가",from:"2026-08-01",to:"2026-08-04",days:4},{id:"p2",type:"연가",from:"2026-11-20",to:"2026-11-24",days:5}]}`);
+const L = run(`(()=>{ const L=leaveSummary(svcDate("2026-11-02")); return {byType:L.byType, left:L.left, next:L.next&&[L.next.plan.id,L.next.inDays]}; })()`);
+eq("연가: 받음 10 · 씀 4 · 계획 5 → 남은 1일", L.byType[0], { type: "연가", granted: 10, used: 4, planned: 5, left: 1 });
+eq("남은 휴가 합계 (포상 2일 포함)", L.left, 3);
+eq("다음 휴가 D-18", L.next, ["p2", 18]);
+eq("달력: 휴가 날마다 🏖️", run(`leaveEvents("2026-11").length`), 5);
+
+// ---------- 자기개발비 ----------
+run(`S.usage=[{id:"u1",date:"2026-03-02",place:"알라딘",amount:30000,cat:"도서",selfdev:true,selfdevClaimed:true},
+  {id:"u2",date:"2026-05-02",place:"토익",amount:52500,cat:"교육",selfdev:true},
+  {id:"u3",date:"2026-06-02",place:"예스24",amount:15000,cat:"도서"},
+  {id:"u4",date:"2025-12-02",place:"인강",amount:99000,cat:"교육",selfdev:true}]; S.selfdev={};`);
+const R = () => run(`(()=>{ const R=selfdevSummary(svcDate("2026-11-02")); return {sum:R.sum, claimed:R.claimed, un:R.unclaimed.map(u=>u.id), ask:R.ask.map(u=>u.id), support:R.support}; })()`);
+eq("올해 대상 합계·청구 안 한 것·물어볼 것 (작년 기록은 빼요)", R(), { sum: 82500, claimed: 30000, un: ["u2"], ask: ["u3"], support: null });
+run(`S.selfdev={limit:50000, rate:80}`);
+eq("한도·비율을 넣으면 지원 예상 = min(합계×비율, 한도)", R().support, 50000);
+
+// ---------- 전역 준비 ----------
+run(`S.checklist={}; S.leave={grants:[{id:"g1",type:"연가",days:10}],plans:[]};`);
+const ids = run(`checklistItems(svcDate("2026-11-02")).map(i=>i.id)`);
+eq("할 일: 휴가·적금·자기개발비·예비군이 날짜 순으로", ids, ["leave-last", "sd-claim", "sv-close", "sv-match", "reserve"]);
+
+console.log(`\n군 생활 계산 테스트 실패 ${fail}개`);
+process.exit(fail ? 1 : 0);

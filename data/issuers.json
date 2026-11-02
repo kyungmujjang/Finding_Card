@@ -1,81 +1,9 @@
 [
   {
-    "name": "경남은행",
-    "kr": "경남은행",
-    "badge": "경남",
-    "color": "#E4002B",
-    "ink": "#fff",
-    "logo": ""
-  },
-  {
-    "name": "광주은행",
-    "kr": "광주은행",
-    "badge": "광주",
-    "color": "#00519E",
-    "ink": "#fff",
-    "logo": ""
-  },
-  {
-    "name": "롯데카드",
-    "kr": "롯데카드",
-    "badge": "롯데",
-    "color": "#E60012",
-    "ink": "#fff",
-    "logo": ""
-  },
-  {
-    "name": "부산은행",
-    "kr": "부산은행",
-    "badge": "부산",
-    "color": "#D7192A",
-    "ink": "#fff",
-    "logo": ""
-  },
-  {
-    "name": "BC카드",
-    "kr": "비씨카드",
-    "badge": "BC",
-    "color": "#F04E3E",
-    "ink": "#fff",
-    "logo": ""
-  },
-  {
-    "name": "삼성카드",
-    "kr": "삼성카드",
-    "badge": "삼성",
-    "color": "#1428A0",
-    "ink": "#fff",
-    "logo": ""
-  },
-  {
-    "name": "새마을금고",
-    "kr": "새마을금고",
-    "badge": "MG",
-    "color": "#0088CE",
-    "ink": "#fff",
-    "logo": ""
-  },
-  {
-    "name": "수협은행",
-    "kr": "수협은행",
-    "badge": "수협",
-    "color": "#0072BC",
-    "ink": "#fff",
-    "logo": ""
-  },
-  {
     "name": "신한카드",
     "kr": "신한카드",
     "badge": "신한",
     "color": "#0046FF",
-    "ink": "#fff",
-    "logo": ""
-  },
-  {
-    "name": "신협",
-    "kr": "신협",
-    "badge": "신협",
-    "color": "#0067B1",
     "ink": "#fff",
     "logo": ""
   },
@@ -88,78 +16,6 @@
     "logo": ""
   },
   {
-    "name": "iM뱅크",
-    "kr": "아이엠뱅크",
-    "badge": "iM",
-    "color": "#00A29A",
-    "ink": "#fff",
-    "logo": ""
-  },
-  {
-    "name": "SC제일은행",
-    "kr": "에스씨제일은행",
-    "badge": "SC",
-    "color": "#0473EA",
-    "ink": "#fff",
-    "logo": ""
-  },
-  {
-    "name": "NH농협카드",
-    "kr": "엔에이치농협카드",
-    "badge": "NH",
-    "color": "#00A54F",
-    "ink": "#fff",
-    "logo": ""
-  },
-  {
-    "name": "우리카드",
-    "kr": "우리카드",
-    "badge": "우리",
-    "color": "#0067AC",
-    "ink": "#fff",
-    "logo": ""
-  },
-  {
-    "name": "우체국",
-    "kr": "우체국",
-    "badge": "우체국",
-    "color": "#E8380D",
-    "ink": "#fff",
-    "logo": ""
-  },
-  {
-    "name": "전북은행",
-    "kr": "전북은행",
-    "badge": "전북",
-    "color": "#003D7C",
-    "ink": "#fff",
-    "logo": ""
-  },
-  {
-    "name": "제주은행",
-    "kr": "제주은행",
-    "badge": "제주",
-    "color": "#2E5BD9",
-    "ink": "#fff",
-    "logo": ""
-  },
-  {
-    "name": "카카오뱅크",
-    "kr": "카카오뱅크",
-    "badge": "kakao",
-    "color": "#FFE300",
-    "ink": "#191919",
-    "logo": ""
-  },
-  {
-    "name": "케이뱅크",
-    "kr": "케이뱅크",
-    "badge": "K",
-    "color": "#2B2BD9",
-    "ink": "#fff",
-    "logo": ""
-  },
-  {
     "name": "KB국민카드",
     "kr": "케이비국민카드",
     "badge": "KB",
@@ -168,26 +24,10 @@
     "logo": ""
   },
   {
-    "name": "토스뱅크",
-    "kr": "토스뱅크",
-    "badge": "toss",
-    "color": "#0064FF",
-    "ink": "#fff",
-    "logo": ""
-  },
-  {
     "name": "하나카드",
     "kr": "하나카드",
     "badge": "하나",
     "color": "#008C83",
-    "ink": "#fff",
-    "logo": ""
-  },
-  {
-    "name": "현대카드",
-    "kr": "현대카드",
-    "badge": "현대",
-    "color": "#111111",
     "ink": "#fff",
     "logo": ""
   }

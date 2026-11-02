@@ -80,7 +80,7 @@ function renderBookCal(m, list){
       <span>${dd}</span><em>${spent?shortWon(spent):""}</em><i>${[...new Set(es.map(e=>e.icon))].join("")}</i></button>`;
   }
   $("bk-cal").innerHTML=`<div class="cal">${"일월화수목금토".split("").map(w=>`<span class="wd">${w}</span>`).join("")}${cells}</div>
-    <p class="legend">숫자: 그날 쓴 돈 · 🎯 혜택 있는 날 · 💰 캐시백 입금 · ⏳ 혜택 끝남</p>`;
+    <p class="legend">숫자: 그날 쓴 돈 · 🎯 혜택 있는 날 · 💰 캐시백·적금 · ⏳ 혜택 끝남${typeof svcInfo==="function"&&svcInfo(today())?" · 💵 월급 · 🏖️ 휴가 · 🎖️ 진급 · 🎉 전역":""}</p>`;
   $("bk-cal").querySelectorAll("[data-bday]").forEach(b=>b.onclick=()=>{ bkDay = bkDay===b.dataset.bday ? null : b.dataset.bday; renderBookCal(m, list); });
   renderBookDay(ev);
 }
@@ -115,6 +115,7 @@ function openEntry(id, date){
   $("f-card").innerHTML=[...new Set([...myCards().map(c=>c.name),u.card].filter(n=>n && n!=="현금")),"현금"].map(n=>`<option value="${n}" ${n===u.card?"selected":""}>${esc(payName(n))}</option>`).join("");
   $("f-value").value=u.value||0; $("f-memo").value=u.memo||"";
   $("f-ev").checked=!!u.cuEvent; syncEv();
+  $("f-sd").checked=u.selfdev===true;     // 자기개발비 지원 대상 (selfdev.js)
   $("f-del").hidden=!editing;
   renderWhy(editing);
   $("dlg").showModal();
@@ -126,6 +127,9 @@ $("dform").onsubmit=e=>{
   e.preventDefault();
   const v={date:$("f-date").value, amount:+$("f-amount").value||0, place:$("f-place").value.trim()||"기타", cat:$("f-cat").value, card:$("f-card").value, value:+$("f-value").value||0, memo:$("f-memo").value.trim()};
   v.cuEvent=$("f-ev").checked;
+  // 자기개발비: 체크하면 대상. 체크를 끄면 "아님"(false)으로 남겨서 군 생활 탭에서 다시 묻지 않아요
+  //   (새 기록인데 체크 안 했으면 아직 안 정한 것으로 두고, 교육·도서 분류면 군 생활 탭에서 물어봐요)
+  if($("f-sd").checked) v.selfdev=true; else if(editing && editing.selfdev===true) v.selfdev=false;
   v.catManual = v.cat!==inferCat(v.place);
   v.counts = v.card!=="현금" && countsForPerf(v.card, [], v.cat, v.place);   // 저장 뒤 recalcAll에서 받은 혜택까지 보고 다시 정해요
   if(editing){
@@ -155,6 +159,7 @@ function renderSettings(){
     <small class="muted">${modelInfo()}</small></span></label>
   ${appsInMine().map(a=>`<label class="full chk"><span><input type="checkbox" data-app="${a.id}" ${usesApp(a.id)?"checked":""}> ${esc(a.setting)}</span></label>`).join("")}
   ${hasIBK?`<label class="full chk"><span><input type="checkbox" id="ibkSoldier" ${S.ibkSoldier!==false?"checked":""}> IBK 현역병 인정 (IBK 장병내일준비적금 보유, 또는 복무확인서 제출)</span></label>`:""}
+  ${typeof svcSettingsHtml==="function"?svcSettingsHtml():""}
   <div class="head">지난달 실적 (이번 달 한도를 정해요) <small class="muted">매달 1일 기록으로 자동으로 넘어가요</small></div>
   ${myCards().map(c=>`<label>${c.short}<input type="number" inputmode="numeric" step="10000" data-last="${c.name}" value="${S.last[c.name]||0}"></label>`).join("")}
   <div class="head">이번 달 지금까지 쓴 금액 (기록 전)</div>
@@ -206,6 +211,8 @@ function renderSettings(){
   f.querySelectorAll("[data-base]").forEach(i=>i.onchange=()=>{S.base[i.dataset.base]=+i.value||0;changed();});
   $("shPay").onchange=e=>{S.shinhanPay=e.target.value;changed();};
   $("testDate").onchange=e=>{S.testDate=e.target.value;changed();};
+  // 군 복무 칸 (service.js). 입대일·진급일은 카드 혜택 계산과 상관없어서 changed() 대신 화면만 다시 그려요
+  if(typeof bindSvcSettings==="function") bindSvcSettings(f);
   $("speakToggle").textContent = S.speak ? "결과 읽어주기 켜짐" : "결과 읽어주기 꺼짐";
 }
 function changed(){ recalcAll(); save(); renderAll(); if(last) run(last.text,false); else if(lastSearch) renderSearch(lastSearch); }
@@ -214,6 +221,8 @@ function renderAll(){
   const d=today(); const sp=SPECIAL.includes(iso(d).slice(5));
   $("today").textContent=`${d.getMonth()+1}월 ${d.getDate()}일${S.testDate?" (테스트 날짜)":""}${sp?" · 기념일 혜택일":""}`;
   renderSettings(); renderMyCards(); renderHist(); renderBackup(); renderInstall(); renderRollover();
+  if(typeof renderService==="function") renderService();   // 전역일 D-day (service.js)
+  if(typeof renderSvcTab==="function") renderSvcTab();     // 군 생활 탭 (service.js)
   updateTipButton();
 }
 
