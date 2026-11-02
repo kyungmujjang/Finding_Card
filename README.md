@@ -7,6 +7,7 @@
 - PR 미리보기 주소: `https://<브랜치 이름>-card-for-me.sam030216.workers.dev` (PR 댓글에 자동으로 달려요)
 - 예전 주소 https://card-for-me.netlify.app 는 기록 옮기기가 끝나면 닫을 예정이에요
 - 서버 확인: 배포 주소 뒤에 `/api/ping`을 붙여 열면 "서버가 잘 돌고 있어요"가 보여요
+- 앱(iOS·안드로이드)으로 감쌀 때: 서버 주소는 `js/boot.js`의 `APP_SERVER_URL` 한 곳에 있어요. 앱에서는 이 주소로 최신 데이터를 받고, 인터넷이 없으면 앱에 넣은 파일을 써요
 - 변경 이력: [docs/CHANGELOG.md](docs/CHANGELOG.md) (엑셀: docs/변경이력.xlsx, 만드는 법: `python3 tools/changelog.py`)
 
 **지원 카드**: 나라사랑카드 4장 — 신한·하나·KB국민·IBK기업은행 (2026-11부터 군 장병 전용으로 방향을 바꿔서, 다른 카드·카드사는 뺐어요. 예전 카드 파일은 git 기록에 남아 있어요).

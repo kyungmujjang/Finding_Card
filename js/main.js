@@ -27,9 +27,13 @@ TABS.forEach(k=>{ $("t-"+k).onclick=()=>showTab(k); });
 //   - 처음 화면·창(dialog)이 열려 있을 때
 // 위아래 스크롤과 헷갈리지 않게, 옆으로 60px 넘게 + 세로보다 2배 넘게 움직였을 때만 넘겨요.
 const SWIPE_SKIP = ".chips, .nearmapwrap, #near, input, select, textarea, .mcwrap, .swipe-no, dialog";
+// 화면 양쪽 끝에서 시작한 손가락도 빼요: iOS는 왼쪽 끝에서 밀면 "뒤로 가기", 안드로이드는 양쪽 끝이 "뒤로" 제스처예요
+const SWIPE_EDGE = 24;
 let swipeAt=null;
 document.querySelector("main").addEventListener("touchstart", e=>{
-  if(e.touches.length!==1 || document.body.classList.contains("ob-open") || e.target.closest(SWIPE_SKIP)) { swipeAt=null; return; }
+  const x0 = e.touches[0] ? e.touches[0].clientX : 0;
+  if(e.touches.length!==1 || document.body.classList.contains("ob-open") || e.target.closest(SWIPE_SKIP)
+     || x0<SWIPE_EDGE || x0>window.innerWidth-SWIPE_EDGE) { swipeAt=null; return; }
   swipeAt={x:e.touches[0].clientX, y:e.touches[0].clientY, t:Date.now()};
 }, {passive:true});
 document.querySelector("main").addEventListener("touchend", e=>{
@@ -50,6 +54,23 @@ $("mnext").onclick=()=>shiftMonth(1);
 $("addEntry").onclick=()=>openEntry(null);
 $("legalBtn").onclick=()=>openOnboard("docs");   // 설정의 약관 보기
 $("reset").onclick=()=>{ if(confirm("결제 기록을 모두 지울까요? 한도와 실적 계산이 처음으로 돌아가요.")){ S.usage=[]; S.baseMonth=null; save(); renderAll(); renderResult(null);} };
+
+// ---------- 바깥 링크 (전화·지도·안내 페이지) ----------
+// data-ext가 붙은 링크는 앱 바깥(전화 앱·카카오맵·브라우저)으로 열어야 해요.
+// 웹에서는 그냥 링크 그대로 동작하고, 앱(Capacitor)으로 감쌌을 때만 가로채요.
+//   - https 링크: @capacitor/browser 플러그인이 있으면 앱 위에 뜨는 브라우저로, 없으면 시스템 브라우저(window.open)로
+//   - tel: 링크: 전화 앱이 열리게 주소를 직접 바꿔요
+// 그냥 두면 앱 화면 자체가 그 사이트로 바뀌어서, 돌아올 방법이 없어질 수 있어요.
+document.addEventListener("click", e=>{
+  const a=e.target.closest("a[data-ext]");
+  if(!a || typeof isNativeApp!=="function" || !isNativeApp()) return;   // 한 파일 버전(bundle.py)에는 boot.js가 없어요
+  e.preventDefault();
+  const url=a.getAttribute("href");
+  const B=window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Browser;
+  if(/^https?:/i.test(url) && B && B.open) B.open({url});
+  else if(/^https?:/i.test(url)) window.open(url, "_system");
+  else location.href=url;
+});
 
 fixIds();
 checkRollover();

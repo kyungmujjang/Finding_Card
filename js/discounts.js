@@ -23,14 +23,24 @@ let dcQuery = "", dcShow = DC_PAGE, dcLoading = false;
 function discountState(){ return S.discount || {}; }
 
 // ---------- 데이터 불러오기 (한 번만) ----------
+// 앱(iOS·안드로이드)으로 감쌌을 때는 서버에 있는 최신 파일을 먼저 받고, 안 되면(인터넷 끊김) 앱에 같이 넣은 파일을 써요.
+// 그래야 할인업소를 고쳐도 앱을 새로 내지 않고 바로 반영돼요 (boot.js apiUrl).
 function loadDiscounts(){
   if(window.DISCOUNTS || dcLoading) return;
   dcLoading = true;
-  const s=document.createElement("script");
-  s.src="js/discounts_data.js";
-  s.onload=()=>{ dcLoading=false; renderSvcTab(); };
-  s.onerror=()=>{ dcLoading=false; const b=$("dcList"); if(b) b.innerHTML=`<p class="ddsub">할인업소 목록을 못 불러왔어요. 인터넷 연결을 확인하고 다시 열어 주세요.</p>`; };
-  document.body.appendChild(s);
+  const urls = typeof apiUrl==="function" && isNativeApp() ? [apiUrl("/js/discounts_data.js"), "js/discounts_data.js"] : ["js/discounts_data.js"];
+  const tryLoad=i=>{
+    const s=document.createElement("script");
+    s.src=urls[i];
+    s.onload=()=>{ dcLoading=false; renderSvcTab(); };
+    s.onerror=()=>{
+      s.remove();
+      if(i+1<urls.length) return tryLoad(i+1);
+      dcLoading=false; const b=$("dcList"); if(b) b.innerHTML=`<p class="ddsub">할인업소 목록을 못 불러왔어요. 인터넷 연결을 확인하고 다시 열어 주세요.</p>`;
+    };
+    document.body.appendChild(s);
+  };
+  tryLoad(0);
 }
 
 // ---------- 고르기 (순수 함수) ----------
@@ -61,8 +71,8 @@ function dcRow(p){
     <p class="dcd">${esc(p.d)}</p>
     ${who||p.m?`<p class="ddnote">${esc([who, p.m?`주메뉴: ${p.m}`:""].filter(Boolean).join(" · "))}</p>`:""}
     ${p.to?`<p class="ddnote">${esc(p.to)}까지</p>`:""}
-    <div class="svbtns">${tel?`<a class="ddx" href="tel:${tel}">📞 전화</a>`:""}
-      ${p.url?`<a class="ddx" href="${esc(p.url)}" target="_blank" rel="noopener">🔗 안내 페이지</a>`:`<a class="ddx" href="${esc(dcMapUrl(p))}" target="_blank" rel="noopener">🗺️ 지도</a>`}
+    <div class="svbtns">${tel?`<a class="ddx" href="tel:${tel}" data-ext>📞 전화</a>`:""}
+      ${p.url?`<a class="ddx" href="${esc(p.url)}" target="_blank" rel="noopener" data-ext>🔗 안내 페이지</a>`:`<a class="ddx" href="${esc(dcMapUrl(p))}" target="_blank" rel="noopener" data-ext>🗺️ 지도</a>`}
       ${word?`<button type="button" class="ddx" data-dccard="${esc(word)}">💳 낼 카드</button>`:""}</div></div>`;
 }
 function dcListHtml(r){
