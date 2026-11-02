@@ -21,6 +21,10 @@ const DEFAULT = {
   payApps:{},   // 혜택 조건이 되는 결제 앱을 쓰는지 (예: {kbpay:true}). 안 쓰면 그 앱 전용 혜택은 0원으로 계산
   service:{},   // 군 복무: 입대일·군 종류·직접 고친 전역일/진급일 (service.js). 기기에만 저장
   savings:{},   // 장병내일준비적금: 첫 납입 달·계좌별 한 달 납입액·금리 (savings.js). 기기에만 저장
+  pay:{},       // 월급: 사용자가 고친 계급별 봉급 (pay.js)
+  leave:{},     // 휴가: 받은 휴가·휴가 계획 (leave.js)
+  selfdev:{},   // 자기개발비: 연 한도·지원 비율 (selfdev.js). 대상 표시는 기록마다 u.selfdev
+  checklist:{}, // 전역 준비: 체크한 할 일 (checklist.js)
   usage:[]
 };
 let S = loadLocal();

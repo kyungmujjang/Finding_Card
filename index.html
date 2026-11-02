@@ -23,6 +23,7 @@
   <div class="top"><span id="today"></span><span class="topr"><span id="sync">이 기기에 저장 중</span><button type="button" class="tipbtn" id="tipBtn">💡 TIP</button></span></div>
   <nav class="tabs" role="tablist">
     <button role="tab" id="t-reco" aria-controls="tab-reco" aria-selected="true">카드 추천</button>
+    <button role="tab" id="t-svc" aria-controls="tab-svc" aria-selected="false">군 생활</button>
     <button role="tab" id="t-near" aria-controls="tab-near" aria-selected="false" hidden>근처 가게</button>
     <button role="tab" id="t-book" aria-controls="tab-book" aria-selected="false">가계부</button>
     <button role="tab" id="t-plan" aria-controls="tab-plan" aria-selected="false">이번 달 혜택</button>
@@ -61,6 +62,12 @@
   </form>
   <p class="hint" id="hint" aria-live="polite">"스벅 1만원"처럼 말하면 카드를 골라 드려요.</p>
   </div>
+  </section>
+
+  <!-- 군 생활 탭: D-day·진급, 월급, 적금, 휴가, 자기개발비, 전역 준비 (js/service.js renderSvcTab) -->
+  <section id="tab-svc" role="tabpanel" aria-labelledby="t-svc" hidden>
+    <h1>군 생활</h1>
+    <div id="svc"></div>
   </section>
 
   <!-- 근처 가게 탭 (js/map.js). 카카오 지도 키가 있고 브라우저가 위치 기능을 지원할 때만 탭이 보여요 -->
@@ -160,6 +167,7 @@
         <label>결제 수단<select id="f-card"></select></label>
         <label>받은 혜택(원)<input type="number" inputmode="numeric" id="f-value" min="0"></label>
         <label>메모<input id="f-memo"></label>
+        <label class="full chk"><span><input type="checkbox" id="f-sd"> 자기개발비 지원 대상이에요 (책·강의·자격증)</span></label>
         <label class="full chk" id="f-ev-wrap"><span><input type="checkbox" id="f-ev"> 행사상품·주요품목(간편식·음료·아이스크림)이었어요</span></label>
       </div>
       <div class="drow"><button type="button" class="del" id="f-del">삭제</button><button type="button" class="no" id="f-cancel">취소</button><button type="submit" class="ok">저장</button></div>

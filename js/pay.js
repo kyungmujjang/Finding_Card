@@ -1,0 +1,97 @@
+/* =====================================================================
+ * 어떤 카드 낼까 — 월급 (pay.js)
+ * ---------------------------------------------------------------------
+ * 그달 계급으로 봉급을 정하고, 적금(savings.js)을 빼면 한 달에 쓸 수 있는 돈이 얼마인지 보여줘요.
+ * 버튼 하나로 그 금액을 가계부 "한 달 예산"으로 정할 수 있어요 (예산·하루 가용액은 book.js가 원래 계산해요).
+ * 달력에는 매달 10일에 💵 월급날을 표시해요.
+ *
+ *   - payInfo(d)       : d가 있는 달의 계급·봉급·적금·남는 돈 (화면 없이 숫자만)
+ *   - payHtml() / bindPay() : "군 생활" 탭의 월급 칸
+ *   - payEvents(ym)    : 달력의 💵 월급날
+ *
+ * 저장: S.pay = { amounts:{이병:750000, …} }  사용자가 고친 계급별 봉급 (비어 있으면 아래 표)
+ *
+ * ⚠ 숫자 출처와 확인할 것
+ *   - 봉급표(PAY_TABLE): 2025년 병 봉급 (이병 75만·일병 90만·상병 120만·병장 150만원)
+ *     국방부 발표로 알려진 값이지만, 이 레포에 출처 문서를 아직 안 넣었어요 → 화면에 "확인 필요"를 띄워요.
+ *     2026년 금액은 아직 모르는 상태라 2025년 표를 그대로 쓰고 "확인 필요"로 표시해요.
+ *     같은 계급 안에서도 호봉(복무 개월)에 따라 다를 수 있어서, 사용자가 실제 받은 금액으로 고칠 수 있어요.
+ *   - 월급날: 매달 10일 (나라사랑카드의 "매월 10일 PX 할인"도 이 날에 맞춘 혜택이에요)
+ *     주말·공휴일이면 날짜가 달라질 수 있어요. 입대·전역한 달은 금액도 달라질 수 있어요.
+ *   - 사회복무요원은 계급이 없어서 표를 안 쓰고, 사용자가 금액을 직접 넣어요.
+ *   새 금액을 확인하면 PAY_TABLE에 그해를 넣고 confirmed를 true로 바꿔요.
+ * ===================================================================== */
+
+const PAY_TABLE = {
+  2025: {confirmed:false, amounts:{이병:750000, 일병:900000, 상병:1200000, 병장:1500000}},
+};
+const PAY_DAY = 10;            // 매달 월급날
+const PAY_RANKS = ["이병","일병","상병","병장"];
+
+function payState(){ return S.pay || {}; }
+// 그해 봉급표 (그해가 없으면 표에 있는 가장 가까운 앞 해). 돌려주는 값: {year, confirmed, amounts}
+function payTableFor(year){
+  const ys=Object.keys(PAY_TABLE).map(Number).sort((a,b)=>a-b);
+  const y=ys.filter(v=>v<=year).pop() ?? ys[0];
+  return {year:y, confirmed:PAY_TABLE[y].confirmed && y===year, amounts:PAY_TABLE[y].amounts};
+}
+
+// ---------- 계산 ----------
+// 돌려주는 값: null(입대일 없음·복무 기간 밖) 또는
+//   {ym, day, rank, amount, fromTable, tableYear, confirmed, saving, left}
+function payInfo(d){
+  const info=typeof svcInfo==="function" ? svcInfo(d) : null; if(!info) return null;
+  const ym=iso(d).slice(0,7), day=new Date(d.getFullYear(), d.getMonth(), PAY_DAY, 12);
+  if(ym<iso(info.start).slice(0,7) || ym>iso(info.end).slice(0,7)) return null;
+  // 월급날 기준 계급 (입대한 달에 월급날이 입대 전이면 이병으로)
+  const rank=svcRankAt(info, day<info.start ? info.start : day);
+  const own=(payState().amounts||{})[rank];
+  const t=payTableFor(d.getFullYear());
+  const fromTable = !(own>0) && rank in t.amounts;
+  const amount = own>0 ? +own : (t.amounts[rank]||0);
+  const sv=typeof savingsState==="function" ? savingsState() : {};
+  const saving=(+sv.a1||0)+(+sv.a2||0);
+  return {ym, day, rank, amount, fromTable, tableYear:t.year, confirmed:!fromTable || t.confirmed,
+    saving, left:Math.max(0, amount-saving), edge: ym===iso(info.start).slice(0,7) || ym===iso(info.end).slice(0,7)};
+}
+
+// ---------- "군 생활" 탭의 월급 칸 ----------
+function payHtml(){
+  const p=payInfo(today()), info=svcInfo(today());
+  const own=payState().amounts||{};
+  const ranks = info.br.ranks ? PAY_RANKS : [info.br.label];
+  const t=payTableFor(today().getFullYear());
+  const form=`<div class="svform">${ranks.map(r=>`<label>${r} 봉급<input type="number" inputmode="numeric" step="10000" min="0" data-payrank="${r}" value="${own[r]||""}" placeholder="${t.amounts[r]?won(t.amounts[r]):"직접 넣기"}"></label>`).join("")}
+    <button type="button" class="ddok" id="paySave">저장</button></div>`;
+  if(!p) return `<div class="ddh"><b>💵 월급</b></div><p class="ddsub">복무 기간이 아니라 월급 계산이 없어요.</p>`;
+  if(!p.amount) return `<div class="ddh"><b>💵 월급</b></div>
+    <p class="ddsub">한 달 받는 금액을 넣으면 적금을 빼고 쓸 수 있는 돈을 알려드려요.</p>${form}`;
+  const md=d=>`${d.getMonth()+1}월 ${d.getDate()}일`;
+  return `<div class="ddh"><b>💵 이번 달 월급</b><span class="ddd sm">${man(p.amount)}</span></div>
+    <p class="ddsub">${esc(p.rank)} · 월급날 ${md(p.day)}${p.day<today()?" (받음)":` (${svcD(svcDays(today(),p.day))})`}</p>
+    <div class="ddlist">
+      <div><span>봉급${p.fromTable?` (${p.tableYear}년 표)`:" (직접 넣은 금액)"}</span><span>${won(p.amount)}원</span></div>
+      ${p.saving?`<div><span>적금으로 빠지는 돈</span><span>−${won(p.saving)}원</span></div>`:""}
+      <div><b>한 달에 쓸 수 있는 돈</b><b>${won(p.left)}원</b></div>
+    </div>
+    <div class="svbtns"><button type="button" class="ddok" id="payBudget">${S.budget===p.left?"✓ 가계부 예산이 이 금액이에요":"이 금액을 가계부 예산으로"}</button></div>
+    ${p.edge?`<p class="ddnote">입대하거나 전역하는 달은 날짜만큼만 받아서 금액이 다를 수 있어요.</p>`:""}
+    ${p.confirmed?"":`<p class="ddnote">확인 필요: 봉급은 ${p.tableYear}년 병 봉급표(이병 75만·일병 90만·상병 120만·병장 150만원)로 계산했어요.${p.tableYear<today().getFullYear()?` ${today().getFullYear()}년 금액은 아직 확인 전이에요.`:""} 호봉에 따라 다를 수 있으니 실제 받은 금액으로 고쳐 주세요.</p>`}
+    <details class="fold" data-key="pay-form"><summary>계급별 봉급 고치기</summary>${form}<p class="ddnote">비우면 표의 금액을 써요. 월급날은 매달 ${PAY_DAY}일로 보고, 주말·공휴일이면 달라질 수 있어요.</p></details>`;
+}
+function bindPay(){
+  // 계급별 봉급: "저장"을 누르면 한 번에 (비운 칸은 표 금액으로 돌아가요)
+  if($("paySave")) $("paySave").onclick=()=>{
+    const a={};
+    document.querySelectorAll("[data-payrank]").forEach(i=>{ const v=Math.max(0,+i.value||0); if(v) a[i.dataset.payrank]=v; });
+    S.pay={...payState(), amounts:a}; svcChanged();
+  };
+  if($("payBudget")) $("payBudget").onclick=()=>{ const p=payInfo(today()); if(!p) return; S.budget=p.left; svcChanged(); renderBook(); };
+}
+
+// ---------- 달력 ----------
+function payEvents(ym){
+  const [y,m]=ym.split("-").map(Number);
+  const p=payInfo(new Date(y, m-1, PAY_DAY, 12)); if(!p || !p.amount) return [];
+  return [{day:iso(p.day), icon:"💵", text:`월급날 (${p.rank} 약 ${man(p.amount)}${p.saving?`, 적금 빼면 ${man(p.left)}`:""})`}];
+}

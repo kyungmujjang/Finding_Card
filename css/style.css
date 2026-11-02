@@ -362,7 +362,10 @@ body.ob-open{overflow:hidden}
 .apphint button{flex:none;font:inherit;font-size:13px;padding:7px 10px;border-radius:8px;border:1px solid var(--ink);background:transparent;color:var(--ink)}
 
 /* ---------- 내 카드 (js/cards.js) ---------- */
-.tabs button{margin-right:14px}
+/* 탭 5개(카드 추천·군 생활·근처 가게·가계부·이번 달 혜택): 간격은 margin 대신 gap으로, 좁은 폰(360px)에서도 한 줄에 */
+.tabs{gap:14px}
+.tabs button{margin-right:0}
+@media (max-width:420px){ .tabs{gap:9px} .tabs button{font-size:17px} }
 .mc,.bscard{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
 /* 카드 머리줄(누르면 펼치기/접기). 접힌 카드는 이 줄 하나만 보여요 (cards.js renderMyCards) */
 .mch{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:16px;width:100%;padding:0;border:none;background:none;color:var(--ink);text-align:left;cursor:pointer}
@@ -547,3 +550,23 @@ label[hidden]{display:none}
 .ddnote{font-size:12px;color:var(--muted);margin:6px 0 0}
 .ddlink{border:none;background:none;padding:0;color:var(--ink);font:inherit;font-weight:600;text-decoration:underline}
 .ddmore summary b{color:var(--ink)}
+
+/* 군 생활 탭 (js/service.js renderSvcTab과 pay·savings·leave·selfdev·checklist.js) */
+.svsec{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 12px}
+.ddd.sm{font-size:22px}
+.svform{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;align-items:end;margin-top:8px}
+.svform label{display:flex;flex-direction:column;font-size:12px;color:var(--muted);gap:2px;min-width:0}
+.svform input,.svform select{font:inherit;font-size:15px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-width:0;width:100%;box-sizing:border-box}
+.svbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.svben{margin-top:10px;font-size:13px}
+.svben>b{display:block;margin-bottom:2px}
+.svben div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--line)}
+.svben div span:last-child{text-align:right}
+.ddlist .over{color:#C0392B;font-weight:600}
+.ddlist .ddx{flex:none}
+.cklist{margin-top:6px}
+.ck{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+.ck input{margin-top:4px;flex:none;width:18px;height:18px}
+.ck small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.ck small.muted{display:inline}
+.ck.done b{text-decoration:line-through;color:var(--muted)}

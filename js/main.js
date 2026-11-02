@@ -8,12 +8,14 @@
 $("speakToggle").onclick=()=>{ S.speak=!S.speak; save(); renderSettings(); };
 // 탭은 두 개: "카드 추천"(검색 + 내 카드) · "가계부". 예전 "내 카드" 탭은 카드 추천에 합쳤어요.
 // 탭 4개: reco(카드 추천) · near(근처 가게) · book(가계부) · plan(이번 달 받을 수 있는 혜택)
-const TABS = ["reco","near","book","plan"];
+// svc(군 생활: D-day·월급·적금·휴가·자기개발비·전역 준비, service.js)
+const TABS = ["reco","svc","near","book","plan"];
 function showTab(n){
   if(n==="cards") n="reco";
   TABS.forEach(k=>{ $("tab-"+k).hidden = k!==n; $("t-"+k).setAttribute("aria-selected", String(k===n)); });
   if(n==="book") renderBook();
   if(n==="plan") renderBookBenefits(ymOf(today()));
+  if(n==="svc") renderSvcTab();
   if(n==="near") onNearTab();   // 근처 가게 탭을 열면 바로 위치 확인 → 가게 찾기 (처음 한 번은 안내부터, map.js)
 }
 TABS.forEach(k=>{ $("t-"+k).onclick=()=>showTab(k); });

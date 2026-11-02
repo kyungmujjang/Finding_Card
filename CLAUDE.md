@@ -14,6 +14,7 @@
 - **소비를 부추기지 않아요.** "더 쓰세요" 대신 "쓸 일이 있으면 이 카드로"라고만 말해요.
 - **가진 카드만** 비교해요. 새 카드 가입을 권하지 않아요.
 - 새 기능은 **군 생활에 맞게** 생각해요 (PX, 급여일, 휴가·외출, 전역 준비 등).
+- 다음 계획: 구직청원휴가·현충시설 방문 포상휴가·e-book 지원금처럼 "받을 수 있는 걸 챙기는" 일을 **퀘스트** 형식으로 보여주기 (아직 안 만듦)
 - **개인정보는 서버로 보내지 않아요.** 결제 기록·설정은 기기(localStorage)에만 저장해요.
   - 서버(`src/index.js`, Cloudflare Worker)는 있지만, 카드 혜택 데이터처럼 **모두에게 같은 공개 정보만** 다뤄요. `/api/`로 시작하는 주소만 서버 코드가 처리해요.
   - 사용자 기록을 서버에 저장하는 기능은 로그인·개인정보 처리 방침이 정해진 뒤에, 시킬 때만 만들어요.
@@ -37,7 +38,7 @@
 
 ```
 (카드 데이터: 서버 /api/data, 안 되면 js/data.js) → util → state → parse → calc → score → model → legal → survey
-→ recommend → ui → explain → book → voice → rollover → plan → cards → alerts → backup → install → onboard → map → service → savings → main(항상 마지막)
+→ recommend → ui → explain → book → voice → rollover → plan → cards → alerts → backup → install → onboard → map → service → savings → pay → leave → selfdev → checklist → main(항상 마지막)
 ```
 
 ### 카드 데이터가 오는 길
@@ -63,6 +64,10 @@
 | `js/plan.js` | "이번 달 혜택" 탭(이번 달 받을 수 있는 혜택), 달력 일정 |
 | `js/service.js` | 전역일 D-day (`svcInfo`: 전역일·진급 예정일 계산, `renderService`: 카드 추천 탭 맨 위 상자, `serviceEvents`: 달력 🎖️·🎉, 설정 "군 복무" 칸). 복무 개월 수는 `SVC_BRANCHES`, 진급 개월 수는 `SVC_RANKS` |
 | `js/savings.js` | 장병내일준비적금 (`savingsCalc`: 원금·이자·매칭 계산, 순수 함수). 한도는 `SAVINGS_LIMITS`, 매칭 비율은 `SAVINGS_MATCH` (해마다 바뀌어서 `from`·연도와 같이 적어요). 테스트 `tests/check_service.js` |
+| `js/pay.js` | 월급: 그달 계급 → 봉급(`PAY_TABLE`, 2025년 표·확인 필요, 사용자가 고칠 수 있음) − 적금 = 쓸 수 있는 돈, "가계부 예산으로" 버튼, 매달 10일 💵 |
+| `js/leave.js` | 휴가: 받은 휴가(종류·일수)와 휴가 계획(날짜)로 남은 날, 다음 휴가 D-day, 🏖️, 휴가 때 쓸 만한 내 카드 혜택. 연가 일수 규정은 안 넣어요(사용자가 넣음) |
+| `js/selfdev.js` | 자기개발비: 기록마다 `u.selfdev`(대상)·`u.selfdevClaimed`(청구함). 교육·도서 결제는 "대상인가요?"로 물어봐요. 한도·비율은 사용자가 넣어요 |
+| `js/checklist.js` | 전역 준비: 전역일 기준 할 일(남은 휴가, 적금 마지막 달·해지·매칭 확인, 자기개발비 청구, 전역하면 못 받는 카드 혜택, 예비군 안내). 체크는 `S.checklist` |
 | `js/onboard.js` | 처음 켤 때 화면(동의 → 카드 고르기 → 실적 → 설문) |
 | `data/cards/` | **카드 혜택 원본** (카드 1장 = JSON 1개). 형식은 `data/README.md` |
 | `tools/build_data.py` | 카드 파일 → `js/data.js` + 엑셀 |
@@ -78,7 +83,7 @@
 
 새 기능은 `js/기능이름.js`로 만들고 `js/boot.js`의 `APP_SCRIPTS`에서 `"main"` 앞에 추가해요.
 
-## 4. 화면 구성 (탭 4개: 카드 추천 · 근처 가게 · 가계부 · 이번 달 혜택)
+## 4. 화면 구성 (탭 5개: 카드 추천 · 군 생활 · 근처 가게 · 가계부 · 이번 달 혜택)
 
 - **카드 추천**: 맨 위에 전역일 D-day 상자(`service.js`, 입대일 넣기 전엔 입력 칸, "숨기기" 가능). 입력창 하나로 두 가지를 해요 (`book.js`의 `run()`).
   - 금액이 있으면 → 카드별 금액 계산 후 한 장 추천 (`recommend` → `renderResult`)
@@ -88,7 +93,9 @@
 - **가계부**: 맨 위 달력(쓴 돈 + 혜택 날 + 입금일 + 끝나는 날) → 고른 날 상세 → 쓴 돈·예산 → 분류·카드별 합계
 - **이번 달 혜택** (`plan.js renderBookBenefits`): 이번 달 받을 수 있는 혜택. 항상 이번 달 기준
 
-탭 이름은 `main.js`의 `TABS`(`reco`·`near`·`book`·`plan`)와 `index.html`의 `t-○○`·`tab-○○`가 같아야 해요.
+- **군 생활** (`service.js renderSvcTab`): 위에서부터 D-day·진급 일정 → 💵 월급(`pay.js`) → 💰 적금(`savings.js`) → 🏖️ 휴가(`leave.js`) → 📚 자기개발비(`selfdev.js`) → ✅ 전역 준비(`checklist.js`). 각 파일은 `○○Html()`·`bind○○()` 두 함수로 칸을 그리고, 값이 바뀌면 `svcChanged()`(저장 + 다시 그리기, 카드 혜택 재계산은 안 함)를 불러요. 입력 칸은 "저장/계산하기" 버튼으로 한 번에 저장해요(칸마다 저장하면 다시 그려져서 다음 칸을 못 눌러요). 펼친 칸은 `data-key`로 다시 그려도 펼친 채로 둬요. 달력의 💵·🏖️·💰·🎖️·🎉는 `serviceEvents()`가 모아요
+
+탭 이름은 `main.js`의 `TABS`(`reco`·`svc`·`near`·`book`·`plan`)와 `index.html`의 `t-○○`·`tab-○○`가 같아야 해요.
 예전 "내 카드" 탭과 "이번 달 현황"은 카드 추천 탭에 합쳤어요. `showTab("cards")`는 카드 추천 탭으로 보내요.
 
 ## 5. 혜택 데이터 규칙 (가장 중요)
@@ -139,7 +146,7 @@
 
 ## 6. 자주 틀리는 곳 (예전에 실제로 생긴 버그)
 
-- **적금 숫자는 "언제부터"가 중요해요** (`savings.js`). 한도는 2024-12까지 20만/40만원, 2025-01부터 30만/55만원. 매칭은 2022년 원리금 33%, 2023년 원리금 71%, 2024~2025년 원금 100%. 2026년 이후 비율은 받은 자료(2025-01 기준)에 없어서 100%로 가정하고 "확인 필요"를 띄워요. 새 자료를 받으면 해당 연도를 `SAVINGS_MATCH`에 `confirmed:true`로 넣어요
+- **적금 숫자는 "언제부터"가 중요해요** (`savings.js`). 한도는 2024-12까지 20만/40만원, 2025-01부터 30만/55만원. 매칭은 2022년 원리금 33%, 2023년 원리금 71%, 2024~2026년 원금 100% (2026년은 2026-11 사용자 확인). 2027년 이후는 100%로 가정하고 "확인 필요"를 띄워요. 새 해를 확인하면 `SAVINGS_MATCH`에 `confirmed:true`로 넣고 `SAVINGS_MATCH_LAST`를 올려요. 봉급(`pay.js PAY_TABLE`)도 같은 방식이에요 (지금은 2025년 표, `confirmed:false`)
 - **전역일 계산** (`service.js`): 입대일 + 개월 수 − 1일. 끝나는 달에 같은 날이 없으면 그 달 마지막 날(민법 제160조, 1월 31일 입대 → 하루 일찍 나오는 실수 주의). 날짜는 항상 낮 12시로 만들어요(시간대 때문에 하루 밀리지 않게). 복무 기간·진급 규칙이 바뀌면 `SVC_BRANCHES`·`SVC_RANKS`만 고쳐요
 - **카드 이름으로 카드사를 판단하지 마세요.** `b.card.startsWith("KB")`는 "두산베어스 KB체크"를 놓쳐요. `CARDS`의 `issuer`를 쓰세요.
 - **할인율 표시는 `pct()`** (util.js). `Math.round(rate*100)`은 1.7%를 2%로 보여줘요.
@@ -155,7 +162,7 @@
 
 ## 7. 확인 방법
 
-데이터 검사: `python3 tools/check_data.py` · 정답 테스트: `node tests/run_cases.js` · 군 복무 계산: `node tests/check_service.js` · SQL 변환 확인: `python3 tools/export_sql.py` · 서버 API 확인: `python3 tools/export_d1.py --test && node tests/check_api.mjs`
+데이터 검사: `python3 tools/check_data.py` · 정답 테스트: `node tests/run_cases.js` · 군 생활 계산(전역일·적금·월급·휴가·자기개발비·전역 준비): `node tests/check_service.js` · SQL 변환 확인: `python3 tools/export_sql.py` · 서버 API 확인: `python3 tools/export_d1.py --test && node tests/check_api.mjs`
 
 화면은 빌드 없이 `index.html`을 브라우저로 열면 돼요 (파일로 열면 서버가 없어서 자동으로 `js/data.js`를 써요). 서버까지 같이 보려면 `node tools/build_site.js` → `npx wrangler dev`. 한 파일로 합친 버전은 `python3 tools/bundle.py` → `build/card-app.html` (build/는 git에 안 올려요).
 
