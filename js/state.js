@@ -54,7 +54,6 @@ async function connectDb(){
     const snap = await dbDoc.get();
     if(snap.exists){ S = {...DEFAULT, ...snap.data()}; fixIds(); checkRollover(); recalcAll(); save(); renderAll(); }
     else save();
-    document.getElementById("sync").textContent="내 계정에 저장 중";
   }catch(e){ dbDoc=null; }
 }
 
@@ -97,12 +96,22 @@ function setSalaryAccts(list){
   S.salary=(S.salaryAccts[0]||{}).bank||"";
 }
 // 입력 칸 (처음 화면·설정에서 같이 써요). p: id 앞에 붙일 글자
+// 처음엔 1개만 보이고, "+ 계좌 추가"를 누르면 2번째 칸이 나와요 (이미 2개를 넣어 둔 사람은 처음부터 2개).
+// 2번째 칸은 숨겨 두기만 하고 그려 두어요 → bindSalaryForm이 화면을 다시 그리지 않고 보였다 숨겼다 해요
 function salaryFormHtml(p){
-  const a=salaryAcctsOf();
+  const a=salaryAcctsOf(), two=a.length>1;
   const row=i=>{ const x=a[i]||{bank:"",amount:0};
-    return `<div class="salrow"><label>${i+1}번째 계좌 은행<select id="${p}Bank${i}"><option value="">${i?"없음":"모르겠어요·안 넣기"}</option>${SALARY_BANKS.map(([v,l])=>`<option value="${v}" ${x.bank===v?"selected":""}>${l}</option>`).join("")}</select></label>
-      <label>한 달에 들어오는 돈 <small>비우면 ${i?"나머지 전부":"전부"}</small><input type="number" inputmode="numeric" min="0" step="10000" id="${p}Amt${i}" value="${+x.amount||""}" placeholder="예: 600000"></label></div>`; };
-  return [...Array(SALARY_MAX).keys()].map(row).join("");
+    return `<div class="salrow" id="${p}Row${i}"${i&&!two?" hidden":""}><label>${SALARY_MAX>1?`${i+1}번째 `:""}계좌 은행<select id="${p}Bank${i}"><option value="">${i?"없음":"모르겠어요·안 넣기"}</option>${SALARY_BANKS.map(([v,l])=>`<option value="${v}" ${x.bank===v?"selected":""}>${l}</option>`).join("")}</select></label>
+      <label>한 달에 들어오는 돈 <small>비우면 ${i?"나머지 전부":"전부"}</small><input type="number" inputmode="numeric" min="0" step="10000" id="${p}Amt${i}" value="${+x.amount||""}" placeholder="예: 600000"></label>
+      ${i?`<button type="button" class="ddx salx" id="${p}Del${i}">✕ 이 계좌 빼기</button>`:""}</div>`; };
+  return [...Array(SALARY_MAX).keys()].map(row).join("")
+    + `<button type="button" class="ddlink" id="${p}AddAcct"${two?" hidden":""}>+ 급여 계좌 추가 (두 계좌로 나눠 받을 때)</button>`;
+}
+function bindSalaryForm(p){
+  const add=$(p+"AddAcct"), row=$(p+"Row1"), del=$(p+"Del1");
+  if(add && row) add.onclick=()=>{ row.hidden=false; add.hidden=true; $(p+"Bank1").focus(); };
+  // 빼기: 칸을 비우고 숨겨요. 실제 저장은 "저장"·"다음"을 누를 때 (readSalaryForm이 빈 칸은 건너뛰어요)
+  if(del && row) del.onclick=()=>{ $(p+"Bank1").value=""; $(p+"Amt1").value=""; row.hidden=true; if(add) add.hidden=false; };
 }
 function readSalaryForm(p){
   const out=[];

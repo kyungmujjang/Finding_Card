@@ -212,11 +212,12 @@ function renderCardsStep(el){
     <h2>지난달에 카드별로 얼마 썼어요?</h2>
     <p class="ob-sub">대부분의 혜택은 지난달 사용액(실적)으로 정해져요. 카드사 앱의 "지난달 이용금액"을 보면 정확해요. 모르면 비워 두고 나중에 넣어도 돼요.</p>
     <div class="rgrid">${OB.mine.map(n=>{ const c=CARDS.find(x=>x.name===n); return `<label>${esc(c.short)}<input type="number" inputmode="numeric" min="0" step="1000" data-last="${esc(n)}" value="${S.last[n]||""}" placeholder="0"></label>`; }).join("")}</div>
-    <div class="ob-field"><b>군 급여 받는 계좌 (최대 2개)</b>
-      <small>급여를 받는 은행의 나라사랑카드는 실적 조건이 면제되거나 혜택이 더 커지는 게 있어요. 두 계좌로 나눠 받으면 둘 다 넣어 주세요.</small>
+    <div class="ob-field"><b>군 급여 받는 계좌</b>
+      <small>급여를 받는 은행의 나라사랑카드는 실적 조건이 면제되거나 혜택이 더 커지는 게 있어요. 두 계좌로 나눠 받으면 "+ 급여 계좌 추가"를 눌러 주세요.</small>
       ${salaryFormHtml("ob")}</div>
     ${OB.mine.includes("IBK 나라사랑")?`<label class="ob-check"><input type="checkbox" id="ob-ibk" ${S.ibkSoldier!==false?"checked":""}> IBK 현역병 인정 (IBK 장병내일준비적금 보유 또는 복무확인서 제출)</label>`:""}`,
     `<button type="button" class="ob-main" id="ob-next">${OB.only?"저장":"다음"}</button>`);
+  bindSalaryForm("ob");
   $("ob-back").onclick=()=>{ P.view="pick"; renderOnboard(); };
   $("ob-next").onclick=()=>{
     // 고른 카드·실적·급여 계좌를 실제 설정(S)에 반영

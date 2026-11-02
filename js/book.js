@@ -78,11 +78,13 @@ function renderBookCal(m, list){
   for(let dd=1; dd<=dim; dd++){
     const day=iso(new Date(y,mo-1,dd)), es=ev[day]||[], spent=byDay[day]||0;
     const cls=["cd", day===iso(d)?"today":"", day===bkDay?"sel":"", (es.length||spent)?"has":""].join(" ");
-    cells+=`<button type="button" class="${cls}" data-bday="${day}" aria-label="${mo}월 ${dd}일${spent?`, ${won(spent)}원 씀`:""}${es.length?`, 일정 ${es.length}개`:""}">
+    // 휴가 날은 군 생활 탭 휴가 달력과 같은 색으로 칸을 칠해요 (leave.js leaveTypeOn). 휴가는 거기서만 칠하고, 여기선 보기만 해요
+    const lv=typeof leaveTypeOn==="function" ? leaveTypeOn(day) : null;
+    cells+=`<button type="button" class="${cls}${lv?" lv":""}" data-bday="${day}"${lv?` style="--lv:${leaveColor(lv)}"`:""} aria-label="${mo}월 ${dd}일${lv?`, ${lv}`:""}${spent?`, ${won(spent)}원 씀`:""}${es.length?`, 일정 ${es.length}개`:""}">
       <span>${dd}</span><em>${spent?shortWon(spent):""}</em><i>${[...new Set(es.map(e=>e.icon))].join("")}</i></button>`;
   }
   $("bk-cal").innerHTML=`<div class="cal">${"일월화수목금토".split("").map(w=>`<span class="wd">${w}</span>`).join("")}${cells}</div>
-    <p class="legend">숫자: 그날 쓴 돈 · 🎯 혜택 있는 날 · 💰 캐시백·적금 · ⏳ 혜택 끝남${typeof svcInfo==="function"&&svcInfo(today())?" · 💵 월급 · 🏖️ 휴가 · 🎖️ 진급 · 🎉 전역":""}</p>`;
+    <p class="legend">숫자: 그날 쓴 돈 · 🎯 혜택 있는 날 · 💰 캐시백·적금 · ⏳ 혜택 끝남${typeof svcInfo==="function"&&svcInfo(today())?" · 💵 월급 · 🎖️ 진급 · 🎉 전역 · 색칠한 날: 휴가(군 생활 탭에서 칠해요)":""}</p>`;
   $("bk-cal").querySelectorAll("[data-bday]").forEach(b=>b.onclick=()=>{ bkDay = bkDay===b.dataset.bday ? null : b.dataset.bday; renderBookCal(m, list); });
   renderBookDay(ev);
 }
@@ -173,6 +175,7 @@ function renderSettings(){
   <label class="full">날짜 바꿔서 테스트 (비우면 오늘)<input type="date" id="testDate" value="${S.testDate||""}"></label>
 `;
   // 급여 계좌: 칸마다 바로 저장하면 설정 화면이 다시 그려져서 다음 칸을 못 눌러요 → 버튼으로 한 번에
+  bindSalaryForm("st");
   $("salSave").onclick=()=>{ setSalaryAccts(readSalaryForm("st")); changed(); };
   // 카드 고르기: 처음 화면과 같은 "카드사 → 종류 → 카드" 화면을 열어요
   $("pickCards").onclick=()=>openOnboard("cardsOnly");

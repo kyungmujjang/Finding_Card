@@ -84,13 +84,24 @@ run(`S.salaryAccts=[]`);
 
 // ---------- 휴가 ----------
 eq("휴가 날 수: 11/20~11/24 = 5일 (주말 포함)", run(`leaveDays("2026-11-20","2026-11-24")`), 5);
+// 예전 저장 모양(plans: 시작~끝)도 읽을 때 날짜별로 옮겨서 똑같이 세요 (2026-11 휴가 달력으로 바꾸기 전 사용자)
 run(`S.leave={grants:[{id:"g1",type:"연가",days:10},{id:"g2",type:"포상휴가",days:2}],
   plans:[{id:"p1",type:"연가",from:"2026-08-01",to:"2026-08-04",days:4},{id:"p2",type:"연가",from:"2026-11-20",to:"2026-11-24",days:5}]}`);
-const L = run(`(()=>{ const L=leaveSummary(svcDate("2026-11-02")); return {byType:L.byType, left:L.left, next:L.next&&[L.next.plan.id,L.next.inDays]}; })()`);
-eq("연가: 받음 10 · 씀 4 · 계획 5 → 남은 1일", L.byType[0], { type: "연가", granted: 10, used: 4, planned: 5, left: 1 });
+const L = run(`(()=>{ const L=leaveSummary(svcDate("2026-11-02")); return {byType:L.byType, left:L.left, next:L.next&&[L.next.plan.from,L.next.inDays]}; })()`);
+eq("예전 기록: 연가 받음 10 · 씀 4 · 계획 5 → 남은 1일", L.byType[0], { type: "연가", granted: 10, used: 4, planned: 5, left: 1 });
 eq("남은 휴가 합계 (포상 2일 포함)", L.left, 3);
-eq("다음 휴가 D-18", L.next, ["p2", 18]);
-eq("달력: 휴가 날마다 🏖️", run(`leaveEvents("2026-11").length`), 5);
+eq("다음 휴가 D-18", L.next, ["2026-11-20", 18]);
+eq("가계부 달력: 휴가 날마다 🏖️ (며칠째인지)", run(`leaveEvents("2026-11").map(e=>e.text)`), ["연가 (1/5일째)","연가 (2/5일째)","연가 (3/5일째)","연가 (4/5일째)","연가 (5/5일째) · 복귀"]);
+eq("저장하면 새 모양(days)으로만 남아요", run(`(()=>{ saveLeave(leaveState()); return [Object.keys(S.leave.days).length, "plans" in S.leave]; })()`), [9, false]);
+// 휴가 달력: 날짜마다 종류. 이어진 날은 한 번 나간 휴가로 묶어요 (종류가 섞여도)
+run(`S.leave={grants:[{id:"g",type:"연가",days:10}], days:{"2026-12-01":"연가","2026-12-02":"연가","2026-12-03":"포상휴가","2026-12-10":"청원휴가"}}`);
+eq("이어진 날 묶기: 12/1~3(연가+포상) · 12/10(청원)", run(`leaveTrips().map(t=>[t.from,t.to,t.days,t.type])`), [["2026-12-01","2026-12-03",3,"연가"],["2026-12-10","2026-12-10",1,"청원휴가"]]);
+eq("그날 종류 (가계부 칸 색칠용)", run(`[leaveTypeOn("2026-12-03"), leaveTypeOn("2026-12-04")]`), ["포상휴가", null]);
+eq("종류별로 세기: 연가 2 · 포상 1 · 청원 1", run(`leaveSummary(svcDate("2026-11-02")).byType.map(t=>t.type+":"+t.planned)`), ["연가:2","포상휴가:1","청원휴가:1"]);
+// 성과제 외박은 공군만 고를 수 있어요 (이미 칠한 날이 있으면 다른 군이어도 보여줘요)
+eq("육군: 성과제 외박 없음", run(`leaveKindsFor({br:{id:"army"}}, {}).some(k=>k.type==="성과제 외박")`), false);
+eq("공군: 성과제 외박 있음", run(`leaveKindsFor({br:{id:"air"}}, {}).some(k=>k.type==="성과제 외박")`), true);
+eq("휴가 중 쓴 돈 (가계부 기록)", run(`(()=>{ const keep=S.usage; S.usage=[{date:"2026-12-02",amount:30000},{date:"2026-12-05",amount:9000}]; const v=leaveSpent(leaveTrips()[0]); S.usage=keep; return v; })()`), 30000);
 
 // ---------- 자기개발비 ----------
 run(`S.usage=[{id:"u1",date:"2026-03-02",place:"알라딘",amount:30000,cat:"도서",selfdev:true,selfdevClaimed:true},

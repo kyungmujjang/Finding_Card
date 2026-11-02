@@ -14,6 +14,7 @@
 
 let planMonth=null;     // 달력에 보이는 달 "YYYY-MM" (null이면 이번 달)
 let planDay=null;       // 달력에서 누른 날 "YYYY-MM-DD"
+let planOpen=false;     // 카드 추천 탭의 "이번 달 챙길 혜택"을 펼쳐 뒀는지 (저장 안 해요)
 const PLAN_SMALL_LIMIT=10000;   // "월 ○원까지" 혜택 중 목록에 넣을 최대 한도
 const PLAN_END_DAYS=90;         // "곧 끝나는 혜택"에 넣을 기간 (오늘부터 며칠 안)
 
@@ -153,12 +154,15 @@ function renderBookBenefits(ym){
   // ③ 곧 끝나는 혜택 (PLAN_END_DAYS일 안)
   const lim=new Date(d); lim.setDate(lim.getDate()+PLAN_END_DAYS); const limS=iso(lim); let endN=0, endDay=null;
   DATA.benefits.forEach(b=>{ if(b.until && b.until>=iso(d) && b.until<=limS && planEligible(b,d)){ endN++; if(!endDay||b.until<endDay) endDay=b.until; } });
-  box.innerHTML=`
-    <div class="bbh"><b>📅 이번 달 챙길 혜택</b><small>어차피 살 거라면 언제, 어떤 카드로 사면 좋은지예요.</small></div>
+  // 기본은 접어 둬요 (카드 추천 탭이 길어지지 않게). 펼친 상태는 앱이 켜져 있는 동안 기억해요 (planOpen)
+  const cnt=soon.length+all.length;
+  box.innerHTML=`<details class="bbfold"${planOpen?" open":""}>
+    <summary class="bbh"><b>📅 이번 달 챙길 혜택${cnt?` <em>${cnt}</em>`:""}</b><small>어차피 살 거라면 언제, 어떤 카드로 사면 좋은지예요.</small></summary>
     ${soon.length?`<div class="bbsoon">${soon.map(e=>`<div>${e.icon} <b>${md(e.day)}</b> ${esc(e.text)}</div>`).join("")}</div>`:""}
     <div class="plist">${top.length?top.map(row).join(""):`<p class="empty">이번 달에 남은 횟수 제한 혜택이 없어요.</p>`}</div>
     ${more.length?`<details><summary>${more.length}개 더 보기</summary><div class="plist">${more.map(row).join("")}</div></details>`:""}
     ${endN?`<p class="bbend">⏳ ${md(endDay)}부터 혜택 ${endN}개가 차례로 끝나요.</p>`:""}
-    ${L.blockedByPerf?`<p class="remind">지난달 실적이 확인 전이라 빠진 혜택이 ${L.blockedByPerf}개 있어요. 카드 추천 탭 아래 "내 카드"에서 지난달 실적을 고쳐 주세요.</p>`:""}`;
+    ${L.blockedByPerf?`<p class="remind">지난달 실적이 확인 전이라 빠진 혜택이 ${L.blockedByPerf}개 있어요. 카드 추천 탭 아래 "내 카드"에서 지난달 실적을 고쳐 주세요.</p>`:""}</details>`;
+  box.querySelector("details").ontoggle=e=>{ planOpen=e.target.open; };
   box.hidden=false;
 }
