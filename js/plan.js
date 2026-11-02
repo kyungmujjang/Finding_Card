@@ -128,6 +128,9 @@ function planEvents(ym){
   const ends={};
   DATA.benefits.forEach(b=>{ if(b.until && b.until.startsWith(ym) && myCards().some(c=>c.name===b.card)) (ends[b.until]=ends[b.until]||[]).push(b); });
   Object.entries(ends).forEach(([day,list])=>add(day,"⏳",`혜택 ${list.length}개 끝나는 날`));
+  // ④ 진급 예정일 🎖️ · 전역일 🎉 (service.js, 입대일을 넣은 경우만)
+  //    service.js는 plan.js보다 늦게 불러와서, 있는지 확인하고 써요 (정답 테스트는 service.js를 안 읽어요)
+  if(typeof serviceEvents==="function") serviceEvents(ym).forEach(e=>add(e.day,e.icon,e.text));
   return ev;
 }
 

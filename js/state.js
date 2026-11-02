@@ -19,6 +19,7 @@ const DEFAULT = {
   noPoints:false, // IBK 현역병 인정 (장병내일준비적금 보유 또는 서류 제출)
   baseMonth:null, testDate:"", speak:true, budget:0, shinhanPay:"next20",
   payApps:{},   // 혜택 조건이 되는 결제 앱을 쓰는지 (예: {kbpay:true}). 안 쓰면 그 앱 전용 혜택은 0원으로 계산
+  service:{},   // 군 복무: 입대일·군 종류·직접 고친 전역일/진급일 (service.js). 기기에만 저장
   usage:[]
 };
 let S = loadLocal();

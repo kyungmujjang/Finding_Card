@@ -21,7 +21,8 @@
 
 ## 2. 작업 규칙
 
-- **주석은 한국어로 자세히.** 코드를 처음 보는 팀원(개발 초보 포함)이 읽어도 알 수 있게 "왜 이렇게 했는지"를 적어요.
+- 지금은 **혼자 개발**해요 (2026-11부터, 예전 팀·fork 작업은 끝났어요).
+- **주석은 한국어로 자세히.** 코드를 처음 보는 사람(개발 초보 포함, 몇 달 뒤의 나)이 읽어도 알 수 있게 "왜 이렇게 했는지"를 적어요.
 - **화면 문구도 쉬운 한국어로.** 짧게, 존댓말(~해요). 전문용어는 풀어서.
 - **브랜치 이름**: `feature/기능이름`, `fix/고칠것`, `chore/잡일`, `data/카드이름`
 - **PR은 하나씩, 순서대로 Merge.** 앞 PR을 합치기 전에 뒤 PR을 만들면 꼬여요. 이전 PR이 열려 있으면 먼저 알려 주세요.
@@ -36,7 +37,7 @@
 
 ```
 (카드 데이터: 서버 /api/data, 안 되면 js/data.js) → util → state → parse → calc → score → model → legal → survey
-→ recommend → ui → explain → book → voice → rollover → plan → cards → alerts → backup → install → onboard → map → main(항상 마지막)
+→ recommend → ui → explain → book → voice → rollover → plan → cards → alerts → backup → install → onboard → map → service → main(항상 마지막)
 ```
 
 ### 카드 데이터가 오는 길
@@ -60,6 +61,7 @@
 | `js/book.js` | 가계부 달력, 설정 화면, **`run()` (입력 하나를 추천/검색으로 나누는 곳)** |
 | `js/alerts.js` | 경고·확인·TIP, 카드별 실적 제외 규칙(`PERF_EXCLUDE`) |
 | `js/plan.js` | "이번 달 혜택" 탭(이번 달 받을 수 있는 혜택), 달력 일정 |
+| `js/service.js` | 전역일 D-day (`svcInfo`: 전역일·진급 예정일 계산, `renderService`: 카드 추천 탭 맨 위 상자, `serviceEvents`: 달력 🎖️·🎉, 설정 "군 복무" 칸). 복무 개월 수는 `SVC_BRANCHES`, 진급 개월 수는 `SVC_RANKS` |
 | `js/onboard.js` | 처음 켤 때 화면(동의 → 카드 고르기 → 실적 → 설문) |
 | `data/cards/` | **카드 혜택 원본** (카드 1장 = JSON 1개). 형식은 `data/README.md` |
 | `tools/build_data.py` | 카드 파일 → `js/data.js` + 엑셀 |
@@ -77,7 +79,7 @@
 
 ## 4. 화면 구성 (탭 4개: 카드 추천 · 근처 가게 · 가계부 · 이번 달 혜택)
 
-- **카드 추천**: 입력창 하나로 두 가지를 해요 (`book.js`의 `run()`).
+- **카드 추천**: 맨 위에 전역일 D-day 상자(`service.js`, 입대일 넣기 전엔 입력 칸, "숨기기" 가능). 입력창 하나로 두 가지를 해요 (`book.js`의 `run()`).
   - 금액이 있으면 → 카드별 금액 계산 후 한 장 추천 (`recommend` → `renderResult`)
   - 금액이 없으면 → 내 카드 혜택 모아 보기 + 금액 버튼 (`renderSearch`)
   - 아래쪽 "내 카드" 상자: 테마, 이번 달 실적, 남은 통합한도, 지난달 실적 고치기, 혜택 전체
@@ -133,8 +135,10 @@
 7. 대표 문장 2~3개를 `tests/cases.json`에 추가 (기대 1위 카드 id, 받는 금액, 이유)
 8. 검사·빌드·테스트를 돌리고, README의 "지원 카드" 숫자 고치기
 
+
 ## 6. 자주 틀리는 곳 (예전에 실제로 생긴 버그)
 
+- **전역일 계산** (`service.js`): 입대일 + 개월 수 − 1일. 끝나는 달에 같은 날이 없으면 그 달 마지막 날(민법 제160조, 1월 31일 입대 → 하루 일찍 나오는 실수 주의). 날짜는 항상 낮 12시로 만들어요(시간대 때문에 하루 밀리지 않게). 복무 기간·진급 규칙이 바뀌면 `SVC_BRANCHES`·`SVC_RANKS`만 고쳐요
 - **카드 이름으로 카드사를 판단하지 마세요.** `b.card.startsWith("KB")`는 "두산베어스 KB체크"를 놓쳐요. `CARDS`의 `issuer`를 쓰세요.
 - **할인율 표시는 `pct()`** (util.js). `Math.round(rate*100)`은 1.7%를 2%로 보여줘요.
 - **한글 숫자 해석**: "아웃백 5만원"의 "백"을 숫자로 읽어 105만원이 된 적이 있어요. `parseQuery`를 고치면 "스벅 만오천원", "파리바게뜨 삼천원", "백화점 10만원", "아웃백 5만원"을 같이 확인하세요.

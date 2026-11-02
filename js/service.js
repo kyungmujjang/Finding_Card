@@ -1,0 +1,171 @@
+/* =====================================================================
+ * 어떤 카드 낼까 — 군 복무 D-day (service.js)
+ * ---------------------------------------------------------------------
+ * 입대일과 군 종류를 넣으면 전역일(사회복무요원은 소집해제일), 복무한 비율,
+ * 다음 진급 예정일을 보여줘요. 군 장병 전용 앱이 되면서 처음 넣은 "군 생활" 기능이에요.
+ *
+ *   - svcInfo(d)       : 오늘(d) 기준 전역일·남은 날·진급 일정 계산 (화면 없이 숫자만)
+ *   - renderService()  : 카드 추천 탭 맨 위의 D-day 상자 (#dday)
+ *   - serviceEvents(ym): 가계부 달력에 넣을 진급일 🎖️·전역일 🎉 (plan.js planEvents가 불러요)
+ *   - svcSettingsHtml() / bindSvcSettings() : 설정 화면의 "군 복무" 칸 (book.js renderSettings가 불러요)
+ *
+ * 저장: S.service = { start:"2026-01-15", branch:"army", end:"", promo:{일병:"",상병:"",병장:""}, hide:false }
+ *   - 입대일 같은 개인 정보라 서버로 보내지 않고 기기(localStorage)에만 저장해요 (다른 설정과 같아요).
+ *   - end / promo 는 사용자가 "직접 고친" 날짜예요. 비어 있으면 아래 규칙으로 계산해요.
+ *     (진급 심사에서 늦어지거나 군마다 다를 수 있어서, 실제 날짜로 고칠 수 있게 했어요)
+ *
+ * ⚠ 숫자 출처와 확인할 것
+ *   - 복무 기간: 병역법 제18조(현역) — 육군·해병대 18개월, 해군 20개월, 공군 21개월.
+ *               사회복무요원 21개월. 법이 바뀌면 SVC_BRANCHES의 months만 고치면 돼요.
+ *   - 전역일 = 입대일 + 복무 개월 수 − 1일 (예: 2026-01-15 입대, 18개월 → 2027-07-14 전역)
+ *     끝나는 달에 같은 날이 없으면 그 달 마지막 날 (민법 제160조, 예: 1월 31일 입대 20개월 → 9월 30일)
+ *   - 진급 예정일: 흔히 쓰는 계산법으로 넣었어요 (입대한 달을 1개월째로 세서
+ *     이병 2개월 → 일병 6개월 → 상병 6개월 → 병장, 진급은 그달 1일).
+ *     ※ 군마다·진급 심사(누락·조기 진급)에 따라 달라질 수 있어서 화면에 "예정"이라고만 쓰고,
+ *       설정에서 실제 진급일로 고칠 수 있어요. 공식 규정과 맞는지 확인이 필요해요.
+ * ===================================================================== */
+
+// 군 종류별 복무 개월 수. ranks:false 는 계급 진급이 없는 경우(사회복무요원)
+const SVC_BRANCHES = [
+  {id:"army",    label:"육군",        months:18, ranks:true,  end:"전역"},
+  {id:"marine",  label:"해병대",      months:18, ranks:true,  end:"전역"},
+  {id:"navy",    label:"해군",        months:20, ranks:true,  end:"전역"},
+  {id:"air",     label:"공군",        months:21, ranks:true,  end:"전역"},
+  {id:"social",  label:"사회복무요원", months:21, ranks:false, end:"소집해제"},
+];
+// 진급: [계급, 앞 계급에서 보내는 개월 수]. 이병은 입대한 달부터 2개월 → 3번째 달 1일에 일병
+const SVC_RANKS = [["일병",2],["상병",6],["병장",6]];
+
+const DAY_MS = 86400000;
+// 날짜 문자열 "YYYY-MM-DD" → 그날 낮 12시 (서머타임·시간대 때문에 날짜가 하루 밀리지 않게 낮으로 잡아요)
+const svcDate = s => new Date(s+"T12:00:00");
+// 두 날짜 사이 날 수 (b − a)
+const svcDays = (a,b) => Math.round((svcDate(iso(b)) - svcDate(iso(a))) / DAY_MS);
+// n개월 뒤 같은 날 (1월 31일 + 1개월처럼 그 달에 없는 날이면 그 달 마지막 날로)
+function addMonths(d, n){
+  const y=d.getFullYear(), m=d.getMonth()+n, day=d.getDate();
+  const last=new Date(y, m+1, 0).getDate();
+  return new Date(y, m, Math.min(day,last), 12);
+}
+// 전역일 = 입대일 + n개월 − 1일. 기간 계산은 민법 제160조를 따라요:
+//   끝나는 달에 입대일과 같은 날이 없으면(1월 31일 입대 → 9월 31일 없음) 그 달 마지막 날이 전역일이에요.
+//   (그냥 "그 달 마지막 날 − 1일"로 하면 하루 일찍 나와요)
+function svcEndOf(start, n){
+  const y=start.getFullYear(), m=start.getMonth()+n, day=start.getDate();
+  const last=new Date(y, m+1, 0).getDate();
+  return day>last ? new Date(y, m, last, 12) : new Date(y, m, day-1, 12);   // day-1이 0이면 앞 달 마지막 날 (1일 입대)
+}
+function svcState(){ return S.service || {}; }
+function svcBranch(){ return SVC_BRANCHES.find(b=>b.id===svcState().branch) || SVC_BRANCHES[0]; }
+
+// ---------- 계산 ----------
+// 돌려주는 값: null(입대일 없음) 또는
+//   {start, end, br, total, served, left, pct, rank, next:{rank,date,left}|null, promos:[{rank,date,fixed}], done, before}
+// opt.calcEnd: 직접 고친 전역일을 무시하고 규칙대로만 계산 (설정 화면 안내용)
+function svcInfo(d, opt){
+  const sv=svcState();
+  if(!sv.start || !/^\d{4}-\d{2}-\d{2}$/.test(sv.start)) return null;
+  const br=svcBranch(), start=svcDate(sv.start);
+  const calcEnd=svcEndOf(start, br.months);
+  const end = sv.end && !(opt&&opt.calcEnd) ? svcDate(sv.end) : calcEnd;
+  // 진급 예정일: 입대한 달 1일에서 개월 수를 더해 가요. 직접 고친 날이 있으면 그 날부터 다시 세요.
+  const promos=[];
+  if(br.ranks){
+    let at=new Date(start.getFullYear(), start.getMonth(), 1, 12);
+    for(const [rank,months] of SVC_RANKS){
+      at=addMonths(at, months);
+      const fix=(sv.promo||{})[rank];
+      if(fix) at=svcDate(fix);
+      if(at>end) break;                                   // 전역보다 늦은 진급은 없어요
+      promos.push({rank, date:new Date(at), fixed:!!fix});
+    }
+  }
+  const total=svcDays(start,end)+1;                       // 입대일과 전역일을 모두 포함한 복무 일수
+  const served=Math.min(total, Math.max(0, svcDays(start,d)+1));
+  const left=svcDays(d,end);                              // 전역일까지 남은 날 (D-left)
+  const passed=promos.filter(p=>p.date<=d);
+  const rank = d<start ? "입대 전" : !br.ranks ? br.label : (passed.length ? passed[passed.length-1].rank : "이병");
+  const nx=promos.find(p=>p.date>d);
+  return {start, end, br, total, served, left, pct: d<start ? 0 : Math.min(100, served/total*100), rank,
+    next: nx ? {rank:nx.rank, date:nx.date, left:svcDays(d,nx.date)} : null, promos, done:left<0, before:d<start};
+}
+const svcMd = d => `${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일`;
+const svcD = n => n===0 ? "D-DAY" : n>0 ? `D-${won(n)}` : `D+${won(-n)}`;
+
+// ---------- 카드 추천 탭 맨 위 상자 ----------
+function renderService(){
+  const box=$("dday"); if(!box) return;
+  const sv=svcState();
+  if(sv.hide){ box.hidden=true; return; }
+  const info=svcInfo(today());
+  box.hidden=false;
+  // 입대일을 아직 안 넣었으면: 짧은 안내 + 바로 넣는 칸
+  if(!info){
+    box.innerHTML=`<div class="ddh"><b>🎖️ 전역일 계산</b><button type="button" class="ddx" id="ddHide" aria-label="전역일 상자 숨기기">숨기기</button></div>
+      <p class="ddsub">입대일을 넣으면 전역일과 진급 예정일을 알려드려요. 이 기기에만 저장돼요.</p>
+      <div class="ddform">
+        <label>입대일<input type="date" id="ddStart"></label>
+        <label>군 종류<select id="ddBranch">${SVC_BRANCHES.map(b=>`<option value="${b.id}" ${svcBranch().id===b.id?"selected":""}>${b.label}</option>`).join("")}</select></label>
+        <button type="button" class="ddok" id="ddSave">계산하기</button>
+      </div>`;
+    $("ddSave").onclick=()=>{
+      const v=$("ddStart").value;
+      if(!v){ $("ddStart").focus(); return; }
+      S.service={...sv, start:v, branch:$("ddBranch").value}; save(); renderService(); renderSettings();
+    };
+    $("ddHide").onclick=hideService;
+    return;
+  }
+  const endWord=info.br.end;
+  if(info.done){
+    box.innerHTML=`<div class="ddh"><b>🎉 ${endWord}을 축하해요!</b><span class="ddd">${svcD(info.left)}</span></div>
+      <p class="ddsub">${svcMd(info.end)} ${endWord} · ${won(info.total)}일 동안 고생 많으셨어요.</p>`;
+    return;
+  }
+  const nextLine = info.next
+    ? `다음 진급: <b>${info.next.rank}</b> ${info.next.date.getMonth()+1}월 ${info.next.date.getDate()}일 예정 (${svcD(info.next.left)})`
+    : info.br.ranks ? "남은 진급이 없어요. 이제 전역만 남았어요." : "";
+  box.innerHTML=`<div class="ddh"><b>🎖️ ${endWord}까지</b><span class="ddd">${svcD(info.left)}</span></div>
+    <div class="bar ddbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${info.pct.toFixed(1)}" aria-label="복무한 비율"><i style="width:${info.pct.toFixed(1)}%"></i></div>
+    <p class="ddsub">${info.before?`입대까지 ${svcD(svcDays(today(),info.start))}`:`${esc(info.rank)} · 복무 ${info.pct.toFixed(1)}% (${won(info.served)}/${won(info.total)}일)`} · ${endWord} ${svcMd(info.end)}</p>
+    ${nextLine?`<p class="ddsub">${nextLine}</p>`:""}
+    ${info.promos.length?`<details class="fold ddmore"><summary>진급 일정 보기</summary>
+      <div class="ddlist">${[{rank:"이병 (입대)",date:info.start}, ...info.promos.map(p=>({...p, rank:p.rank+(p.fixed?" (직접 고침)":" 예정")})), {rank:endWord, date:info.end}]
+        .map(p=>`<div class="${p.date<=today()?"past":""}"><span>${esc(p.rank)}</span><span>${svcMd(p.date)}</span></div>`).join("")}</div>
+      <p class="ddnote">진급일은 흔히 쓰는 계산법으로 낸 예정일이에요. 진급 심사나 군마다 다를 수 있어서, 실제 날짜는 설정의 "군 복무"에서 고칠 수 있어요.</p></details>`:""}`;
+}
+function hideService(){ S.service={...svcState(), hide:true}; save(); renderService(); renderSettings(); }
+
+// ---------- 가계부 달력에 넣을 날 ----------
+// 돌려주는 값: [{day:"YYYY-MM-DD", icon, text}]
+function serviceEvents(ym){
+  const info=svcInfo(today()); if(!info) return [];
+  const out=[];
+  info.promos.forEach(p=>{ if(iso(p.date).startsWith(ym)) out.push({day:iso(p.date), icon:"🎖️", text:`${p.rank} 진급${p.fixed?"":" 예정"}`}); });
+  if(iso(info.end).startsWith(ym)) out.push({day:iso(info.end), icon:"🎉", text:`${info.br.end}일`});
+  return out;
+}
+
+// ---------- 설정 화면의 "군 복무" 칸 ----------
+function svcSettingsHtml(){
+  const sv=svcState(), br=svcBranch(), info=svcInfo(today());
+  return `<div class="head">군 복무 <small class="muted">입대일은 이 기기에만 저장돼요</small></div>
+  <label>입대일<input type="date" id="svStart" value="${esc(sv.start||"")}"></label>
+  <label>군 종류<select id="svBranch">${SVC_BRANCHES.map(b=>`<option value="${b.id}" ${br.id===b.id?"selected":""}>${b.label} (${b.months}개월)</option>`).join("")}</select></label>
+  ${info?`<label class="full">${br.end}일 직접 고치기 <small class="muted">비우면 계산한 날: ${svcCalcEnd()}</small><input type="date" id="svEnd" value="${esc(sv.end||"")}"></label>
+  ${br.ranks?SVC_RANKS.map(([r])=>`<label>${r} 진급일<input type="date" data-svpromo="${r}" value="${esc((sv.promo||{})[r]||"")}"></label>`).join(""):""}`:""}
+  <label class="full chk"><span><input type="checkbox" id="svShow" ${sv.hide?"":"checked"}> 카드 추천 탭에 ${br.end}일 D-day 보이기</span></label>`;
+}
+// 직접 고친 전역일을 빼고 규칙대로 계산한 전역일 (설정 칸 안내용: "비우면 계산한 날: ○○")
+function svcCalcEnd(){
+  const info=svcInfo(today(), {calcEnd:true});
+  return info ? svcMd(info.end) : "";
+}
+function bindSvcSettings(f){
+  const upd=patch=>{ S.service={...svcState(), ...patch}; save(); renderService(); renderSettings(); if(typeof renderBook==="function") renderBook(); };
+  if($("svStart")) $("svStart").onchange=e=>upd({start:e.target.value});
+  if($("svBranch")) $("svBranch").onchange=e=>upd({branch:e.target.value, end:"", promo:{}});   // 군 종류를 바꾸면 직접 고친 날짜는 지워요
+  if($("svEnd")) $("svEnd").onchange=e=>upd({end:e.target.value});
+  f.querySelectorAll("[data-svpromo]").forEach(i=>i.onchange=()=>upd({promo:{...(svcState().promo||{}), [i.dataset.svpromo]:i.value}}));
+  if($("svShow")) $("svShow").onchange=e=>upd({hide:!e.target.checked});
+}

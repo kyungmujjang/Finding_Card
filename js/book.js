@@ -80,7 +80,7 @@ function renderBookCal(m, list){
       <span>${dd}</span><em>${spent?shortWon(spent):""}</em><i>${[...new Set(es.map(e=>e.icon))].join("")}</i></button>`;
   }
   $("bk-cal").innerHTML=`<div class="cal">${"일월화수목금토".split("").map(w=>`<span class="wd">${w}</span>`).join("")}${cells}</div>
-    <p class="legend">숫자: 그날 쓴 돈 · 🎯 혜택 있는 날 · 💰 캐시백 입금 · ⏳ 혜택 끝남</p>`;
+    <p class="legend">숫자: 그날 쓴 돈 · 🎯 혜택 있는 날 · 💰 캐시백 입금 · ⏳ 혜택 끝남${typeof svcInfo==="function"&&svcInfo(today())?" · 🎖️ 진급 · 🎉 전역":""}</p>`;
   $("bk-cal").querySelectorAll("[data-bday]").forEach(b=>b.onclick=()=>{ bkDay = bkDay===b.dataset.bday ? null : b.dataset.bday; renderBookCal(m, list); });
   renderBookDay(ev);
 }
@@ -155,6 +155,7 @@ function renderSettings(){
     <small class="muted">${modelInfo()}</small></span></label>
   ${appsInMine().map(a=>`<label class="full chk"><span><input type="checkbox" data-app="${a.id}" ${usesApp(a.id)?"checked":""}> ${esc(a.setting)}</span></label>`).join("")}
   ${hasIBK?`<label class="full chk"><span><input type="checkbox" id="ibkSoldier" ${S.ibkSoldier!==false?"checked":""}> IBK 현역병 인정 (IBK 장병내일준비적금 보유, 또는 복무확인서 제출)</span></label>`:""}
+  ${typeof svcSettingsHtml==="function"?svcSettingsHtml():""}
   <div class="head">지난달 실적 (이번 달 한도를 정해요) <small class="muted">매달 1일 기록으로 자동으로 넘어가요</small></div>
   ${myCards().map(c=>`<label>${c.short}<input type="number" inputmode="numeric" step="10000" data-last="${c.name}" value="${S.last[c.name]||0}"></label>`).join("")}
   <div class="head">이번 달 지금까지 쓴 금액 (기록 전)</div>
@@ -206,6 +207,8 @@ function renderSettings(){
   f.querySelectorAll("[data-base]").forEach(i=>i.onchange=()=>{S.base[i.dataset.base]=+i.value||0;changed();});
   $("shPay").onchange=e=>{S.shinhanPay=e.target.value;changed();};
   $("testDate").onchange=e=>{S.testDate=e.target.value;changed();};
+  // 군 복무 칸 (service.js). 입대일·진급일은 카드 혜택 계산과 상관없어서 changed() 대신 화면만 다시 그려요
+  if(typeof bindSvcSettings==="function") bindSvcSettings(f);
   $("speakToggle").textContent = S.speak ? "결과 읽어주기 켜짐" : "결과 읽어주기 꺼짐";
 }
 function changed(){ recalcAll(); save(); renderAll(); if(last) run(last.text,false); else if(lastSearch) renderSearch(lastSearch); }
@@ -214,6 +217,7 @@ function renderAll(){
   const d=today(); const sp=SPECIAL.includes(iso(d).slice(5));
   $("today").textContent=`${d.getMonth()+1}월 ${d.getDate()}일${S.testDate?" (테스트 날짜)":""}${sp?" · 기념일 혜택일":""}`;
   renderSettings(); renderMyCards(); renderHist(); renderBackup(); renderInstall(); renderRollover();
+  if(typeof renderService==="function") renderService();   // 전역일 D-day (service.js)
   updateTipButton();
 }
 
