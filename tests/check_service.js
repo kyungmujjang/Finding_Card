@@ -102,6 +102,14 @@ eq("종류별로 세기: 연가 2 · 포상 1 · 청원 1", run(`leaveSummary(sv
 const months = (start, branch) => run(`(()=>{ S.service={start:${JSON.stringify(start)},branch:${JSON.stringify(branch)}}; const m=leaveMonths(svcInfo(svcDate("2026-11-02"))); S.service={start:"2026-01-15",branch:"army"}; return [m.length, m[0], m[m.length-1]]; })()`);
 eq("전체 보기 달 수: 육군 19개월", months("2026-01-15", "army"), [19, "2026-01", "2027-07"]);
 eq("전체 보기 달 수: 공군 22개월", months("2026-01-15", "air"), [22, "2026-01", "2027-10"]);
+// 연가는 계급별로 받은 일수를 더해요 (+ 예전에 한 줄로 넣은 연가). 포상·위로·청원은 한 줄씩 (비고 포함)
+run(`S.leave={annual:{이병:3,일병:5,상병:4}, grants:[{id:"o",type:"연가",days:2},{id:"r",type:"포상휴가",days:2,memo:"사격 1등"}], days:{"2026-12-01":"연가","2026-12-02":"포상휴가"}}`);
+eq("연가 받음 = 계급별 3+5+4 + 예전 2 = 14일", run(`leaveSummary(svcDate("2026-11-02")).byType.find(t=>t.type==="연가").granted`), 14);
+eq("남은 휴가 합계: (14−1) + (2−1) = 14일", run(`leaveSummary(svcDate("2026-11-02")).left`), 14);
+eq("저장해도 계급별 연가·비고가 남아요", run(`(()=>{ saveLeave(leaveState()); return [S.leave.annual.일병, S.leave.grants[1].memo]; })()`), [5, "사격 1등"]);
+eq("연가 계급 칸: 육군은 이병~병장", run(`leaveAnnualKeys({br:{ranks:true}})`), ["이병","일병","상병","병장"]);
+eq("연가 계급 칸: 사회복무요원은 하나", run(`leaveAnnualKeys({br:{ranks:false}})`), ["전체"]);
+eq("포상·위로·청원은 비고가 꼭 필요해요", run(`["포상휴가","위로휴가","청원휴가","연가","기타"].map(t=>LEAVE_MEMO_NEED.has(t))`), [true,true,true,false,false]);
 // 성과제 외박은 공군만 고를 수 있어요 (이미 칠한 날이 있으면 다른 군이어도 보여줘요)
 eq("육군: 성과제 외박 없음", run(`leaveKindsFor({br:{id:"army"}}, {}).some(k=>k.type==="성과제 외박")`), false);
 eq("공군: 성과제 외박 있음", run(`leaveKindsFor({br:{id:"air"}}, {}).some(k=>k.type==="성과제 외박")`), true);

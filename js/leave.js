@@ -14,8 +14,10 @@
  *     버튼이나 두 손가락 오므리기·벌리기(핀치)로 바꿔요. 전체 보기에서 달을 누르면 그 달로 확대
  *   - leaveEvents(ym)  : 가계부 달력 일정의 🏖️ 휴가 날
  *
- * 저장: S.leave = { grants:[{id, type, days, memo}], days:{"2026-11-20":"연가", …} }
- *   - grants: 받은 휴가. 연가 일수도 사람마다(군·복무 기간) 달라서 앱이 정하지 않고 직접 넣어요
+ * 저장: S.leave = { annual:{이병:3, 일병:5, …}, grants:[{id, type, days, memo}], days:{"2026-11-20":"연가", …} }
+ *   - annual: 연가를 계급별로 몇 일 받았는지 (사회복무요원은 {전체:n}). 연가 일수는 군·복무 기간마다 달라서 사용자가 넣어요
+ *   - grants: 포상·위로·청원 등 받을 때마다 한 줄. memo = 비고 (포상·위로·청원은 꼭 적어요: "사격 1등", "조부상" 등)
+ *             예전에 grants로 넣은 연가(type "연가")도 그대로 세요
  *   - days  : 날짜마다 휴가 종류 하나 (칠한 날 = 그 종류 1일). 하루에 두 종류는 못 칠해요
  *   - 예전(2026-11 이전)에는 plans:[{type, from, to, days}](시작~끝)로 저장했어요.
  *     읽을 때 날짜별로 풀어서 옮기고(leaveState), 다음에 저장할 때 plans는 지워져요.
@@ -48,10 +50,14 @@ function leaveState(){
     if(!p.from) continue;
     for(let d=svcDate(p.from); iso(d)<=(p.to||p.from); d.setDate(d.getDate()+1)) if(!days[iso(d)]) days[iso(d)]=p.type||"기타";
   }
-  return {grants:l.grants||[], days};
+  return {annual:l.annual||{}, grants:l.grants||[], days};
 }
 // 저장할 때는 새 모양으로만 (plans는 버려요. 이미 days로 옮겼으니까요)
-function saveLeave(l){ S.leave={grants:l.grants, days:l.days}; }
+function saveLeave(l){ S.leave={annual:l.annual||{}, grants:l.grants, days:l.days}; }
+// 연가 계급 칸: 계급이 있는 군은 이병~병장, 사회복무요원은 칸 하나("전체")
+function leaveAnnualKeys(info){ return info && !info.br.ranks ? ["전체"] : ["이병", ...SVC_RANKS.map(r=>r[0])]; }
+// 비고를 꼭 적어야 하는 종류 (언제·왜 받았는지 남겨 두면 나중에 확인하기 쉬워요)
+const LEAVE_MEMO_NEED = new Set(["포상휴가","위로휴가","청원휴가"]);
 // 시작일~끝일 날 수 (둘 다 포함)
 function leaveDays(from, to){ return from && to && to>=from ? svcDays(svcDate(from), svcDate(to))+1 : 0; }
 function leaveTypeOn(day){ return leaveState().days[day] || null; }
@@ -74,10 +80,12 @@ function leaveTrips(){
 //   used: 오늘보다 앞의 칠한 날, planned: 오늘 포함 뒤의 칠한 날. plan = leaveTrips()의 한 덩어리
 //   (받은 휴가를 안 넣은 종류는 화면에서 "남은 −N일" 대신 "칠한 날 N일"로 보여줘요)
 function leaveSummary(d){
-  const {grants, days}=leaveState(), today_=iso(d);
-  const types=[...new Set([...grants.map(g=>g.type), ...Object.values(days)])];
+  const {annual, grants, days}=leaveState(), today_=iso(d);
+  const annualSum=Object.values(annual).reduce((s,v)=>s+(+v||0),0);
+  const types=[...new Set([...grants.map(g=>g.type), ...Object.values(days), ...(annualSum?["연가"]:[])])];
   const byType=LEAVE_TYPES.filter(t=>types.includes(t)).map(type=>{
-    const granted=grants.filter(g=>g.type===type).reduce((s,g)=>s+(+g.days||0),0);
+    // 연가 = 계급별로 넣은 일수 + 예전에 한 줄씩 넣은 연가
+    const granted=grants.filter(g=>g.type===type).reduce((s,g)=>s+(+g.days||0),0) + (type==="연가"?annualSum:0);
     const mine=Object.entries(days).filter(([,t])=>t===type).map(([k])=>k);
     const used=mine.filter(k=>k<today_).length, planned=mine.length-used;
     return {type, granted, used, planned, left:granted-used-planned};
@@ -177,15 +185,60 @@ function leaveCalHtml(info, days){
     <p class="ddnote">종류를 고르고 날짜를 누르면 칠해져요. 같은 색을 다시 누르면 지워져요. 달력은 입대한 달부터 전역하는 달까지예요. 두 손가락으로 오므리면 군 생활 전체가 보여요.</p></div>`;
 }
 
+// ---------- 휴가 정리 표 ----------
+// 종류별 받음·씀·계획·남음 + 합계. 연가·포상·위로·청원은 0일이어도 늘 보여줘요 (무엇을 넣으면 되는지 보이게)
+//   씀 = 오늘 앞의 칠한 날, 계획 = 오늘부터 뒤의 칠한 날, 남음 = 받음 − 씀 − 계획
+function leaveTableHtml(L, info, days){
+  const always=["연가","포상휴가","위로휴가","청원휴가"];
+  const shown=leaveKindsFor(info, days).map(k=>k.type).filter(t=>always.includes(t) || L.byType.some(x=>x.type===t));
+  const row=t=>L.byType.find(x=>x.type===t) || {type:t, granted:0, used:0, planned:0, left:0};
+  const rows=shown.map(row);
+  const sum=k=>rows.reduce((s,r)=>s+r[k],0);
+  // 남음: 받은 일수를 아직 안 넣은 종류는 "-" (칠하기만 했는데 −2처럼 빨갛게 나오면 틀린 것처럼 보여서요)
+  const cell=(r,k)=> k==="left" ? (r.granted ? `<td class="${r.left<0?"over":""}">${r.left}</td>` : `<td class="muted">-</td>`) : `<td${r[k]?"":` class="muted"`}>${r[k]||"-"}</td>`;
+  return `<table class="lvsum"><caption>📋 휴가 정리 <small>단위: 일</small></caption>
+    <thead><tr><th>종류</th><th>받음</th><th>씀</th><th>계획</th><th>남음</th></tr></thead>
+    <tbody>${rows.map(r=>`<tr><th><i class="lvdot" style="background:${leaveColor(r.type)}"></i>${esc(r.type.replace("휴가",""))}</th>${["granted","used","planned","left"].map(k=>cell(r,k)).join("")}</tr>`).join("")}</tbody>
+    <tfoot><tr><th>합계</th><td>${sum("granted")}</td><td>${sum("used")}</td><td>${sum("planned")}</td>${sum("granted")?`<td class="${sum("left")<0?"over":""}">${sum("left")}</td>`:`<td class="muted">-</td>`}</tr></tfoot></table>
+    ${sum("granted")?"":`<p class="ddnote">아래 "받은 휴가 넣기"에 연가(계급별)와 포상·위로·청원 휴가를 넣으면 남은 날을 세어 드려요.</p>`}`;
+}
+
+// ---------- 받은 휴가 넣기·고치기 ----------
+//   ① 연가: 계급별 칸에 받은 일수 → "연가 저장"
+//   ② 포상·위로·청원(+ 성과제 외박·기타): 받을 때마다 한 줄 (일수 + 비고). 포상·위로·청원은 비고가 꼭 있어야 넣어져요
+function leaveGrantsHtml(info, days){
+  const {annual, grants}=leaveState();
+  const keys=leaveAnnualKeys(info), now=info ? svcRankAt(info, today()) : null;
+  const others=leaveKindsFor(info, days).filter(k=>k.type!=="연가");
+  const oldAnnual=grants.filter(g=>g.type==="연가");          // 예전 방식으로 넣은 연가 (그대로 세요)
+  const list=grants.filter(g=>g.type!=="연가");
+  const md=s=>s?`${+s.slice(5,7)}/${+s.slice(8)}`:"";
+  const open = !Object.keys(annual).length && !grants.length;
+  return `<details class="fold" data-key="lg-form"${open?" open":""}><summary>받은 휴가 넣기·고치기</summary>
+    <div class="lvgrp"><b><i class="lvdot" style="background:${leaveColor("연가")}"></i>연가 <small class="muted">계급별로 받은 일수</small></b>
+      <div class="svform lvann">${keys.map(k=>`<label${k===now?` class="now"`:""}>${k}${k===now?" · 지금":""}<input type="number" inputmode="numeric" min="0" data-lvann="${k}" value="${+annual[k]||""}" placeholder="0"></label>`).join("")}
+        <button type="button" class="ddok" id="lvAnnSave">연가 저장</button></div>
+      ${oldAnnual.length?`<div class="ddlist">${oldAnnual.map(g=>`<div><span>예전에 넣은 연가 ${g.days}일${g.memo?` <small class="muted">${esc(g.memo)}</small>`:""}</span><button type="button" class="ddx" data-lgdel="${g.id}">지우기</button></div>`).join("")}</div>`:""}</div>
+    <div class="lvgrp"><b>포상 · 위로 · 청원 휴가 <small class="muted">받을 때마다 한 줄씩</small></b>
+      ${list.length?`<div class="ddlist lvgl">${list.map(g=>`<div><span><i class="lvdot" style="background:${leaveColor(g.type)}"></i><b>${esc(g.type)} ${g.days}일</b>
+          <small class="${g.memo?"":"over"}">${g.memo?`비고: ${esc(g.memo)}`:"비고 없음"}</small>${g.at?` <small class="muted">${md(g.at)} 넣음</small>`:""}</span>
+          <button type="button" class="ddx" data-lgdel="${g.id}">지우기</button></div>`).join("")}</div>`:`<p class="ddnote">아직 넣은 게 없어요.</p>`}
+      <div class="svform">
+        <label>종류<select id="lgType">${others.map(k=>`<option>${k.type}</option>`).join("")}</select></label>
+        <label>일수<input type="number" inputmode="numeric" min="1" id="lgDays" placeholder="예: 2"></label>
+        <label class="lvmemo">비고 <small id="lgMemoNeed">포상·위로·청원은 꼭 적어요</small><input id="lgMemo" placeholder="예: 사격 1등, 조부상, 구직 면접" maxlength="40"></label>
+        <button type="button" class="ddok" id="lgAdd">넣기</button></div></div>
+    <p class="ddnote">휴가 일수는 군·부대·복무 기간마다 달라요. 부대에서 안내받은 일수를 넣어 주세요.</p></details>`;
+}
+
 // ---------- "군 생활" 탭의 휴가 칸 ----------
 function leaveHtml(){
   const {grants, days}=leaveState(), L=leaveSummary(today()), info=svcInfo(today());
   const md=s=>{ const d=svcDate(s); return `${d.getMonth()+1}/${d.getDate()}`; };
-  const typeSel=id=>`<select id="${id}">${leaveKindsFor(info, days).map(k=>`<option>${k.type}</option>`).join("")}</select>`;
   const headRight = L.now ? `<span class="ddd sm">휴가 중</span>` : L.next ? `<span class="ddd sm">${svcD(L.next.inDays)}</span>` : "";
   const sub = L.now ? `${esc(L.now.type)} ${md(L.now.from)}~${md(L.now.to)} · 잘 쉬고 오세요`
     : L.next ? `다음 휴가: ${esc(L.next.plan.type)} ${md(L.next.plan.from)}~${md(L.next.plan.to)} (${L.next.plan.days}일)`
-    : grants.length ? "아직 칠한 휴가가 없어요. 아래 달력에서 날짜를 눌러 보세요." : "받은 휴가를 넣고 달력에 칠하면 남은 날을 세어 드려요.";
+    : L.granted ? `남은 휴가 ${L.left}일 · 아직 칠한 휴가가 없어요. 아래 달력에서 날짜를 눌러 보세요.` : "받은 휴가를 넣고 달력에 칠하면 남은 날을 세어 드려요.";
   // 다음(또는 지금) 휴가 날 기준 카드 혜택
   const lp=L.now||(L.next&&L.next.plan), ben=lp ? leaveBenefits(svcDate(lp.from)) : [];
   // 가장 최근에 다녀온 휴가에 쓴 돈 (가계부 기록 기준)
@@ -193,21 +246,11 @@ function leaveHtml(){
   return `<div class="ddh"><b>🏖️ 휴가</b>${headRight}</div>
     <p class="ddsub">${sub}</p>
     ${info?leaveCalHtml(info, days):""}
-    ${L.byType.length?`<div class="ddlist">${L.byType.map(t=>`<div><span><i class="lvdot" style="background:${leaveColor(t.type)}"></i>${esc(t.type)} <small class="muted">${t.granted?`받음 ${t.granted}일 · `:""}씀 ${t.used}일${t.planned?` · 계획 ${t.planned}일`:""}</small></span>${t.granted
-        ? `<span${t.left<0?' class="over"':""}>남은 ${t.left}일</span>`
-        : `<span class="muted">칠한 날 ${t.used+t.planned}일</span>`}</div>`).join("")}
-      ${L.granted?`<div><b>남은 휴가 합계</b><b>${L.left}일</b></div>`:`<p class="ddnote">아래 "받은 휴가 넣기"에 받은 일수를 넣으면 종류별로 남은 날을 세어 드려요.</p>`}</div>`:""}
+    ${leaveTableHtml(L, info, days)}
     ${past&&pastSpent?`<p class="ddsub">지난 휴가(${md(past.from)}~${md(past.to)})에 쓴 돈 <b>${won(pastSpent)}원</b> · 가계부 기록 기준</p>`:""}
     ${ben.length?`<div class="svben"><b>휴가 때 쓸 만한 내 카드 혜택</b>${ben.map(x=>`<div><span>${esc(x.cat)}</span><span>${esc(planName(x.b))}</span></div>`).join("")}
       <p class="ddnote">어차피 쓸 일이 있으면 이 카드로 내세요. 실적·한도 조건은 결제할 때 카드 추천에서 다시 계산해요.</p></div>`:""}
-    <details class="fold" data-key="lg-form"${grants.length?"":" open"}><summary>받은 휴가 넣기</summary>
-      ${grants.length?`<div class="ddlist">${grants.map(g=>`<div><span><i class="lvdot" style="background:${leaveColor(g.type)}"></i>${esc(g.type)} ${g.days}일${g.memo?` <small class="muted">${esc(g.memo)}</small>`:""}</span><button type="button" class="ddx" data-lgdel="${g.id}">지우기</button></div>`).join("")}</div>`:""}
-      <div class="svform">
-      <label>종류${typeSel("lgType")}</label>
-      <label>일수<input type="number" inputmode="numeric" min="1" id="lgDays" placeholder="예: 4"></label>
-      <label>메모 <small>선택</small><input id="lgMemo" placeholder="예: 사격 포상"></label>
-      <button type="button" class="ddok" id="lgAdd">넣기</button></div>
-      <p class="ddnote">연가 일수는 군과 복무 기간마다 달라요. 부대에서 안내받은 일수를 넣어 주세요.</p></details>`;
+    ${leaveGrantsHtml(info, days)}`;
 }
 function bindLeave(){
   const upd=l=>{ saveLeave(l); svcChanged(); };
@@ -242,10 +285,18 @@ function bindLeave(){
     if(lvBrush==="erase" || days[day]===lvBrush) delete days[day]; else days[day]=lvBrush;
     upd({...l, days});
   });
-  if($("lgAdd")) $("lgAdd").onclick=()=>{
-    const days=+$("lgDays").value; if(!(days>0)){ $("lgDays").focus(); return; }
-    const l=leaveState(); upd({...l, grants:[...l.grants, {id:newId(), type:$("lgType").value, days, memo:$("lgMemo").value.trim()}]});
+  // 연가 계급별 저장 (비운 칸은 0으로 봐서 빼요)
+  if($("lvAnnSave")) $("lvAnnSave").onclick=()=>{
+    const annual={}; document.querySelectorAll("[data-lvann]").forEach(i=>{ const v=Math.max(0,+i.value||0); if(v) annual[i.dataset.lvann]=v; });
+    upd({...leaveState(), annual});
   };
+  if($("lgAdd")) $("lgAdd").onclick=()=>{
+    const type=$("lgType").value, days=+$("lgDays").value, memo=$("lgMemo").value.trim();
+    if(!(days>0)){ $("lgDays").focus(); return; }
+    if(LEAVE_MEMO_NEED.has(type) && !memo){ $("lgMemo").setCustomValidity(`${type}는 비고를 적어 주세요 (예: 사격 1등, 조부상)`); $("lgMemo").reportValidity(); return; }
+    const l=leaveState(); upd({...l, grants:[...l.grants, {id:newId(), type, days, memo, at:iso(today())}]});
+  };
+  if($("lgMemo")) $("lgMemo").oninput=()=>$("lgMemo").setCustomValidity("");
   document.querySelectorAll("[data-lgdel]").forEach(b=>b.onclick=()=>{ const l=leaveState(); upd({...l, grants:l.grants.filter(g=>g.id!==b.dataset.lgdel)}); });
 }
 
