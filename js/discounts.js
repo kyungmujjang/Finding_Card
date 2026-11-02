@@ -5,7 +5,7 @@
  * 지도 대신 목록으로 만들었어요:
  *   - 장병이 할인업소를 찾는 건 주로 외출·외박·휴가 전에 "부대 근처 읍내 어디 갈까" 정할 때라, 내 위치 300m보다 지역 목록이 맞아요
  *   - 위치 권한이 필요 없어요 (부대 안에서 위치를 켜는 부담, 앱 스토어 심사 문구도 필요 없음)
- *   - 할인 내용이 글이라 목록으로 읽는 게 편해요. 위치는 가게마다 "지도" 버튼(카카오맵 링크)으로 봐요
+ *   - 할인 내용이 글이라 목록으로 읽는 게 편해요. 위치는 가게마다 "지도" 버튼으로 네이버 지도(기본)·카카오맵 앱에서 봐요
  *
  *   - discountsFilter(D, opt) : 고른 지역·분류·검색어로 가게 고르기 (순수 함수, tests/check_service.js가 검사)
  *   - discountsHtml() / bindDiscounts() : "군 생활" 탭의 할인업소 칸 (service.js renderSvcTab이 불러요)
@@ -55,14 +55,49 @@ function discountsFilter(D, opt){
   return {list, cats, total:live.length};
 }
 
-// 카카오맵 링크: 좌표가 있으면 그 자리, 없으면 이름 + 주소로 검색 (지도 SDK·키 없이 링크만 써요)
-function dcMapUrl(p){
-  if(p.lat!=null && p.lng!=null) return `https://map.kakao.com/link/map/${encodeURIComponent(p.n)},${p.lat},${p.lng}`;
-  return `https://map.kakao.com/link/search/${encodeURIComponent([p.n, (p.a||"").split(",")[0]].join(" ").trim())}`;
+// ---------- 지도 앱으로 열기 ----------
+// 🗺️ 지도 버튼은 고른 지도 앱(S.mapApp, 기본 네이버 지도)으로 가게를 보여줘요. 지도 SDK·키 없이 주소(링크)만 써요.
+//   네이버 지도: 공식 URL 스킴 nmap:// 으로 앱을 바로 열어요
+//     - 좌표가 있으면(파주)  nmap://place?lat=…&lng=…&name=가게이름   → 그 자리에 핀
+//     - 없으면(포천 등)      nmap://search?query=가게이름 주소        → 검색 결과
+//     - appname: 네이버가 "어느 앱에서 불렀는지" 적어 달라고 하는 값이에요 (웹은 사이트 주소)
+//     앱이 없거나(또는 컴퓨터면) 네이버 지도 웹(map.naver.com)으로 열어요
+//   카카오맵: map.kakao.com 링크. 폰에 카카오맵이 있으면 카카오가 알아서 앱으로 넘겨줘요
+const MAP_APPS = [["naver","네이버 지도"], ["kakao","카카오맵"]];
+const MAP_APPNAME = "card-for-me.sam030216.workers.dev";
+const MAP_FALLBACK_MS = 1500;   // 앱 주소로 보낸 뒤 이 시간 안에 화면이 그대로면(앱이 안 열림) 웹으로 열어요
+function mapQuery(p){ return [p.n, (p.a||"").split(",")[0]].join(" ").trim(); }
+// 돌려주는 값: { app: 지도 앱 주소(없으면 null), web: 웹 주소 }  (순수 함수, tests/check_service.js가 검사)
+function mapLinks(p, which){
+  const q=encodeURIComponent(mapQuery(p)), has=p.lat!=null && p.lng!=null;
+  if(which==="kakao") return {app:null, web: has
+    ? `https://map.kakao.com/link/map/${encodeURIComponent(p.n)},${p.lat},${p.lng}`
+    : `https://map.kakao.com/link/search/${q}`};
+  const an=encodeURIComponent(MAP_APPNAME);
+  return {
+    app: has ? `nmap://place?lat=${p.lat}&lng=${p.lng}&name=${encodeURIComponent(p.n)}&appname=${an}`
+             : `nmap://search?query=${q}&appname=${an}`,
+    web: `https://map.naver.com/p/search/${q}`,
+  };
+}
+// 폰인지 (컴퓨터에서는 지도 앱이 없어서 바로 웹으로). 아이패드는 컴퓨터처럼 보여서 터치 수로 한 번 더 봐요
+function isPhone(){ return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints>1 && /Macintosh/.test(navigator.userAgent)); }
+function openMap(p){
+  const L=mapLinks(p, S.mapApp||"naver");
+  const native=typeof isNativeApp==="function" && isNativeApp();
+  if(!L.app || (!isPhone() && !native)){ openExternal(L.web); return; }
+  // 앱 주소로 보내고, 앱이 열리면 이 화면이 뒤로 가요(hidden). 안 열리면 잠시 뒤 웹으로.
+  //   ※ 아이폰 사파리는 앱이 없을 때 "주소가 유효하지 않음" 알림이 한 번 뜬 뒤 웹으로 넘어가요
+  let gone=false;
+  const onHide=()=>{ if(document.visibilityState==="hidden") gone=true; };
+  document.addEventListener("visibilitychange", onHide);
+  setTimeout(()=>{ document.removeEventListener("visibilitychange", onHide); if(!gone) openExternal(L.web); }, MAP_FALLBACK_MS);
+  openExternal(L.app);
 }
 
 // ---------- "군 생활" 탭의 할인업소 칸 ----------
-function dcRow(p){
+let dcShown=[];   // 지금 목록에 보이는 가게들 (지도 버튼이 몇 번째 가게인지로 찾아요)
+function dcRow(p, i){
   const word=DC_CARD_WORD[p.c];
   const tel=(p.t||"").split("/")[0].replace(/[^0-9]/g,"");
   const who=p.w ? (p.w.includes("병사") ? `대상: ${p.w}` : `⚠ 간부만 (${p.w})`) : "";
@@ -72,12 +107,13 @@ function dcRow(p){
     ${who||p.m?`<p class="ddnote">${esc([who, p.m?`주메뉴: ${p.m}`:""].filter(Boolean).join(" · "))}</p>`:""}
     ${p.to?`<p class="ddnote">${esc(p.to)}까지</p>`:""}
     <div class="svbtns">${tel?`<a class="ddx" href="tel:${tel}" data-ext>📞 전화</a>`:""}
-      ${p.url?`<a class="ddx" href="${esc(p.url)}" target="_blank" rel="noopener" data-ext>🔗 안내 페이지</a>`:`<a class="ddx" href="${esc(dcMapUrl(p))}" target="_blank" rel="noopener" data-ext>🗺️ 지도</a>`}
+      ${p.url?`<a class="ddx" href="${esc(p.url)}" target="_blank" rel="noopener" data-ext>🔗 안내 페이지</a>`:`<button type="button" class="ddx" data-dcmap="${i}">🗺️ 지도</button>`}
       ${word?`<button type="button" class="ddx" data-dccard="${esc(word)}">💳 낼 카드</button>`:""}</div></div>`;
 }
 function dcListHtml(r){
   if(!r.list.length) return `<p class="ddsub">${dcQuery?`"${esc(dcQuery)}"(으)로 찾은 가게가 없어요.`:"이 분류에는 가게가 없어요."}</p>`;
-  return r.list.slice(0,dcShow).map(dcRow).join("")
+  dcShown=r.list.slice(0,dcShow);
+  return dcShown.map((p,i)=>dcRow(p,i)).join("")
     + (r.list.length>dcShow ? `<button type="button" class="ddlink" id="dcMore">${r.list.length-dcShow}곳 더 보기</button>` : "");
 }
 function discountsHtml(){
@@ -92,7 +128,8 @@ function discountsHtml(){
   const r = cat==="전체" ? all : discountsFilter(D, {src:src.id, cat, q:dcQuery, today:iso(today())});
   const cats=Object.entries(r.cats).sort((a,b)=>b[1]-a[1]);
   return head+`<div class="svform"><label>지역<select id="dcSrc">${D.sources.map(s=>`<option value="${s.id}" ${s.id===src.id?"selected":""}>${esc(s.label)} (${s.count}곳)</option>`).join("")}</select></label>
-      <label>검색 <small>가게 이름·메뉴·동네</small><input type="search" id="dcQ" value="${esc(dcQuery)}" placeholder="예: 짜장, 미용실, 문산" autocomplete="off"></label></div>
+      <label>검색 <small>가게 이름·메뉴·동네</small><input type="search" id="dcQ" value="${esc(dcQuery)}" placeholder="예: 짜장, 미용실, 문산" autocomplete="off"></label>
+      <label>지도 앱<select id="dcMapApp">${MAP_APPS.map(([v,l])=>`<option value="${v}" ${(S.mapApp||"naver")===v?"selected":""}>${l}</option>`).join("")}</select></label></div>
     <div class="dcchips swipe-no">${[["전체",r.total], ...cats].map(([c,n])=>`<button type="button" class="${c===cat?"on":""}" data-dccat="${esc(c)}">${esc(c)} ${n}</button>`).join("")}</div>
     <div id="dcList">${dcListHtml(r)}</div>
     <p class="ddnote">출처: ${esc(src.publisher)} 공개 데이터 (${esc(src.updated||"기준일 모름")} 기준). 할인 내용은 가게 사정에 따라 바뀔 수 있어요. 가기 전에 가게에 확인해 주세요.</p>`;
@@ -101,6 +138,7 @@ function bindDiscounts(){
   if(!window.DISCOUNTS) return;
   const upd=patch=>{ S.discount={...discountState(), ...patch}; dcShow=DC_PAGE; save(); renderSvcTab(); };
   if($("dcSrc")) $("dcSrc").onchange=e=>{ dcQuery=""; upd({src:e.target.value, cat:"전체"}); };
+  if($("dcMapApp")) $("dcMapApp").onchange=e=>{ S.mapApp=e.target.value; save(); };   // 다시 그릴 필요 없어요 (누를 때 읽어요)
   document.querySelectorAll("[data-dccat]").forEach(b=>b.onclick=()=>upd({cat:b.dataset.dccat}));
   // 검색: 글자를 칠 때마다 아래 목록만 다시 그려요 (칸 전체를 다시 그리면 키보드가 닫혀요)
   const drawList=()=>{
@@ -111,6 +149,7 @@ function bindDiscounts(){
   if($("dcQ")) $("dcQ").oninput=e=>{ dcQuery=e.target.value; dcShow=DC_PAGE; drawList(); };
   const bindDcList=()=>{
     if($("dcMore")) $("dcMore").onclick=()=>{ dcShow+=DC_PAGE; drawList(); };
+    document.querySelectorAll("[data-dcmap]").forEach(b=>b.onclick=()=>{ const p=dcShown[+b.dataset.dcmap]; if(p) openMap(p); });
     // "낼 카드": 카드 추천 탭에서 그 분류의 내 카드 혜택을 보여줘요 (금액을 넣으면 한 장 골라 줘요)
     document.querySelectorAll("[data-dccard]").forEach(b=>b.onclick=()=>{
       showTab("reco"); window.scrollTo(0,0);

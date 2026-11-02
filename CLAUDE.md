@@ -72,7 +72,7 @@
 | `js/selfdev.js` | 자기개발비: 기록마다 `u.selfdev`(대상)·`u.selfdevClaimed`(청구함). 교육·도서 결제는 "대상인가요?"로 물어봐요. 한도·비율은 사용자가 넣어요 |
 | `js/checklist.js` | 전역 준비: 전역일 기준 할 일(남은 휴가, 적금 마지막 달·해지·매칭 확인, 자기개발비 청구, 전역하면 못 받는 카드 혜택, 예비군 안내). 체크는 `S.checklist` |
 | `js/quests.js` | 퀘스트: `QUESTS` 표(제목·받는 것·단계·`show`/`auto` 조건). 단계 체크·완료·숨김은 `S.quests`. 앱이 알 수 있는 건 자동 완료(적금 넣음, 급여 은행 = 가진 카드 은행, 자기개발비 청구) |
-| `js/discounts.js` | 장병 할인업소: 지역 → 분류 → 검색 목록, 가게마다 전화·지도(카카오맵 링크)·"낼 카드". 지도 SDK·위치 권한 안 써요. `discountsFilter`(순수 함수)가 전국 제휴의 시작·종료일을 화면에서 걸러요 |
+| `js/discounts.js` | 장병 할인업소: 지역 → 분류 → 검색 목록, 가게마다 전화·지도·"낼 카드". 🗺️ 지도는 고른 지도 앱(`S.mapApp`, 기본 네이버 지도)으로 열어요: 네이버는 `nmap://` 앱 주소 → 1.5초 안에 앱이 안 열리면 네이버 지도 웹, 컴퓨터는 바로 웹 (`mapLinks`·`openMap`). 카카오맵은 링크만(카카오가 앱으로 넘겨줘요). 지도 SDK·위치 권한 안 써요. `discountsFilter`(순수 함수)가 전국 제휴의 시작·종료일을 화면에서 걸러요 |
 | `js/discounts_data.js` | **자동 생성 (직접 고치지 마세요).** 원본은 `data/discounts/raw/*.csv` + `data/discounts/sources.json` → `python3 tools/build_discounts.py` |
 | `js/onboard.js` | 처음 켤 때 화면(동의 → 나라사랑카드 4장 중 고르기 → 실적·군 급여 계좌 → 설문) |
 | `data/cards/` | **카드 혜택 원본** (카드 1장 = JSON 1개). 형식은 `data/README.md` |

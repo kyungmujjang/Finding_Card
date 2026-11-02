@@ -27,6 +27,7 @@ const DEFAULT = {
   checklist:{}, // 전역 준비: 체크한 할 일 (checklist.js)
   quests:{},    // 퀘스트: 단계 체크·완료·숨김 (quests.js)
   discount:{},  // 장병 할인업소: 고른 지역·분류 (discounts.js)
+  mapApp:"naver", // 할인업소 🗺️ 지도 버튼으로 열 지도 앱: naver(네이버 지도) | kakao(카카오맵)
   // salaryAccts: 군 급여 받는 계좌 [{bank, amount}] 최대 2개 (state.js salaryAcctsOf). 처음엔 없어서 예전 salary 하나로 봐요
   usage:[]
 };

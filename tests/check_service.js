@@ -130,5 +130,14 @@ eq("전국 제휴: 끝나기 전엔 보여요", has("2026-07-01"), true);
 eq("전국 제휴: 종료일이 지나면 빠져요", has("2026-11-02"), false);
 eq("원본에서 빠진 '~' 되살리기 ('40%75%' → '40%~75%')", run(`DISCOUNTS.places.some(p=>p.d.includes("40%75%"))`), false);
 
+// ---------- 지도 앱 주소 ----------
+const ml = (q, which) => run(`mapLinks(${JSON.stringify(q)}, ${JSON.stringify(which)})`);
+const withXY = { n: "게이트호텔", a: "경기도 파주시 광탄면 보광로 505", lat: 37.7536402, lng: 126.9107623 };
+const noXY = { n: "카페베네(포천 일동점)", a: "경기도 포천시 일동면 화동로 1054, 1층" };
+eq("네이버: 좌표가 있으면 그 자리에 핀 (nmap://place)", ml(withXY, "naver").app.startsWith("nmap://place?lat=37.7536402&lng=126.9107623&name=%EA%B2%8C"), true);
+eq("네이버: 좌표가 없으면 이름+주소로 검색 (nmap://search, 주소의 ', 1층'은 빼요)", ml(noXY, "naver").app, "nmap://search?query=" + encodeURIComponent("카페베네(포천 일동점) 경기도 포천시 일동면 화동로 1054") + "&appname=card-for-me.sam030216.workers.dev");
+eq("네이버: 앱이 없을 때 웹 주소", ml(noXY, "naver").web, "https://map.naver.com/p/search/" + encodeURIComponent("카페베네(포천 일동점) 경기도 포천시 일동면 화동로 1054"));
+eq("카카오: 앱 주소 없이 링크만 (카카오가 앱으로 넘겨줘요)", ml(withXY, "kakao"), { app: null, web: "https://map.kakao.com/link/map/" + encodeURIComponent("게이트호텔") + ",37.7536402,126.9107623" });
+
 console.log(`\n군 생활 계산 테스트 실패 ${fail}개`);
 process.exit(fail ? 1 : 0);

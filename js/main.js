@@ -61,15 +61,24 @@ $("reset").onclick=()=>{ if(confirm("결제 기록을 모두 지울까요? 한�
 //   - https 링크: @capacitor/browser 플러그인이 있으면 앱 위에 뜨는 브라우저로, 없으면 시스템 브라우저(window.open)로
 //   - tel: 링크: 전화 앱이 열리게 주소를 직접 바꿔요
 // 그냥 두면 앱 화면 자체가 그 사이트로 바뀌어서, 돌아올 방법이 없어질 수 있어요.
+// 앱 바깥으로 열기 (다른 파일도 써요: discounts.js의 지도 앱 열기)
+//   웹: https는 새 탭, tel:·nmap: 같은 앱 주소는 그대로 이동 (폰이 알아서 그 앱을 열어요)
+function openExternal(url){
+  const https=/^https?:/i.test(url);
+  if(typeof isNativeApp==="function" && isNativeApp()){   // 한 파일 버전(bundle.py)에는 boot.js가 없어요
+    const B=window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Browser;
+    if(https && B && B.open) B.open({url});
+    else if(https) window.open(url, "_system");
+    else location.href=url;
+    return;
+  }
+  if(https) window.open(url, "_blank", "noopener"); else location.href=url;
+}
 document.addEventListener("click", e=>{
   const a=e.target.closest("a[data-ext]");
-  if(!a || typeof isNativeApp!=="function" || !isNativeApp()) return;   // 한 파일 버전(bundle.py)에는 boot.js가 없어요
+  if(!a || typeof isNativeApp!=="function" || !isNativeApp()) return;   // 웹에서는 링크 그대로 둬요
   e.preventDefault();
-  const url=a.getAttribute("href");
-  const B=window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Browser;
-  if(/^https?:/i.test(url) && B && B.open) B.open({url});
-  else if(/^https?:/i.test(url)) window.open(url, "_system");
-  else location.href=url;
+  openExternal(a.getAttribute("href"));
 });
 
 fixIds();
