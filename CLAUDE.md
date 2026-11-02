@@ -14,7 +14,7 @@
 - **소비를 부추기지 않아요.** "더 쓰세요" 대신 "쓸 일이 있으면 이 카드로"라고만 말해요.
 - **가진 카드만** 비교해요. 새 카드 가입을 권하지 않아요.
 - 새 기능은 **군 생활에 맞게** 생각해요 (PX, 급여일, 휴가·외출, 전역 준비 등).
-- 다음 계획: 구직청원휴가·현충시설 방문 포상휴가·e-book 지원금처럼 "받을 수 있는 걸 챙기는" 일을 **퀘스트** 형식으로 보여주기 (아직 안 만듦)
+- **퀘스트**(`quests.js`): 구직 청원휴가·현충시설 방문 포상휴가·e-book 지원처럼 "받을 수 있는 걸 챙기는" 일을 단계별로. 돈을 쓰게 만드는 퀘스트는 넣지 않아요. 부대·해마다 다른 내용은 숫자 없이 "어디에 확인하는지"만 적어요
 - **개인정보는 서버로 보내지 않아요.** 결제 기록·설정은 기기(localStorage)에만 저장해요.
   - 서버(`src/index.js`, Cloudflare Worker)는 있지만, 카드 혜택 데이터처럼 **모두에게 같은 공개 정보만** 다뤄요. `/api/`로 시작하는 주소만 서버 코드가 처리해요.
   - 사용자 기록을 서버에 저장하는 기능은 로그인·개인정보 처리 방침이 정해진 뒤에, 시킬 때만 만들어요.
@@ -38,7 +38,7 @@
 
 ```
 (카드 데이터: 서버 /api/data, 안 되면 js/data.js) → util → state → parse → calc → score → model → legal → survey
-→ recommend → ui → explain → book → voice → rollover → plan → cards → alerts → backup → install → onboard → map → service → savings → pay → leave → selfdev → checklist → main(항상 마지막)
+→ recommend → ui → explain → book → voice → rollover → plan → cards → alerts → backup → install → onboard → map → service → savings → pay → leave → selfdev → checklist → quests → main(항상 마지막)
 ```
 
 ### 카드 데이터가 오는 길
@@ -68,7 +68,8 @@
 | `js/leave.js` | 휴가: 받은 휴가(종류·일수)와 휴가 계획(날짜)로 남은 날, 다음 휴가 D-day, 🏖️, 휴가 때 쓸 만한 내 카드 혜택. 연가 일수 규정은 안 넣어요(사용자가 넣음) |
 | `js/selfdev.js` | 자기개발비: 기록마다 `u.selfdev`(대상)·`u.selfdevClaimed`(청구함). 교육·도서 결제는 "대상인가요?"로 물어봐요. 한도·비율은 사용자가 넣어요 |
 | `js/checklist.js` | 전역 준비: 전역일 기준 할 일(남은 휴가, 적금 마지막 달·해지·매칭 확인, 자기개발비 청구, 전역하면 못 받는 카드 혜택, 예비군 안내). 체크는 `S.checklist` |
-| `js/onboard.js` | 처음 켤 때 화면(동의 → 카드 고르기 → 실적 → 설문) |
+| `js/quests.js` | 퀘스트: `QUESTS` 표(제목·받는 것·단계·`show`/`auto` 조건). 단계 체크·완료·숨김은 `S.quests`. 앱이 알 수 있는 건 자동 완료(적금 넣음, 급여 은행 = 가진 카드 은행, 자기개발비 청구) |
+| `js/onboard.js` | 처음 켤 때 화면(동의 → 나라사랑카드 4장 중 고르기 → 실적·군 급여 계좌 → 설문) |
 | `data/cards/` | **카드 혜택 원본** (카드 1장 = JSON 1개). 형식은 `data/README.md` |
 | `tools/build_data.py` | 카드 파일 → `js/data.js` + 엑셀 |
 | `tools/check_data.py` | 카드 파일 검사 (PR마다 자동) |
@@ -93,7 +94,9 @@
 - **가계부**: 맨 위 달력(쓴 돈 + 혜택 날 + 입금일 + 끝나는 날) → 고른 날 상세 → 쓴 돈·예산 → 분류·카드별 합계
 - **이번 달 혜택** (`plan.js renderBookBenefits`): 이번 달 받을 수 있는 혜택. 항상 이번 달 기준
 
-- **군 생활** (`service.js renderSvcTab`): 위에서부터 D-day·진급 일정 → 💵 월급(`pay.js`) → 💰 적금(`savings.js`) → 🏖️ 휴가(`leave.js`) → 📚 자기개발비(`selfdev.js`) → ✅ 전역 준비(`checklist.js`). 각 파일은 `○○Html()`·`bind○○()` 두 함수로 칸을 그리고, 값이 바뀌면 `svcChanged()`(저장 + 다시 그리기, 카드 혜택 재계산은 안 함)를 불러요. 입력 칸은 "저장/계산하기" 버튼으로 한 번에 저장해요(칸마다 저장하면 다시 그려져서 다음 칸을 못 눌러요). 펼친 칸은 `data-key`로 다시 그려도 펼친 채로 둬요. 달력의 💵·🏖️·💰·🎖️·🎉는 `serviceEvents()`가 모아요
+- **군 생활** (`service.js renderSvcTab`): 위에서부터 D-day·진급 일정 → 🗺️ 퀘스트(`quests.js`) → 💵 월급(`pay.js`) → 💰 적금(`savings.js`) → 🏖️ 휴가(`leave.js`) → 📚 자기개발비(`selfdev.js`) → ✅ 전역 준비(`checklist.js`). 각 파일은 `○○Html()`·`bind○○()` 두 함수로 칸을 그리고, 값이 바뀌면 `svcChanged()`(저장 + 다시 그리기, 카드 혜택 재계산은 안 함)를 불러요. 입력 칸은 "저장/계산하기" 버튼으로 한 번에 저장해요(칸마다 저장하면 다시 그려져서 다음 칸을 못 눌러요). 펼친 칸은 `data-key`로 다시 그려도 펼친 채로 둬요. 달력의 💵·🏖️·💰·🎖️·🎉는 `serviceEvents()`가 모아요
+
+- **탭 스와이프** (`main.js`): 화면을 옆으로 밀면 앞·뒤 탭으로 가요. 옆으로 스크롤되는 줄·지도·입력칸·카드 줄(밀면 "빼기")에서 시작하면 안 넘겨요(`SWIPE_SKIP`). 근처 가게 탭은 열자마자 위치를 물어서 스와이프로는 건너뛰어요
 
 탭 이름은 `main.js`의 `TABS`(`reco`·`svc`·`near`·`book`·`plan`)와 `index.html`의 `t-○○`·`tab-○○`가 같아야 해요.
 예전 "내 카드" 탭과 "이번 달 현황"은 카드 추천 탭에 합쳤어요. `showTab("cards")`는 카드 추천 탭으로 보내요.
@@ -148,6 +151,7 @@
 
 - **적금 숫자는 "언제부터"가 중요해요** (`savings.js`). 한도는 2024-12까지 20만/40만원, 2025-01부터 30만/55만원. 매칭은 2022년 원리금 33%, 2023년 원리금 71%, 2024~2026년 원금 100% (2026년은 2026-11 사용자 확인). 2027년 이후는 100%로 가정하고 "확인 필요"를 띄워요. 새 해를 확인하면 `SAVINGS_MATCH`에 `confirmed:true`로 넣고 `SAVINGS_MATCH_LAST`를 올려요. 봉급(`pay.js PAY_TABLE`)도 같은 방식이에요 (지금은 2025년 표, `confirmed:false`)
 - **전역일 계산** (`service.js`): 입대일 + 개월 수 − 1일. 끝나는 달에 같은 날이 없으면 그 달 마지막 날(민법 제160조, 1월 31일 입대 → 하루 일찍 나오는 실수 주의). 날짜는 항상 낮 12시로 만들어요(시간대 때문에 하루 밀리지 않게). 복무 기간·진급 규칙이 바뀌면 `SVC_BRANCHES`·`SVC_RANKS`만 고쳐요
+- **군 급여 계좌는 최대 2개** (`state.js salaryAcctsOf`·`setSalaryAccts`). `S.salaryAccts=[{bank, amount}]`, 금액 0 = 나머지 전부. 급여이체 조건 혜택은 `salaryAt()`이 두 은행 모두 봐요. 예전 `S.salary`(은행 하나)만 있는 사람도 그대로 돼요. 은행 이름을 직접 비교하지 말고 `salaryBanks()`를 써요
 - **카드 이름으로 카드사를 판단하지 마세요.** `b.card.startsWith("KB")`는 "두산베어스 KB체크"를 놓쳐요. `CARDS`의 `issuer`를 쓰세요.
 - **할인율 표시는 `pct()`** (util.js). `Math.round(rate*100)`은 1.7%를 2%로 보여줘요.
 - **한글 숫자 해석**: "아웃백 5만원"의 "백"을 숫자로 읽어 105만원이 된 적이 있어요. `parseQuery`를 고치면 "스벅 만오천원", "파리바게뜨 삼천원", "백화점 10만원", "아웃백 5만원"을 같이 확인하세요.

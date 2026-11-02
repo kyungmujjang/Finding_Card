@@ -19,6 +19,32 @@ function showTab(n){
   if(n==="near") onNearTab();   // 근처 가게 탭을 열면 바로 위치 확인 → 가게 찾기 (처음 한 번은 안내부터, map.js)
 }
 TABS.forEach(k=>{ $("t-"+k).onclick=()=>showTab(k); });
+
+// ---------- 탭 사이 스와이프 ----------
+// 화면을 왼쪽으로 밀면 다음 탭, 오른쪽으로 밀면 앞 탭으로 가요 (숨겨진 탭과 근처 가게 탭은 건너뛰어요).
+// 이런 곳에서 시작한 손가락은 스와이프로 안 봐요:
+//   - 옆으로 스크롤되는 줄(예시 버튼·분야 칩), 지도, 입력칸, 카드 줄(왼쪽으로 밀면 "빼기" 버튼이 나와요)
+//   - 처음 화면·창(dialog)이 열려 있을 때
+// 위아래 스크롤과 헷갈리지 않게, 옆으로 60px 넘게 + 세로보다 2배 넘게 움직였을 때만 넘겨요.
+const SWIPE_SKIP = ".chips, .nearmapwrap, #near, input, select, textarea, .mcwrap, .swipe-no, dialog";
+let swipeAt=null;
+document.querySelector("main").addEventListener("touchstart", e=>{
+  if(e.touches.length!==1 || document.body.classList.contains("ob-open") || e.target.closest(SWIPE_SKIP)) { swipeAt=null; return; }
+  swipeAt={x:e.touches[0].clientX, y:e.touches[0].clientY, t:Date.now()};
+}, {passive:true});
+document.querySelector("main").addEventListener("touchend", e=>{
+  if(!swipeAt) return;
+  const t=e.changedTouches[0], dx=t.clientX-swipeAt.x, dy=t.clientY-swipeAt.y, dt=Date.now()-swipeAt.t;
+  swipeAt=null;
+  if(Math.abs(dx)<60 || Math.abs(dx)<Math.abs(dy)*2 || dt>800) return;
+  // 근처 가게 탭은 건너뛰어요: 열자마자 위치를 물어봐서, 옆 탭으로 가려고 밀다가 위치 안내가 뜨면 놀라요 (탭을 눌러서만 열어요)
+  const cur0=TABS.find(k=>$("t-"+k).getAttribute("aria-selected")==="true");
+  const shown=TABS.filter(k=>!$("t-"+k).hidden && (k!=="near" || k===cur0)), cur=shown.indexOf(cur0);
+  const next=shown[cur + (dx<0 ? 1 : -1)];
+  if(!next) return;
+  showTab(next);
+  $("t-"+next).scrollIntoView({block:"nearest", inline:"nearest"});   // 탭 줄이 넘칠 때 고른 탭이 보이게
+}, {passive:true});
 $("mprev").onclick=()=>shiftMonth(-1);
 $("mnext").onclick=()=>shiftMonth(1);
 $("addEntry").onclick=()=>openEntry(null);

@@ -9,7 +9,11 @@ ctx.window = ctx;   // 화면 코드가 window[함수 이름]으로 다른 파�
 vm.createContext(ctx);
 // newId(기록 id 만들기)는 state.js에 있는데, state.js는 저장소를 읽어서 여기선 흉내만 내요
 ctx.newId = () => Math.random().toString(36).slice(2);
-for (const f of ["util", "service", "savings", "pay", "leave", "selfdev", "checklist"]) {
+// 가진 카드·급여 계좌도 state.js에 있어서 흉내만 내요 (테스트에서 S.__mine, S.salaryAccts로 바꿔요)
+ctx.myCards = () => ctx.S.__mine || [];
+ctx.salaryAcctsOf = () => ctx.S.salaryAccts || [];
+ctx.salaryBanks = () => ctx.salaryAcctsOf().map(a => a.bank);
+for (const f of ["util", "service", "savings", "pay", "leave", "selfdev", "checklist", "quests"]) {
   // const/let은 vm 전역에 안 남아서 var로 바꿔 읽어요 (테스트에서만)
   const src = fs.readFileSync(path.join(ROOT, "js", f + ".js"), "utf8").replace(/^(const|let) /gm, "var ");
   vm.runInContext(src, ctx, { filename: f + ".js" });
@@ -71,6 +75,13 @@ run(`S.pay={amounts:{상병:1250000}}`);
 eq("직접 고친 봉급을 먼저 써요", pay("2026-11-02").amount, 1250000);
 eq("달력: 월급날 💵", run(`payEvents("2026-11").map(e=>e.day+e.icon)`), ["2026-11-10💵"]);
 
+// 급여를 두 계좌로 나눠 받으면: 금액을 적은 계좌는 그대로, 비운 계좌는 나머지 (상병 120만 − 적금 55만 = 65만)
+run(`S.pay={}; S.salaryAccts=[{bank:"KB",amount:600000},{bank:"신한",amount:0}]`);
+eq("급여 두 계좌: KB 60만 + 신한 나머지 5만", run(`payInfo(svcDate("2026-11-02")).accts`), [{ bank: "KB", amount: 600000 }, { bank: "신한", amount: 50000 }]);
+run(`S.salaryAccts=[{bank:"KB",amount:500000},{bank:"신한",amount:100000}]`);
+eq("두 계좌 금액을 다 적으면 그 합계가 쓸 수 있는 돈", run(`(()=>{ const p=payInfo(svcDate("2026-11-02")); return [p.byAccts, p.left]; })()`), [true, 600000]);
+run(`S.salaryAccts=[]`);
+
 // ---------- 휴가 ----------
 eq("휴가 날 수: 11/20~11/24 = 5일 (주말 포함)", run(`leaveDays("2026-11-20","2026-11-24")`), 5);
 run(`S.leave={grants:[{id:"g1",type:"연가",days:10},{id:"g2",type:"포상휴가",days:2}],
@@ -95,6 +106,16 @@ eq("한도·비율을 넣으면 지원 예상 = min(합계×비율, 한도)", R(
 run(`S.checklist={}; S.leave={grants:[{id:"g1",type:"연가",days:10}],plans:[]};`);
 const ids = run(`checklistItems(svcDate("2026-11-02")).map(i=>i.id)`);
 eq("할 일: 휴가·적금·자기개발비·예비군이 날짜 순으로", ids, ["leave-last", "sd-claim", "sv-close", "sv-match", "reserve"]);
+
+// ---------- 퀘스트 ----------
+// 적금을 넣었으면 "적금 가입" 퀘스트는 자동 완료, 급여 은행이 가진 카드 은행과 같으면 "급여 은행" 퀘스트도 자동 완료
+run(`S.quests={}; S.__mine=[{name:"신한 나라사랑",bank:"신한"},{name:"IBK 나라사랑",bank:"IBK"}]; S.salaryAccts=[{bank:"신한",amount:0}]; S.savings={a1:300000,a2:250000};`);
+const ql = () => run(`questList(svcDate("2026-11-02")).map(x=>x.q.id+(x.done?"✓":""))`);
+// (자기개발비는 위 테스트에서 넣은 2026년 "청구함" 기록이 있어서 자동 완료돼요)
+eq("보여줄 퀘스트와 자동 완료 (구직 청원휴가는 전역 6개월 전부터)", ql(), ["sv-join✓", "sal-bank✓", "ibk-soldier", "selfdev✓", "ebook", "memorial-leave"]);
+run(`S.quests={ebook:{steps:[true,true,true]}}`);
+eq("단계를 다 체크하면 완료", ql().includes("ebook✓"), true);
+eq("전역 6개월 전이면 구직 청원휴가가 보여요", run(`questList(svcDate("2027-03-01")).some(x=>x.q.id==="job-leave")`), true);
 
 console.log(`\n군 생활 계산 테스트 실패 ${fail}개`);
 process.exit(fail ? 1 : 0);
