@@ -20,6 +20,7 @@ const DEFAULT = {
   baseMonth:null, testDate:"", speak:true, budget:0, shinhanPay:"next20",
   payApps:{},   // 혜택 조건이 되는 결제 앱을 쓰는지 (예: {kbpay:true}). 안 쓰면 그 앱 전용 혜택은 0원으로 계산
   service:{},   // 군 복무: 입대일·군 종류·직접 고친 전역일/진급일 (service.js). 기기에만 저장
+  savings:{},   // 장병내일준비적금: 첫 납입 달·계좌별 한 달 납입액·금리 (savings.js). 기기에만 저장
   usage:[]
 };
 let S = loadLocal();

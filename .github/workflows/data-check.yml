@@ -31,6 +31,10 @@ jobs:
       - name: 정답 테스트
         run: node tests/run_cases.js
 
+      # 3-1) 전역일·진급일·장병내일준비적금 계산이 법·국방부 자료 예시와 같은지 (tests/check_service.js)
+      - name: 군 복무 계산 테스트
+        run: node tests/check_service.js
+
       # 4) SQL 표로 옮겨지는지 (나중에 서버 DB로 옮길 때를 위해)
       - name: SQL로 옮기기 확인
         run: python3 tools/export_sql.py

@@ -129,10 +129,12 @@ function renderService(){
     <div class="bar ddbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${info.pct.toFixed(1)}" aria-label="복무한 비율"><i style="width:${info.pct.toFixed(1)}%"></i></div>
     <p class="ddsub">${info.before?`입대까지 ${svcD(svcDays(today(),info.start))}`:`${esc(info.rank)} · 복무 ${info.pct.toFixed(1)}% (${won(info.served)}/${won(info.total)}일)`} · ${endWord} ${svcMd(info.end)}</p>
     ${nextLine?`<p class="ddsub">${nextLine}</p>`:""}
+    ${typeof savingsBoxHtml==="function"?savingsBoxHtml():""}
     ${info.promos.length?`<details class="fold ddmore"><summary>진급 일정 보기</summary>
       <div class="ddlist">${[{rank:"이병 (입대)",date:info.start}, ...info.promos.map(p=>({...p, rank:p.rank+(p.fixed?" (직접 고침)":" 예정")})), {rank:endWord, date:info.end}]
         .map(p=>`<div class="${p.date<=today()?"past":""}"><span>${esc(p.rank)}</span><span>${svcMd(p.date)}</span></div>`).join("")}</div>
       <p class="ddnote">진급일은 흔히 쓰는 계산법으로 낸 예정일이에요. 진급 심사나 군마다 다를 수 있어서, 실제 날짜는 설정의 "군 복무"에서 고칠 수 있어요.</p></details>`:""}`;
+  if(typeof bindSavingsBox==="function") bindSavingsBox();   // 적금 줄의 "적금 넣기" 버튼 (savings.js)
 }
 function hideService(){ S.service={...svcState(), hide:true}; save(); renderService(); renderSettings(); }
 
@@ -143,6 +145,7 @@ function serviceEvents(ym){
   const out=[];
   info.promos.forEach(p=>{ if(iso(p.date).startsWith(ym)) out.push({day:iso(p.date), icon:"🎖️", text:`${p.rank} 진급${p.fixed?"":" 예정"}`}); });
   if(iso(info.end).startsWith(ym)) out.push({day:iso(info.end), icon:"🎉", text:`${info.br.end}일`});
+  if(typeof savingsEvents==="function") out.push(...savingsEvents(ym));   // 적금 직접 넣는 달·매칭지원금 입금일 (savings.js)
   return out;
 }
 
@@ -154,7 +157,8 @@ function svcSettingsHtml(){
   <label>군 종류<select id="svBranch">${SVC_BRANCHES.map(b=>`<option value="${b.id}" ${br.id===b.id?"selected":""}>${b.label} (${b.months}개월)</option>`).join("")}</select></label>
   ${info?`<label class="full">${br.end}일 직접 고치기 <small class="muted">비우면 계산한 날: ${svcCalcEnd()}</small><input type="date" id="svEnd" value="${esc(sv.end||"")}"></label>
   ${br.ranks?SVC_RANKS.map(([r])=>`<label>${r} 진급일<input type="date" data-svpromo="${r}" value="${esc((sv.promo||{})[r]||"")}"></label>`).join(""):""}`:""}
-  <label class="full chk"><span><input type="checkbox" id="svShow" ${sv.hide?"":"checked"}> 카드 추천 탭에 ${br.end}일 D-day 보이기</span></label>`;
+  <label class="full chk"><span><input type="checkbox" id="svShow" ${sv.hide?"":"checked"}> 카드 추천 탭에 ${br.end}일 D-day 보이기</span></label>
+  ${typeof savingsSettingsHtml==="function"?savingsSettingsHtml():""}`;
 }
 // 직접 고친 전역일을 빼고 규칙대로 계산한 전역일 (설정 칸 안내용: "비우면 계산한 날: ○○")
 function svcCalcEnd(){
@@ -168,4 +172,5 @@ function bindSvcSettings(f){
   if($("svEnd")) $("svEnd").onchange=e=>upd({end:e.target.value});
   f.querySelectorAll("[data-svpromo]").forEach(i=>i.onchange=()=>upd({promo:{...(svcState().promo||{}), [i.dataset.svpromo]:i.value}}));
   if($("svShow")) $("svShow").onchange=e=>upd({hide:!e.target.checked});
+  if(typeof bindSavingsSettings==="function") bindSavingsSettings();
 }

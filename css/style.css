@@ -545,3 +545,5 @@ label[hidden]{display:none}
 .ddlist div{display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid var(--line)}
 .ddlist div.past{color:var(--muted)}
 .ddnote{font-size:12px;color:var(--muted);margin:6px 0 0}
+.ddlink{border:none;background:none;padding:0;color:var(--ink);font:inherit;font-weight:600;text-decoration:underline}
+.ddmore summary b{color:var(--ink)}

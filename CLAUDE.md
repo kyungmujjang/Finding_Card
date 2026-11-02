@@ -37,7 +37,7 @@
 
 ```
 (카드 데이터: 서버 /api/data, 안 되면 js/data.js) → util → state → parse → calc → score → model → legal → survey
-→ recommend → ui → explain → book → voice → rollover → plan → cards → alerts → backup → install → onboard → map → service → main(항상 마지막)
+→ recommend → ui → explain → book → voice → rollover → plan → cards → alerts → backup → install → onboard → map → service → savings → main(항상 마지막)
 ```
 
 ### 카드 데이터가 오는 길
@@ -62,6 +62,7 @@
 | `js/alerts.js` | 경고·확인·TIP, 카드별 실적 제외 규칙(`PERF_EXCLUDE`) |
 | `js/plan.js` | "이번 달 혜택" 탭(이번 달 받을 수 있는 혜택), 달력 일정 |
 | `js/service.js` | 전역일 D-day (`svcInfo`: 전역일·진급 예정일 계산, `renderService`: 카드 추천 탭 맨 위 상자, `serviceEvents`: 달력 🎖️·🎉, 설정 "군 복무" 칸). 복무 개월 수는 `SVC_BRANCHES`, 진급 개월 수는 `SVC_RANKS` |
+| `js/savings.js` | 장병내일준비적금 (`savingsCalc`: 원금·이자·매칭 계산, 순수 함수). 한도는 `SAVINGS_LIMITS`, 매칭 비율은 `SAVINGS_MATCH` (해마다 바뀌어서 `from`·연도와 같이 적어요). 테스트 `tests/check_service.js` |
 | `js/onboard.js` | 처음 켤 때 화면(동의 → 카드 고르기 → 실적 → 설문) |
 | `data/cards/` | **카드 혜택 원본** (카드 1장 = JSON 1개). 형식은 `data/README.md` |
 | `tools/build_data.py` | 카드 파일 → `js/data.js` + 엑셀 |
@@ -138,6 +139,7 @@
 
 ## 6. 자주 틀리는 곳 (예전에 실제로 생긴 버그)
 
+- **적금 숫자는 "언제부터"가 중요해요** (`savings.js`). 한도는 2024-12까지 20만/40만원, 2025-01부터 30만/55만원. 매칭은 2022년 원리금 33%, 2023년 원리금 71%, 2024~2025년 원금 100%. 2026년 이후 비율은 받은 자료(2025-01 기준)에 없어서 100%로 가정하고 "확인 필요"를 띄워요. 새 자료를 받으면 해당 연도를 `SAVINGS_MATCH`에 `confirmed:true`로 넣어요
 - **전역일 계산** (`service.js`): 입대일 + 개월 수 − 1일. 끝나는 달에 같은 날이 없으면 그 달 마지막 날(민법 제160조, 1월 31일 입대 → 하루 일찍 나오는 실수 주의). 날짜는 항상 낮 12시로 만들어요(시간대 때문에 하루 밀리지 않게). 복무 기간·진급 규칙이 바뀌면 `SVC_BRANCHES`·`SVC_RANKS`만 고쳐요
 - **카드 이름으로 카드사를 판단하지 마세요.** `b.card.startsWith("KB")`는 "두산베어스 KB체크"를 놓쳐요. `CARDS`의 `issuer`를 쓰세요.
 - **할인율 표시는 `pct()`** (util.js). `Math.round(rate*100)`은 1.7%를 2%로 보여줘요.
@@ -153,7 +155,7 @@
 
 ## 7. 확인 방법
 
-데이터 검사: `python3 tools/check_data.py` · 정답 테스트: `node tests/run_cases.js` · SQL 변환 확인: `python3 tools/export_sql.py` · 서버 API 확인: `python3 tools/export_d1.py --test && node tests/check_api.mjs`
+데이터 검사: `python3 tools/check_data.py` · 정답 테스트: `node tests/run_cases.js` · 군 복무 계산: `node tests/check_service.js` · SQL 변환 확인: `python3 tools/export_sql.py` · 서버 API 확인: `python3 tools/export_d1.py --test && node tests/check_api.mjs`
 
 화면은 빌드 없이 `index.html`을 브라우저로 열면 돼요 (파일로 열면 서버가 없어서 자동으로 `js/data.js`를 써요). 서버까지 같이 보려면 `node tools/build_site.js` → `npx wrangler dev`. 한 파일로 합친 버전은 `python3 tools/bundle.py` → `build/card-app.html` (build/는 git에 안 올려요).
 
