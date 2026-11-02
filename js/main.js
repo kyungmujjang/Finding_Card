@@ -1,8 +1,8 @@
 // 어떤 카드 낼까 — 시작
 // 버튼 연결과 앱 시작. 이 파일은 항상 마지막에 불러와야 해요.
 
-// 예시 버튼
-["스벅 1만5천원","CU 5천원","주유 5만원","넷플릭스 13500원","이마트 8만원","어제 편의점 4천원 현금으로 썼어"].forEach(t=>{
+// 예시 버튼 (군 장병이 자주 쓰는 곳 위주: PX·편의점·커피·OTT·택시)
+["PX 2만원","CU 5천원","스벅 1만5천원","넷플릭스 13500원","택시 1만원","어제 편의점 4천원 현금으로 썼어"].forEach(t=>{
   const b=document.createElement("button"); b.type="button"; b.textContent=t; b.onclick=()=>{ $("q").value=t; syncClr(); hint(""); run(t,false); }; $("chips").appendChild(b);
 });
 $("speakToggle").onclick=()=>{ S.speak=!S.speak; save(); renderSettings(); };
