@@ -1,5 +1,5 @@
 // 군 생활 기능 테스트 — 전역일·진급일(service.js), 장병내일준비적금(savings.js), 월급(pay.js), 휴가(leave.js),
-//   자기개발비(selfdev.js), 전역 준비(checklist.js) 계산이 맞는지 확인해요.
+//   전역 준비(checklist.js) 계산이 맞는지 확인해요. (자기개발비 칸은 2026-11에 뺐어요)
 // 실행: node tests/check_service.js   (GitHub Actions가 PR마다 실행해요)
 // 화면 없이 계산 함수만 써요. 기대값은 법·국방부 자료에 있는 예시로 정했어요.
 const fs = require("fs"), path = require("path"), vm = require("vm");
@@ -13,7 +13,7 @@ ctx.newId = () => Math.random().toString(36).slice(2);
 ctx.myCards = () => ctx.S.__mine || [];
 ctx.salaryAcctsOf = () => ctx.S.salaryAccts || [];
 ctx.salaryBanks = () => ctx.salaryAcctsOf().map(a => a.bank);
-for (const f of ["util", "service", "savings", "pay", "leave", "selfdev", "checklist", "quests", "discounts", "discounts_data"]) {
+for (const f of ["util", "service", "savings", "pay", "leave", "checklist", "quests", "discounts", "discounts_data"]) {
   // const/let은 vm 전역에 안 남아서 var로 바꿔 읽어요 (테스트에서만)
   const src = fs.readFileSync(path.join(ROOT, "js", f + ".js"), "utf8").replace(/^(const|let) /gm, "var ");
   vm.runInContext(src, ctx, { filename: f + ".js" });
@@ -115,27 +115,17 @@ eq("육군: 성과제 외박 없음", run(`leaveKindsFor({br:{id:"army"}}, {}).s
 eq("공군: 성과제 외박 있음", run(`leaveKindsFor({br:{id:"air"}}, {}).some(k=>k.type==="성과제 외박")`), true);
 eq("휴가 중 쓴 돈 (가계부 기록)", run(`(()=>{ const keep=S.usage; S.usage=[{date:"2026-12-02",amount:30000},{date:"2026-12-05",amount:9000}]; const v=leaveSpent(leaveTrips()[0]); S.usage=keep; return v; })()`), 30000);
 
-// ---------- 자기개발비 ----------
-run(`S.usage=[{id:"u1",date:"2026-03-02",place:"알라딘",amount:30000,cat:"도서",selfdev:true,selfdevClaimed:true},
-  {id:"u2",date:"2026-05-02",place:"토익",amount:52500,cat:"교육",selfdev:true},
-  {id:"u3",date:"2026-06-02",place:"예스24",amount:15000,cat:"도서"},
-  {id:"u4",date:"2025-12-02",place:"인강",amount:99000,cat:"교육",selfdev:true}]; S.selfdev={};`);
-const R = () => run(`(()=>{ const R=selfdevSummary(svcDate("2026-11-02")); return {sum:R.sum, claimed:R.claimed, un:R.unclaimed.map(u=>u.id), ask:R.ask.map(u=>u.id), support:R.support}; })()`);
-eq("올해 대상 합계·청구 안 한 것·물어볼 것 (작년 기록은 빼요)", R(), { sum: 82500, claimed: 30000, un: ["u2"], ask: ["u3"], support: null });
-run(`S.selfdev={limit:50000, rate:80}`);
-eq("한도·비율을 넣으면 지원 예상 = min(합계×비율, 한도)", R().support, 50000);
-
 // ---------- 전역 준비 ----------
 run(`S.checklist={}; S.leave={grants:[{id:"g1",type:"연가",days:10}],plans:[]};`);
 const ids = run(`checklistItems(svcDate("2026-11-02")).map(i=>i.id)`);
-eq("할 일: 휴가·적금·자기개발비·예비군이 날짜 순으로", ids, ["leave-last", "sd-claim", "sv-close", "sv-match", "reserve"]);
+eq("할 일: 휴가·적금·예비군이 날짜 순으로", ids, ["leave-last", "sv-close", "sv-match", "reserve"]);
 
 // ---------- 퀘스트 ----------
 // 적금을 넣었으면 "적금 가입" 퀘스트는 자동 완료, 급여 은행이 가진 카드 은행과 같으면 "급여 은행" 퀘스트도 자동 완료
 run(`S.quests={}; S.__mine=[{name:"신한 나라사랑",bank:"신한"},{name:"IBK 나라사랑",bank:"IBK"}]; S.salaryAccts=[{bank:"신한",amount:0}]; S.savings={a1:300000,a2:250000};`);
 const ql = () => run(`questList(svcDate("2026-11-02")).map(x=>x.q.id+(x.done?"✓":""))`);
-// (자기개발비는 위 테스트에서 넣은 2026년 "청구함" 기록이 있어서 자동 완료돼요)
-eq("보여줄 퀘스트와 자동 완료 (구직 청원휴가는 전역 6개월 전부터)", ql(), ["sv-join✓", "sal-bank✓", "ibk-soldier", "selfdev✓", "ebook", "memorial-leave"]);
+// (자기개발비는 앱이 알 수 없어서 자동 완료가 없어요. 단계를 체크해야 완료돼요)
+eq("보여줄 퀘스트와 자동 완료 (구직 청원휴가는 전역 6개월 전부터)", ql(), ["sv-join✓", "sal-bank✓", "ibk-soldier", "selfdev", "ebook", "memorial-leave"]);
 run(`S.quests={ebook:{steps:[true,true,true]}}`);
 eq("단계를 다 체크하면 완료", ql().includes("ebook✓"), true);
 eq("전역 6개월 전이면 구직 청원휴가가 보여요", run(`questList(svcDate("2027-03-01")).some(x=>x.q.id==="job-leave")`), true);

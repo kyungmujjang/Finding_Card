@@ -6,7 +6,7 @@
   const b=document.createElement("button"); b.type="button"; b.textContent=t; b.onclick=()=>{ $("q").value=t; syncClr(); hint(""); run(t,false); }; $("chips").appendChild(b);
 });
 $("speakToggle").onclick=()=>{ S.speak=!S.speak; save(); renderSettings(); };
-// 탭 4개 (2026-11): reco(카드 추천 + 이번 달 챙길 혜택) · book(가계부 + 월급·적금·자기개발비)
+// 탭 4개 (2026-11): reco(카드 추천 + 이번 달 챙길 혜택) · book(가계부 + 월급·적금)
 //                   · svc(군 생활: D-day·퀘스트·휴가·전역 준비) · dc(장병 할인업소)
 // 예전 "근처 가게" 탭(지도·위치)은 없앴어요. 할인업소 탭이 "외출 때 어디 갈까"를 맡아요.
 // 예전 "이번 달 혜택" 탭은 카드 추천 탭의 상자로, "내 카드" 탭도 카드 추천 탭에 합쳤어요.
