@@ -1,0 +1,35 @@
+[
+  {
+    "id": "paju",
+    "label": "경기 파주시",
+    "kind": "local",
+    "format": "paju",
+    "file": "raw/paju.csv",
+    "publisher": "경기도 파주시청",
+    "dataset": "경기도 파주시_군장병 할인업소",
+    "url": "",
+    "check": "data.go.kr 데이터 페이지 주소와 이용허락 범위(공공누리 유형) 확인 필요"
+  },
+  {
+    "id": "pocheon",
+    "label": "경기 포천시",
+    "kind": "local",
+    "format": "pocheon",
+    "file": "raw/pocheon.csv",
+    "publisher": "경기도 포천시",
+    "dataset": "경기도 포천시_군장병 할인업소",
+    "url": "",
+    "check": "data.go.kr 데이터 페이지 주소와 이용허락 범위(공공누리 유형) 확인 필요"
+  },
+  {
+    "id": "mnd",
+    "label": "전국 제휴 (국방복지포털)",
+    "kind": "national",
+    "format": "mnd_welfare",
+    "file": "raw/mnd_welfare.csv",
+    "publisher": "국방부 (국방복지포털)",
+    "dataset": "국방부_군 복지 제휴 할인시설",
+    "url": "https://www.welfare.mil.kr",
+    "check": "data.go.kr 데이터 이름·기준일과 이용허락 범위 확인 필요. 원본에서 '40%~75%'의 '~'가 빠져 있어서 변환할 때 되살렸어요"
+  }
+]

@@ -95,7 +95,8 @@ function countIds(ids, period, d){
   return cnt;
 }
 // 이 혜택의 카드로 군 급여를 받고 있는지
-function salaryAt(b){ const c=CARDS.find(x=>x.name===b.card); return !!c && c.bank===S.salary; }
+// 급여를 두 계좌로 나눠 받으면 두 은행 모두 "급여이체"로 봐요 (state.js salaryBanks)
+function salaryAt(b){ const c=CARDS.find(x=>x.name===b.card); return !!c && salaryBanks().includes(c.bank); }
 function poolLimit(pool, last){
   for(const [lo,hi,lim] of (DATA.pools[pool]||[])) if(last>=lo && (hi==null || last<hi)) return lim;
   return 0;
@@ -114,8 +115,8 @@ function checkPerf(b,d){
   if(perf==="없음") return [true,""];
   if(perf.includes("현역병")){ const ok = salaryAt(b) || S.ibkSoldier!==false;
     return [ok, ok?"":"IBK 현역병 인정이 필요해요 (설정에서 바꿀 수 있어요)"]; }
-  if(perf.includes("급여이체")){ const card=CARDS.find(c=>c.name===b.card); const ok = card && card.bank===S.salary;
-    return [ok, ok?"":`군 급여이체를 ${S.salary}로 받고 있어서 대상 아님`]; }
+  if(perf.includes("급여이체")){ const ok = salaryAt(b), banks=salaryBanks();
+    return [ok, ok?"":banks.length?`군 급여를 ${banks.map(salaryBankLabel).join("·")}으로 받고 있어서 대상 아님`:"군 급여 받는 은행을 설정에서 넣어 주세요"]; }
   const m=perf.match(/(\d+)만원 이상/);
   if(m){ const need=+m[1]*10000, have=perfFor(b.card,d);
     // perf_below: 실적이 이 금액 이상이면 이 줄 대신 더 높은 구간(또는 다른 서비스)의 혜택을 받아요

@@ -12,17 +12,30 @@
 
 const APP_SCRIPTS = [
   "util", "state", "parse", "calc", "score", "model", "legal", "survey", "recommend", "ui", "explain",
-  "book", "voice", "rollover", "plan", "cards", "alerts", "backup", "install", "onboard", "map", "service", "savings", "pay", "leave", "selfdev", "checklist",
+  "book", "voice", "rollover", "plan", "cards", "alerts", "backup", "install", "onboard", "map", "service", "savings", "pay", "leave", "selfdev", "checklist", "quests", "discounts",
   "main",   // 항상 마지막
 ];
 
+// ---------- 서버 주소 (iOS·안드로이드 앱으로 감쌀 때를 위해) ----------
+// 웹에서는 지금 열린 사이트가 곧 서버라서 "/api/data"처럼 앞부분 없이 불러요.
+// 앱(Capacitor 등)으로 감싸면 화면 파일이 폰 안(capacitor://localhost, https://localhost)에서 열려서,
+// 그대로 두면 서버에 못 닿고 앱에 같이 넣은 옛날 데이터만 쓰게 돼요. 그래서 앱일 때만 아래 주소를 앞에 붙여요.
+// 배포 주소가 바뀌면 여기 한 곳만 고치면 돼요.
+const APP_SERVER_URL = "https://card-for-me.sam030216.workers.dev";
+// 앱으로 감싸서 실행 중인지 (Capacitor가 window.Capacitor를 만들어 줘요). 웹 브라우저에서는 항상 false
+function isNativeApp() {
+  return !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform());
+}
+// 서버 주소 만들기: apiUrl("/api/data") → 웹 "/api/data", 앱 "https://…workers.dev/api/data"
+function apiUrl(path) { return (isNativeApp() ? APP_SERVER_URL : "") + path; }
+
 // 서버에서 데이터 받기. 4초 안에 안 오면 포기하고 js/data.js를 써요.
 async function loadDataFromServer() {
-  if (location.protocol === "file:") return null;   // 파일로 바로 열었으면 서버가 없어요
+  if (location.protocol === "file:" && !isNativeApp()) return null;   // 파일로 바로 열었으면 서버가 없어요 (개발할 때)
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 4000);
   try {
-    const res = await fetch("/api/data", { signal: ctrl.signal });
+    const res = await fetch(apiUrl("/api/data"), { signal: ctrl.signal });
     if (!res.ok) throw new Error("응답 " + res.status);
     const d = await res.json();
     if (!d.ok || !d.DATA || !Array.isArray(d.CARDS) || !d.CARDS.length) throw new Error("데이터가 비어 있어요");

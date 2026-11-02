@@ -570,3 +570,34 @@ label[hidden]{display:none}
 .ck small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
 .ck small.muted{display:inline}
 .ck.done b{text-decoration:line-through;color:var(--muted)}
+
+/* 처음 화면: 나라사랑카드 4장 고르기 (js/onboard.js renderCardsStep) */
+.ob-nara{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.ob-ncard{display:flex;align-items:center;gap:10px;padding:14px 12px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);cursor:pointer;position:relative}
+.ob-ncard b{display:block;font-size:15px}
+.ob-ncard small{display:block;font-size:12px;color:var(--muted)}
+.ob-ncard.on{border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.ob-ncard.on::after{content:"✓";position:absolute;top:6px;right:10px;font-weight:700}
+.ob-ncard input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.ob-ncard:focus-within{outline:2px solid var(--ink);outline-offset:1px}
+/* 군 급여 계좌 입력 (state.js salaryFormHtml) — 처음 화면·설정 */
+.salrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0}
+.salrow label{display:flex;flex-direction:column;font-size:12px;color:var(--muted);gap:2px;min-width:0}
+.salrow select,.salrow input{font:inherit;font-size:15px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-width:0;width:100%;box-sizing:border-box}
+.ob-field>b{display:block;margin-bottom:2px}
+/* 퀘스트 (js/quests.js) */
+.qst{border-top:1px solid var(--line);margin-top:6px;padding-top:2px}
+.qst>summary{font-size:15px}
+.qst.done>summary b{text-decoration:line-through;color:var(--muted)}
+.ck input:disabled{opacity:.6}
+/* 장병 할인업소 (js/discounts.js) */
+.dcchips{display:flex;gap:6px;overflow-x:auto;margin:10px 0 4px;padding-bottom:4px;scrollbar-width:none}
+.dcchips::-webkit-scrollbar{display:none}
+.dcchips button{flex:none;border:1px solid var(--line);background:var(--bg);color:var(--muted);border-radius:999px;padding:5px 11px;font-size:13px}
+.dcchips button.on{border-color:var(--ink);color:var(--ink);font-weight:600}
+.dcrow{border-top:1px solid var(--line);padding:10px 0}
+.dch{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.dch small{flex:none;font-size:12px}
+.dcd{margin:4px 0 0;font-size:14px;font-weight:600}
+a.ddx{color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-size:13px}
+.dcrow .svbtns .ddx{border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-size:13px;color:var(--ink)}

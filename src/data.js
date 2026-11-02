@@ -43,7 +43,7 @@ export async function handleData(request, env, url) {
     if (!v) return json({ ok: false, message: "DB에 데이터가 아직 없어요 (GitHub Actions의 'D1 데이터 올리기'를 확인)" }, 503);
     const etag = `"${JSON.parse(v.value)}"`;
     const cache = { etag, "cache-control": "public, max-age=300" };   // 5분 동안은 브라우저가 다시 묻지 않아요
-    if (request.headers.get("if-none-match") === etag) return new Response(null, { status: 304, headers: cache });
+    if (request.headers.get("if-none-match") === etag) return new Response(null, { status: 304, headers: { ...cache, ...CORS } });
 
     const [cardRes, metaRes] = await env.DB.batch([
       env.DB.prepare("SELECT ord, name, card, benefits, pools, perf_exclude FROM app_cards ORDER BY ord"),
@@ -77,10 +77,14 @@ export async function handleData(request, env, url) {
   return null;   // 이 파일이 맡은 주소가 아니에요
 }
 
+// 다른 주소(앱으로 감싼 화면: capacitor://localhost 등)에서도 읽을 수 있게 허락하는 표시.
+// 모두에게 같은 공개 데이터를 읽기(GET)만 하는 API라 어디서 읽어도 괜찮아요. 개인정보 API는 만들지 않아요 (CLAUDE.md 1번)
+export const CORS = { "access-control-allow-origin": "*" };
+
 // JSON 응답을 만드는 작은 함수. 한글이 깨지지 않게 charset=utf-8을 붙여요.
 export function json(data, status = 200, headers = {}) {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...headers },
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...CORS, ...headers },
   });
 }

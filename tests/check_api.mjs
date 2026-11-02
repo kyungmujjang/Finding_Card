@@ -57,6 +57,9 @@ if (got !== expected) {
   }
 }
 
+// 3-1) 앱(capacitor://localhost 등 다른 주소)에서도 읽을 수 있게 CORS 허락 표시가 있는지
+ok(r.headers.get("access-control-allow-origin") === "*", "/api/data에 다른 주소 허락(CORS) 표시가 있어요 (앱으로 감쌀 때 필요)");
+
 // 4) 버전이 같으면 304 (다시 안 받기)
 const etag = r.headers.get("etag");
 const r2 = await call("/api/data", { "if-none-match": etag });

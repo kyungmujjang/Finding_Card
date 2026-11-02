@@ -31,9 +31,13 @@ jobs:
       - name: 정답 테스트
         run: node tests/run_cases.js
 
-      # 3-1) 전역일·진급일·장병내일준비적금 계산이 법·국방부 자료 예시와 같은지 (tests/check_service.js)
-      - name: 군 복무 계산 테스트
+      # 3-1) 군 생활 계산(전역일·적금·월급·휴가·자기개발비·전역 준비·퀘스트·할인업소 고르기)이 맞는지 (tests/check_service.js)
+      - name: 군 생활 계산 테스트
         run: node tests/check_service.js
+
+      # 3-2) 장병 할인업소: js/discounts_data.js가 원본 CSV(data/discounts/raw)로 새로 만든 것과 같은지 + 값 검사
+      - name: 할인업소 데이터가 최신인지
+        run: python3 tools/build_discounts.py --check
 
       # 4) SQL 표로 옮겨지는지 (나중에 서버 DB로 옮길 때를 위해)
       - name: SQL로 옮기기 확인

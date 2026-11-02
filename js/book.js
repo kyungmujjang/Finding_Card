@@ -151,7 +151,8 @@ function renderSettings(){
   const mine=myCards().map(c=>c.name), hasIBK=mine.includes("IBK 나라사랑");
   f.innerHTML=`<div class="head">내가 가진 카드</div>
   <div class="full mycards">${myCards().map(c=>`<span>${esc(c.short)}</span>`).join("")}<button type="button" id="pickCards">카드 고르기</button></div>
-  ${myCards().some(c=>c.group==="나라사랑")?`<label class="full">군 급여 받는 은행 (나라사랑카드)<select id="salary">${[["KB","KB"],["하나","하나"],["신한","신한"],["IBK","IBK"],["","해당 없음"]].map(([v,l])=>`<option value="${v}" ${S.salary===v?"selected":""}>${l}</option>`).join("")}</select></label>`:""}
+  <div class="head">군 급여 받는 계좌 <small class="muted">최대 2개 · 그 은행의 나라사랑카드는 급여이체 혜택이 있어요</small></div>
+  <div class="full">${salaryFormHtml("st")}<button type="button" id="salSave">급여 계좌 저장</button></div>
   <div class="full prof"><span>소비 유형: <b>${esc(profileLabel())}</b></span><button type="button" id="redoSurvey">${S.profile?"설문 다시 하기":"설문 하기"}</button></div>
   <label class="full">추천 기준<select id="scoreMode"><option value="value" ${S.scoreMode!=="amount"?"selected":""}>체감 가치 (받는 형태·횟수 아끼기·다음 달 한도까지)</option><option value="amount" ${S.scoreMode==="amount"?"selected":""}>금액만</option></select></label>
   <label class="full chk"><span><input type="checkbox" id="noPoints" ${S.noPoints?"checked":""}> 포인트는 잘 안 써요</span></label>
@@ -196,7 +197,8 @@ function renderSettings(){
     try{ $("kakaoKey").value=localStorage.getItem(MAP_DEV_KEY)||""; }catch(e){}
     $("kakaoKey").onchange=e=>{ try{ localStorage.setItem(MAP_DEV_KEY, e.target.value.trim()); }catch(err){} renderNearBtn(); };
   }
-  if($("salary")) $("salary").onchange=e=>{S.salary=e.target.value;changed();};
+  // 급여 계좌: 칸마다 바로 저장하면 설정 화면이 다시 그려져서 다음 칸을 못 눌러요 → 버튼으로 한 번에
+  $("salSave").onclick=()=>{ setSalaryAccts(readSalaryForm("st")); changed(); };
   // 카드 고르기: 처음 화면과 같은 "카드사 → 종류 → 카드" 화면을 열어요
   $("pickCards").onclick=()=>openOnboard("cardsOnly");
   $("scoreMode").onchange=e=>{S.scoreMode=e.target.value;changed();};

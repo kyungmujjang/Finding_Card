@@ -19,11 +19,67 @@ function showTab(n){
   if(n==="near") onNearTab();   // 근처 가게 탭을 열면 바로 위치 확인 → 가게 찾기 (처음 한 번은 안내부터, map.js)
 }
 TABS.forEach(k=>{ $("t-"+k).onclick=()=>showTab(k); });
+
+// ---------- 탭 사이 스와이프 ----------
+// 화면을 왼쪽으로 밀면 다음 탭, 오른쪽으로 밀면 앞 탭으로 가요 (숨겨진 탭과 근처 가게 탭은 건너뛰어요).
+// 이런 곳에서 시작한 손가락은 스와이프로 안 봐요:
+//   - 옆으로 스크롤되는 줄(예시 버튼·분야 칩), 지도, 입력칸, 카드 줄(왼쪽으로 밀면 "빼기" 버튼이 나와요)
+//   - 처음 화면·창(dialog)이 열려 있을 때
+// 위아래 스크롤과 헷갈리지 않게, 옆으로 60px 넘게 + 세로보다 2배 넘게 움직였을 때만 넘겨요.
+const SWIPE_SKIP = ".chips, .nearmapwrap, #near, input, select, textarea, .mcwrap, .swipe-no, dialog";
+// 화면 양쪽 끝에서 시작한 손가락도 빼요: iOS는 왼쪽 끝에서 밀면 "뒤로 가기", 안드로이드는 양쪽 끝이 "뒤로" 제스처예요
+const SWIPE_EDGE = 24;
+let swipeAt=null;
+document.querySelector("main").addEventListener("touchstart", e=>{
+  const x0 = e.touches[0] ? e.touches[0].clientX : 0;
+  if(e.touches.length!==1 || document.body.classList.contains("ob-open") || e.target.closest(SWIPE_SKIP)
+     || x0<SWIPE_EDGE || x0>window.innerWidth-SWIPE_EDGE) { swipeAt=null; return; }
+  swipeAt={x:e.touches[0].clientX, y:e.touches[0].clientY, t:Date.now()};
+}, {passive:true});
+document.querySelector("main").addEventListener("touchend", e=>{
+  if(!swipeAt) return;
+  const t=e.changedTouches[0], dx=t.clientX-swipeAt.x, dy=t.clientY-swipeAt.y, dt=Date.now()-swipeAt.t;
+  swipeAt=null;
+  if(Math.abs(dx)<60 || Math.abs(dx)<Math.abs(dy)*2 || dt>800) return;
+  // 근처 가게 탭은 건너뛰어요: 열자마자 위치를 물어봐서, 옆 탭으로 가려고 밀다가 위치 안내가 뜨면 놀라요 (탭을 눌러서만 열어요)
+  const cur0=TABS.find(k=>$("t-"+k).getAttribute("aria-selected")==="true");
+  const shown=TABS.filter(k=>!$("t-"+k).hidden && (k!=="near" || k===cur0)), cur=shown.indexOf(cur0);
+  const next=shown[cur + (dx<0 ? 1 : -1)];
+  if(!next) return;
+  showTab(next);
+  $("t-"+next).scrollIntoView({block:"nearest", inline:"nearest"});   // 탭 줄이 넘칠 때 고른 탭이 보이게
+}, {passive:true});
 $("mprev").onclick=()=>shiftMonth(-1);
 $("mnext").onclick=()=>shiftMonth(1);
 $("addEntry").onclick=()=>openEntry(null);
 $("legalBtn").onclick=()=>openOnboard("docs");   // 설정의 약관 보기
 $("reset").onclick=()=>{ if(confirm("결제 기록을 모두 지울까요? 한도와 실적 계산이 처음으로 돌아가요.")){ S.usage=[]; S.baseMonth=null; save(); renderAll(); renderResult(null);} };
+
+// ---------- 바깥 링크 (전화·지도·안내 페이지) ----------
+// data-ext가 붙은 링크는 앱 바깥(전화 앱·카카오맵·브라우저)으로 열어야 해요.
+// 웹에서는 그냥 링크 그대로 동작하고, 앱(Capacitor)으로 감쌌을 때만 가로채요.
+//   - https 링크: @capacitor/browser 플러그인이 있으면 앱 위에 뜨는 브라우저로, 없으면 시스템 브라우저(window.open)로
+//   - tel: 링크: 전화 앱이 열리게 주소를 직접 바꿔요
+// 그냥 두면 앱 화면 자체가 그 사이트로 바뀌어서, 돌아올 방법이 없어질 수 있어요.
+// 앱 바깥으로 열기 (다른 파일도 써요: discounts.js의 지도 앱 열기)
+//   웹: https는 새 탭, tel:·nmap: 같은 앱 주소는 그대로 이동 (폰이 알아서 그 앱을 열어요)
+function openExternal(url){
+  const https=/^https?:/i.test(url);
+  if(typeof isNativeApp==="function" && isNativeApp()){   // 한 파일 버전(bundle.py)에는 boot.js가 없어요
+    const B=window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Browser;
+    if(https && B && B.open) B.open({url});
+    else if(https) window.open(url, "_system");
+    else location.href=url;
+    return;
+  }
+  if(https) window.open(url, "_blank", "noopener"); else location.href=url;
+}
+document.addEventListener("click", e=>{
+  const a=e.target.closest("a[data-ext]");
+  if(!a || typeof isNativeApp!=="function" || !isNativeApp()) return;   // 웹에서는 링크 그대로 둬요
+  e.preventDefault();
+  openExternal(a.getAttribute("href"));
+});
 
 fixIds();
 checkRollover();

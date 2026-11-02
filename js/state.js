@@ -25,6 +25,10 @@ const DEFAULT = {
   leave:{},     // 휴가: 받은 휴가·휴가 계획 (leave.js)
   selfdev:{},   // 자기개발비: 연 한도·지원 비율 (selfdev.js). 대상 표시는 기록마다 u.selfdev
   checklist:{}, // 전역 준비: 체크한 할 일 (checklist.js)
+  quests:{},    // 퀘스트: 단계 체크·완료·숨김 (quests.js)
+  discount:{},  // 장병 할인업소: 고른 지역·분류 (discounts.js)
+  mapApp:"naver", // 할인업소 🗺️ 지도 버튼으로 열 지도 앱: naver(네이버 지도) | kakao(카카오맵)
+  // salaryAccts: 군 급여 받는 계좌 [{bank, amount}] 최대 2개 (state.js salaryAcctsOf). 처음엔 없어서 예전 salary 하나로 봐요
   usage:[]
 };
 let S = loadLocal();
@@ -66,9 +70,7 @@ function today(){
 const DEFAULT_MINE = CARDS.filter(c=>c.group==="나라사랑").map(c=>c.name);
 function myCards(){ const o=S.myCards || DEFAULT_MINE; const l=CARDS.filter(c=>o.includes(c.name)); return l.length?l:CARDS.filter(c=>DEFAULT_MINE.includes(c.name)); }
 
-// ---------- 카드사 · 카드 종류 (처음 화면의 카드 고르기에서 써요) ----------
-// 카드사 목록 (가나다 순). ready: 카드 데이터가 있어서 고를 수 있는지
-function issuers(){ return ISSUER_INFO.map(i=>({...i, ready: CARDS.some(c=>c.issuer===i.name)})); }
+// ---------- 카드사 아이콘 (처음 화면의 카드 고르기·내 카드에서 써요) ----------
 // 카드사 아이콘: 공식 로고(logo)가 있으면 이미지, 없으면 약자 원형 배지
 function issuerIcon(name){
   const i=ISSUER_INFO.find(x=>x.name===name) || {badge:name.slice(0,2), color:"var(--line)", ink:"var(--ink)"};
@@ -76,10 +78,41 @@ function issuerIcon(name){
   const small = i.badge.length>=3 ? " s" : "";
   return `<span class="iicon${small}" style="background:${i.color};color:${i.ink}" aria-hidden="true">${esc(i.badge)}</span>`;
 }
-// 카드사·종류(체크/신용)에 해당하는 카드 목록
-function cardsOf(issuer, kind){ return CARDS.filter(c=>c.issuer===issuer && (!kind || c.kind===kind)); }
-// 카드 목록에 보여줄 이름: 나라사랑카드는 "나라사랑카드", 나머지는 짧은 이름
-function pickLabel(c){ return c.group==="나라사랑" ? "나라사랑카드" : c.short; }
+// ---------- 군 급여 받는 계좌 (최대 2개) ----------
+// 군 급여는 두 계좌로 나눠 받을 수 있어서, 은행과 금액을 2개까지 적어요.
+//   S.salaryAccts = [{bank:"KB", amount:900000}, {bank:"신한", amount:0}]   amount 0(비움) = "나머지 전부"
+//   bank 값은 CARDS의 bank(KB·하나·신한·IBK)와 같아요. "기타"는 나라사랑카드가 없는 다른 은행이에요.
+// 예전 설정(S.salary 하나)만 있는 사람은 그 은행 하나로 봐요 (salaryAcctsOf).
+// 급여이체 조건 혜택은 "그 카드의 은행으로 급여를 받는지"만 봐요. 금액 조건이 있는 혜택은 지금 데이터에 없어요.
+const SALARY_BANKS = [["KB","KB국민은행"],["하나","하나은행"],["신한","신한은행"],["IBK","IBK기업은행"],["기타","다른 은행"]];
+const SALARY_MAX = 2;
+function salaryAcctsOf(){
+  if(Array.isArray(S.salaryAccts)) return S.salaryAccts.filter(a=>a && a.bank).slice(0,SALARY_MAX);
+  return S.salary ? [{bank:S.salary, amount:0}] : [];
+}
+function salaryBanks(){ return salaryAcctsOf().map(a=>a.bank); }
+function salaryBankLabel(b){ return (SALARY_BANKS.find(x=>x[0]===b)||[b,b])[1]; }
+// 저장: 예전 코드가 S.salary를 읽어도 되게 첫 번째 은행을 같이 적어 둬요
+function setSalaryAccts(list){
+  S.salaryAccts=list.filter(a=>a.bank).slice(0,SALARY_MAX);
+  S.salary=(S.salaryAccts[0]||{}).bank||"";
+}
+// 입력 칸 (처음 화면·설정에서 같이 써요). p: id 앞에 붙일 글자
+function salaryFormHtml(p){
+  const a=salaryAcctsOf();
+  const row=i=>{ const x=a[i]||{bank:"",amount:0};
+    return `<div class="salrow"><label>${i+1}번째 계좌 은행<select id="${p}Bank${i}"><option value="">${i?"없음":"모르겠어요·안 넣기"}</option>${SALARY_BANKS.map(([v,l])=>`<option value="${v}" ${x.bank===v?"selected":""}>${l}</option>`).join("")}</select></label>
+      <label>한 달에 들어오는 돈 <small>비우면 ${i?"나머지 전부":"전부"}</small><input type="number" inputmode="numeric" min="0" step="10000" id="${p}Amt${i}" value="${+x.amount||""}" placeholder="예: 600000"></label></div>`; };
+  return [...Array(SALARY_MAX).keys()].map(row).join("");
+}
+function readSalaryForm(p){
+  const out=[];
+  for(let i=0;i<SALARY_MAX;i++){ const b=$(p+"Bank"+i); if(b && b.value) out.push({bank:b.value, amount:Math.max(0,+$(p+"Amt"+i).value||0)}); }
+  // 같은 은행을 두 번 고르면 하나로 합쳐요
+  const m={}; out.forEach(x=>{ m[x.bank]=m[x.bank] ? {bank:x.bank, amount:(m[x.bank].amount||0)+(x.amount||0)} : x; });
+  return Object.values(m);
+}
+
 // 팩 선택 저장
 function bindPackSelects(root){
   root.querySelectorAll("[data-pack]").forEach(sel=>sel.onchange=()=>{ S.packs=S.packs||{}; S.packs[sel.dataset.pack]=sel.value; changed(); });

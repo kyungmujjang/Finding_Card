@@ -162,10 +162,12 @@ function renderService(){
 function hideService(){ S.service={...svcState(), hide:true}; save(); renderService(); renderSettings(); }
 
 // ---------- "군 생활" 탭 ----------
-// 위에서부터: D-day·진급 일정 → 월급(pay.js) → 적금(savings.js) → 휴가(leave.js) → 자기개발비(selfdev.js) → 전역 준비(checklist.js)
+// 위에서부터: D-day·진급 일정 → 퀘스트(quests.js) → 월급(pay.js) → 적금(savings.js) → 휴가(leave.js) → 할인업소(discounts.js) → 자기개발비(selfdev.js) → 전역 준비(checklist.js)
 // 각 파일은 ○○Html()로 칸을 그리고 bind○○()로 버튼을 연결해요. 파일이 없으면(정답 테스트 등) 건너뛰어요.
 const SVC_PARTS = [
+  ["questHtml","bindQuest"],   // 퀘스트 (quests.js): 챙기면 받을 수 있는 것
   ["payHtml","bindPay"], ["savingsHtml","bindSavings"], ["leaveHtml","bindLeave"],
+  ["discountsHtml","bindDiscounts"],   // 장병 할인업소 (discounts.js): 외출·외박·휴가 때 갈 곳
   ["selfdevHtml","bindSelfdev"], ["checklistHtml","bindChecklist"],
 ];
 function renderSvcTab(){
