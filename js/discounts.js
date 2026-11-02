@@ -1,17 +1,17 @@
 /* =====================================================================
  * 어떤 카드 낼까 — 장병 할인업소 (discounts.js)
  * ---------------------------------------------------------------------
- * 지자체·국방복지포털이 공개한 "군장병 할인업소"를 지역 → 분류 → 검색으로 찾아보는 칸이에요 (군 생활 탭).
+ * 지자체·국방복지포털이 공개한 "군장병 할인업소"를 지역 → 분류 → 검색으로 찾아보는 탭이에요 (할인업소 탭, 2026-11 군 생활 탭에서 독립).
  * 지도 대신 목록으로 만들었어요:
  *   - 장병이 할인업소를 찾는 건 주로 외출·외박·휴가 전에 "부대 근처 읍내 어디 갈까" 정할 때라, 내 위치 300m보다 지역 목록이 맞아요
  *   - 위치 권한이 필요 없어요 (부대 안에서 위치를 켜는 부담, 앱 스토어 심사 문구도 필요 없음)
  *   - 할인 내용이 글이라 목록으로 읽는 게 편해요. 위치는 가게마다 "지도" 버튼으로 네이버 지도(기본)·카카오맵 앱에서 봐요
  *
  *   - discountsFilter(D, opt) : 고른 지역·분류·검색어로 가게 고르기 (순수 함수, tests/check_service.js가 검사)
- *   - discountsHtml() / bindDiscounts() : "군 생활" 탭의 할인업소 칸 (service.js renderSvcTab이 불러요)
+ *   - discountsHtml() / bindDiscounts() : 할인업소 탭 내용 (service.js renderDcTab이 불러요)
  *
  * 데이터: js/discounts_data.js (자동 생성, 원본은 data/discounts/ → tools/build_discounts.py)
- *   100KB쯤 돼서 앱을 켤 때는 안 불러오고, 이 칸이 처음 그려질 때만 불러와요 (loadDiscounts)
+ *   100KB쯤 돼서 앱을 켤 때는 안 불러오고, 할인업소 탭을 처음 열 때만 불러와요 (loadDiscounts)
  * 저장: S.discount = { src:"paju", cat:"음식점" }  (고른 지역·분류만 기기에 저장)
  * ===================================================================== */
 
@@ -32,7 +32,7 @@ function loadDiscounts(){
   const tryLoad=i=>{
     const s=document.createElement("script");
     s.src=urls[i];
-    s.onload=()=>{ dcLoading=false; renderSvcTab(); };
+    s.onload=()=>{ dcLoading=false; renderDcTab(); };
     s.onerror=()=>{
       s.remove();
       if(i+1<urls.length) return tryLoad(i+1);
@@ -95,7 +95,7 @@ function openMap(p){
   openExternal(L.app);
 }
 
-// ---------- "군 생활" 탭의 할인업소 칸 ----------
+// ---------- 할인업소 탭 ----------
 let dcShown=[];   // 지금 목록에 보이는 가게들 (지도 버튼이 몇 번째 가게인지로 찾아요)
 function dcRow(p, i){
   const word=DC_CARD_WORD[p.c];
@@ -136,7 +136,7 @@ function discountsHtml(){
 }
 function bindDiscounts(){
   if(!window.DISCOUNTS) return;
-  const upd=patch=>{ S.discount={...discountState(), ...patch}; dcShow=DC_PAGE; save(); renderSvcTab(); };
+  const upd=patch=>{ S.discount={...discountState(), ...patch}; dcShow=DC_PAGE; save(); renderDcTab(); };
   if($("dcSrc")) $("dcSrc").onchange=e=>{ dcQuery=""; upd({src:e.target.value, cat:"전체"}); };
   if($("dcMapApp")) $("dcMapApp").onchange=e=>{ S.mapApp=e.target.value; save(); };   // 다시 그릴 필요 없어요 (누를 때 읽어요)
   document.querySelectorAll("[data-dccat]").forEach(b=>b.onclick=()=>upd({cat:b.dataset.dccat}));

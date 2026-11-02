@@ -5,7 +5,8 @@
  *
  *   - planEvents(달)   : 달력에 표시할 날 (매월 10일 PX 50%, 국군의날·현충일, 캐시백 입금일, 혜택 끝나는 날)
  *   - planList(날짜)   : 안 쓰면 사라지는 월·분기·연 단위 혜택과 남은 횟수
- *   - renderBookBenefits(달) : "이번 달 혜택" 탭의 "이번 달 받을 수 있는 혜택" 상자 (main.js showTab)
+ *   - renderBookBenefits(달) : 카드 추천 탭의 "이번 달 챙길 혜택" 상자 (book.js renderAll이 불러요)
+ *     예전엔 따로 "이번 달 혜택" 탭이었는데, 탭이 너무 많아서 2026-11 카드 추천 탭으로 옮겼어요. 3줄만 보이고 나머지는 접어 둬요
  *
  * 문구 원칙: 소비를 부추기지 않아요. "지금 사세요"가 아니라 "어차피 살 거라면 이때·이 카드로".
  * 푸시 알림은 넣지 않았어요 (서버가 필요해서 보류). 앱을 열었을 때만 보여줘요.
@@ -13,6 +14,7 @@
 
 let planMonth=null;     // 달력에 보이는 달 "YYYY-MM" (null이면 이번 달)
 let planDay=null;       // 달력에서 누른 날 "YYYY-MM-DD"
+let planOpen=false;     // 카드 추천 탭의 "이번 달 챙길 혜택"을 펼쳐 뒀는지 (저장 안 해요)
 const PLAN_SMALL_LIMIT=10000;   // "월 ○원까지" 혜택 중 목록에 넣을 최대 한도
 const PLAN_END_DAYS=90;         // "곧 끝나는 혜택"에 넣을 기간 (오늘부터 며칠 안)
 
@@ -148,16 +150,19 @@ function renderBookBenefits(ym){
     return `<div class="pl"><div><b>${esc(planName(x.b))}</b><small>${esc(left)}${cond?` · ${esc(cond)}`:""}</small></div>${x.value?`<span>약 ${won(x.value)}원</span>`:""}</div>`;
   };
   const all=[...L.month, ...L.longer];
-  const top=all.slice(0,4), more=all.slice(4);
+  const top=all.slice(0,3), more=all.slice(3);
   // ③ 곧 끝나는 혜택 (PLAN_END_DAYS일 안)
   const lim=new Date(d); lim.setDate(lim.getDate()+PLAN_END_DAYS); const limS=iso(lim); let endN=0, endDay=null;
   DATA.benefits.forEach(b=>{ if(b.until && b.until>=iso(d) && b.until<=limS && planEligible(b,d)){ endN++; if(!endDay||b.until<endDay) endDay=b.until; } });
-  box.innerHTML=`
-    <div class="bbh"><b>이번 달 받을 수 있는 혜택</b><small>어차피 살 거라면 언제, 어떤 카드로 사면 좋은지예요.</small></div>
+  // 기본은 접어 둬요 (카드 추천 탭이 길어지지 않게). 펼친 상태는 앱이 켜져 있는 동안 기억해요 (planOpen)
+  const cnt=soon.length+all.length;
+  box.innerHTML=`<details class="bbfold"${planOpen?" open":""}>
+    <summary class="bbh"><b>📅 이번 달 챙길 혜택${cnt?` <em>${cnt}</em>`:""}</b><small>어차피 살 거라면 언제, 어떤 카드로 사면 좋은지예요.</small></summary>
     ${soon.length?`<div class="bbsoon">${soon.map(e=>`<div>${e.icon} <b>${md(e.day)}</b> ${esc(e.text)}</div>`).join("")}</div>`:""}
     <div class="plist">${top.length?top.map(row).join(""):`<p class="empty">이번 달에 남은 횟수 제한 혜택이 없어요.</p>`}</div>
     ${more.length?`<details><summary>${more.length}개 더 보기</summary><div class="plist">${more.map(row).join("")}</div></details>`:""}
     ${endN?`<p class="bbend">⏳ ${md(endDay)}부터 혜택 ${endN}개가 차례로 끝나요.</p>`:""}
-    ${L.blockedByPerf?`<p class="remind">지난달 실적이 확인 전이라 빠진 혜택이 ${L.blockedByPerf}개 있어요. 카드 추천 탭 아래 "내 카드"에서 지난달 실적을 고쳐 주세요.</p>`:""}`;
+    ${L.blockedByPerf?`<p class="remind">지난달 실적이 확인 전이라 빠진 혜택이 ${L.blockedByPerf}개 있어요. 카드 추천 탭 아래 "내 카드"에서 지난달 실적을 고쳐 주세요.</p>`:""}</details>`;
+  box.querySelector("details").ontoggle=e=>{ planOpen=e.target.open; };
   box.hidden=false;
 }

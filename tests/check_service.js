@@ -84,13 +84,36 @@ run(`S.salaryAccts=[]`);
 
 // ---------- 휴가 ----------
 eq("휴가 날 수: 11/20~11/24 = 5일 (주말 포함)", run(`leaveDays("2026-11-20","2026-11-24")`), 5);
+// 예전 저장 모양(plans: 시작~끝)도 읽을 때 날짜별로 옮겨서 똑같이 세요 (2026-11 휴가 달력으로 바꾸기 전 사용자)
 run(`S.leave={grants:[{id:"g1",type:"연가",days:10},{id:"g2",type:"포상휴가",days:2}],
   plans:[{id:"p1",type:"연가",from:"2026-08-01",to:"2026-08-04",days:4},{id:"p2",type:"연가",from:"2026-11-20",to:"2026-11-24",days:5}]}`);
-const L = run(`(()=>{ const L=leaveSummary(svcDate("2026-11-02")); return {byType:L.byType, left:L.left, next:L.next&&[L.next.plan.id,L.next.inDays]}; })()`);
-eq("연가: 받음 10 · 씀 4 · 계획 5 → 남은 1일", L.byType[0], { type: "연가", granted: 10, used: 4, planned: 5, left: 1 });
+const L = run(`(()=>{ const L=leaveSummary(svcDate("2026-11-02")); return {byType:L.byType, left:L.left, next:L.next&&[L.next.plan.from,L.next.inDays]}; })()`);
+eq("예전 기록: 연가 받음 10 · 씀 4 · 계획 5 → 남은 1일", L.byType[0], { type: "연가", granted: 10, used: 4, planned: 5, left: 1 });
 eq("남은 휴가 합계 (포상 2일 포함)", L.left, 3);
-eq("다음 휴가 D-18", L.next, ["p2", 18]);
-eq("달력: 휴가 날마다 🏖️", run(`leaveEvents("2026-11").length`), 5);
+eq("다음 휴가 D-18", L.next, ["2026-11-20", 18]);
+eq("가계부 달력: 휴가 날마다 🏖️ (며칠째인지)", run(`leaveEvents("2026-11").map(e=>e.text)`), ["연가 (1/5일째)","연가 (2/5일째)","연가 (3/5일째)","연가 (4/5일째)","연가 (5/5일째) · 복귀"]);
+eq("저장하면 새 모양(days)으로만 남아요", run(`(()=>{ saveLeave(leaveState()); return [Object.keys(S.leave.days).length, "plans" in S.leave]; })()`), [9, false]);
+// 휴가 달력: 날짜마다 종류. 이어진 날은 한 번 나간 휴가로 묶어요 (종류가 섞여도)
+run(`S.leave={grants:[{id:"g",type:"연가",days:10}], days:{"2026-12-01":"연가","2026-12-02":"연가","2026-12-03":"포상휴가","2026-12-10":"청원휴가"}}`);
+eq("이어진 날 묶기: 12/1~3(연가+포상) · 12/10(청원)", run(`leaveTrips().map(t=>[t.from,t.to,t.days,t.type])`), [["2026-12-01","2026-12-03",3,"연가"],["2026-12-10","2026-12-10",1,"청원휴가"]]);
+eq("그날 종류 (가계부 칸 색칠용)", run(`[leaveTypeOn("2026-12-03"), leaveTypeOn("2026-12-04")]`), ["포상휴가", null]);
+eq("종류별로 세기: 연가 2 · 포상 1 · 청원 1", run(`leaveSummary(svcDate("2026-11-02")).byType.map(t=>t.type+":"+t.planned)`), ["연가:2","포상휴가:1","청원휴가:1"]);
+// 휴가 달력 전체 보기: 입대한 달부터 전역하는 달까지 (육군 2026-01-15 → 2027-07-14: 19개월, 공군 21개월 → 2027-10까지 22개월)
+const months = (start, branch) => run(`(()=>{ S.service={start:${JSON.stringify(start)},branch:${JSON.stringify(branch)}}; const m=leaveMonths(svcInfo(svcDate("2026-11-02"))); S.service={start:"2026-01-15",branch:"army"}; return [m.length, m[0], m[m.length-1]]; })()`);
+eq("전체 보기 달 수: 육군 19개월", months("2026-01-15", "army"), [19, "2026-01", "2027-07"]);
+eq("전체 보기 달 수: 공군 22개월", months("2026-01-15", "air"), [22, "2026-01", "2027-10"]);
+// 연가는 계급별로 받은 일수를 더해요 (+ 예전에 한 줄로 넣은 연가). 포상·위로·청원은 한 줄씩 (비고 포함)
+run(`S.leave={annual:{이병:3,일병:5,상병:4}, grants:[{id:"o",type:"연가",days:2},{id:"r",type:"포상휴가",days:2,memo:"사격 1등"}], days:{"2026-12-01":"연가","2026-12-02":"포상휴가"}}`);
+eq("연가 받음 = 계급별 3+5+4 + 예전 2 = 14일", run(`leaveSummary(svcDate("2026-11-02")).byType.find(t=>t.type==="연가").granted`), 14);
+eq("남은 휴가 합계: (14−1) + (2−1) = 14일", run(`leaveSummary(svcDate("2026-11-02")).left`), 14);
+eq("저장해도 계급별 연가·비고가 남아요", run(`(()=>{ saveLeave(leaveState()); return [S.leave.annual.일병, S.leave.grants[1].memo]; })()`), [5, "사격 1등"]);
+eq("연가 계급 칸: 육군은 이병~병장", run(`leaveAnnualKeys({br:{ranks:true}})`), ["이병","일병","상병","병장"]);
+eq("연가 계급 칸: 사회복무요원은 하나", run(`leaveAnnualKeys({br:{ranks:false}})`), ["전체"]);
+eq("포상·위로·청원은 비고가 꼭 필요해요", run(`["포상휴가","위로휴가","청원휴가","연가","기타"].map(t=>LEAVE_MEMO_NEED.has(t))`), [true,true,true,false,false]);
+// 성과제 외박은 공군만 고를 수 있어요 (이미 칠한 날이 있으면 다른 군이어도 보여줘요)
+eq("육군: 성과제 외박 없음", run(`leaveKindsFor({br:{id:"army"}}, {}).some(k=>k.type==="성과제 외박")`), false);
+eq("공군: 성과제 외박 있음", run(`leaveKindsFor({br:{id:"air"}}, {}).some(k=>k.type==="성과제 외박")`), true);
+eq("휴가 중 쓴 돈 (가계부 기록)", run(`(()=>{ const keep=S.usage; S.usage=[{date:"2026-12-02",amount:30000},{date:"2026-12-05",amount:9000}]; const v=leaveSpent(leaveTrips()[0]); S.usage=keep; return v; })()`), 30000);
 
 // ---------- 자기개발비 ----------
 run(`S.usage=[{id:"u1",date:"2026-03-02",place:"알라딘",amount:30000,cat:"도서",selfdev:true,selfdevClaimed:true},

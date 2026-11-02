@@ -5,7 +5,8 @@
  *   1. 가계부 달력                renderBookCal   날짜마다 쓴 금액과 🎯💰⏳ 표시
  *   2. 고른 날의 상세             renderBookDay   그날 기록, 그날 혜택, "이 날 기록 추가"
  *   3. 이 달에 쓴 돈·아낀 돈·예산
- *   ("이번 달 받을 수 있는 혜택"은 따로 "이번 달 혜택" 탭으로 옮겼어요 → plan.js renderBookBenefits)
+ *   4. 돈 관련 군 생활 칸: 💵 월급 · 💰 적금 · 📚 자기개발비 (service.js renderMoneyParts, 2026-11 군 생활 탭에서 옮김)
+ *   ("이번 달 받을 수 있는 혜택"은 카드 추천 탭의 "이번 달 챙길 혜택" 상자 → plan.js renderBookBenefits)
  *   5. 받는 방식별 합계, 들어올 돈, 분류별·카드별 합계
  *   6. 이 달 전체 내역 (접어 둠), 직접 기록하기, 설정
  * ===================================================================== */
@@ -56,6 +57,7 @@ function renderBook(){
   list.forEach(u=>{ if(u.date!==lastDay){ const d=new Date(u.date+"T12:00:00"); html+=`<div class="day">${d.getMonth()+1}월 ${d.getDate()}일 (${DOW[d.getDay()]})</div>`; lastDay=u.date; } html+=entryRow(u); });
   $("list").innerHTML = html || `<p class="empty">카드 추천 탭에서 "결제했어요"를 누르거나, 아래 버튼으로 직접 기록해 보세요.</p>`;
   bindEdit($("list"));
+  if(typeof renderMoneyParts==="function") renderMoneyParts();   // 💵 월급 · 💰 적금 · 📚 자기개발비 (service.js)
 }
 // ---------- 가계부 달력 ----------
 let bkDay=null;   // 달력에서 고른 날 "YYYY-MM-DD"
@@ -76,11 +78,13 @@ function renderBookCal(m, list){
   for(let dd=1; dd<=dim; dd++){
     const day=iso(new Date(y,mo-1,dd)), es=ev[day]||[], spent=byDay[day]||0;
     const cls=["cd", day===iso(d)?"today":"", day===bkDay?"sel":"", (es.length||spent)?"has":""].join(" ");
-    cells+=`<button type="button" class="${cls}" data-bday="${day}" aria-label="${mo}월 ${dd}일${spent?`, ${won(spent)}원 씀`:""}${es.length?`, 일정 ${es.length}개`:""}">
+    // 휴가 날은 군 생활 탭 휴가 달력과 같은 색으로 칸을 칠해요 (leave.js leaveTypeOn). 휴가는 거기서만 칠하고, 여기선 보기만 해요
+    const lv=typeof leaveTypeOn==="function" ? leaveTypeOn(day) : null;
+    cells+=`<button type="button" class="${cls}${lv?" lv":""}" data-bday="${day}"${lv?` style="--lv:${leaveColor(lv)}"`:""} aria-label="${mo}월 ${dd}일${lv?`, ${lv}`:""}${spent?`, ${won(spent)}원 씀`:""}${es.length?`, 일정 ${es.length}개`:""}">
       <span>${dd}</span><em>${spent?shortWon(spent):""}</em><i>${[...new Set(es.map(e=>e.icon))].join("")}</i></button>`;
   }
   $("bk-cal").innerHTML=`<div class="cal">${"일월화수목금토".split("").map(w=>`<span class="wd">${w}</span>`).join("")}${cells}</div>
-    <p class="legend">숫자: 그날 쓴 돈 · 🎯 혜택 있는 날 · 💰 캐시백·적금 · ⏳ 혜택 끝남${typeof svcInfo==="function"&&svcInfo(today())?" · 💵 월급 · 🏖️ 휴가 · 🎖️ 진급 · 🎉 전역":""}</p>`;
+    <p class="legend">숫자: 그날 쓴 돈 · 🎯 혜택 있는 날 · 💰 캐시백·적금 · ⏳ 혜택 끝남${typeof svcInfo==="function"&&svcInfo(today())?" · 💵 월급 · 🎖️ 진급 · 🎉 전역 · 색칠한 날: 휴가(군 생활 탭에서 칠해요)":""}</p>`;
   $("bk-cal").querySelectorAll("[data-bday]").forEach(b=>b.onclick=()=>{ bkDay = bkDay===b.dataset.bday ? null : b.dataset.bday; renderBookCal(m, list); });
   renderBookDay(ev);
 }
@@ -127,8 +131,8 @@ $("dform").onsubmit=e=>{
   e.preventDefault();
   const v={date:$("f-date").value, amount:+$("f-amount").value||0, place:$("f-place").value.trim()||"기타", cat:$("f-cat").value, card:$("f-card").value, value:+$("f-value").value||0, memo:$("f-memo").value.trim()};
   v.cuEvent=$("f-ev").checked;
-  // 자기개발비: 체크하면 대상. 체크를 끄면 "아님"(false)으로 남겨서 군 생활 탭에서 다시 묻지 않아요
-  //   (새 기록인데 체크 안 했으면 아직 안 정한 것으로 두고, 교육·도서 분류면 군 생활 탭에서 물어봐요)
+  // 자기개발비: 체크하면 대상. 체크를 끄면 "아님"(false)으로 남겨서 가계부의 자기개발비 칸에서 다시 묻지 않아요
+  //   (새 기록인데 체크 안 했으면 아직 안 정한 것으로 두고, 교육·도서 분류면 자기개발비 칸에서 물어봐요)
   if($("f-sd").checked) v.selfdev=true; else if(editing && editing.selfdev===true) v.selfdev=false;
   v.catManual = v.cat!==inferCat(v.place);
   v.counts = v.card!=="현금" && countsForPerf(v.card, [], v.cat, v.place);   // 저장 뒤 recalcAll에서 받은 혜택까지 보고 다시 정해요
@@ -169,34 +173,9 @@ function renderSettings(){
     <option value="3biz" ${S.shinhanPay==="3biz"?"selected":""}>결제 후 3영업일 안</option>
     <option value="next20" ${S.shinhanPay==="next20"?"selected":""}>다음 달 20일 (주말이면 다음 영업일)</option></select></label>
   <label class="full">날짜 바꿔서 테스트 (비우면 오늘)<input type="date" id="testDate" value="${S.testDate||""}"></label>
-  ${typeof TEST_PLACES!=="undefined" ? `<label class="full">근처 가게 테스트 위치 (개발용 · 이 기기에만 저장)<select id="testLoc"><option value="">실제 내 위치 (기본)</option>${TEST_PLACES.map(p=>`<option value="${p.id}">${p.label}</option>`).join("")}<option value="custom">직접 입력 (위도, 경도)</option></select></label>
-  <label class="full" id="testLocCustomWrap" hidden>위도, 경도 (지도 앱에서 복사해 붙여 넣기)<input id="testLocCustom" inputmode="decimal" autocomplete="off" placeholder="예: 37.4979, 127.0276"></label>` : ""}
-  ${typeof KAKAO_JS_KEY!=="undefined" && !KAKAO_JS_KEY ? `<label class="full">지도 키 (개발용 · 카카오 JavaScript 키, 이 기기에만 저장)<input id="kakaoKey" autocomplete="off" spellcheck="false" placeholder="비우면 근처 가게 버튼이 안 보여요"></label>` : ""}`;
-  // 개발용 지도 키: 팀 키(map.js의 KAKAO_JS_KEY)가 아직 없을 때만 보여요. S(백업 대상)가 아니라 따로 저장해요.
-  // 근처 가게 테스트 위치: 고르면 바로 저장. "직접 입력"은 아래 칸에 좌표를 넣었을 때 저장해요.
-  if($("testLoc")){
-    const cur=testLoc(), wrap=$("testLocCustomWrap"), inp=$("testLocCustom");
-    const preset=cur && TEST_PLACES.find(p=>p.lat===cur.lat && p.lng===cur.lng);
-    $("testLoc").value = !cur ? "" : preset ? preset.id : "custom";
-    wrap.hidden = $("testLoc").value!=="custom";
-    if(cur && !preset) inp.value=`${cur.lat}, ${cur.lng}`;
-    $("testLoc").onchange=e=>{
-      const v=e.target.value; wrap.hidden = v!=="custom";
-      if(v==="custom"){ inp.focus(); return; }
-      const p=TEST_PLACES.find(x=>x.id===v);
-      setTestLoc(p ? {label:p.label, lat:p.lat, lng:p.lng} : null);
-    };
-    inp.onchange=()=>{
-      const v=parseLatLng(inp.value);
-      if(!v){ inp.setCustomValidity("위도, 경도 순서로 숫자 두 개를 넣어 주세요"); inp.reportValidity(); return; }
-      inp.setCustomValidity(""); setTestLoc(v);
-    };
-  }
-  if($("kakaoKey")){
-    try{ $("kakaoKey").value=localStorage.getItem(MAP_DEV_KEY)||""; }catch(e){}
-    $("kakaoKey").onchange=e=>{ try{ localStorage.setItem(MAP_DEV_KEY, e.target.value.trim()); }catch(err){} renderNearBtn(); };
-  }
+`;
   // 급여 계좌: 칸마다 바로 저장하면 설정 화면이 다시 그려져서 다음 칸을 못 눌러요 → 버튼으로 한 번에
+  bindSalaryForm("st");
   $("salSave").onclick=()=>{ setSalaryAccts(readSalaryForm("st")); changed(); };
   // 카드 고르기: 처음 화면과 같은 "카드사 → 종류 → 카드" 화면을 열어요
   $("pickCards").onclick=()=>openOnboard("cardsOnly");
@@ -223,6 +202,7 @@ function renderAll(){
   renderSettings(); renderMyCards(); renderHist(); renderBackup(); renderInstall(); renderRollover();
   if(typeof renderService==="function") renderService();   // 전역일 D-day (service.js)
   if(typeof renderSvcTab==="function") renderSvcTab();     // 군 생활 탭 (service.js)
+  if(typeof renderBookBenefits==="function") renderBookBenefits(ymOf(today()));   // 카드 추천 탭의 "이번 달 챙길 혜택" (plan.js)
   updateTipButton();
 }
 
