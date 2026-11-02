@@ -8,7 +8,7 @@ function renderResult(res){
   if(!res){ el.innerHTML=""; return; }
   if(res.error){ el.innerHTML=`<p class="hint err">${res.error}</p>`; return; }
   const q=`<div class="query">${iso(res.d)!==iso(today())?md(iso(res.d))+" · ":""}${esc(res.label)} ${won(res.amount)}원${res.assumed?" (금액을 못 들어서 1만원으로 계산)":""}</div>`;
-  // 목록에 없는 곳이라도 "모든 가맹점" 기본 혜택(KB ALL 1%, JADE 1% 등)을 주는 카드가 있으면 그대로 추천해요
+  // 목록에 없는 곳이라도 "모든 가맹점" 기본 혜택(all)을 주는 카드가 있으면 그대로 추천해요 (지금 나라사랑카드 4장엔 없어요)
   if(res.unknown && !(res.rank && res.top>0)){
     el.innerHTML=q+`<div class="slab none"><div class="name">"${esc(res.place)}"은(는) 혜택 목록에 없는 곳이에요</div><div class="amt">혜택 없음</div><div class="what">가진 카드 모두 할인이 없어요. 가계부에는 '기타'로 기록할 수 있어요.</div></div>
       <div class="rec">${[...myCards().map(c=>c.name),"현금"].map(n=>`<button data-pay="${n}">${payName(n)}로 기록</button>`).join("")}</div>`;
@@ -73,9 +73,6 @@ function renderResult(res){
   // 다른 카드가 "지난달 실적 부족"으로 혜택이 빠졌는데, 그 실적이 확정 전이면 알려주기 (1개만)
   const perfMiss = res.rank.slice(1).find(r=>!lastConfirmed(r.card.name) && (r.results||[]).some(x=>/^지난달 실적 .*\(기준/.test(x.why)));
   if(perfMiss) notes.push({t:`${josa(perfMiss.card.short,"은","는")} 지난달 실적(${won(S.last[perfMiss.card.name]||0)}원, ${lastBadge(perfMiss.card.name)})이 기준보다 낮아 빠진 혜택이 있어요. 실제 실적이 더 많다면 고쳐 주세요.`, warn:true});
-  let appHint="";
-  if(res.appHint){ const h=res.appHint;
-    appHint=`<div class="apphint"><span>${esc(h.app.gain)} <b>${esc(h.card.short)}</b> ${won(h.total)}원 (지금보다 ${won(h.more)}원 더)</span><button type="button" data-useapp="${h.app.id}">${esc(h.app.btn)}</button></div>`; }
   // 실적 채우기 안내 (recommend.js fillHint): 기록만으로는 이번 달 실적을 확신할 수 없어서 추천에는 안 넣은 경우
   //   "더 쓰세요"가 아니라, 이 결제를 어느 카드로 낼지 판단할 정보만 줘요.
   if(res.fillHint){ const h=res.fillHint;
@@ -91,12 +88,9 @@ function renderResult(res){
   // 이 사용처에서 내 카드들이 주는 혜택 조건 전체 (예전 "내 카드" 탭의 혜택 찾기)
   const sr=searchBenefits(res.label), sh=sr?searchHTML(sr):{n:0};
   const all = sh.n ? `<details class="fold"><summary>${esc(sr.label)} 혜택 조건 모두 보기 (내 카드 ${sh.n}장)</summary>${sh.html}</details>` : "";
-  el.innerHTML = q+slab+switchWhy(res)+alerts+appHint+payout+
+  el.innerHTML = q+slab+switchWhy(res)+alerts+payout+
     `<button class="pay" data-pay="${c.name}">${c.short} 카드로 결제했어요</button>${more}<div class="others">${others}</div>${all}<div class="rec"><button data-pay="현금">현금·다른 카드로 냈어요</button></div>`;
   el.querySelectorAll("[data-pay]").forEach(b=>b.onclick=()=>pay(b.dataset.pay));
-  // "KB Pay 써요": 설정에 저장하고 바로 다시 추천 (설정 → 결제 앱에서 끌 수 있어요)
-  el.querySelectorAll("[data-useapp]").forEach(b=>b.onclick=()=>{ const app=PAY_APPS.find(a=>a.id===b.dataset.useapp)||{setting:""};
-    S.payApps={...(S.payApps||{}), [b.dataset.useapp]:true}; hint(`설정에서 '${app.setting.replace(/\s*\(.*\)$/,"")}'를 켰어요. 언제든 끌 수 있어요.`); changed(); });
 }
 // 한도 사정을 짧게 (다른 카드 줄): "이번 달 한도 4,500/5,000원 받음 · 11/1 다시" / "오늘 1회 다 씀 · 10/22 다시"
 function limitText(L, d){

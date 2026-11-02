@@ -8,7 +8,7 @@ function monthSpend(card, d){
   return base + S.usage.filter(u=>u.card===card && u.date.startsWith(m) && u.counts!==false).reduce((t,u)=>t+u.amount,0);
 }
 // 이 결제가 카드 실적에 들어가는지 (실적 제외 분류는 alerts.js의 PERF_EXCLUDE)
-//   place : 사용처 이름, combo : 이 결제에서 받는 혜택 (noperf 혜택을 받으면 실적에서 빠져요. 예: 더넥스트 특화 서비스)
+//   place : 사용처 이름, combo : 이 결제에서 받는 혜택 (noperf 혜택을 받으면 실적에서 빠져요. 지금 나라사랑카드 4장엔 없어요)
 function countsForPerf(card, list, cat, place, combo){
   if(perfExcluded(card, cat, place)) return false;
   if(list.some(b=>b.card===card && !b.all && perfExcluded(card, b.cat, b.merch))) return false;
@@ -40,7 +40,7 @@ function keepCloseByAmount(rank, key=r=>r.sc){
 }
 
 // ---------- 추천 ----------
-let last=null, lastFromVoice=false, _appProbe=false;
+let last=null, lastFromVoice=false, _probe=false;   // _probe: "결제했다고 치고" 한 번 더 계산하는 중 (안에서 또 부르지 않게)
 function recommend(text){
   text=fixSpeech(text);
   const pd=parseDate(text, today());
@@ -105,21 +105,10 @@ function recommend(text){
   if(tied.length>1 && rank[0].total===top && (S.scoreMode==="amount" || rank.filter(r=>r.total===top && Math.abs(r.sc.score-rank[0].sc.score)<0.5).length>1)) res.tie = tied.length;
   res.reason = S.scoreMode==="amount" ? "" : scoreReason(rank);
   res.rank=rank; res.top=rank[0].total;
-  // 결제 앱(KB Pay 등)을 쓰면 더 받는 경우 알려주기 — 1위는 바꾸지 않고 안내만 해요
-  if(!_appProbe){
-    for(const app of PAY_APPS){
-      if(usesApp(app.id) || !rank.some(r=>(r.results||[]).some(x=>x.needApp===app))) continue;
-      const keep=S.payApps; _appProbe=true;
-      try{ S.payApps={...(keep||{}), [app.id]:true}; const alt=recommend(text);
-        const a=alt.rank && alt.rank[0];
-        if(a && a.total>res.top) res.appHint={app, card:a.card, total:a.total, more:a.total-res.top};
-      } finally { S.payApps=keep; _appProbe=false; }
-    }
-  }
   // 이번 결제로 1위 카드 혜택의 이번 달(분기·올해) 한도·횟수가 끝나는지: 결제했다고 치고 한 번 더 계산해 봐요
   const w=rank[0];
-  if(!_appProbe && w && w.total>=100){
-    const keepU=S.usage; _appProbe=true;
+  if(!_probe && w && w.total>=100){
+    const keepU=S.usage; _probe=true;
     try{
       S.usage=[...keepU, {id:"_probe", date:iso(d), card:w.card.name, place:res.label, cat:res.cat, amount, value:w.total,
         items:w.combo.map(x=>({id:x.b.id,pool:x.b.pool||null,value:x.value})), counts:w.counts}];
@@ -132,7 +121,7 @@ function recommend(text){
         res.limitEnd={what: res.label, when: PERIOD_WORD[lim.period]||"이번 달", left: again.total,
           next: nx && nx.total>again.total ? nx.card : null, nextTotal: nx ? nx.total : 0, reset: resetDay(lim.period, d)};
       }
-    } finally { S.usage=keepU; _appProbe=false; }
+    } finally { S.usage=keepU; _probe=false; }
   }
   return res;
 }

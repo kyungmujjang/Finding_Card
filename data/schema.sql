@@ -2,14 +2,12 @@
 -- SQLite·PostgreSQL 둘 다 거의 그대로 쓸 수 있게 기본 타입만 썼어요.
 CREATE TABLE issuers (name TEXT PRIMARY KEY, kr TEXT, badge TEXT, color TEXT, ink TEXT, logo TEXT);
 CREATE TABLE cards (
-  id TEXT PRIMARY KEY,                 -- 파일 이름과 같은 고정 id (예: hana-jade-classic)
+  id TEXT PRIMARY KEY,                 -- 파일 이름과 같은 고정 id (예: hana-narasarang)
   name TEXT NOT NULL UNIQUE,           -- 앱·사용자 기록이 쓰는 카드 이름 (바꾸면 안 돼요)
   short TEXT, issuer TEXT NOT NULL REFERENCES issuers(name), kind TEXT CHECK (kind IN ('체크','신용')),
   status TEXT NOT NULL, ord INTEGER, color TEXT, ink TEXT, pool TEXT, bank TEXT, grp TEXT, fee INTEGER, note TEXT,
   source_text TEXT, checked_at TEXT, checked_by TEXT
 );
-CREATE TABLE card_says (card_id TEXT REFERENCES cards(id), say TEXT, PRIMARY KEY (card_id, say));
-CREATE TABLE card_packs (card_id TEXT REFERENCES cards(id), pack_id TEXT, label TEXT, PRIMARY KEY (card_id, pack_id));
 CREATE TABLE pool_tiers (pool TEXT, card_id TEXT REFERENCES cards(id), perf_from INTEGER, perf_to INTEGER, lim INTEGER,
   PRIMARY KEY (pool, perf_from));
 CREATE TABLE benefits (
@@ -46,7 +44,6 @@ CREATE TABLE benefits (
   "all" INTEGER,
   "online" INTEGER,
   "noperf" INTEGER,
-  "pack" TEXT,
   "src" TEXT
 );
 CREATE TABLE benefit_cnt_ids (benefit_id TEXT REFERENCES benefits(id), shares_with TEXT REFERENCES benefits(id));

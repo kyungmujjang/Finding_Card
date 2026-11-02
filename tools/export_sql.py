@@ -11,7 +11,6 @@
 
 표 구성
   issuers        카드사·은행           cards        카드 1장 = 1행 (id, name 모두 고유)
-  card_says      말로 부르는 이름       card_packs   서비스팩
   pool_tiers     통합한도 구간          benefits     혜택 1개 = 1행 (값이 하나인 필드는 전부 열)
   benefit_cnt_ids  횟수 공유 묶음       benefit_ex_cats  기본 혜택에서 빠지는 분류   benefit_nostack  같이 안 되는 분류
   perf_exclude   카드별 실적 제외 규칙   perf_rules   실적 제외 설명 문장
@@ -34,7 +33,7 @@ BENEFIT_COLS = [
     ("pool", "TEXT"), ("pool2", "TEXT"), ("perf", "TEXT"), ("perf_below", "INTEGER"), ("perf_sal_free", "TEXT"),
     ("date", "TEXT"), ("from", "TEXT"), ("until", "TEXT"), ("pay", "TEXT"), ("stack", "TEXT"),
     ("etc", "TEXT"), ("check", "TEXT"), ("all", "INTEGER"), ("online", "INTEGER"), ("noperf", "INTEGER"),
-    ("pack", "TEXT"), ("src", "TEXT"),
+    ("src", "TEXT"),
 ]
 LIST_FIELDS = {"cnt_ids", "ex_cats", "nostack"}  # 따로 표로 나누는 목록 필드
 
@@ -48,14 +47,12 @@ SCHEMA = f"""-- 카드 혜택 데이터 SQL 설계도 (tools/export_sql.py가 �
 -- SQLite·PostgreSQL 둘 다 거의 그대로 쓸 수 있게 기본 타입만 썼어요.
 CREATE TABLE issuers (name TEXT PRIMARY KEY, kr TEXT, badge TEXT, color TEXT, ink TEXT, logo TEXT);
 CREATE TABLE cards (
-  id TEXT PRIMARY KEY,                 -- 파일 이름과 같은 고정 id (예: hana-jade-classic)
+  id TEXT PRIMARY KEY,                 -- 파일 이름과 같은 고정 id (예: hana-narasarang)
   name TEXT NOT NULL UNIQUE,           -- 앱·사용자 기록이 쓰는 카드 이름 (바꾸면 안 돼요)
   short TEXT, issuer TEXT NOT NULL REFERENCES issuers(name), kind TEXT CHECK (kind IN ('체크','신용')),
   status TEXT NOT NULL, ord INTEGER, color TEXT, ink TEXT, pool TEXT, bank TEXT, grp TEXT, fee INTEGER, note TEXT,
   source_text TEXT, checked_at TEXT, checked_by TEXT
 );
-CREATE TABLE card_says (card_id TEXT REFERENCES cards(id), say TEXT, PRIMARY KEY (card_id, say));
-CREATE TABLE card_packs (card_id TEXT REFERENCES cards(id), pack_id TEXT, label TEXT, PRIMARY KEY (card_id, pack_id));
 CREATE TABLE pool_tiers (pool TEXT, card_id TEXT REFERENCES cards(id), perf_from INTEGER, perf_to INTEGER, lim INTEGER,
   PRIMARY KEY (pool, perf_from));
 CREATE TABLE benefits (
@@ -94,8 +91,6 @@ def export(path):
                    (c["id"], c["name"], c.get("short"), c["issuer"], c.get("kind"), c.get("status"), c.get("order"),
                     c.get("color"), c.get("ink"), c.get("pool"), c.get("bank"), c.get("group"), c.get("fee"), c.get("note"),
                     s.get("text"), s.get("checked_at"), s.get("checked_by")))
-        db.executemany("INSERT INTO card_says VALUES (?,?)", [(c["id"], x) for x in c.get("say") or []])
-        db.executemany("INSERT INTO card_packs VALUES (?,?,?)", [(c["id"], p["id"], p.get("label")) for p in c.get("packs") or []])
         for pool, tiers in (c.get("pools") or {}).items():
             db.executemany("INSERT INTO pool_tiers VALUES (?,?,?,?,?)", [(pool, c["id"], lo, hi, lim) for lo, hi, lim in tiers])
         pe = c.get("perf_exclude")
@@ -107,8 +102,7 @@ def export(path):
             if extra:  # 새 필드를 만들었는데 SQL 열이 없으면 여기서 알려줘요
                 raise SystemExit(f"✗ {b['id']}: SQL 열이 없는 필드 {sorted(extra)} → export_sql.py BENEFIT_COLS에 추가해 주세요")
             cols = ["id", "card_id", "ord"] + [n for n, _ in BENEFIT_COLS]
-            # pack이 여러 개(목록)면 "TO,TL"처럼 쉼표로 이어서 한 칸에 넣어요
-            vals = [b["id"], c["id"], i] + [",".join(b[n]) if n == "pack" and isinstance(b.get(n), list) else boolint(b.get(n)) for n, _ in BENEFIT_COLS]
+            vals = [b["id"], c["id"], i] + [boolint(b.get(n)) for n, _ in BENEFIT_COLS]
             db.execute(f"INSERT INTO benefits ({','.join(q(x) for x in cols)}) VALUES ({','.join('?' * len(cols))})", vals)
     # 목록 필드는 혜택을 다 넣은 뒤에 (서로 가리키니까)
     for c in cards:

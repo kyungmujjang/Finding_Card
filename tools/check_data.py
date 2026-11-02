@@ -26,9 +26,11 @@ INT_FIELDS = ["fixed", "min", "under", "per_max", "day_lim", "mon_lim", "day_cnt
               "mon_cnt_sal", "yr_cnt_sal", "perf_below"]
 # 알고 있는 필드. 처음 보는 필드는 오타일 수 있어서 경고해요 (새 필드를 만들었으면 여기와 data/README.md에 추가)
 KNOWN = {"id", "grp", "cat", "merch", "typ", "rate", "pool", "pool2", "cnt_ids", "perf", "perf_sal_free", "date",
-         "from", "until", "pay", "stack", "nostack", "etc", "check", "all", "online", "ex_cats", "noperf", "pack", "src"} | set(INT_FIELDS)
+         "from", "until", "pay", "stack", "nostack", "etc", "check", "all", "online", "ex_cats", "noperf", "src"} | set(INT_FIELDS)
 CARD_KNOWN = {"id", "order", "status", "name", "short", "color", "ink", "pool", "bank", "issuer", "kind", "group", "fee",
-              "packs", "note", "say", "source", "perf_exclude", "perf_rules", "pools", "benefits", "_path"}
+              "note", "source", "perf_exclude", "perf_rules", "pools", "benefits", "_path"}
+# 2026-11 나라사랑카드 전용으로 바꾸면서 앱에서 없앤 필드. 적혀 있으면 앱이 무시해서 계산이 틀리니까 오류로 알려줘요
+REMOVED = {"pack": "서비스팩(pack)", "packs": "서비스팩 목록(packs)", "say": "카드 별명(say)"}
 # 사전에 없어도 되는 분류 (화면 아이콘·테마로만 쓰여요)
 EXTRA_CATS = {"전체", "바우처", "금융", "쿠폰", "쇼핑"}
 PERF_RE = re.compile(r"^\d+만원 이상\*?$")
@@ -106,7 +108,7 @@ def check(cards, issuers, dic, r):
         pools = c.get("pools") or {}
         for p, tiers in pools.items():
             if p in pool_owner:
-                r.e(where, f"통합한도 이름 '{p}'가 {pool_owner[p]} 카드와 겹쳐요. 카드 약자를 붙여 주세요 (예: JADE_SP)")
+                r.e(where, f"통합한도 이름 '{p}'가 {pool_owner[p]} 카드와 겹쳐요. 카드 약자를 붙여 주세요 (예: IBK_PX소액)")
             pool_owner[p] = c.get("id")
             prev_hi = None
             for t in tiers:
@@ -122,7 +124,9 @@ def check(cards, issuers, dic, r):
         if c.get("pool") and c["pool"] not in pools:
             r.e(where, f"카드 통합한도 '{c['pool']}'가 이 카드 pools에 없어요")
         used = set()
-        packs = {p.get("id") for p in c.get("packs") or []}
+        for k in ("packs", "say"):
+            if k in c:
+                r.e(where, f"{REMOVED[k]}은 앱에서 없앴어요 (2026-11). 카드 파일에서 빼 주세요")
         ids_here = {b.get("id") for b in c.get("benefits") or []}
         if c.get("status") == "공개" and not c.get("benefits"):
             r.e(where, "공개 카드인데 혜택이 없어요")
@@ -174,10 +178,8 @@ def check(cards, issuers, dic, r):
             for x in b.get("cnt_ids") or []:
                 if x not in ids_here:
                     r.e(bw, f"cnt_ids의 '{x}'가 이 카드 혜택에 없어요")
-            # pack: 팩 id 하나 또는 여러 개(목록). 여러 개는 "선택 1 × 선택 2" 조합 팩을 쓰는 카드용 (calc.js packOK)
-            for pk in (b["pack"] if isinstance(b.get("pack"), list) else [b["pack"]] if b.get("pack") else []):
-                if pk not in packs:
-                    r.e(bw, f"pack '{pk}'가 카드 packs에 없어요")
+            if "pack" in b:
+                r.e(bw, f"{REMOVED['pack']}은 앱에서 없앴어요 (2026-11). 이 줄에서 빼 주세요")
             # date: 앱(calc.js checkDate)이 알아듣는 형식만. 모르는 문구는 "항상 적용"으로 계산돼서 위험해요
             if b.get("date") and not DATE_OK.match(str(b["date"])):
                 r.e(bw, f"date '{b['date']}'를 앱이 몰라요 (주말·평일·월~목·금~일·수요일·매월 10일·10일 외·국군의날(10/1)·현충일(6/6) 형식)")

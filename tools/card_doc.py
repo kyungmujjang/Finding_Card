@@ -44,7 +44,6 @@ HAND_TEMPLATE = """
 """
 # 앱의 계산 순서 (js/calc.js calc 함수). 카드마다 쓰는 단계만 골라서 보여줘요.
 CALC_STEPS = [
-    ("pack", "서비스팩: 고른 팩의 혜택만 계산해요"),
     ("perf", "지난달 실적: 혜택 줄의 실적 조건(`perf`)보다 적으면 0원이에요"),
     ("perf_below", "실적 구간: `perf_below`가 있는 줄은 실적이 그 금액 이상이면 0원이 되고, 윗 구간 줄이 대신 계산돼요"),
     ("date", "날짜: 요일·날짜 조건(`date`)과 기간(`from`~`until`) 밖이면 0원이에요"),
@@ -53,7 +52,7 @@ CALC_STEPS = [
     ("value", "혜택 금액: 결제 금액 × 할인율(`rate`) 또는 정액(`fixed`). 1회 최대(`per_max`)가 있으면 그만큼까지만"),
     ("cnt", "횟수: 일·월·분기·연 횟수를 다 썼으면 0원이에요 (`cnt_ids`로 묶인 혜택은 횟수를 같이 써요)"),
     ("lim", "한도: 일 한도·월 한도·통합한도 중 가장 적게 남은 것까지만 받아요"),
-    ("pay", "결제 조건: `pay` 문구는 화면에 안내로 보여줘요. KB Pay·하나페이 앱 설치·하나은행 결제계좌처럼 앱이 아는 조건(js/calc.js `PAY_APPS`)은 설정에서 켜야 계산되고, 안 켜면 \"○○하면 N원 더\"로만 안내해요"),
+    ("pay", "결제 조건: `pay` 문구(\"오프라인 매장만\", \"자동이체만\" 등)는 계산에 넣고, 화면에 안내·경고로 보여줘요"),
     ("best", "카드 안에서: 같은 결제에 맞는 혜택이 여러 줄이면 가장 큰 1줄만 받아요. `stack`이 \"동시 적용\"이면 다른 1줄과 더해요"),
 ]
 
@@ -174,8 +173,6 @@ def cond_text(b):
         xs.append("모든 가맹점 기본 혜택" + (" (온라인만)" if b.get("online") else ""))
     if b.get("ex_cats"):
         xs.append("제외 분류: " + ", ".join(b["ex_cats"]))
-    if b.get("pack"):
-        xs.append(f"서비스팩 {b['pack']}")
     if b.get("pay"):
         xs.append(str(b["pay"]))
     if b.get("stack"):
@@ -211,8 +208,6 @@ def used_steps(card, a_rows, b_rows):
     """이 카드에서 실제로 쓰는 계산 단계만 고르기 (안 쓰는 단계까지 적으면 읽기 어려워요)"""
     keys = set()
     rows = a_rows + b_rows
-    if card.get("packs"):
-        keys.add("pack")
     if any(perf_need(b.get("perf")) for b in rows):
         keys.add("perf")
     if any(b.get("perf_below") for b in rows):

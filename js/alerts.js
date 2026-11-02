@@ -3,7 +3,7 @@
 //   ⚠️ 경고: 이 결제에서 손해 볼 수 있음   ✓ 확인: 좋은 소식   💡 팁: 원래 쓸 돈을 어느 카드로 낼지
 // 과소비를 부추기지 않아요. "더 쓰세요"가 아니라 "쓸 일이 있으면 이 카드로"만 말해요.
 
-// 조사 붙이기: 받침 있으면 a, 없으면 b ("버스는", "첵첵으로"). 영문·숫자로 끝나면 읽는 소리로 대충 판단해요.
+// 조사 붙이기: 받침 있으면 a, 없으면 b ("버스는", "신한으로"). 영문·숫자로 끝나면 읽는 소리로 대충 판단해요.
 function josa(w, a, b){
   const s=String(w).trim(), ch=s[s.length-1]||"", code=ch.charCodeAt(0)-0xAC00;
   let jong;
@@ -25,10 +25,10 @@ function perfExcluded(cardName, cat, text){ const e=PERF_EXCLUDE[cardName];
   return !!(e && (e.cats.includes(cat) || (e.re && text && e.re.test(text)))); }
 
 // ---------- 이번 달 실적 ----------
-// 다음 달 혜택을 정하는 기준 금액들 (예: 첵첵 30만·60만, 통합한도 구간)
+// 다음 달 혜택을 정하는 기준 금액들 (예: 나라사랑 "지난달 10만원 이상", 통합한도 구간)
 function perfThresholds(cardName){
   const c=CARDS.find(x=>x.name===cardName); const set=new Set();
-  DATA.benefits.filter(b=>b.card===cardName && packOK(b)).forEach(b=>{
+  DATA.benefits.filter(b=>b.card===cardName).forEach(b=>{
     const m=String(b.perf||"").match(/^(\d+)만원 이상/); if(m) set.add(+m[1]*10000); });
   if(c && c.pool) (DATA.pools[c.pool]||[]).forEach(([lo])=>{ if(lo>0) set.add(lo); });
   return [...set].sort((a,b)=>a-b);
@@ -47,10 +47,9 @@ function hasMonthData(d){ const m=iso(d).slice(0,7); return S.usage.some(u=>u.da
 function resultAlerts(res){
   const w=res.rank[0], c=w.card, out={warn:null, ok:null};
   const warns=[];
-  // 1) 결제 방법 조건 (KB Pay, 자동이체만 등)
+  // 1) 결제 방법 조건 ("자동이체만", "오프라인 매장만" 등)
   for(const x of w.combo){
-    const app=appOf(x.b), p=String(x.b.pay||"");
-    if(app){ warns.push(app.need); break; }
+    const p=String(x.b.pay||"");
     if(/만$/.test(p) && p.length<=16){ warns.push(p.replace(/만$/,"")+"만 혜택이 돼요"); break; }
   }
   // 2) 실적 제외
@@ -113,7 +112,7 @@ function oneUseValue(b, d){
 function thresholdValue(cardName, t, d){
   const c=CARDS.find(x=>x.name===cardName); let v=0;
   if(c && c.pool) v += Math.max(0, poolLimit(c.pool,t)-poolLimit(c.pool,t-1));
-  const need=DATA.benefits.filter(b=>b.card===cardName && !b.pool && packOK(b) && String(b.perf||"").startsWith(t/10000+"만원 이상"));
+  const need=DATA.benefits.filter(b=>b.card===cardName && !b.pool && String(b.perf||"").startsWith(t/10000+"만원 이상"));
   for(const g of groupBenefits(need)) v += Math.min(Math.max(...g.map(b=>oneUseValue(b,d)))*2, g[0].mon_lim||Infinity);
   return v*poolUseRate(cardName,d);
 }
@@ -157,7 +156,7 @@ function tipsList(withHidden){
   // ⑥ 혜택 종료 예정 (30일 안)
   const soon=new Date(d); soon.setDate(soon.getDate()+30); const soonS=iso(soon), todayS=iso(d);
   for(const c of mine){
-    const ends=DATA.benefits.filter(b=>b.card===c.name && b.until && b.until>=todayS && b.until<=soonS && packOK(b));
+    const ends=DATA.benefits.filter(b=>b.card===c.name && b.until && b.until>=todayS && b.until<=soonS);
     if(!ends.length) continue;
     const u=ends.map(b=>b.until).sort()[0], dd=Math.round((D(u)-D(todayS))/864e5);
     const v=Math.min(ends.reduce((t,b)=>t+oneUseValue(b,d),0), 20000);

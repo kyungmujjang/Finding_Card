@@ -20,10 +20,7 @@ const PLAN_END_DAYS=90;         // "곧 끝나는 혜택"에 넣을 기간 (오�
 // 이 혜택을 지금(d 기준) 받을 수 있는 사람인지: 가진 카드, 실적·급여·신분 조건, 기간
 function planEligible(b, d){
   if(!myCards().some(c=>c.name===b.card)) return false;
-  if(NOT_CALC.has(b.typ) || isEventItem(b)) return false;
-  if(!packOK(b)) return false;
-  const app=appOf(b); if(app && !usesApp(app.id)) return false;                // KB Pay·하나페이 등 조건을 안 켠 혜택
-  if(supersededByApp(b)) return false;                                        // 조건을 켜서 더 큰 버전을 받는 혜택의 작은 쪽                      // 고르지 않은 서비스팩      // 금액 계산이 없거나 품목 조건(행사상품 등)이 있는 혜택은 제외
+  if(NOT_CALC.has(b.typ) || isEventItem(b)) return false;   // 금액 계산이 없거나 품목 조건(행사상품 등)이 있는 혜택은 제외
   if(b.until && iso(d)>b.until) return false;
   if(b.from && iso(d)<b.from) return false;
   return checkPerf(b,d)[0];

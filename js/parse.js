@@ -44,21 +44,19 @@ function parseQuery(text){
   }
   let amount=null, place=text;
   if(best){ amount=korToNum(best.run); place=text.slice(0,best.start)+" "+text.slice(best.start+best.run.length); }
-  place = place.replace(CARD_SAY_RE," ");   // "제이드로", "첵첵 카드로" 같은 카드 이름
-  place = place.replace(/(신한카드|하나카드|국민카드|kb카드|신한|국민|케이비|kb|현금)(으로|로)?/gi," ").replace(/(^|\s)하나(으로|로)?(?=\s|$)/g," ");
+  // 카드사(은행) 이름 + 로/으로 = 어떤 카드로 냈는지 (나라사랑카드 4곳: 신한·하나·KB국민·IBK). 사용처에서는 지워요
+  place = place.replace(/(신한카드|하나카드|국민카드|kb카드|ibk카드|신한|국민|케이비|kb|ibk|아이비케이|현금)(으로|로)?/gi," ").replace(/(^|\s)하나(으로|로)?(?=\s|$)/g," ");
   place = place.replace(/(썼어요|썼어|썼다|썼음|냈어|샀어|긁었어|결제했어|계산했어|했어요|했어)/g," ");
   place = place.replace(/(에서|으로|결제|할게요|할게|할거야|할 거야|쓸거야|쓸 거야|사용|살거야|하려고|어떤 카드|무슨 카드|카드)/g," ").replace(/\s+/g," ").trim();
   place = place.replace(/§([A-J])§/g,(_,c)=>keep["ABCDEFGHIJ".indexOf(c)]).replace(/\s+/g," ").trim();
   return {place, amount: amount>0?amount:null};
 }
 
-// 카드를 부르는 이름들 (짧은 이름 + data.js CARDS의 say). 나라사랑카드는 은행 이름으로 불러서 빼요.
-function cardSayings(c){ return c.group==="나라사랑" ? [] : [c.short, ...(c.say||[])].filter(a=>norm(a).length>=2); }
-const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
-// "○○로 썼어"처럼 카드 이름 뒤에 로/으로가 붙은 경우만 사용처에서 지워요 (가게 이름과 겹치지 않게)
-const CARD_SAY_RE = new RegExp("("+CARDS.flatMap(cardSayings).sort((a,b)=>b.length-a.length)
-  .map(a=>a.split(/\s+/).map(reEsc).join("\\s*")).join("|")+")\\s*(카드)?\\s*(으로|로)(?=\\s|$)","gi");
-// 카드사 이름만 말했을 때 ("하나로 썼어"): 그 카드사 카드가 한 장이면 그 카드, 여러 장이면 나라사랑카드, 아니면 모름
+// 어떤 카드로 냈는지는 카드사(은행) 이름으로만 알아요 ("신한으로 썼어", "하나로 냈어").
+// 나라사랑카드는 카드사마다 한 장이라 카드 별명이 필요 없어요.
+// (예전엔 다른 카드의 별명("○○로 썼어")도 지웠는데, 나라사랑카드만 남자 별명 목록이 비어서
+//  "종로 김밥"의 "로"까지 지우는 버그가 생겨서 없앴어요 — 2026-11)
+// 카드사 이름을 말했을 때 ("하나로 썼어"): 그 카드사의 내 카드 (나라사랑카드는 카드사마다 한 장), 안 가졌으면 모름
 function cardOfIssuer(issuer){
   const l=myCards().filter(c=>c.issuer===issuer);
   return (l.find(c=>c.group==="나라사랑") || (l.length===1 ? l[0] : null) || {}).name || null;
@@ -66,13 +64,8 @@ function cardOfIssuer(issuer){
 function intentOf(text){
   const record=/(썼|냈|샀|긁었|결제했|계산했)/.test(text);
   let card=null;
-  // 1) 가진 카드의 이름이 들어 있으면 그 카드 ("KB ALL로 썼어", "첵첵으로 냈어")
-  const t=norm(text);
-  const hit=c=>Math.max(0,...cardSayings(c).map(a=>t.includes(norm(a))?norm(a).length:0));
-  const named=myCards().map(c=>[c,hit(c)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1])[0];
-  if(named) card=named[0].name;
-  // 2) 카드사 이름만 말하면 그 카드사의 내 카드 (여러 장이면 나라사랑카드, 그래도 모르면 물어봐요)
-  else if(/신한/.test(text)) card=cardOfIssuer("신한카드");
+  // 카드사 이름을 말하면 그 카드사의 내 카드 (모르면 물어봐요)
+  if(/신한/.test(text)) card=cardOfIssuer("신한카드");
   else if(/하나카드|(^|\s)하나(으로|로)?(\s|$)/.test(text)) card=cardOfIssuer("하나카드");
   else if(/kb|케이비|국민/i.test(text)) card=cardOfIssuer("KB국민카드");
   else if(/ibk|아이비케이|기업/i.test(text)) card=cardOfIssuer("IBK기업은행");
@@ -96,7 +89,7 @@ function payoutOf(b, date){
   const d=D(date), t=b.typ;
   if(["즉시할인","현장할인","할인","가격고정"].includes(t)) return {k:"instant"};
   if(t==="포인트적립") return {k:"point"};
-  // 카드 이름이 아니라 카드사(issuer)로 나눠요 ("두산베어스 KB체크"처럼 이름이 KB로 시작하지 않는 카드도 있어서)
+  // 카드 이름이 아니라 카드사(issuer)로 나눠요 (이름 앞글자로 카드사를 짐작하면 틀리기 쉬워요)
   const cc=CARDS.find(x=>x.name===b.card)||{}, is=cc.issuer||"";
   if(is==="IBK기업은행") return {k:"cash", how:"결제계좌로 청구할인 환급", eta:null};
   if(cc.kind==="신용") return {k:"cash", how:"다음 카드 대금에서 차감", eta:null};
@@ -138,20 +131,15 @@ const BRANDS = (()=>{ const set=new Set();
   DATA.benefits.forEach(b=>String(b.merch||"").replace(/\(.*?\)/g,"").split(/[,·]/).forEach(t=>{t=norm(t); if(t.length>=2) set.add(t);}));
   return [...set]; })();
 // "택시", "커피"처럼 업종만 말하면 특정 가맹점 전용 혜택(카카오T, 스타벅스 등)은 빼고 계산
-// "알뜰폰": 알뜰폰 요금 할인(신한 알뜰More 등)은 통신사 이름 없이 '알뜰폰 요금'으로만 말해서 업종처럼 다뤄요
+// "알뜰폰": 알뜰폰 요금 할인은 통신사 이름 없이 '알뜰폰 요금'으로만 말해서 업종처럼 다뤄요
 const GENERIC_CATS = new Set(["PX","대중교통","기차·버스","편의점","통신","알뜰폰","운동","해외","군복지","교육","병원·약국"]);
 const genericOK = b => GENERIC_CATS.has(b.cat) || /업종/.test(String(b.merch||""));
 // 이름이 짧은 브랜드로 시작하지만 다른 가게·서비스인 것들.
 // 예: "쿠팡"에서 산 건 "쿠팡이츠"(배달) 혜택이나 "쿠팡와우"(멤버십 요금) 혜택을 받지 않아요.
 // 새로 헷갈리는 이름이 생기면 여기에 추가해요 (띄어쓰기 없이, 소문자).
-// "쿠팡플레이"(OTT)도 "쿠팡"으로 시작해서, 쿠팡 쇼핑 결제에 쿠팡플레이 혜택이 섞이지 않게 넣었어요 (쿠팡 와우 KB카드).
-// - "쿠팡정기배송": 신한 Deep On 등은 쿠팡 '정기배송' 자동결제만 할인해요. "쿠팡 3만원"(일반 구매)에 잡히면 안 돼요.
-// - "이마트에브리데이": 기업형 슈퍼(SSM). "이마트" 할인 카드 상당수가 SSM을 빼요.
-// - "신세계백화점몰"·"신세계백화점아카데미": 온라인몰·문화센터. 오프라인 "신세계백화점" 할인과 달라요(신세계 Best Fit).
-// - "이케아푸드": IKEA 신한카드의 푸드 15%가 '이케아'(가구) 결제에 잡히지 않게 해요.
-// - "전기차": "기차"(KTX 등)라고 했을 때 전기차 충전 할인이 잡히지 않게 해요.
-// - "롯데마트맥스": 롯데마트 맥스 신한카드의 MAXX 12%가 일반 '롯데마트' 결제에 잡히지 않게 해요.
-const OTHER_BRANDS = ["쿠팡이츠","쿠팡와우","쿠팡로켓와우","쿠팡플레이","이마트24","쿠팡정기배송","이마트에브리데이","신세계백화점몰","신세계백화점아카데미","롯데마트맥스","전기차","이케아푸드"];
+// 지금 나라사랑카드 가맹점 목록에 실제로 있는 것만 둬요 (쿠팡 쇼핑 vs 쿠팡이츠 배달·쿠팡와우 멤버십, 이마트24 편의점).
+// 예전 다른 카드용(쿠팡플레이·쿠팡정기배송·이마트에브리데이·신세계몰·이케아푸드·롯데마트맥스·전기차)은 2026-11에 뺐어요.
+const OTHER_BRANDS = ["쿠팡이츠","쿠팡와우","이마트24"];
 // 가맹점 목록에 이 이름이 있는지. 단, 이름만 겹치는 다른 가게는 빼요.
 //  - 뒤에 숫자가 붙은 경우: "이마트" ≠ "이마트24"(편의점)
 //  - 영문 이름 앞뒤에 영문이 더 붙은 경우: "KT" ≠ "KTX"·"SKT"

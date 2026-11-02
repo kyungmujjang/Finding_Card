@@ -100,7 +100,7 @@ const POLICIES = { trial: { scoreMode: "value", useModel: true, canChangeTop: tr
 function freshState(persona, mode) {
   const names = persona.cards.map(id => ID2NAME[id]);
   const last = {}, lastSrc = {}; names.forEach(n => { last[n] = persona.start_last; lastSrc[n] = "user"; });
-  return { ...structuredClone(app.DEFAULT), myCards: names, salary: persona.salary || "", ibkSoldier: true, payApps: {}, packs: {},
+  return { ...structuredClone(app.DEFAULT), myCards: names, salary: persona.salary || "", ibkSoldier: true,
     usage: [], last, lastSrc, base: {}, baseMonth: monthOf(OPT.start), scoreMode: POLICIES[mode].scoreMode, useModel: POLICIES[mode].useModel,
     testDate: OPT.start, lastByMonth: {} };
 }
@@ -152,7 +152,7 @@ function runUser(persona, stream, mode, userSeed, diag) {
     // 진단 ②: 그 달 15일 이후 첫 결제 때, 횟수 제한(월) 혜택마다 "남은 기간 예상 건수"를 적어 둬요
     if (diag && D(t.date).getDate() >= 15 && !demandDone[curMonth]) {
       demandDone[curMonth] = true;
-      for (const b of app.DATA.benefits.filter(b => names.includes(b.card) && b.mon_cnt && b.mon_cnt < 9999 && app.packOK(b))) {
+      for (const b of app.DATA.benefits.filter(b => names.includes(b.card) && b.mon_cnt && b.mon_cnt < 9999)) {
         const dm = app.demandOf(b, D(t.date));
         const left = app.periodLeft("month", D(t.date));
         demand.push({ b, from: t.date, month: curMonth, est: dm.perMonth * left, estNow: dm.n / 2 * left, n: dm.n });
