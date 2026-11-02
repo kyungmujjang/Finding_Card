@@ -98,6 +98,10 @@ run(`S.leave={grants:[{id:"g",type:"연가",days:10}], days:{"2026-12-01":"연�
 eq("이어진 날 묶기: 12/1~3(연가+포상) · 12/10(청원)", run(`leaveTrips().map(t=>[t.from,t.to,t.days,t.type])`), [["2026-12-01","2026-12-03",3,"연가"],["2026-12-10","2026-12-10",1,"청원휴가"]]);
 eq("그날 종류 (가계부 칸 색칠용)", run(`[leaveTypeOn("2026-12-03"), leaveTypeOn("2026-12-04")]`), ["포상휴가", null]);
 eq("종류별로 세기: 연가 2 · 포상 1 · 청원 1", run(`leaveSummary(svcDate("2026-11-02")).byType.map(t=>t.type+":"+t.planned)`), ["연가:2","포상휴가:1","청원휴가:1"]);
+// 휴가 달력 전체 보기: 입대한 달부터 전역하는 달까지 (육군 2026-01-15 → 2027-07-14: 19개월, 공군 21개월 → 2027-10까지 22개월)
+const months = (start, branch) => run(`(()=>{ S.service={start:${JSON.stringify(start)},branch:${JSON.stringify(branch)}}; const m=leaveMonths(svcInfo(svcDate("2026-11-02"))); S.service={start:"2026-01-15",branch:"army"}; return [m.length, m[0], m[m.length-1]]; })()`);
+eq("전체 보기 달 수: 육군 19개월", months("2026-01-15", "army"), [19, "2026-01", "2027-07"]);
+eq("전체 보기 달 수: 공군 22개월", months("2026-01-15", "air"), [22, "2026-01", "2027-10"]);
 // 성과제 외박은 공군만 고를 수 있어요 (이미 칠한 날이 있으면 다른 군이어도 보여줘요)
 eq("육군: 성과제 외박 없음", run(`leaveKindsFor({br:{id:"army"}}, {}).some(k=>k.type==="성과제 외박")`), false);
 eq("공군: 성과제 외박 있음", run(`leaveKindsFor({br:{id:"air"}}, {}).some(k=>k.type==="성과제 외박")`), true);

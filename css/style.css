@@ -554,3 +554,25 @@ details.svfold{margin:0 0 12px;border-top:1px solid var(--line);padding:12px 14p
 .bbfold>summary b::after{content:" ▾";color:var(--muted);font-weight:400}
 .bbfold[open]>summary b::after{content:" ▴"}
 .bbfold>summary em{font-style:normal;font-size:12px;background:var(--ink);color:var(--bg);border-radius:999px;padding:1px 7px;margin-left:4px;vertical-align:2px}
+/* 휴가 달력 보기 바꾸기 + 전체 보기 (js/leave.js leaveZoomBar·leaveAllHtml) */
+.lvcal,.lvall{touch-action:pan-y}   /* 달력 위에서 두 손가락 핀치는 우리 코드가 받아요 (화면 전체 확대 대신 달력 확대·축소). 종류 고르는 줄은 옆으로 밀려야 해서 빼요 */
+.lvzoom{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin:10px 0 0}
+.lvzoom button{border:none;background:var(--bg);color:var(--muted);font-size:13px;padding:6px 12px}
+.lvzoom button.on{background:var(--ink);color:var(--bg);font-weight:600}
+.lvall{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 4px}
+@media (min-width:520px){ .lvall{grid-template-columns:repeat(4,1fr)} }
+.lvmini{display:block;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:6px 6px 7px;text-align:left;min-width:0}
+.lvmini.now{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.lvmini b{display:block;font-size:12px;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lvmini b small{font-weight:400;color:var(--muted)}
+.lvmg{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.lvmg i{display:block;aspect-ratio:1/1;border-radius:2px;background:var(--surface);min-width:0}
+.lvmg i.e{background:none}
+.lvmg i.out{opacity:.25}
+.lvmg i.t{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.lvmg i.pr{background-image:radial-gradient(circle,var(--ink) 30%,transparent 34%)}   /* 진급일: 가운데 진한 점 (휴가 색 위에도 보여요) */
+.lvmg i.end{background:var(--ink)}
+.lvlegend .lvdot{vertical-align:-1px;margin:0 3px 0 0}
+.lvdot.pr{background:radial-gradient(circle,var(--ink) 30%,var(--surface) 34%)}
+.lvdot.end{background:var(--ink)}
+.lvdot.t{background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--ink)}
