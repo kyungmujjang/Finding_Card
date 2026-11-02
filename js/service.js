@@ -7,7 +7,9 @@
  *   - svcInfo(d)       : 오늘(d) 기준 전역일·남은 날·진급 일정 계산 (화면 없이 숫자만)
  *   - renderService()  : 카드 추천 탭 맨 위의 D-day 상자 (#dday)
  *   - serviceEvents(ym): 가계부 달력에 넣을 진급일 🎖️·전역일 🎉 (plan.js planEvents가 불러요)
- *   - renderSvcTab()   : "군 생활" 탭 (D-day·진급 일정 + 월급·적금·휴가·자기개발비·전역 준비 칸을 모아 그려요)
+ *   - renderSvcTab()   : "군 생활" 탭 (D-day·진급 일정 + 퀘스트·휴가·전역 준비 칸)
+ *   - renderMoneyParts(): 가계부 탭의 돈 관련 칸 (월급·적금·자기개발비)
+ *   - renderDcTab()    : 할인업소 탭 (discounts.js)
  *   - svcChanged()     : 군 생활 값이 바뀐 뒤 저장 + 화면 다시 그리기 (다른 군 생활 파일들이 같이 써요)
  *   - svcSettingsHtml() / bindSvcSettings() : 설정 화면의 "군 복무" 칸 (book.js renderSettings가 불러요)
  *
@@ -102,11 +104,12 @@ function svcRankAt(info, d){
   return passed.length ? passed[passed.length-1].rank : "이병";
 }
 
-// 군 생활 기능(월급·적금·휴가·자기개발비·전역 준비)에서 값을 바꾼 뒤 부르는 공통 함수.
+// 군 생활 기능(월급·적금·휴가·자기개발비·전역 준비·퀘스트)에서 값을 바꾼 뒤 부르는 공통 함수.
 // 카드 혜택 계산과 상관없어서 changed()(모든 기록 다시 계산) 대신 저장 + 관련 화면만 다시 그려요.
 function svcChanged(){
   save(); renderService(); renderSvcTab();
-  if(typeof renderBook==="function" && !$("tab-book").hidden) renderBook();
+  // 가계부 탭이 보이면 통째로(예산까지) 다시, 아니면 돈 관련 칸만
+  if(typeof renderBook==="function" && !$("tab-book").hidden) renderBook(); else renderMoneyParts();
 }
 
 // 입대일 넣는 칸 (카드 추천 탭 상자와 군 생활 탭에서 같이 써요. p: id 앞에 붙일 글자)
@@ -137,7 +140,7 @@ function svcHeadHtml(info){
 }
 
 // ---------- 카드 추천 탭 맨 위 상자 (짧게) ----------
-// 자세한 내용(진급 일정·월급·적금·휴가…)은 "군 생활" 탭에 있어요. 여기선 D-day와 바로 가기만.
+// 자세한 내용(진급 일정·휴가·퀘스트·전역 준비)은 "군 생활" 탭에 있어요. 여기선 D-day와 바로 가기만.
 function renderService(){
   const box=$("dday"); if(!box) return;
   const sv=svcState();
@@ -155,27 +158,56 @@ function renderService(){
       <p class="ddsub">${svcMd(info.end)} ${info.br.end} · ${won(info.total)}일 동안 고생 많으셨어요.</p>
       <p class="ddsub"><button type="button" class="ddlink" id="ddGo">전역 준비 확인하기 →</button></p>`;
   } else {
-    box.innerHTML=svcHeadHtml(info)+`<p class="ddsub"><button type="button" class="ddlink" id="ddGo">월급·적금·휴가 보기 →</button></p>`;
+    box.innerHTML=svcHeadHtml(info)+`<p class="ddsub"><button type="button" class="ddlink" id="ddGo">휴가·퀘스트·전역 준비 보기 →</button></p>`;
   }
   $("ddGo").onclick=()=>{ showTab("svc"); window.scrollTo(0,0); };
 }
 function hideService(){ S.service={...svcState(), hide:true}; save(); renderService(); renderSettings(); }
 
-// ---------- "군 생활" 탭 ----------
-// 위에서부터: D-day·진급 일정 → 퀘스트(quests.js) → 월급(pay.js) → 적금(savings.js) → 휴가(leave.js) → 할인업소(discounts.js) → 자기개발비(selfdev.js) → 전역 준비(checklist.js)
+// ---------- 칸 나누기: 군 생활 탭 · 가계부 탭 · 할인업소 탭 (2026-11) ----------
+// 예전엔 군 생활 탭 한 곳에 8칸이 다 있어서 너무 길었어요. 성격대로 나눴어요.
+//   군 생활 탭 : D-day·진급 일정(항상 펼침) → 🗺️ 퀘스트 → 🏖️ 휴가 → ✅ 전역 준비   (복무 일정·할 일)
+//   가계부 탭  : 💵 월급 → 💰 적금 → 📚 자기개발비                                 (돈 관련, 예산 바로 아래)
+//   할인업소 탭: 🏷️ 장병 할인업소 (discounts.js)                                   (외출·외박·휴가 때 갈 곳)
 // 각 파일은 ○○Html()로 칸을 그리고 bind○○()로 버튼을 연결해요. 파일이 없으면(정답 테스트 등) 건너뛰어요.
 const SVC_PARTS = [
-  ["questHtml","bindQuest"],   // 퀘스트 (quests.js): 챙기면 받을 수 있는 것
-  ["payHtml","bindPay"], ["savingsHtml","bindSavings"], ["leaveHtml","bindLeave"],
-  ["discountsHtml","bindDiscounts"],   // 장병 할인업소 (discounts.js): 외출·외박·휴가 때 갈 곳
-  ["selfdevHtml","bindSelfdev"], ["checklistHtml","bindChecklist"],
+  ["questHtml","bindQuest","quest"],       // 퀘스트 (quests.js): 챙기면 받을 수 있는 것
+  ["leaveHtml","bindLeave","leave"],       // 휴가 (leave.js)
+  ["checklistHtml","bindChecklist","ck"],  // 전역 준비 (checklist.js)
 ];
+const MONEY_PARTS = [
+  ["payHtml","bindPay","pay"],             // 월급 (pay.js) — 입대일이 있어야 계산돼요
+  ["savingsHtml","bindSavings","save"],    // 적금 (savings.js) — 입대일이 있어야 계산돼요
+  ["selfdevHtml","bindSelfdev","sd"],      // 자기개발비 (selfdev.js)
+];
+const NEED_SVC = new Set(["pay","save"]);    // 입대일(svcInfo) 없이는 못 그리는 칸
+
+// 칸 하나를 "접히는 상자"로: 맨 위 머리줄(<div class="ddh">…</div>, 제목 + 핵심 숫자)을 누르는 줄(summary)로 써요.
+// 그래서 접혀 있어도 "🏖️ 휴가 D-18", "💰 장병내일준비적금 2,019만원"처럼 한 줄 요약이 보여요.
+// 모든 칸의 Html()은 이 머리줄로 시작해요 (새 칸을 만들 때도 지켜 주세요).
+function foldPart(html, key){
+  const m=html.match(/^\s*<div class="ddh">([\s\S]*?)<\/div>/);
+  if(!m) return `<section class="svsec">${html}</section>`;
+  return `<details class="svsec svfold" data-key="sec-${key}"><summary class="ddh">${m[1]}</summary>${html.slice(m[0].length)}</details>`;
+}
+// 여러 칸을 box에 그리기. 다시 그려도 사용자가 펼쳐 둔 칸(data-key가 있는 details)은 펼친 채로, 접어 둔 칸은 접은 채로 둬요
+//   (svFoldMemo: 탭을 오가도 기억하도록 앱이 켜져 있는 동안 펼침 상태를 모아 둬요. 저장은 안 해요)
+const svFoldMemo={};
+function renderParts(box, parts, head){
+  box.querySelectorAll("details[data-key]").forEach(d=>{ svFoldMemo[d.dataset.key]=d.open; });
+  const ok=parts.filter(([h])=>typeof window[h]==="function");
+  box.innerHTML = (head||"") + ok.map(([h,,key])=>foldPart(window[h](), key)).join("");
+  box.querySelectorAll("details[data-key]").forEach(d=>{ if(d.dataset.key in svFoldMemo) d.open=svFoldMemo[d.dataset.key]; });
+  ok.forEach(([,b])=>{ if(typeof window[b]==="function") window[b](); });
+}
+
+// 군 생활 탭
 function renderSvcTab(){
   const box=$("svc"); if(!box) return;
   const info=svcInfo(today());
   if(!info){
     box.innerHTML=`<section class="svsec"><div class="ddh"><b>🎖️ 입대일부터 넣어 주세요</b></div>
-      <p class="ddsub">입대일과 군 종류를 넣으면 전역일·진급일, 월급날, 적금 만기, 휴가, 전역 준비를 한곳에서 볼 수 있어요. 이 기기에만 저장돼요.</p>${svcFormHtml("sx")}</section>`;
+      <p class="ddsub">입대일과 군 종류를 넣으면 전역일·진급일, 휴가, 퀘스트, 전역 준비를 한곳에서 볼 수 있어요. 월급·적금은 가계부 탭에서 계산해요. 이 기기에만 저장돼요.</p>${svcFormHtml("sx")}</section>`;
     bindSvcForm("sx"); return;
   }
   const endWord=info.br.end;
@@ -183,12 +215,26 @@ function renderSvcTab(){
     ${info.promos.length?`<details class="fold ddmore" data-key="promo"><summary>진급 일정 보기</summary>
       <div class="ddlist">${[{rank:"이병 (입대)",date:info.start}, ...info.promos.map(p=>({...p, rank:p.rank+(p.fixed?" (직접 고침)":" 예정")})), {rank:endWord, date:info.end}]
         .map(p=>`<div class="${p.date<=today()?"past":""}"><span>${esc(p.rank)}</span><span>${svcMd(p.date)}</span></div>`).join("")}</div>
-      <p class="ddnote">진급일은 흔히 쓰는 계산법으로 낸 예정일이에요. 진급 심사나 군마다 다를 수 있어서, 실제 날짜는 맨 아래 "내 정보 설정"의 "군 복무"에서 고칠 수 있어요.</p></details>`:""}</section>`;
-  // 다시 그려도 사용자가 펼쳐 둔 칸(data-key가 있는 details)은 펼친 채로 둬요. 접어 둔 칸도 그대로요
-  const was={}; box.querySelectorAll("details[data-key]").forEach(d=>{ was[d.dataset.key]=d.open; });
-  box.innerHTML = head + SVC_PARTS.filter(([h])=>typeof window[h]==="function").map(([h])=>`<section class="svsec">${window[h]()}</section>`).join("");
-  box.querySelectorAll("details[data-key]").forEach(d=>{ if(d.dataset.key in was) d.open=was[d.dataset.key]; });
-  SVC_PARTS.forEach(([,b])=>{ if(typeof window[b]==="function") window[b](); });
+      <p class="ddnote">진급일은 흔히 쓰는 계산법으로 낸 예정일이에요. 진급 심사나 군마다 다를 수 있어서, 실제 날짜는 맨 아래 "내 정보 설정"의 "군 복무"에서 고칠 수 있어요.</p></details>`:""}
+    <p class="ddsub">💵 월급·💰 적금·📚 자기개발비는 <button type="button" class="ddlink" id="svGoBook">가계부 탭</button>에 있어요.</p></section>`;
+  renderParts(box, SVC_PARTS, head);
+  $("svGoBook").onclick=()=>{ showTab("book"); const m=$("bk-money"); if(m) m.scrollIntoView({block:"start"}); };
+}
+
+// 가계부 탭의 돈 관련 칸 (book.js renderBook이 그릴 때마다 같이 불러요)
+function renderMoneyParts(){
+  const box=$("bk-money"); if(!box) return;
+  const has=!!svcInfo(today());
+  const parts=MONEY_PARTS.filter(([,,key])=>has || !NEED_SVC.has(key));
+  const head = has ? "" : `<p class="ddsub">군 생활 탭에서 입대일을 넣으면 💵 월급·💰 적금도 여기서 계산해요.</p>`;
+  renderParts(box, parts, head);
+}
+
+// 할인업소 탭 (discounts.js). 입대일이 없어도 볼 수 있어요
+function renderDcTab(){
+  const box=$("dc"); if(!box || typeof discountsHtml!=="function") return;
+  box.innerHTML=discountsHtml();
+  bindDiscounts();
 }
 
 // ---------- 가계부 달력에 넣을 날 ----------

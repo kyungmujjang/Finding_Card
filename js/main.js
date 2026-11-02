@@ -6,27 +6,28 @@
   const b=document.createElement("button"); b.type="button"; b.textContent=t; b.onclick=()=>{ $("q").value=t; syncClr(); hint(""); run(t,false); }; $("chips").appendChild(b);
 });
 $("speakToggle").onclick=()=>{ S.speak=!S.speak; save(); renderSettings(); };
-// 탭은 두 개: "카드 추천"(검색 + 내 카드) · "가계부". 예전 "내 카드" 탭은 카드 추천에 합쳤어요.
-// 탭 4개: reco(카드 추천) · near(근처 가게) · book(가계부) · plan(이번 달 받을 수 있는 혜택)
-// svc(군 생활: D-day·월급·적금·휴가·자기개발비·전역 준비, service.js)
-const TABS = ["reco","svc","near","book","plan"];
+// 탭 4개 (2026-11): reco(카드 추천 + 이번 달 챙길 혜택) · book(가계부 + 월급·적금·자기개발비)
+//                   · svc(군 생활: D-day·퀘스트·휴가·전역 준비) · dc(장병 할인업소)
+// 예전 "근처 가게" 탭(지도·위치)은 없앴어요. 할인업소 탭이 "외출 때 어디 갈까"를 맡아요.
+// 예전 "이번 달 혜택" 탭은 카드 추천 탭의 상자로, "내 카드" 탭도 카드 추천 탭에 합쳤어요.
+const TABS = ["reco","book","svc","dc"];
 function showTab(n){
-  if(n==="cards") n="reco";
+  if(n==="cards" || n==="plan") n="reco";   // 예전 탭 이름으로 불러도 카드 추천 탭으로
+  if(n==="near") n="dc";                     // 예전 근처 가게 → 할인업소
   TABS.forEach(k=>{ $("tab-"+k).hidden = k!==n; $("t-"+k).setAttribute("aria-selected", String(k===n)); });
   if(n==="book") renderBook();
-  if(n==="plan") renderBookBenefits(ymOf(today()));
   if(n==="svc") renderSvcTab();
-  if(n==="near") onNearTab();   // 근처 가게 탭을 열면 바로 위치 확인 → 가게 찾기 (처음 한 번은 안내부터, map.js)
+  if(n==="dc") renderDcTab();   // 할인업소 목록은 이 탭을 처음 열 때 불러와요 (discounts.js)
 }
 TABS.forEach(k=>{ $("t-"+k).onclick=()=>showTab(k); });
 
 // ---------- 탭 사이 스와이프 ----------
-// 화면을 왼쪽으로 밀면 다음 탭, 오른쪽으로 밀면 앞 탭으로 가요 (숨겨진 탭과 근처 가게 탭은 건너뛰어요).
+// 화면을 왼쪽으로 밀면 다음 탭, 오른쪽으로 밀면 앞 탭으로 가요.
 // 이런 곳에서 시작한 손가락은 스와이프로 안 봐요:
-//   - 옆으로 스크롤되는 줄(예시 버튼·분야 칩), 지도, 입력칸, 카드 줄(왼쪽으로 밀면 "빼기" 버튼이 나와요)
+//   - 옆으로 스크롤되는 줄(예시 버튼·분야 칩·할인업소 분류), 입력칸, 카드 줄(왼쪽으로 밀면 "빼기" 버튼이 나와요)
 //   - 처음 화면·창(dialog)이 열려 있을 때
 // 위아래 스크롤과 헷갈리지 않게, 옆으로 60px 넘게 + 세로보다 2배 넘게 움직였을 때만 넘겨요.
-const SWIPE_SKIP = ".chips, .nearmapwrap, #near, input, select, textarea, .mcwrap, .swipe-no, dialog";
+const SWIPE_SKIP = ".chips, input, select, textarea, .mcwrap, .swipe-no, dialog";
 // 화면 양쪽 끝에서 시작한 손가락도 빼요: iOS는 왼쪽 끝에서 밀면 "뒤로 가기", 안드로이드는 양쪽 끝이 "뒤로" 제스처예요
 const SWIPE_EDGE = 24;
 let swipeAt=null;
@@ -41,9 +42,8 @@ document.querySelector("main").addEventListener("touchend", e=>{
   const t=e.changedTouches[0], dx=t.clientX-swipeAt.x, dy=t.clientY-swipeAt.y, dt=Date.now()-swipeAt.t;
   swipeAt=null;
   if(Math.abs(dx)<60 || Math.abs(dx)<Math.abs(dy)*2 || dt>800) return;
-  // 근처 가게 탭은 건너뛰어요: 열자마자 위치를 물어봐서, 옆 탭으로 가려고 밀다가 위치 안내가 뜨면 놀라요 (탭을 눌러서만 열어요)
   const cur0=TABS.find(k=>$("t-"+k).getAttribute("aria-selected")==="true");
-  const shown=TABS.filter(k=>!$("t-"+k).hidden && (k!=="near" || k===cur0)), cur=shown.indexOf(cur0);
+  const shown=TABS.filter(k=>!$("t-"+k).hidden), cur=shown.indexOf(cur0);
   const next=shown[cur + (dx<0 ? 1 : -1)];
   if(!next) return;
   showTab(next);

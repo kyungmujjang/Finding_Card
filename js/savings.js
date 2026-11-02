@@ -6,7 +6,7 @@
  *
  *   - savingsCalc(p)      : 계산만 (화면·저장과 상관없는 순수 함수, tests/check_service.js가 검사해요)
  *   - savingsInfo(d)      : 내 설정(S.savings) + 전역일(service.js)로 savingsCalc를 불러요
- *   - savingsHtml() / bindSavings() : "군 생활" 탭의 적금 칸 (입력 + 계산 결과, service.js renderSvcTab이 불러요)
+ *   - savingsHtml() / bindSavings() : 가계부 탭의 적금 칸 (입력 + 계산 결과, service.js renderMoneyParts가 불러요)
  *   - savingsEvents(ym)   : 달력에 넣을 날 (직접 넣어야 하는 달, 매칭지원금 입금 예정일)
  *
  * 저장: S.savings = { from:"2026-02", a1:300000, a2:250000, rate:5 }  (기기에만 저장)
@@ -100,7 +100,7 @@ function savingsInfo(d){
   return {...r, from, to, last, payDay:info.end, matchDay};
 }
 
-// ---------- "군 생활" 탭의 적금 칸 ----------
+// ---------- 가계부 탭의 적금 칸 ----------
 function savingsHtml(){
   const sv=savingsState(), info=svcInfo(today()), s=savingsInfo(today());
   const lim=savingsLimitAt(sv.from || iso(info.start).slice(0,7));

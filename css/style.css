@@ -262,10 +262,6 @@ body.ob-open{overflow:hidden}
 .ob-doc{font-size:13px;line-height:1.6;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:4px 12px;margin-top:6px;max-height:40vh;overflow:auto}
 .ob-doc .muted{color:var(--muted)}
 .onboard input[type=checkbox]{width:20px;height:20px;flex:none;margin:1px 0 0}
-.ob-issuer{margin:12px 0}
-.ob-iname{font-weight:600;font-size:14px;margin-bottom:6px}
-.ob-card{display:flex;gap:10px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font-size:15px}
-.ob-card.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 .ob-field{display:flex;flex-direction:column;gap:6px;margin:16px 0 4px;font-size:14px;font-weight:600}
 .ob-field small{font-weight:400;color:var(--muted);font-size:12.5px;line-height:1.45}
 .ob-field select{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:10px;font-size:15px}
@@ -325,23 +321,12 @@ body.ob-open{overflow:hidden}
 .alllist summary{font-size:15px;font-weight:600;padding:12px 0;cursor:pointer}
 
 /* 카드사별 카드 고르기 (처음 화면·설정 공통) */
-.ob-card span small{display:block;color:var(--muted);font-size:12px;font-weight:400}
-.ob-card{margin:6px 0}
-.ob-more{margin:6px 0}
-.ob-more summary{font-size:14px;color:var(--ink);padding:10px 12px;border:1px dashed var(--line);border-radius:10px;cursor:pointer;background:var(--surface)}
-.ob-kind{font-size:12.5px;color:var(--muted);margin:10px 2px 2px;font-weight:600}
 .pk{margin:0 0 8px 30px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:7px;font-size:13.5px;max-width:calc(100% - 30px)}
 .set .picker .ob-card{font-size:14px;padding:9px 10px}
 .set .picker .ob-iname{color:var(--ink)}
 
 /* 카드 고르기: 카드사 → 종류 → 카드 (onboard.js renderCardsStep) */
 .ob-list2{display:flex;flex-direction:column;gap:8px;margin:14px 0}
-.ob-row{display:flex;align-items:center;gap:10px;padding:15px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font-size:16px;text-align:left}
-.ob-row span{flex:1;font-weight:600}
-.ob-row em{font-style:normal;font-size:13px;color:var(--muted)}
-.ob-row b{font-size:20px;color:var(--muted);font-weight:400}
-.ob-row.off{opacity:.45}
-.ob-chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
 .ob-chips span,.set .mycards span{font-size:12.5px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px 10px}
 .ob-main.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
 .set .mycards{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -350,19 +335,15 @@ body.ob-open{overflow:hidden}
 /* 카드사 아이콘 (state.js issuerIcon): 공식 로고 대신 약자 원형 배지 */
 .iicon{width:32px;height:32px;flex:none;border-radius:50%;display:inline-grid;place-items:center;font-size:12.5px;font-weight:700;letter-spacing:-.3px;line-height:1;object-fit:contain}
 .iicon.s{font-size:10.5px}
-.ob-ih{display:flex;align-items:center;gap:8px}
-.ob-ih .iicon{width:24px;height:24px;font-size:10px}
-.ob-row.off .iicon{filter:grayscale(1)}
-.ob-row .iicon{flex:0 0 32px}   /* .ob-row span{flex:1} 이 아이콘까지 늘리지 않게 */
 .iicon{white-space:nowrap;overflow:hidden}
 .iicon.s{font-size:9px;letter-spacing:-.6px}
 
 
 /* ---------- 내 카드 (js/cards.js) ---------- */
-/* 탭 5개(카드 추천·군 생활·근처 가게·가계부·이번 달 혜택): 간격은 margin 대신 gap으로, 좁은 폰(360px)에서도 한 줄에 */
-.tabs{gap:14px}
+/* 탭 4개(카드 추천·가계부·군 생활·할인업소, 2026-11): 간격은 margin 대신 gap으로. 360px 폰에서도 한 줄에 넉넉히 들어가요 */
+.tabs{gap:22px}
 .tabs button{margin-right:0}
-@media (max-width:420px){ .tabs{gap:9px} .tabs button{font-size:17px} }
+@media (max-width:420px){ .tabs{gap:18px} }
 .mc,.bscard{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
 /* 카드 머리줄(누르면 펼치기/접기). 접힌 카드는 이 줄 하나만 보여요 (cards.js renderMyCards) */
 .mch{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:16px;width:100%;padding:0;border:none;background:none;color:var(--ink);text-align:left;cursor:pointer}
@@ -459,71 +440,6 @@ details.fold[open]>summary::after{content:" ▴"}
 #bschips button{color:var(--ink)}
 .alert.why{background:var(--surface);border:1px solid var(--ink);color:var(--ink)}
 
-/* ---------- 근처 가게 지도 (js/map.js) ---------- */
-.nearbtn{margin:6px 0 2px;border:1px solid var(--ink);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:600}
-.nearbtn[hidden],.near[hidden]{display:none}
-.near{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0 4px}
-.nearhead{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.nearhead small{font-weight:400;color:var(--muted);font-size:12px}
-.nearbtns{display:flex;gap:6px;flex:none}
-.nearx{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:8px;padding:4px 10px;font-size:13px}
-.nearmsg{color:var(--muted);font-size:14px;margin:10px 0 2px;line-height:1.5}
-/* 지도: 화면 높이의 35% (240~300px). 누르거나 "크게 보기"를 누르면 전체 화면(.full)
-   전체 화면은 바깥 상자(.nearmapwrap)에 걸어요. 카카오 지도가 안쪽 칸(.nearmap)에 position 등을
-   직접(style 속성으로) 넣어서, 안쪽 칸에 걸면 우리 CSS가 덮여서 전체 화면이 안 됐어요. */
-.nearmapwrap{position:relative;height:clamp(240px,35vh,300px);margin-top:10px;border-radius:10px;overflow:hidden;background:var(--line)}
-.nearmapwrap.full{position:fixed;inset:0;height:auto;margin:0;border-radius:0;z-index:60}
-.nearmap{width:100%;height:100%}
-.mapbig{position:absolute;right:8px;bottom:8px;z-index:3;border:none;border-radius:999px;padding:7px 12px;
-  background:var(--ink);color:var(--bg);font-size:13px;font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.25)}
-.nearmapwrap.full .mapbig{display:none}
-.mapclose{position:fixed;z-index:61;top:calc(10px + env(safe-area-inset-top,0px));right:10px;border:none;border-radius:999px;padding:10px 14px;
-  background:var(--ink);color:var(--bg);font-size:15px;font-weight:600;box-shadow:0 2px 10px rgba(0,0,0,.25)}
-.mapclose[hidden]{display:none}
-body.mapfull{overflow:hidden}   /* 전체 화면 지도 뒤쪽 화면이 스크롤되지 않게 */
-.nearmaptip{font-size:12px;color:var(--muted);margin:6px 2px 0}
-.nearkinds button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.nearnote{font-size:12px;color:var(--muted);margin:8px 2px;line-height:1.5}
-.nearlist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
-.nearlist button{width:100%;text-align:left;display:grid;grid-template-columns:1fr auto;grid-template-areas:"n b" "s b";gap:2px 10px;align-items:center;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:9px 11px}
-.nearname{grid-area:n;font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.nearsub{grid-area:s;font-size:12px;color:var(--muted)}
-.neartag{color:var(--warn)}
-.nearbest{grid-area:b;font-size:13px;display:flex;align-items:center;gap:5px;white-space:nowrap}
-.nearbest.none{color:var(--muted)}
-.nearbest .mcsw{width:10px;height:10px;border-radius:3px;display:inline-block}
-.nearme{display:block;width:14px;height:14px;border-radius:50%;background:#2F6BFF;border:3px solid #fff;box-shadow:0 0 0 2px #2F6BFF55}
-.nearinfo{padding-left:18px;margin:8px 0}
-.nearinfo li{margin:4px 0}
-.neartest{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;color:var(--warn);background:var(--warnbg);border-radius:999px;padding:2px 8px;vertical-align:middle}
-label[hidden]{display:none}
-
-/* 카드 고르기: 검색창·체크/신용 탭 (onboard.js renderCardsStep) */
-.ob-q{width:100%;box-sizing:border-box;margin:10px 0 0;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font-size:16px}  /* 16px 미만이면 아이폰이 화면을 확대해요 */
-.ob-tabs{display:flex;gap:6px;margin:12px 0 6px}
-.ob-tabs button{flex:1;padding:9px 6px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font-size:14px}
-.ob-tabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
-.ob-tabs small{font-size:11.5px;opacity:.8}
-/* 카드 고르기: 첫 글자 버튼 + 2열 카드 칩 (스크롤 없이 한 화면에 들어가게 작게) */
-.ob-letters{display:grid;grid-template-columns:repeat(auto-fill,minmax(33px,1fr));gap:4px;margin:4px 0 8px}
-.ob-letters button{position:relative;height:33px;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font-size:14.5px;font-weight:600}
-.ob-letters button.wide{grid-column:span 2;font-size:13.5px}   /* "법인"·"단종"은 두 칸 */
-.ob-letters button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.ob-letters button i{position:absolute;top:4px;right:4px;width:6px;height:6px;border-radius:50%;background:var(--warn)}   /* 이 글자에서 고른 카드가 있어요 */
-.ob-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:6px 0}   /* 3열: 한 글자에 20장이어도 7줄 */
-.ob-chip{display:flex;align-items:center;min-height:38px;padding:5px 7px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font-size:13px;line-height:1.25;cursor:pointer;box-sizing:border-box;word-break:keep-all;overflow-wrap:anywhere}
-.ob-chip.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);font-weight:600}
-.ob-chip.on span::before{content:"✓ "}
-.ob-chip small{display:block;font-size:11px;color:var(--muted);font-weight:400}
-.ob-chip input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}   /* 체크박스는 숨기고 칩 전체를 누르게 */
-.ob-chip:focus-within{outline:2px solid var(--ink);outline-offset:1px}
-.ob-h2s{font-size:22px;margin:8px 0 4px}
-.ob-igrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 8px}
-.ob-itile{display:flex;align-items:center;gap:8px;padding:12px 10px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font-size:15px;font-weight:600;text-align:left}
-.ob-itile em{display:block;font-style:normal;font-size:12px;color:var(--muted);font-weight:400}
-.ob-wait{font-size:12px;color:var(--muted);line-height:1.5;margin:6px 2px}
-.ob-pk{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);margin:6px 0}
-.ob-pk .pk{margin:0;max-width:100%}
 
 /* 전역일 D-day 상자 (js/service.js) — 카드 추천 탭 맨 위 */
 .dday{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0 14px}
@@ -596,3 +512,16 @@ label[hidden]{display:none}
 .dcd{margin:4px 0 0;font-size:14px;font-weight:600}
 a.ddx{color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-size:13px}
 .dcrow .svbtns .ddx{border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-size:13px;color:var(--ink)}
+
+/* 접히는 칸 (service.js foldPart): 군 생활 탭·가계부 탭의 퀘스트·휴가·전역 준비·월급·적금·자기개발비
+   맨 위 줄(제목 + 핵심 숫자)만 보이다가 누르면 펼쳐져요. 전체 details 기본 모양(위쪽 굵은 줄, 큰 글씨)을 덮어써요 */
+details.svfold{margin:0 0 12px;border-top:1px solid var(--line);padding:12px 14px}
+.svfold>summary{list-style:none;font-family:inherit;font-size:inherit;padding:0;cursor:pointer;align-items:center}
+.svfold>summary::-webkit-details-marker{display:none}
+.svfold>summary::after{content:"▾";color:var(--muted);font-size:14px;margin-left:8px}
+.svfold[open]>summary::after{content:"▴"}
+.svfold>summary .ddd{margin-left:auto}
+.svfold[open]>summary{margin-bottom:4px}
+/* 가계부 탭의 돈 관련 칸, 카드 추천 탭의 "이번 달 챙길 혜택" 상자 */
+#bk-money{margin:14px 0 4px}
+#tab-reco #bk-benefits{margin:6px 0 18px}

@@ -6,7 +6,7 @@
  * 달력에는 매달 10일에 💵 월급날을 표시해요.
  *
  *   - payInfo(d)       : d가 있는 달의 계급·봉급·적금·남는 돈 (화면 없이 숫자만)
- *   - payHtml() / bindPay() : "군 생활" 탭의 월급 칸
+ *   - payHtml() / bindPay() : 가계부 탭의 월급 칸 (service.js renderMoneyParts)
  *   - payEvents(ym)    : 달력의 💵 월급날
  *
  * 저장: S.pay = { amounts:{이병:750000, …} }  사용자가 고친 계급별 봉급 (비어 있으면 아래 표)
@@ -63,7 +63,7 @@ function payInfo(d){
     saving, left, byAccts, accts, edge: ym===iso(info.start).slice(0,7) || ym===iso(info.end).slice(0,7)};
 }
 
-// ---------- "군 생활" 탭의 월급 칸 ----------
+// ---------- 가계부 탭의 월급 칸 ----------
 function payHtml(){
   const p=payInfo(today()), info=svcInfo(today());
   const own=payState().amounts||{};
@@ -96,7 +96,7 @@ function bindPay(){
     document.querySelectorAll("[data-payrank]").forEach(i=>{ const v=Math.max(0,+i.value||0); if(v) a[i.dataset.payrank]=v; });
     S.pay={...payState(), amounts:a}; svcChanged();
   };
-  if($("payBudget")) $("payBudget").onclick=()=>{ const p=payInfo(today()); if(!p) return; S.budget=p.left; svcChanged(); renderBook(); };
+  if($("payBudget")) $("payBudget").onclick=()=>{ const p=payInfo(today()); if(!p) return; S.budget=p.left; svcChanged(); };   // svcChanged가 가계부(예산)까지 다시 그려요
 }
 
 // ---------- 달력 ----------

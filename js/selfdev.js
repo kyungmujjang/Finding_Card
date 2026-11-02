@@ -5,7 +5,7 @@
  * 올해 얼마나 썼는지, 청구를 안 한 게 있는지, 한도가 얼마나 남았는지 보여줘요. "놓치면 손해"인 돈을 챙기는 기능이에요.
  *
  *   - selfdevSummary(d)   : 올해 대상 결제 합계·청구한 것·안 한 것·지원 예상 (화면 없이 숫자만)
- *   - selfdevHtml() / bindSelfdev() : "군 생활" 탭의 자기개발비 칸
+ *   - selfdevHtml() / bindSelfdev() : 가계부 탭의 자기개발비 칸 (service.js renderMoneyParts)
  *
  * 저장
  *   - 가계부 기록(S.usage)마다: u.selfdev(true: 지원 대상, false: 아님, 없음: 아직 안 정함), u.selfdevClaimed(청구함)
@@ -37,7 +37,7 @@ function selfdevSummary(d){
   return {year:+y, items, sum, claimed, unclaimed, ask, support, limitLeft: support!=null ? limit-support : null};
 }
 
-// ---------- "군 생활" 탭의 자기개발비 칸 ----------
+// ---------- 가계부 탭의 자기개발비 칸 ----------
 function selfdevHtml(){
   const R=selfdevSummary(today()), st=selfdevState();
   const md=s=>{ const d=svcDate(s); return `${d.getMonth()+1}/${d.getDate()}`; };

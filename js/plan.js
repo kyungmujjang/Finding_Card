@@ -5,7 +5,8 @@
  *
  *   - planEvents(달)   : 달력에 표시할 날 (매월 10일 PX 50%, 국군의날·현충일, 캐시백 입금일, 혜택 끝나는 날)
  *   - planList(날짜)   : 안 쓰면 사라지는 월·분기·연 단위 혜택과 남은 횟수
- *   - renderBookBenefits(달) : "이번 달 혜택" 탭의 "이번 달 받을 수 있는 혜택" 상자 (main.js showTab)
+ *   - renderBookBenefits(달) : 카드 추천 탭의 "이번 달 챙길 혜택" 상자 (book.js renderAll이 불러요)
+ *     예전엔 따로 "이번 달 혜택" 탭이었는데, 탭이 너무 많아서 2026-11 카드 추천 탭으로 옮겼어요. 3줄만 보이고 나머지는 접어 둬요
  *
  * 문구 원칙: 소비를 부추기지 않아요. "지금 사세요"가 아니라 "어차피 살 거라면 이때·이 카드로".
  * 푸시 알림은 넣지 않았어요 (서버가 필요해서 보류). 앱을 열었을 때만 보여줘요.
@@ -148,12 +149,12 @@ function renderBookBenefits(ym){
     return `<div class="pl"><div><b>${esc(planName(x.b))}</b><small>${esc(left)}${cond?` · ${esc(cond)}`:""}</small></div>${x.value?`<span>약 ${won(x.value)}원</span>`:""}</div>`;
   };
   const all=[...L.month, ...L.longer];
-  const top=all.slice(0,4), more=all.slice(4);
+  const top=all.slice(0,3), more=all.slice(3);
   // ③ 곧 끝나는 혜택 (PLAN_END_DAYS일 안)
   const lim=new Date(d); lim.setDate(lim.getDate()+PLAN_END_DAYS); const limS=iso(lim); let endN=0, endDay=null;
   DATA.benefits.forEach(b=>{ if(b.until && b.until>=iso(d) && b.until<=limS && planEligible(b,d)){ endN++; if(!endDay||b.until<endDay) endDay=b.until; } });
   box.innerHTML=`
-    <div class="bbh"><b>이번 달 받을 수 있는 혜택</b><small>어차피 살 거라면 언제, 어떤 카드로 사면 좋은지예요.</small></div>
+    <div class="bbh"><b>📅 이번 달 챙길 혜택</b><small>어차피 살 거라면 언제, 어떤 카드로 사면 좋은지예요.</small></div>
     ${soon.length?`<div class="bbsoon">${soon.map(e=>`<div>${e.icon} <b>${md(e.day)}</b> ${esc(e.text)}</div>`).join("")}</div>`:""}
     <div class="plist">${top.length?top.map(row).join(""):`<p class="empty">이번 달에 남은 횟수 제한 혜택이 없어요.</p>`}</div>
     ${more.length?`<details><summary>${more.length}개 더 보기</summary><div class="plist">${more.map(row).join("")}</div></details>`:""}

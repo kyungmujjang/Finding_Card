@@ -38,8 +38,8 @@
 
 ```
 (카드 데이터: 서버 /api/data, 안 되면 js/data.js) → util → state → parse → calc → score → model → legal → survey
-→ recommend → ui → explain → book → voice → rollover → plan → cards → alerts → backup → install → onboard → map → service → savings → pay → leave → selfdev → checklist → quests → discounts → main(항상 마지막)
-(js/discounts_data.js는 이 목록에 없어요. 군 생활 탭의 할인업소 칸을 처음 열 때만 따로 불러요)
+→ recommend → ui → explain → book → voice → rollover → plan → cards → alerts → backup → install → onboard → service → savings → pay → leave → selfdev → checklist → quests → discounts → main(항상 마지막)
+(js/discounts_data.js는 이 목록에 없어요. 할인업소 탭을 처음 열 때만 따로 불러요)
 ```
 
 ### 카드 데이터가 오는 길
@@ -64,7 +64,7 @@
 | `js/cards.js` | 내 카드 상자(테마·실적·한도·혜택 전체), 금액 없는 검색의 혜택 모아 보기 |
 | `js/book.js` | 가계부 달력, 설정 화면, **`run()` (입력 하나를 추천/검색으로 나누는 곳)** |
 | `js/alerts.js` | 경고·확인·TIP, 카드별 실적 제외 규칙(`PERF_EXCLUDE`) |
-| `js/plan.js` | "이번 달 혜택" 탭(이번 달 받을 수 있는 혜택), 달력 일정 |
+| `js/plan.js` | 카드 추천 탭의 "📅 이번 달 챙길 혜택" 상자(`renderBookBenefits`, 예전 "이번 달 혜택" 탭), 가계부 달력 일정(`planEvents`) |
 | `js/service.js` | 전역일 D-day (`svcInfo`: 전역일·진급 예정일 계산, `renderService`: 카드 추천 탭 맨 위 상자, `serviceEvents`: 달력 🎖️·🎉, 설정 "군 복무" 칸). 복무 개월 수는 `SVC_BRANCHES`, 진급 개월 수는 `SVC_RANKS` |
 | `js/savings.js` | 장병내일준비적금 (`savingsCalc`: 원금·이자·매칭 계산, 순수 함수). 한도는 `SAVINGS_LIMITS`, 매칭 비율은 `SAVINGS_MATCH` (해마다 바뀌어서 `from`·연도와 같이 적어요). 테스트 `tests/check_service.js` |
 | `js/pay.js` | 월급: 그달 계급 → 봉급(`PAY_TABLE`, 2025년 표·확인 필요, 사용자가 고칠 수 있음) − 적금 = 쓸 수 있는 돈, "가계부 예산으로" 버튼, 매달 10일 💵 |
@@ -89,22 +89,24 @@
 
 새 기능은 `js/기능이름.js`로 만들고 `js/boot.js`의 `APP_SCRIPTS`에서 `"main"` 앞에 추가해요.
 
-## 4. 화면 구성 (탭 5개: 카드 추천 · 군 생활 · 근처 가게 · 가계부 · 이번 달 혜택)
+## 4. 화면 구성 (탭 4개: 카드 추천 · 가계부 · 군 생활 · 할인업소)
 
-- **카드 추천**: 맨 위에 전역일 D-day 상자(`service.js`, 입대일 넣기 전엔 입력 칸, "숨기기" 가능). 입력창 하나로 두 가지를 해요 (`book.js`의 `run()`).
+2026-11에 "근처 가게" 탭(지도·위치)과 "이번 달 혜택" 탭을 없애고, 너무 길던 군 생활 탭을 성격대로 나눴어요.
+
+- **카드 추천**: 맨 위에 전역일 D-day 상자(`service.js renderService`, 입대일 넣기 전엔 입력 칸, "숨기기" 가능). 입력창 하나로 두 가지를 해요 (`book.js`의 `run()`).
   - 금액이 있으면 → 카드별 금액 계산 후 한 장 추천 (`recommend` → `renderResult`)
   - 금액이 없으면 → 내 카드 혜택 모아 보기 + 금액 버튼 (`renderSearch`)
+  - "📅 이번 달 챙길 혜택" 상자 (`plan.js renderBookBenefits`): 다가오는 혜택 날 3개(💵 월급날·🏖️ 휴가 포함), 안 쓰면 사라지는 이번 달 혜택 3줄(나머지는 "더 보기"), 곧 끝나는 혜택. 항상 이번 달 기준
   - 아래쪽 "내 카드" 상자: 테마, 이번 달 실적, 남은 통합한도, 지난달 실적 고치기, 혜택 전체
-- **근처 가게** (`map.js`): 탭을 열면 바로 위치 확인 → 지도·가게 목록 (처음 한 번은 위치 안내·동의 먼저, 이미 찾은 목록이 있으면 다시 안 찾고 "다시 찾기"로). 위치는 이 탭을 열 때만 쓰고 저장 안 해요. 지도를 누르거나 "크게 보기"를 누르면 전체 화면(작게 보기·Esc·뒤로 가기로 닫기, 전체 화면은 바깥 상자 `.nearmapwrap`에 걸어요 — 카카오가 지도 칸에 style을 직접 넣어서). 가게를 누르면 카드 추천 탭으로 넘어가요. 카카오 키가 없거나 위치 기능이 없는 브라우저면 탭이 안 보여요
-- **가계부**: 맨 위 달력(쓴 돈 + 혜택 날 + 입금일 + 끝나는 날) → 고른 날 상세 → 쓴 돈·예산 → 분류·카드별 합계
-- **이번 달 혜택** (`plan.js renderBookBenefits`): 이번 달 받을 수 있는 혜택. 항상 이번 달 기준
+- **가계부**: 맨 위 달력(쓴 돈 + 혜택 날 + 입금일 + 끝나는 날 + 💵·🏖️·🎖️·🎉) → 고른 날 상세 → 쓴 돈·예산 → **💵 월급 · 💰 적금 · 📚 자기개발비** (`service.js renderMoneyParts`, 입대일이 없으면 자기개발비만) → 들어올 돈 → 분류·카드별 합계
+- **군 생활** (`service.js renderSvcTab`): D-day·진급 일정(항상 펼침) → 🗺️ 퀘스트(`quests.js`) → 🏖️ 휴가(`leave.js`) → ✅ 전역 준비(`checklist.js`)
+- **할인업소** (`service.js renderDcTab` → `discounts.js`): 지역 → 분류 → 검색 목록. 데이터는 이 탭을 처음 열 때 불러와요. 입대일이 없어도 볼 수 있어요
+- **칸 만드는 규칙** (군 생활·가계부의 칸): 각 파일은 `○○Html()`·`bind○○()` 두 함수로 칸을 그려요. `Html()`은 꼭 머리줄 `<div class="ddh"><b>제목</b><span class="ddd sm">핵심 숫자</span></div>`로 시작해요 — `foldPart`가 이 줄을 접히는 칸의 누르는 줄로 써서, 접혀 있어도 "🏖️ 휴가 D-18"처럼 보여요. 칸 목록은 `SVC_PARTS`(군 생활)·`MONEY_PARTS`(가계부). 값이 바뀌면 `svcChanged()`(저장 + 군 생활·가계부 다시 그리기, 카드 혜택 재계산은 안 함). 입력 칸은 "저장/계산하기" 버튼으로 한 번에 저장해요(칸마다 저장하면 다시 그려져서 다음 칸을 못 눌러요). 펼친 칸은 `data-key`로 다시 그려도·탭을 오가도 펼친 채로 둬요(`svFoldMemo`). 달력의 💵·🏖️·💰·🎖️·🎉는 `serviceEvents()`가 모아요
+- **탭 스와이프** (`main.js`): 화면을 옆으로 밀면 앞·뒤 탭으로 가요. 옆으로 스크롤되는 줄·입력칸·카드 줄(밀면 "빼기")에서 시작하면 안 넘겨요(`SWIPE_SKIP`). 화면 양쪽 끝 24px(`SWIPE_EDGE`)에서 시작한 것도 빼요(iOS·안드로이드 "뒤로 가기" 제스처와 안 겹치게)
 
-- **군 생활** (`service.js renderSvcTab`): 위에서부터 D-day·진급 일정 → 🗺️ 퀘스트(`quests.js`) → 💵 월급(`pay.js`) → 💰 적금(`savings.js`) → 🏖️ 휴가(`leave.js`) → 🏷️ 장병 할인업소(`discounts.js`) → 📚 자기개발비(`selfdev.js`) → ✅ 전역 준비(`checklist.js`). 각 파일은 `○○Html()`·`bind○○()` 두 함수로 칸을 그리고, 값이 바뀌면 `svcChanged()`(저장 + 다시 그리기, 카드 혜택 재계산은 안 함)를 불러요. 입력 칸은 "저장/계산하기" 버튼으로 한 번에 저장해요(칸마다 저장하면 다시 그려져서 다음 칸을 못 눌러요). 펼친 칸은 `data-key`로 다시 그려도 펼친 채로 둬요. 달력의 💵·🏖️·💰·🎖️·🎉는 `serviceEvents()`가 모아요
-
-- **탭 스와이프** (`main.js`): 화면을 옆으로 밀면 앞·뒤 탭으로 가요. 옆으로 스크롤되는 줄·지도·입력칸·카드 줄(밀면 "빼기")에서 시작하면 안 넘겨요(`SWIPE_SKIP`). 화면 양쪽 끝 24px(`SWIPE_EDGE`)에서 시작한 것도 빼요(iOS·안드로이드 "뒤로 가기" 제스처와 안 겹치게). 근처 가게 탭은 열자마자 위치를 물어서 스와이프로는 건너뛰어요
-
-탭 이름은 `main.js`의 `TABS`(`reco`·`svc`·`near`·`book`·`plan`)와 `index.html`의 `t-○○`·`tab-○○`가 같아야 해요.
-예전 "내 카드" 탭과 "이번 달 현황"은 카드 추천 탭에 합쳤어요. `showTab("cards")`는 카드 추천 탭으로 보내요.
+탭 이름은 `main.js`의 `TABS`(`reco`·`book`·`svc`·`dc`)와 `index.html`의 `t-○○`·`tab-○○`가 같아야 해요.
+예전 탭 이름으로 `showTab()`을 불러도 돼요: `"cards"`·`"plan"` → 카드 추천, `"near"` → 할인업소.
+위치 기능이 없어져서 약관의 위치 항목도 뺐어요 (`LEGAL_VERSION` 2026-11-02 → 사용자에게 동의 화면이 한 번 다시 떠요).
 
 ## 5. 혜택 데이터 규칙 (가장 중요)
 
