@@ -8,7 +8,7 @@
  *   - renderService()  : 카드 추천 탭 맨 위의 D-day 상자 (#dday)
  *   - serviceEvents(ym): 가계부 달력에 넣을 진급일 🎖️·전역일 🎉 (plan.js planEvents가 불러요)
  *   - renderSvcTab()   : "군 생활" 탭 (D-day·진급 일정 + 퀘스트·휴가·전역 준비 칸)
- *   - renderMoneyParts(): 가계부 탭의 돈 관련 칸 (월급·적금·자기개발비)
+ *   - renderMoneyParts(): 가계부 탭의 돈 관련 칸 (월급·적금)
  *   - renderDcTab()    : 할인업소 탭 (discounts.js)
  *   - svcChanged()     : 군 생활 값이 바뀐 뒤 저장 + 화면 다시 그리기 (다른 군 생활 파일들이 같이 써요)
  *   - svcSettingsHtml() / bindSvcSettings() : 설정 화면의 "군 복무" 칸 (book.js renderSettings가 불러요)
@@ -104,7 +104,7 @@ function svcRankAt(info, d){
   return passed.length ? passed[passed.length-1].rank : "이병";
 }
 
-// 군 생활 기능(월급·적금·휴가·자기개발비·전역 준비·퀘스트)에서 값을 바꾼 뒤 부르는 공통 함수.
+// 군 생활 기능(월급·적금·휴가·전역 준비·퀘스트)에서 값을 바꾼 뒤 부르는 공통 함수.
 // 카드 혜택 계산과 상관없어서 changed()(모든 기록 다시 계산) 대신 저장 + 관련 화면만 다시 그려요.
 function svcChanged(){
   save(); renderService(); renderSvcTab();
@@ -147,6 +147,7 @@ function renderService(){
   if(sv.hide){ box.hidden=true; return; }
   const info=svcInfo(today());
   box.hidden=false;
+  box.classList.toggle("hero", !!info);   // 입대일이 있으면 진한 남색 카드로 (css .hero). 입력 칸일 땐 보통 상자
   if(!info){
     box.innerHTML=`<div class="ddh"><b>🎖️ 전역일 계산</b><button type="button" class="ddx" id="ddHide" aria-label="전역일 상자 숨기기">숨기기</button></div>
       <p class="ddsub">입대일을 넣으면 전역일·진급일·월급날·적금까지 알려드려요. 이 기기에만 저장돼요.</p>${svcFormHtml("dd")}`;
@@ -167,7 +168,8 @@ function hideService(){ S.service={...svcState(), hide:true}; save(); renderServ
 // ---------- 칸 나누기: 군 생활 탭 · 가계부 탭 · 할인업소 탭 (2026-11) ----------
 // 예전엔 군 생활 탭 한 곳에 8칸이 다 있어서 너무 길었어요. 성격대로 나눴어요.
 //   군 생활 탭 : D-day·진급 일정(항상 펼침) → 🗺️ 퀘스트 → 🏖️ 휴가 → ✅ 전역 준비   (복무 일정·할 일)
-//   가계부 탭  : 💵 월급 → 💰 적금 → 📚 자기개발비                                 (돈 관련, 예산 바로 아래)
+//   가계부 탭  : 💵 월급 → 💰 적금                                                 (돈 관련, 예산 바로 아래)
+//   (📚 자기개발비 칸은 2026-11에 뺐어요. 퀘스트 "자기개발비 지원 받기"로 단계만 챙겨요)
 //   할인업소 탭: 🏷️ 장병 할인업소 (discounts.js)                                   (외출·외박·휴가 때 갈 곳)
 // 각 파일은 ○○Html()로 칸을 그리고 bind○○()로 버튼을 연결해요. 파일이 없으면(정답 테스트 등) 건너뛰어요.
 const SVC_PARTS = [
@@ -178,7 +180,6 @@ const SVC_PARTS = [
 const MONEY_PARTS = [
   ["payHtml","bindPay","pay"],             // 월급 (pay.js) — 입대일이 있어야 계산돼요
   ["savingsHtml","bindSavings","save"],    // 적금 (savings.js) — 입대일이 있어야 계산돼요
-  ["selfdevHtml","bindSelfdev","sd"],      // 자기개발비 (selfdev.js)
 ];
 const NEED_SVC = new Set(["pay","save"]);    // 입대일(svcInfo) 없이는 못 그리는 칸
 
@@ -211,12 +212,12 @@ function renderSvcTab(){
     bindSvcForm("sx"); return;
   }
   const endWord=info.br.end;
-  const head=`<section class="svsec">${svcHeadHtml(info)}
+  const head=`<section class="svsec hero">${svcHeadHtml(info)}
     ${info.promos.length?`<details class="fold ddmore" data-key="promo"><summary>진급 일정 보기</summary>
       <div class="ddlist">${[{rank:"이병 (입대)",date:info.start}, ...info.promos.map(p=>({...p, rank:p.rank+(p.fixed?" (직접 고침)":" 예정")})), {rank:endWord, date:info.end}]
         .map(p=>`<div class="${p.date<=today()?"past":""}"><span>${esc(p.rank)}</span><span>${svcMd(p.date)}</span></div>`).join("")}</div>
       <p class="ddnote">진급일은 흔히 쓰는 계산법으로 낸 예정일이에요. 진급 심사나 군마다 다를 수 있어서, 실제 날짜는 맨 아래 "내 정보 설정"의 "군 복무"에서 고칠 수 있어요.</p></details>`:""}
-    <p class="ddsub">💵 월급·💰 적금·📚 자기개발비는 <button type="button" class="ddlink" id="svGoBook">가계부 탭</button>에 있어요.</p></section>`;
+    <p class="ddsub">💵 월급·💰 적금은 <button type="button" class="ddlink" id="svGoBook">가계부 탭</button>에 있어요.</p></section>`;
   renderParts(box, SVC_PARTS, head);
   $("svGoBook").onclick=()=>{ showTab("book"); const m=$("bk-money"); if(m) m.scrollIntoView({block:"start"}); };
 }

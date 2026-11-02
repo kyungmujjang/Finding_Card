@@ -5,7 +5,7 @@
  *   1. 가계부 달력                renderBookCal   날짜마다 쓴 금액과 🎯💰⏳ 표시
  *   2. 고른 날의 상세             renderBookDay   그날 기록, 그날 혜택, "이 날 기록 추가"
  *   3. 이 달에 쓴 돈·아낀 돈·예산
- *   4. 돈 관련 군 생활 칸: 💵 월급 · 💰 적금 · 📚 자기개발비 (service.js renderMoneyParts, 2026-11 군 생활 탭에서 옮김)
+ *   4. 돈 관련 군 생활 칸: 💵 월급 · 💰 적금 (service.js renderMoneyParts, 2026-11 군 생활 탭에서 옮김)
  *   ("이번 달 받을 수 있는 혜택"은 카드 추천 탭의 "이번 달 챙길 혜택" 상자 → plan.js renderBookBenefits)
  *   5. 받는 방식별 합계, 들어올 돈, 분류별·카드별 합계
  *   6. 이 달 전체 내역 (접어 둠), 직접 기록하기, 설정
@@ -57,7 +57,7 @@ function renderBook(){
   list.forEach(u=>{ if(u.date!==lastDay){ const d=new Date(u.date+"T12:00:00"); html+=`<div class="day">${d.getMonth()+1}월 ${d.getDate()}일 (${DOW[d.getDay()]})</div>`; lastDay=u.date; } html+=entryRow(u); });
   $("list").innerHTML = html || `<p class="empty">카드 추천 탭에서 "결제했어요"를 누르거나, 아래 버튼으로 직접 기록해 보세요.</p>`;
   bindEdit($("list"));
-  if(typeof renderMoneyParts==="function") renderMoneyParts();   // 💵 월급 · 💰 적금 · 📚 자기개발비 (service.js)
+  if(typeof renderMoneyParts==="function") renderMoneyParts();   // 💵 월급 · 💰 적금 (service.js)
 }
 // ---------- 가계부 달력 ----------
 let bkDay=null;   // 달력에서 고른 날 "YYYY-MM-DD"
@@ -119,7 +119,6 @@ function openEntry(id, date){
   $("f-card").innerHTML=[...new Set([...myCards().map(c=>c.name),u.card].filter(n=>n && n!=="현금")),"현금"].map(n=>`<option value="${n}" ${n===u.card?"selected":""}>${esc(payName(n))}</option>`).join("");
   $("f-value").value=u.value||0; $("f-memo").value=u.memo||"";
   $("f-ev").checked=!!u.cuEvent; syncEv();
-  $("f-sd").checked=u.selfdev===true;     // 자기개발비 지원 대상 (selfdev.js)
   $("f-del").hidden=!editing;
   renderWhy(editing);
   $("dlg").showModal();
@@ -131,9 +130,6 @@ $("dform").onsubmit=e=>{
   e.preventDefault();
   const v={date:$("f-date").value, amount:+$("f-amount").value||0, place:$("f-place").value.trim()||"기타", cat:$("f-cat").value, card:$("f-card").value, value:+$("f-value").value||0, memo:$("f-memo").value.trim()};
   v.cuEvent=$("f-ev").checked;
-  // 자기개발비: 체크하면 대상. 체크를 끄면 "아님"(false)으로 남겨서 가계부의 자기개발비 칸에서 다시 묻지 않아요
-  //   (새 기록인데 체크 안 했으면 아직 안 정한 것으로 두고, 교육·도서 분류면 자기개발비 칸에서 물어봐요)
-  if($("f-sd").checked) v.selfdev=true; else if(editing && editing.selfdev===true) v.selfdev=false;
   v.catManual = v.cat!==inferCat(v.place);
   v.counts = v.card!=="현금" && countsForPerf(v.card, [], v.cat, v.place);   // 저장 뒤 recalcAll에서 받은 혜택까지 보고 다시 정해요
   if(editing){
