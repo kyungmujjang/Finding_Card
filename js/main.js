@@ -42,8 +42,6 @@ document.querySelector("main").addEventListener("touchstart", e=>{
 }, {passive:true});
 document.querySelector("main").addEventListener("touchend", e=>{
   if(!swipeAt) return;
-  // 달력에서 휴가를 꾹 눌러 옆으로 끌며 칠한 거면 탭을 넘기지 않아요 (leave.js bindLeavePaint)
-  if(typeof leavePaintBusy==="function" && leavePaintBusy()){ swipeAt=null; return; }
   const t=e.changedTouches[0], dx=t.clientX-swipeAt.x, dy=t.clientY-swipeAt.y, dt=Date.now()-swipeAt.t;
   swipeAt=null;
   if(Math.abs(dx)<60 || Math.abs(dx)<Math.abs(dy)*2 || dt>800) return;
