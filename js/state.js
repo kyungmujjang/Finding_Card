@@ -25,6 +25,7 @@ const DEFAULT = {
   leave:{},     // 휴가: 받은 휴가·휴가 계획 (leave.js)
   checklist:{}, // 전역 준비: 체크한 할 일 (checklist.js)
   quests:{},    // 퀘스트: 단계 체크·완료·숨김 (quests.js)
+  // nick: 부를 이름(처음 화면·설정), toneMode: 말투 "rank"(계급 따라, 기본)|"plain"(해요체) — tone.js
   discount:{},  // 장병 할인업소: 고른 지역·분류 (discounts.js)
   mapApp:"naver", // 할인업소 🗺️ 지도 버튼으로 열 지도 앱: naver(네이버 지도) | kakao(카카오맵)
   // salaryAccts: 군 급여 받는 계좌 [{bank, amount}] 최대 2개 (state.js salaryAcctsOf). 처음엔 없어서 예전 salary 하나로 봐요

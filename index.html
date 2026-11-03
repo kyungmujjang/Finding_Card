@@ -6,12 +6,12 @@
 <title>어떤 카드 낼까</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
-<meta name="theme-color" content="#17213A">
+<meta name="theme-color" content="#34411F">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="카드 추천">
@@ -102,12 +102,12 @@
 
 
   <!-- 설정 탭 (2026-11, 예전엔 화면 맨 아래 접힌 "내 정보 설정")
-       위쪽 칸들은 book.js renderSettings가 #setform에 그려요. 백업·앱 정보는 여기 그대로 있어요 -->
+       위쪽 칸들은 book.js renderSettings가 #setform에 그려요. 백업·앱 정보는 여기 그대로 있어요. 칸마다 한 줄로 접혀 있다가 누르면 펼쳐져요 -->
   <section id="tab-set" role="tabpanel" aria-labelledby="t-set" hidden>
     <h1 class="sr">설정</h1>
     <div id="setform"></div>
-    <section class="svsec stsec backup">
-      <div class="sth">💾 기록 백업</div>
+    <!-- 💾 기록 백업 · ℹ️ 앱 정보: 위 칸들과 같은 "한 줄로 접힌 칸" 모양 (오른쪽 값은 backup.js renderBackup이 #b-sum에 넣어요) -->
+    <details class="svsec svfold stfold backup" data-key="st-backup"><summary class="ddh"><b>💾 기록 백업</b><span class="stv" id="b-sum"></span></summary>
       <p class="bs" id="b-status"></p>
       <div class="btns">
         <button type="button" id="b-export">백업 파일 저장</button>
@@ -117,19 +117,19 @@
       </div>
       <input type="file" id="b-file" accept=".json,application/json,text/plain" hidden>
       <div class="btns" id="st-install-wrap" hidden><button type="button" id="st-install">📲 홈 화면에 추가하는 법</button></div>
-    </section>
-    <section class="svsec stsec">
-      <div class="sth">ℹ️ 앱 정보</div>
+    </details>
+    <details class="svsec svfold stfold" data-key="st-info"><summary class="ddh"><b>ℹ️ 앱 정보</b></summary>
       <p class="bs"><b>🔒 로그인 없이 이 기기에만 저장돼요.</b> 폰을 바꾸기 전엔 백업해 주세요.</p>
       <p class="bs">혜택 데이터: 카드사 상품설명서 기준 (2026년 10월). 추천은 참고용이에요.</p>
       <div class="btns">
+        <button type="button" id="guideShow">👋 시작하기 다시 보기</button>
         <button type="button" id="legalBtn">약관·개인정보 안내</button>
         <button type="button" class="danger" id="reset">기록 모두 지우기</button>
       </div>
       <details class="fold" data-key="st-dev"><summary>개발·테스트용</summary>
         <div class="set"><label class="full">날짜 바꿔서 테스트 (비우면 오늘)<input type="date" id="testDate"></label></div>
       </details>
-    </section>
+    </details>
   </section>
   <dialog id="tipdlg">
     <h3>💡 TIP 전체</h3>

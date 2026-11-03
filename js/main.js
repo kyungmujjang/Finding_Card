@@ -55,6 +55,7 @@ document.querySelector("main").addEventListener("touchend", e=>{
 $("mprev").onclick=()=>shiftMonth(-1);
 $("mnext").onclick=()=>shiftMonth(1);
 $("addEntry").onclick=()=>openEntry(null);
+$("guideShow").onclick=()=>{ S.guideHide=false; save(); renderSvcTab(); showTab("svc"); window.scrollTo(0,0); };   // 설정 → 앱 정보 (guide.js)
 $("legalBtn").onclick=()=>openOnboard("docs");   // 설정의 약관 보기
 $("testDate").onchange=e=>{ S.testDate=e.target.value; changed(); };   // 설정 탭 "개발·테스트용"
 $("st-install").onclick=()=>{ S.installSnooze=null; save(); renderInstall(); showTab("reco"); window.scrollTo(0,0); };

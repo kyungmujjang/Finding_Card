@@ -13,7 +13,7 @@ ctx.newId = () => Math.random().toString(36).slice(2);
 ctx.myCards = () => ctx.S.__mine || [];
 ctx.salaryAcctsOf = () => ctx.S.salaryAccts || [];
 ctx.salaryBanks = () => ctx.salaryAcctsOf().map(a => a.bank);
-for (const f of ["util", "service", "savings", "pay", "goal", "leave", "checklist", "quests", "miss", "discounts", "discounts_data"]) {
+for (const f of ["util", "service", "savings", "pay", "goal", "leave", "checklist", "quests", "miss", "discounts", "discounts_data", "tone"]) {
   // const/let은 vm 전역에 안 남아서 var로 바꿔 읽어요 (테스트에서만)
   const src = fs.readFileSync(path.join(ROOT, "js", f + ".js"), "utf8").replace(/^(const|let) /gm, "var ");
   vm.runInContext(src, ctx, { filename: f + ".js" });
@@ -35,6 +35,9 @@ eq("육군 진급 예정일 (이병 2 → 일병 6 → 상병 6개월)", svc("20
 eq("해군 1월 31일 입대 → 9월 31일이 없어서 9월 30일", svc("2026-01-31", "navy").end, "2027-09-30");
 eq("육군 1일 입대 → 앞 달 마지막 날", svc("2024-12-01", "army").end, "2026-05-31");
 eq("공군 21개월", svc("2025-03-03", "air").end, "2026-12-02");
+// 진급 누락·조기 진급: 고친 계급 뒤는 그 날부터 다시 세요 (2026-11 실제 사례: 4/20 입대, 상병을 1/1에 달았으면 병장은 7/1)
+eq("상병 누락(+1달) → 병장도 한 달 밀려요", run(`(()=>{ S.service={start:"2025-04-20",branch:"army",promo:{상병:"2026-01-01"}}; const i=svcInfo(svcDate("2026-03-03")); return i.promos.map(p=>p.rank+" "+iso(p.date)); })()`), ["일병 2025-06-01","상병 2026-01-01","병장 2026-07-01"]);
+eq("일병 조기 진급(−1달) → 뒤 계급도 한 달 당겨져요", run(`(()=>{ S.service={start:"2025-04-20",branch:"army",promo:{일병:"2025-05-01"}}; const i=svcInfo(svcDate("2026-03-03")); return i.promos.map(p=>p.rank+" "+iso(p.date)); })()`), ["일병 2025-05-01","상병 2025-11-01","병장 2026-05-01"]);
 eq("사회복무요원은 진급 없음", svc("2026-02-10", "social").promos, []);
 
 // ---------- 장병내일준비적금 ----------
@@ -159,6 +162,25 @@ eq("휴가 중: 쓴 돈 / 예산", run(`(()=>{ const b=leaveBudgetInfo(svcDate("
 eq("휴가비 예산은 저장해도 남아요", run(`(()=>{ saveLeave(leaveState()); return S.leave.budget; })()`), 100000);
 eq("놓치면 손해 목록: 자기개발비 → 휴가비", run(`missItems(svcDate("2026-11-02")).map(x=>x.k)`), ["sd", "lvb"]);
 run(`S.usage=[]; S.leave={}; S.quests={}; S.goal={};`);
+
+// ---------- 계급 따라 바뀌는 말투 (tone.js) ----------
+// 일병부터는 앱이 후임(다나까), 이병은 앱이 선임(반말). 화면 문구는 해요체로 쓰고 끝말만 바꿔요
+const tw = (w, m) => run(`toneWord(${JSON.stringify(w)}, ${JSON.stringify(m)})`);
+eq("다나까: 있어요·넣어 주세요·추천해요·받아요", ["있어요","주세요","추천해요","받아요"].map(w=>tw(w,"up")), ["있습니다","주십시오","추천합니다","받습니다"]);
+eq("다나까: 물음 (쓰세요? · 지울까요? · 있어요?)", ["쓰세요?","지울까요?","있어요?"].map(w=>tw(w,"up")), ["쓰시겠습니까?","지우겠습니까?","있습니까?"]);
+eq("다나까: 줄어든 꼴·불규칙 (나와요·눌러요·어려워요·카드예요)", ["나와요","눌러요","어려워요","카드예요"].map(w=>tw(w,"up")), ["나옵니다","누릅니다","어렵습니다","카드입니다"]);
+eq("반말: 있어요→있어, 쓰세요→써, 하세요→해, 이에요→이야, 드려요→줄게", ["있어요","쓰세요","하세요","값이에요","드려요"].map(w=>tw(w,"down")), ["있어","써","해","값이야","줄게"]);
+eq("문장 끝이 아닌 낱말·가게 이름은 그대로 (주요·요기요)", ["주요","요기요"].map(w=>tw(w,"up")), ["주요","요기요"]);
+eq("문장 전체: 다나까", run(`toneText("이번 달 한도가 남았어요. 지금 넣어 주세요!", "up")`), "이번 달 한도가 남았습니다. 지금 넣어 주십시오!");
+run(`S.service={start:"2026-08-03",branch:"army"}; S.nick="민수"; S.toneMode="rank";`);
+// today()는 state.js에 있어서 여기선 날짜를 정해 두고 흉내만 내요
+run(`var today = () => svcDate(S.__today || "2026-11-12");`);
+eq("일병부터 앱이 후임 (다나까) · \"민수 일병님\"", run(`[toneMode(), toneAddr()]`), ["up", "민수 일병님"]);
+eq("이병이면 앱이 선임 (반말) · \"민수 이병\"", run(`(()=>{ const k=S.service; S.service={start:"2026-10-05",branch:"army"}; const r=[toneMode(), toneAddr()]; S.service=k; return r; })()`), ["down", "민수 이병"]);
+eq("상병이면 앱이 후임 (다나까) · \"민수 상병님\"", run(`(()=>{ S.service={start:"2025-12-01",branch:"army"}; S.__today="2026-11-12"; return [toneMode(), toneAddr()]; })()`), ["up", "민수 상병님"]);
+eq("입대일이 없으면 해요체 그대로", run(`(()=>{ const k=S.service; S.service={}; const m=toneMode(); S.service=k; return m; })()`), "plain");
+eq("말투 고르기: 해요체로 두면 안 바꿔요", run(`(()=>{ S.toneMode="plain"; const m=toneMode(); S.toneMode="rank"; return m; })()`), "plain");
+run(`S.service={start:"2026-01-15",branch:"army"}; S.nick=""; S.toneMode=undefined;`);
 
 // ---------- 장병 할인업소 ----------
 const dc = opt => run(`(()=>{ const r=discountsFilter(DISCOUNTS, ${JSON.stringify(opt)}); return {n:r.list.length, total:r.total, names:r.list.slice(0,3).map(p=>p.n), cats:r.cats}; })()`);

@@ -188,7 +188,7 @@ function renderMyCards(){
       + (perf && have<need ? warnTag(lastBadge(c.name)==="입력 전"?"지난달 실적 입력 전":"지난달 실적 부족", "지난달 실적이 기준보다 낮아서 이번 달에 못 받는 혜택이 있어요. 실제 실적이 더 많다면 아래에서 고쳐 주세요.") : "");
     let poolLine="";
     if(c.pool){ const lim=poolLimit(c.pool,have), used=usedOf("pool",c.pool,"month",d)[0];
-      poolLine = lim ? `<span>이번 달 남은 통합한도 <b>${won(Math.max(lim-used,0))}원</b> / ${won(lim)}원</span>` : ""; }
+      poolLine = lim ? `<span>이번 달 남은 혜택 한도 <b>${won(Math.max(lim-used,0))}원</b> / ${won(lim)}원</span>` : ""; }
     const lastRow = `<div class="lastrow" data-lastrow="${esc(c.name)}">지난달 실적 <b>${won(have)}원</b>
         <span class="badge ${lastConfirmed(c.name)?"ok":"est"}">${lastBadge(c.name)}</span>
         <button type="button" class="link" data-editlast="${esc(c.name)}">고치기</button></div>`;

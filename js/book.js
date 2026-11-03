@@ -161,32 +161,41 @@ function applyTheme(){
 function renderSettings(){
   const f=$("setform");
   const mine=myCards().map(c=>c.name), hasIBK=mine.includes("IBK 나라사랑");
-  const sec=(title,body,sub)=>`<section class="svsec stsec"><div class="sth">${title}${sub?` <small class="muted">${sub}</small>`:""}</div><div class="set">${body}</div></section>`;
+  // 2026-11 "설정 탭이 너무 복잡해요": 칸마다 한 줄(제목 + 지금 값)로 접어 두고, 누르면 입력 칸이 펼쳐져요 (폰 설정 앱처럼).
+  //   right: 접힌 줄 오른쪽에 보일 지금 값 (예: "신한은행", "2027.7.11 전역")
+  //   다시 그려도 펼친 칸은 펼친 채로 둬요 (아래 open 기억)
+  const open={}; f.querySelectorAll("details[data-key]").forEach(d=>open[d.dataset.key]=d.open);
+  const sec=(key,title,right,body)=>`<details class="svsec svfold stfold" data-key="${key}"${open[key]?" open":""}><summary class="ddh"><b>${title}</b>${right?`<span class="stv">${right}</span>`:""}</summary><div class="set">${body}</div></details>`;
+  const lastIn=myCards().filter(c=>lastBadge(c.name)==="입력 전").length;
+  const banks=typeof salaryBanks==="function" ? salaryBanks().map(salaryBankLabel) : [];
+  const si=typeof svcInfo==="function" ? svcInfo(today()) : null;
+  const themeL=(THEMES_UI.find(([v])=>v===(S.theme||"auto"))||THEMES_UI[0])[1];
   f.innerHTML =
-  sec("💳 내 카드", `
+  sec("st-cards","💳 내 카드", `${mine.length}장`, `
     <div class="full mycards">${myCards().map(c=>`<span>${esc(c.short)}</span>`).join("")}<button type="button" id="pickCards">카드 고르기</button></div>
-    ${hasIBK?`<label class="full chk"><span><input type="checkbox" id="ibkSoldier" ${S.ibkSoldier!==false?"checked":""}> IBK 현역병 인정 (IBK 장병내일준비적금 보유, 또는 복무확인서 제출)</span></label>`:""}
-    <div class="head">지난달 실적</div>
+    ${hasIBK?`<label class="full chk"><span><input type="checkbox" id="ibkSoldier" ${S.ibkSoldier!==false?"checked":""}> IBK 현역병 인정</span></label>`:""}`) +
+  sec("st-perf","📊 지난달 실적", lastIn?`<em class="warnc">입력 전 ${lastIn}장</em>`:"", `
     ${myCards().map(c=>`<label>${c.short}<input type="number" inputmode="numeric" step="10000" data-last="${c.name}" value="${S.last[c.name]||0}"></label>`).join("")}
-    <div class="head">이번 달 기록 전에 쓴 금액</div>
-    ${myCards().map(c=>`<label>${c.short}<input type="number" inputmode="numeric" step="10000" data-base="${c.name}" value="${S.base[c.name]||0}"></label>`).join("")}
-    ${mine.includes("신한 나라사랑")?`<label class="full">신한 캐시백 입금 시기<select id="shPay">
-      <option value="unknown" ${S.shinhanPay==="unknown"?"selected":""}>모름</option>
-      <option value="3biz" ${S.shinhanPay==="3biz"?"selected":""}>결제 후 3영업일 안</option>
-      <option value="next20" ${S.shinhanPay==="next20"?"selected":""}>다음 달 20일 (주말이면 다음 영업일)</option></select></label>`:""}`) +
-  sec("🏦 군 급여 계좌", `<div class="full">${salaryFormHtml("st")}<button type="button" class="ddok stsave" id="salSave">급여 계좌 저장</button></div>`,
-      "최대 2개") +
-  (typeof svcSettingsHtml==="function" ? sec("🎖️ 군 복무", svcSettingsHtml("sv")) : "") +
-  sec("🎯 추천 방식", `
+    <details class="fold full" data-key="st-perf-more"><summary>더 고치기</summary><div class="set">
+      <div class="head">이번 달 기록 전에 쓴 금액</div>
+      ${myCards().map(c=>`<label>${c.short}<input type="number" inputmode="numeric" step="10000" data-base="${c.name}" value="${S.base[c.name]||0}"></label>`).join("")}
+      ${mine.includes("신한 나라사랑")?`<label class="full">신한 캐시백 입금 시기<select id="shPay">
+        <option value="unknown" ${S.shinhanPay==="unknown"?"selected":""}>모름</option>
+        <option value="3biz" ${S.shinhanPay==="3biz"?"selected":""}>결제 후 3영업일 안</option>
+        <option value="next20" ${S.shinhanPay==="next20"?"selected":""}>다음 달 20일</option></select></label>`:""}</div></details>`) +
+  sec("st-sal","🏦 군 급여 계좌", banks.length?esc(banks.join("·")):`<em class="warnc">입력 전</em>`,
+      `<div class="full">${salaryFormHtml("st")}<button type="button" class="ddok stsave" id="salSave">저장</button></div>`) +
+  (typeof svcSettingsHtml==="function" ? sec("st-svc","🎖️ 군 복무", si?`${esc(si.br.label)} · ${si.end.getFullYear()%100}.${si.end.getMonth()+1}.${si.end.getDate()} ${si.br.end}`:`<em class="warnc">입대일 입력 전</em>`, svcSettingsHtml("sv")) : "") +
+  sec("st-reco","🎯 추천 방식", esc(S.scoreMode==="amount"?"금액만":"체감 가치"), `
     <div class="full prof"><span>소비 유형: <b>${esc(profileLabel())}</b></span><button type="button" id="redoSurvey">${S.profile?"설문 다시 하기":"설문 하기"}</button></div>
-    <label class="full">추천 기준<select id="scoreMode"><option value="value" ${S.scoreMode!=="amount"?"selected":""}>체감 가치 (받는 형태·횟수 아끼기·다음 달 한도까지)</option><option value="amount" ${S.scoreMode==="amount"?"selected":""}>금액만</option></select></label>
+    <label class="full">추천 기준<select id="scoreMode"><option value="value" ${S.scoreMode!=="amount"?"selected":""}>체감 가치</option><option value="amount" ${S.scoreMode==="amount"?"selected":""}>금액만</option></select></label>
     <label class="full chk"><span><input type="checkbox" id="noPoints" ${S.noPoints?"checked":""}> 포인트는 잘 안 써요</span></label>
-    <label class="full chk"><span><input type="checkbox" id="useModel" ${S.useModel!==false?"checked":""}> 내 기록으로 추천 조정 (시험 중)
-      <small class="muted">${modelInfo()}</small></span></label>`) +
-  sec("🖥️ 화면·소리", `
+    <label class="full chk"><span><input type="checkbox" id="useModel" ${S.useModel!==false?"checked":""}> 내 기록으로 추천 조정 (시험 중)</span></label>`) +
+  sec("st-view","🖥️ 화면·소리", esc(themeL), `
     <label class="full">화면 색<select id="stTheme">${THEMES_UI.map(([v,l])=>`<option value="${v}" ${(S.theme||"auto")===v?"selected":""}>${l}</option>`).join("")}</select></label>
-    ${typeof MAP_APPS!=="undefined"?`<label class="full">할인업소 🗺️ 지도로 열 앱<select id="stMapApp">${MAP_APPS.map(([v,l])=>`<option value="${v}" ${(S.mapApp||"naver")===v?"selected":""}>${l}</option>`).join("")}</select></label>`:""}
-    <label class="full chk"><span><input type="checkbox" id="stSpeak" ${S.speak?"checked":""}> 말로 물어보면 결과도 소리로 읽어 주기</span></label>`);
+    ${typeof MAP_APPS!=="undefined"?`<label class="full">지도 앱<select id="stMapApp">${MAP_APPS.map(([v,l])=>`<option value="${v}" ${(S.mapApp||"naver")===v?"selected":""}>${l}</option>`).join("")}</select></label>`:""}
+    <label class="full">말투<select id="stTone"><option value="rank" ${S.toneMode!=="plain"?"selected":""}>계급 따라 (이병은 선임, 일병부터 후임)</option><option value="plain" ${S.toneMode==="plain"?"selected":""}>해요체</option></select></label>
+    <label class="full chk"><span><input type="checkbox" id="stSpeak" ${S.speak?"checked":""}> 결과를 소리로 읽어 주기</span></label>`);
   // 급여 계좌: 칸마다 바로 저장하면 설정 화면이 다시 그려져서 다음 칸을 못 눌러요 → 버튼으로 한 번에
   bindSalaryForm("st");
   $("salSave").onclick=()=>{ setSalaryAccts(readSalaryForm("st")); changed(); };
@@ -206,6 +215,8 @@ function renderSettings(){
   $("stTheme").onchange=e=>{ S.theme=e.target.value; save(); applyTheme(); };
   if($("stMapApp")) $("stMapApp").onchange=e=>{ S.mapApp=e.target.value; save(); };   // 할인업소 탭은 열 때 다시 그려서 바로 반영돼요
   $("stSpeak").onchange=e=>{ S.speak=e.target.checked; save(); };
+  // 말투 (tone.js): 바꾸면 화면 글자를 원래 글에서 다시 바꿔요
+  $("stTone").onchange=e=>{ S.toneMode=e.target.value; save(); renderAll(); if(typeof toneRefresh==="function") toneRefresh(); };
   // 군 복무 칸 (service.js). 입대일·진급일은 카드 혜택 계산과 상관없어서 changed() 대신 화면만 다시 그려요
   if(typeof bindSvcSettings==="function") bindSvcSettings(f, "sv");
   // 아래 "앱 정보" 칸(index.html에 그대로 있는 칸)의 값
@@ -225,6 +236,7 @@ function renderAll(){
   // 앱은 군 생활 탭부터 열려요. 카드 추천 탭에 "새 달 실적 확인" 상자(rollover.js)가 떠 있으면
   // 놓치지 않게 탭 이름 옆에 작은 점을 찍어요 (css .tabs button.dot)
   $("t-reco").classList.toggle("dot", !$("rollover").hidden);
+  if(typeof toneRefresh==="function") toneRefresh();   // 날짜·계급이 바뀌면 말투도 (tone.js)
 }
 
 // 입력 하나로 두 가지를 해요 (예전 "카드 추천" + "내 카드 혜택 찾기"를 합쳤어요)
