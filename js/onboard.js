@@ -176,11 +176,11 @@ function renderCardsStep(el){
     return;
   }
 
-  // ② 지난달 실적 + 군 급여 계좌
+  // ② 군 급여 받는 은행 + 장병내일준비적금 (들어오는 돈 = 봉급 − 적금, pay.js가 계산)
   el.innerHTML = obFrame(`
     <h2>군 급여는 어디로 받아요?</h2>
-    <div class="ob-field"><small>그 은행 카드는 급여이체 혜택이 있어요.</small>
-      ${salaryFormHtml("ob")}</div>
+    <p class="ob-sub">그달 계급의 봉급에서 적금을 뺀 나머지가 이 은행으로 들어와요.</p>
+    <div class="ob-field">${salaryFormHtml("ob", {savings:true})}</div>
     ${OB.mine.includes("IBK 나라사랑")?`<label class="ob-check"><input type="checkbox" id="ob-ibk" ${S.ibkSoldier!==false?"checked":""}> IBK 현역병 인정</label>`:""}`,
     `<button type="button" class="ob-main" id="ob-next">${OB.only?"저장":"다음"}</button>`);
   bindSalaryForm("ob");
@@ -189,6 +189,7 @@ function renderCardsStep(el){
     // 고른 카드·실적·급여 계좌를 실제 설정(S)에 반영
     S.myCards=[...OB.mine];
     setSalaryAccts(readSalaryForm("ob"));
+    readSalarySavings("ob");   // 장병내일준비적금 한 달 납입액 (state.js)
     if($("ob-ibk")) S.ibkSoldier=$("ob-ibk").checked;
     if(!S.perfMonth) S.perfMonth=iso(today()).slice(0,7);   // 이번 달 실적으로 인정 (rollover.js)
     // 지난달 실적은 처음 화면에서 안 물어봐요 (2026-11 "처음에 너무 많이 물어봐요").
