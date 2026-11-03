@@ -173,7 +173,11 @@ eq("반말: 있어요→있어, 쓰세요→써, 하세요→해, 이에요→�
 eq("문장 끝이 아닌 낱말·가게 이름은 그대로 (주요·요기요)", ["주요","요기요"].map(w=>tw(w,"up")), ["주요","요기요"]);
 eq("문장 전체: 다나까", run(`toneText("이번 달 한도가 남았어요. 지금 넣어 주세요!", "up")`), "이번 달 한도가 남았습니다. 지금 넣어 주십시오!");
 run(`S.service={start:"2026-08-03",branch:"army"}; S.nick="민수"; S.toneMode="rank";`);
-eq("일병이면 앱이 선임 (반말) · 부르는 말", run(`(()=>{ const d=svcDate("2026-11-12"); S.testDate=""; return [toneMode(), toneAddr()]; })()`).length, 2);
+// today()는 state.js에 있어서 여기선 날짜를 정해 두고 흉내만 내요
+run(`var today = () => svcDate(S.__today || "2026-11-12");`);
+eq("일병이면 앱이 선임 (반말) · 부르는 말 \"민수 일병\"", run(`[toneMode(), toneAddr()]`), ["down", "민수 일병"]);
+eq("상병이면 앱이 후임 (다나까) · \"민수 상병님\"", run(`(()=>{ S.service={start:"2025-12-01",branch:"army"}; S.__today="2026-11-12"; return [toneMode(), toneAddr()]; })()`), ["up", "민수 상병님"]);
+eq("입대일이 없으면 해요체 그대로", run(`(()=>{ const k=S.service; S.service={}; const m=toneMode(); S.service=k; return m; })()`), "plain");
 eq("말투 고르기: 해요체로 두면 안 바꿔요", run(`(()=>{ S.toneMode="plain"; const m=toneMode(); S.toneMode="rank"; return m; })()`), "plain");
 run(`S.service={start:"2026-01-15",branch:"army"}; S.nick=""; S.toneMode=undefined;`);
 
