@@ -1,10 +1,10 @@
 /* =====================================================================
  * 어떤 카드 낼까 — 소비 유형 설문과 개인별 가중치 (survey.js)
  * ---------------------------------------------------------------------
- * 처음 켤 때 4문항 설문을 하고, 답에 따라 score.js의 가중치를
+ * 처음 켤 때 1문항 설문(2026-11에 4문항에서 줄임)을 하고, 답에 따라 score.js의 가중치를
  * 사람마다 "조금씩" 다르게 만들어요. (노션 설계 페이지 5장 참고)
  *
- * 흐름:  Q1 한 달 사용액 → Q2 혜택 받는 시점 → Q3 (Q2 답에 따라 다른 질문) → Q4 결제 습관
+ * 흐름:  Q1 혜택 받는 방식 (바로 할인 / 포인트 괜찮음 / 포인트 안 씀 / 상관없음)
  *
  * 각 선택지의 adj 는 "기본 가중치에서 얼마나 더하고 뺄지"예요.
  * 여러 답의 adj를 모두 더한 뒤, 기본값에서 ±0.15 를 넘지 않게 자르기 때문에
@@ -20,65 +20,21 @@
 // 설문으로 움직일 수 있는 최대 폭
 const PROFILE_LIMIT = 0.15;
 
-// 질문 목록. next(답) 함수가 다음 질문 id를 돌려줘요 (가지뻗기).
+// 질문 목록 (2026-11에 4문항 → 1문항으로 줄였어요).
+//   카드가 나라사랑카드 4장뿐이라, 사람마다 추천이 갈리는 건 "바로 깎이는 혜택 vs 포인트로 모아도 되는지" 정도예요.
+//   (예전 질문: 한 달 사용액·준비 수고·결제 습관 — 4장 사이에선 거의 차이가 없어서 뺐어요.
+//    예전에 4문항으로 답한 사람의 결과(S.profile.adj)는 그대로 써요)
+//   next(답) 함수가 다음 질문 id를 돌려줘요 (지금은 질문이 하나라 null)
 const SURVEY = {
   q1: {
-    title: "한 달에 카드로 얼마쯤 쓰세요?",
-    help: "모든 카드를 합친 대략적인 금액이면 돼요.",
+    title: "혜택은 어떻게 받는 게 좋아요?",
     options: [
-      { v:"lt20",  label:"20만원 미만",   adj:{beta:-0.10} },   // 실적 구간을 올리기 어려우니 다음 달 가치를 낮게
-      { v:"20_50", label:"20~50만원",     adj:{} },
-      { v:"50_100",label:"50~100만원",    adj:{beta:+0.05} },
-      { v:"ge100", label:"100만원 이상",  adj:{beta:+0.10} },   // 구간을 자주 넘기니 다음 달 가치를 높게
+      { v:"now",     label:"결제할 때 바로 깎이는 게 좋아요", adj:{point:-0.05, partner:-0.05, coupon:-0.05} },
+      { v:"later",   label:"포인트로 모아도 괜찮아요",        adj:{point:+0.05, partner:+0.05} },
+      { v:"nopoint", label:"포인트는 거의 안 써요",           adj:{point:-0.15, partner:-0.15} },
+      { v:"any",     label:"상관없어요",                      adj:{} },
     ],
-    next: ()=>"q2",
-  },
-  q2: {
-    title: "혜택은 언제 받는 게 좋아요?",
-    options: [
-      { v:"now",   label:"결제할 때 바로 깎이는 게 좋아요", adj:{point:-0.05, partner:-0.05, coupon:-0.05} },
-      { v:"later", label:"모아서 나중에 받아도 괜찮아요",    adj:{point:+0.05, partner:+0.05} },
-      { v:"any",   label:"잘 모르겠어요",                    adj:{} },
-    ],
-    // 답에 따라 다음 질문이 달라져요
-    next: a => a==="now" ? "q3a" : a==="later" ? "q3b" : "q3c",
-  },
-  q3a: {
-    title: "쿠폰 받기, 카드 등록 같은 준비를 미리 해둘 수 있어요?",
-    options: [
-      { v:"no",   label:"귀찮아요",              adj:{coupon:-0.15, effortOnce:-0.10, effortEach:-0.10} },
-      { v:"once", label:"한 번이면 해요",        adj:{effortEach:-0.05} },
-      { v:"all",  label:"혜택만 크면 다 해요",   adj:{coupon:+0.15, effortOnce:+0.05, effortEach:+0.10} },
-    ],
-    next: ()=>"q4",
-  },
-  q3b: {
-    title: "포인트는 실제로 쓰세요?",
-    options: [
-      { v:"rarely", label:"거의 안 써요",       adj:{point:-0.15, partner:-0.15} },
-      { v:"some",   label:"쓰는 곳에서만 써요", adj:{partner:-0.05} },
-      { v:"active", label:"적극적으로 써요",    adj:{point:+0.07, partner:+0.10} },
-    ],
-    next: ()=>"q4",
-  },
-  q3c: {
-    title: "카드 혜택, 어느 정도까지 챙길래요?",
-    options: [
-      { v:"auto", label:"결제만 하면 알아서",   adj:{effortOnce:-0.10, effortEach:-0.10, alpha:-0.15} },
-      { v:"some", label:"가끔 추천만 확인",     adj:{} },
-      { v:"max",  label:"최대한 다 챙길래요",   adj:{alpha:+0.15, coupon:+0.10} },
-    ],
-    next: ()=>"q4",
-  },
-  q4: {
-    title: "결제는 보통 어떻게 하세요?",
-    help: "편의점·카페에서 조금씩 자주 사는지, 장보기처럼 한 번에 몰아서 사는지예요.",
-    options: [
-      { v:"small", label:"적은 금액을 자주",  adj:{alpha:+0.10} },   // 월 횟수를 아끼는 게 중요
-      { v:"big",   label:"큰 금액을 몰아서",  adj:{alpha:+0.05} },   // 한도를 아끼는 게 중요
-      { v:"mix",   label:"반반이에요",        adj:{} },
-    ],
-    next: ()=>null,   // 마지막 질문
+    next: ()=>null,
   },
 };
 const SURVEY_FIRST = "q1";
@@ -90,7 +46,13 @@ const TYPES = {
 };
 
 // 답 → 주 유형 + 보조 유형
+//   새 1문항: now·nopoint → ⚡ 바로할인형, later → 🪙 포인트수집형, any → 📈 실적관리형(기본 기준)
+//   예전 4문항 답(q2·q3a…가 있음)은 예전 규칙 그대로
 function typeOf(ans){
+  if(!ans.q2 && ans.q1 && !/^(lt20|20_50|50_100|ge100)$/.test(ans.q1)){
+    const main = ans.q1==="later" ? "points" : ans.q1==="any" ? "perf" : "instant";
+    return {main, sub:null};
+  }
   let main;
   if(ans.q3a==="all" || ans.q3c==="max") main="hunter";
   else if(ans.q2==="now") main="instant";
@@ -117,6 +79,7 @@ function adjOf(ans){
 // 설문 결과를 S.profile 에 저장
 function saveProfile(ans){
   const t=typeOf(ans);
+  if(ans.q1==='nopoint') S.noPoints=true;   // 설정 "포인트는 잘 안 써요"와 같은 뜻
   S.profile = { answers:ans, type:t.main, sub:t.sub, adj:adjOf(ans), at:iso(today()) };
 }
 
