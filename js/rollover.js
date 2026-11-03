@@ -100,17 +100,67 @@ function renderRollover(){
 // 지난달 실적이 v원이면 이 카드에서 받을 수 있는 혜택 줄 수 (calc.js checkPerf와 같은 규칙)
 //   실적 조건이 없는 혜택 + "N만원 이상"을 넘는 혜택 (+ 급여이체로 실적이 면제되는 혜택)
 //   "확인 필요"처럼 읽을 수 없는 조건은 세지 않아요
-function perfUnlocked(card, v){
-  let on=0;
-  DATA.benefits.filter(b=>b.card===card).forEach(b=>{
+function perfAvail(card, v){
+  return DATA.benefits.filter(b=>{
+    if(b.card!==card) return false;
     const perf=String(b.perf||"없음");
-    if(perf==="없음"){ on++; return; }
-    if(perf.includes("현역병") || perf.includes("급여이체")){ if(checkPerf(b, today())[0]) on++; return; }
-    const m=perf.match(/^(\d+)만원 이상/); if(!m) return;
-    if(b.perf_below && v>=b.perf_below) return;                    // 더 높은 구간 혜택으로 바뀌는 줄
-    if(v>=+m[1]*10000 || (b.perf_sal_free && salaryAt(b))) on++;
+    if(perf==="없음") return true;
+    if(perf.includes("현역병") || perf.includes("급여이체")) return checkPerf(b, today())[0];
+    const m=perf.match(/^(\d+)만원 이상/); if(!m) return false;
+    if(b.perf_below && v>=b.perf_below) return false;               // 더 높은 구간 혜택으로 바뀌는 줄
+    return v>=+m[1]*10000 || !!(b.perf_sal_free && salaryAt(b));
   });
-  return on;
+}
+function perfUnlocked(card, v){ return perfAvail(card, v).length; }
+
+// ---------- 실적 구간별로 받는 혜택 (2026-11) ----------
+// "실적을 채우면 무슨 혜택을 받을 수 있는지"를 구간마다 보여줘요 (내 카드 상자, 처음 화면 실적 버튼).
+//   구간 = 0원 + 카드 혜택 데이터의 실적 조건 금액들(perfThresholds). 지어낸 금액은 없어요.
+//   돌려주는 값: [{from, to, pool:그 구간 통합한도(원)|null, added:[혜택], removed:[혜택], all:[혜택]}]
+//     added   : 바로 아래 구간보다 새로 생기는 혜택
+//     removed : 위 구간 혜택으로 바뀌어서 빠지는 줄 (perf_below, 예: IBK 25만원 이상이면 All in One으로)
+//   "소비를 부추기지 않아요": 화면에는 "○원 더 쓰세요"가 아니라 "이 구간이면 이런 혜택"으로만 보여줘요
+function perfTiers(card){
+  const c=CARDS.find(x=>x.name===card); if(!c) return [];
+  const steps=[0, ...perfThresholds(card)];
+  let prev=[];
+  return steps.map((from,i)=>{
+    const all=perfAvail(card, from), ids=new Set(all.map(b=>b.id)), pids=new Set(prev.map(b=>b.id));
+    const t={from, to:steps[i+1]??null, pool: c.pool ? poolLimit(c.pool, from) : null,
+      added:all.filter(b=>!pids.has(b.id)), removed:prev.filter(b=>!ids.has(b.id)), all};
+    prev=all; return t;
+  });
+}
+// 그 금액이 들어가는 구간 번호 (tiers 배열에서)
+function perfTierAt(tiers, v){ let k=0; tiers.forEach((t,i)=>{ if(v>=t.from) k=i; }); return k; }
+// 혜택 줄 짧게: "편의점 20%", "영화 6,000원" — 같은 분류는 하나로 묶고 큰 값을 보여줘요
+function perfBenefitWords(list, max=6){
+  // 분류별로 할인율을 모아서 "PX 20~50%"처럼 범위로 (가장 큰 값만 쓰면 평소에도 50%인 줄 알아요)
+  const by=new Map();
+  list.forEach(b=>{ const k=b.cat||"기타"; if(!by.has(k)) by.set(k,{rates:[],fixed:[]});
+    if(b.rate) by.get(k).rates.push(b.rate); else if(b.fixed) by.get(k).fixed.push(b.fixed); });
+  const w=[...by.entries()].map(([k,x])=>{
+    if(x.rates.length){ const lo=Math.min(...x.rates), hi=Math.max(...x.rates); return `${k} ${lo===hi?pct(hi):pct(lo).replace("%","")+"~"+pct(hi)}`; }
+    if(x.fixed.length) return `${k} ${won(Math.max(...x.fixed))}원`;
+    return k;
+  });
+  return w.length>max ? `${w.slice(0,max).join(" · ")} 외 ${w.length-max}개` : w.join(" · ");
+}
+// 구간 표 (내 카드 상자 안). last: 지난달 실적(이번 달에 받는 구간), spend: 이번 달 실적(다음 달 구간, 기록 기준 추정)
+function perfTiersHtml(card, last, spend){
+  const T=perfTiers(card); if(T.length<2) return "";
+  const now=perfTierAt(T, last), next=spend!=null ? perfTierAt(T, spend) : null;
+  return `<details class="fold ptiers" data-key="pt-${esc(card)}"><summary>📶 실적 구간별 혜택 보기</summary>
+    <p class="bnote">지난달 실적으로 이번 달 혜택이 정해지고, 이번 달 실적은 다음 달 혜택이 돼요.</p>
+    <ol class="ptl">${T.map((t,i)=>`<li class="${i===now?"now":""}">
+      <div class="pth"><b>${t.from?`${man(t.from)} 이상`:"실적 없이"}</b>
+        ${i===now?`<span class="ptag">이번 달</span>`:""}${next!=null && i===next && i!==now?`<span class="ptag nx">다음 달 예상</span>`:""}
+        ${t.pool>0 && (i===0 || t.pool!==T[i-1].pool) ? `<small>통합한도 월 ${won(t.pool)}원</small>`:""}</div>
+      ${t.added.length?`<p>${i?"＋ ":""}${esc(perfBenefitWords(t.added, 30))}</p>`:""}
+      ${t.removed.length?`<p class="ptr">→ 아래 구간의 ${esc(perfBenefitWords(t.removed,3))}는 더 큰 혜택으로 바뀌어요</p>`:""}
+      ${!t.added.length && !t.removed.length && i?`<p class="ptr">${t.pool>0 && t.pool!==T[i-1].pool?"통합한도만 커져요":"같은 혜택"}</p>`:""}
+    </li>`).join("")}</ol>
+    <p class="bnote">${next!=null?"다음 달 예상은 앱에 기록한 이번 달 결제로 계산해서 실제와 다를 수 있어요. ":""}어차피 쓸 돈을 어느 카드로 낼지 정할 때 참고하세요.</p></details>`;
 }
 // 카드별 입력 칸 + 구간 버튼. names: 카드 이름 목록
 function perfPickHtml(names){
@@ -121,13 +171,14 @@ function perfPickHtml(names){
     return `<div class="ppk" data-ppk="${esc(n)}">
       <div class="ppkh"><b>${esc(c.short)}</b><small class="ppkn"></small></div>
       <div class="chips ppkc">${steps.map(t=>`<button type="button" data-ppv="${t}">${t?`${man(t)} 이상`:"거의 안 썼어요"}</button>`).join("")}</div>
+      <p class="ppkw"></p>
       <label class="ppki">직접 넣기 (원)<input type="number" inputmode="numeric" min="0" step="1000" data-last="${esc(n)}" value="${v}" placeholder="카드사 앱의 지난달 이용금액"></label>
     </div>`; }).join("")}</div>`;
 }
 // 버튼·칸 연결: 버튼을 누르면 칸에 그 금액이 들어가고, "혜택 ○개 받아요"가 바로 바뀌어요 (저장은 부르는 쪽에서)
 function bindPerfPick(root){
   root.querySelectorAll(".ppk").forEach(box=>{
-    const n=box.dataset.ppk, inp=box.querySelector("input"), out=box.querySelector(".ppkn");
+    const n=box.dataset.ppk, inp=box.querySelector("input"), out=box.querySelector(".ppkn"), words=box.querySelector(".ppkw");
     const upd=()=>{
       const v=inp.value===""?null:+inp.value;
       box.querySelectorAll("[data-ppv]").forEach(b=>{
@@ -136,6 +187,10 @@ function bindPerfPick(root){
         b.classList.toggle("on", v!=null && t===Math.max(...steps.filter(s=>s<=v)));
       });
       out.textContent = v==null ? "" : `이 실적이면 혜택 ${perfUnlocked(n, v)}개 받아요`;
+      // 이 구간에서 새로 생기는 혜택 (실적 없이 받는 것 말고)
+      const T=perfTiers(n), k=v==null?0:perfTierAt(T, v);
+      const gained=v==null||!k ? [] : T.slice(1,k+1).flatMap(t=>t.added).filter(b=>perfAvail(n, v).includes(b));
+      if(words) words.textContent = gained.length ? `실적으로 열리는 혜택: ${perfBenefitWords(gained,5)}` : v!=null && T.length>1 ? `실적 없이 받는 혜택만 (${perfBenefitWords(T[0].all,3)})` : "";
     };
     box.querySelectorAll("[data-ppv]").forEach(b=>b.onclick=()=>{ inp.value=b.dataset.ppv; upd(); });
     inp.addEventListener("input", upd); upd();
