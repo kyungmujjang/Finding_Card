@@ -135,10 +135,12 @@ eq("할 일: 휴가·적금·예비군이 날짜 순으로", ids, ["leave-last",
 run(`S.quests={}; S.__mine=[{name:"신한 나라사랑",bank:"신한"},{name:"IBK 나라사랑",bank:"IBK"}]; S.salaryAccts=[{bank:"신한",amount:0}]; S.savings={a1:300000,a2:250000};`);
 const ql = () => run(`questList(svcDate("2026-11-02")).map(x=>x.q.id+(x.done?"✓":""))`);
 // (자기개발비는 앱이 알 수 없어서 자동 완료가 없어요. 단계를 체크해야 완료돼요)
-eq("보여줄 퀘스트와 자동 완료 (구직 청원휴가는 전역 6개월 전부터)", ql(), ["sv-join✓", "sal-bank✓", "ibk-soldier", "selfdev", "ebook", "memorial-leave"]);
-run(`S.quests={ebook:{steps:[true,true,true]}}`);
-eq("단계를 다 체크하면 완료", ql().includes("ebook✓"), true);
-eq("전역 6개월 전이면 구직 청원휴가가 보여요", run(`questList(svcDate("2027-03-01")).some(x=>x.q.id==="job-leave")`), true);
+// 육군 2026-01-15 입대 → 2027-07-14 전역, 복무율 50%는 2026-10월 중순. IBK 현역병·e-book 퀘스트는 2026-11에 뺐어요
+eq("보여줄 퀘스트와 자동 완료 (구직 청원휴가는 복무율 50%부터)", ql(), ["sv-join✓", "sal-bank✓", "selfdev", "memorial-leave", "job-leave"]);
+run(`S.quests={"memorial-leave":{steps:[true,true,true]}}`);
+eq("단계를 다 체크하면 완료", ql().includes("memorial-leave✓"), true);
+eq("복무율 50% 전이면 구직 청원휴가는 안 보여요", run(`questList(svcDate("2026-09-01")).some(x=>x.q.id==="job-leave")`), false);
+eq("이름 옆엔 단계 수(0/3) 대신 받을 수 있는 횟수", run(`(()=>{ S.quests={"job-leave":{steps:[true]}}; return questList(svcDate("2026-11-02")).filter(x=>x.q.badge).map(questBadge); })()`), ["휴가 1회 · 외출 1회", "최대 2일 · 진행 중"]);
 
 // ---------- 전역 숫자 자세히 (svcStats) ----------
 // 육군 2026-01-15 입대 → 2027-07-14 전역. 11월 2일 기준: 내일(11-03)부터 전역일까지

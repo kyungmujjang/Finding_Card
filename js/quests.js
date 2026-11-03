@@ -18,7 +18,10 @@
  *   ctx = { d:오늘, info:svcInfo, sv:savingsInfo, mine:가진 카드 이름 Set, banks:급여 은행 }
  *
  * ⚠ 숫자를 지어내지 않아요. 적금 내용은 국방부 장병내일준비적금 안내(2025-01)와 2026년 매칭 100%(2026-11 확인)만 썼고,
- *   포상휴가·청원휴가·e-book처럼 부대·해마다 다른 건 "어디에 확인하는지"만 적었어요.
+ *   현충시설 견학 보상(국가보훈부 2025-08 발표)·구직 청원휴가(군인복무기본법 시행령)는 육·해·공군·해병대 공통이에요.
+ *   자기개발비처럼 부대·해마다 다른 건 "어디에 확인하는지"만 적었어요.
+ *   퀘스트 이름 옆에는 "0/3" 같은 단계 수를 안 써요 — 3번 받을 수 있는 것처럼 보여서 헷갈렸어요 (2026-11).
+ *   대신 받을 수 있는 횟수(badge, 예: "휴가 1회 · 외출 1회")를 적고, 단계를 시작했으면 "진행 중"을 붙여요.
  * ===================================================================== */
 
 const QUESTS = [
@@ -36,28 +39,66 @@ const QUESTS = [
    reward:"급여를 받는 은행의 나라사랑카드는 실적 조건이 면제되거나 혜택 횟수가 늘어나요",
    steps:["⚙️ 설정 탭의 '군 급여 받는 계좌'에 은행 넣기 (2개까지)"],
    show:c=>c.mineBanks.length>0, auto:c=>c.banks.some(b=>c.mineBanks.includes(b))},
-  {id:"ibk-soldier", icon:"🪖", title:"IBK 현역병 인정 받기",
-   reward:"IBK 나라사랑카드의 현역병 혜택 (PX 할인 등)",
-   steps:["IBK 장병내일준비적금 가입, 또는 복무확인서 제출", "설정에서 'IBK 현역병 인정' 켜기"],
-   show:c=>c.mine.has("IBK 나라사랑")},
-  {id:"selfdev", icon:"📚", title:"자기개발비 지원 받기",
-   reward:"책·강의·자격증 비용 일부를 지원받아요",
-   steps:["부대 공지로 올해 한도·대상 확인", "결제하고 영수증 보관 (가계부 기록 메모에 '자기개발비'라고 적어 두면 찾기 쉬워요)", "청구하기"],
+  // IBK 현역병 인정 퀘스트는 2026-11에 뺐어요: 처음 화면에서 "IBK 현역병 인정"을 켰으면 이미 된 거고,
+  //   안 켰으면 적금을 다른 은행에 든 사람이라 챙길 게 없어요 (사용자 의견).
+  // 자기개발비와 e-book 지원은 같은 제도라 하나로 합쳤어요 (2026-11 사용자 의견). 예전 "ebook" 체크 기록은 그냥 안 써요.
+  {id:"selfdev", icon:"📚", title:"자기개발비 지원 받기 (e-book 포함)",
+   reward:"책·e-book·강의·자격증 비용 일부를 지원받아요",
+   steps:["부대 공지로 올해 한도·대상 확인", "결제하고 영수증 보관", "청구하기"],
    ask:"한도·지원 비율은 해마다 달라요. 부대 공지나 인사담당에게 확인해요",
    form:"selfdev"},   // 올해 한도·청구한 금액을 넣으면 남은 금액을 보여줘요 (아래 selfdevLeft, 💸 놓치면 손해 칸에도 나와요)
-  {id:"ebook", icon:"📖", title:"e-book 지원 받기",
-   reward:"전자책을 지원받아 읽을 수 있어요",
-   steps:["부대·국방부 공지에서 신청 방법 확인", "신청하기", "받으면 완료 체크"],
-   check:"지원 방법·금액은 해마다 바뀌어서 공지로 확인이 필요해요"},
-  {id:"memorial-leave", icon:"🎖️", title:"현충시설 방문하고 포상휴가 받기",
-   reward:"포상휴가",
-   steps:["우리 부대에 현충시설 방문 포상휴가 제도가 있는지 확인", "휴가·외출 때 현충시설 방문", "방문 인증(사진 등) 부대에 제출", "포상휴가를 받으면 '휴가' 칸에 넣기"],
-   check:"부대·군마다 제도와 인정 기준이 달라요. 인사담당에게 확인해요"},
+  // 현충시설 견학 보상 (국가보훈부·국방부, 2025-08부터 15곳, 육·해·공군·해병대 모두):
+  //   휴가를 주는 곳(독립기념관·국립대한민국임시정부기념관·서대문형무소역사관·전쟁기념관·서해수호관)에서 휴가 1회,
+  //   나머지 외출을 주는 곳에서 외출 1회 — 복무 중 한 번씩 (2026-11 사용자 확인: 공군 포상휴가 1회·주말외출 1회).
+  //   대상 15곳 목록은 places에 적어요 (2026-11 사용자 요청). 바뀔 수 있어서 "확인 필요"도 붙여요.
+  {id:"memorial-leave", icon:"🎖️", title:"현충시설 견학하고 휴가·외출 받기",
+   badge:"휴가 1회 · 외출 1회",
+   reward:"휴가 주는 곳에서 포상휴가 1회, 외출 주는 곳에서 외출 1회 (여러 곳을 가도 이만큼만)",
+   // 대상 15곳·휴가/외출 구분: 국가보훈부 보도자료 「'휴가 병사 견학 보상' 현충시설 기념관 8월부터 확대」(2025-07-30)
+   // 받는 휴가는 포상휴가예요 (2026-11 사용자 확인).
+   // 부대 단체 방문은 안 되고, 휴가 중 스스로 가서 인증받은 것만 돼요 (보도 기사).
+   // how(견학 방법): 각 기념관 공식 안내 내용을 짧게 다시 쓴 것 (2026-11 정리). url은 그 공식 안내 페이지.
+   //   how가 없는 곳은 2026-11 기준 인증 방법이 공개되지 않은 곳이에요 → 가기 전에 기념관에 물어봐요.
+   //   (군돌이 정리글은 "무단 복제·변형 금지"라 문장·팁은 가져오지 않았어요. 공식 안내에 있는 사실만 썼어요)
+   places:[
+     {kind:"휴가", name:"전쟁기념관", area:"서울 용산", url:"https://www.warmemo.or.kr:8443/Home/H40000/H40200/H40201/boardView?board_key=863",
+      how:["'전쟁군사박물관 스마트 전시안내' 앱 설치", "앱 '국군 휴가 인증'에 내 정보 등록", "전시실 2시간 이상 관람", "앱에서 확인증 발급"]},
+     {kind:"휴가", name:"독립기념관", area:"충남 천안", url:"https://i815.or.kr/2018/tour/armyVisit.do",
+      how:["'현충시설 기념관 안내' 앱 설치", "독립기념관 → '국군 휴가 인증'에 내 정보 등록", "앱을 켜고 전시관을 돌며 1시간 30분 이상 관람", "퀴즈 풀고 확인증 발급"]},
+     {kind:"휴가", name:"서대문형무소역사관", area:"서울 서대문", url:"https://sphh.sscmc.or.kr/bbs/board.php?bo_table=notice&wr_id=6146",
+      how:["휴가증 챙기기", "사람이 있는 매표소에서 군인용 티켓 받고 도장 받기", "안내데스크에서 퀴즈지 받아 풀기", "입장 1시간이 지나면 시간이 찍히는 앱으로 인증 사진", "만점 점수·군번·이름이 보이게 캡처해서 티켓과 함께 부대에 내기"]},
+     {kind:"휴가", name:"국립대한민국임시정부기념관", area:"서울 서대문", url:"https://www.nmkpg.go.kr/main/content/view/MN01070000.do",
+      how:["안내데스크에서 휴가보상 프로그램 신청 (해설 듣기 또는 활동지 받고 혼자 관람)", "2시간 이상 관람", "휴가증에 관람 도장 받기", "그 휴가증을 부대에 내기"]},
+     {kind:"휴가", name:"서해수호관", area:"경기 평택"},
+     {kind:"외출", name:"백범김구기념관", area:"서울 용산", url:"https://www.kimkoomuseum.org/mobile/inf/inf_1_view.asp?BoardDiv=Notice&Idx=4867",
+      how:["'현충시설 기념관 안내' 앱 설치", "백범김구기념관 → '국군휴가인증'", "2시간 관람 후 퀴즈 풀기", "스탬프 받고 확인증 내려받기"]},
+     {kind:"외출", name:"안중근의사기념관", area:"서울 중구", url:"https://www.ahnjunggeun.or.kr/kwa-47034-260?search_value=%EC%9C%A1%EA%B5%B0",
+      how:["휴가증 들고 안내데스크 가기", "전시실 2시간 이상 관람", "나갈 때 확인증 받기"]},
+     {kind:"외출", name:"매헌윤봉길의사기념관", area:"서울 서초", url:"http://www.yunbonggil.or.kr/_memorial_hall/bbs/board.php?bo_table=mem06_01&wr_id=519",
+      how:["휴가증 들고 안내데스크 가기", "전시실 2시간 이상 관람", "나갈 때 확인증 받기"]},
+     {kind:"외출", name:"해병대기념관", area:"서울 용산", url:"https://www.rokmc.mil.kr/contents/view.do?sMenuKey=250&contentKey=143", note:"3일 전까지 신청",
+      how:["가려는 날 3일 전까지 견학 신청 (안 하면 관람 못 해요)", "문의 02-2225-6700"]},
+     {kind:"외출", name:"공군박물관", area:"충북 청주", url:"https://rokaf.airforce.mil.kr/afa/1272/subview.do", note:"미리 신청",
+      how:["가기 전에 견학 신청 (단체명: '휴가장병 현충시설 견학 (내 소속 군)')", "휴가증·신분증 챙기기", "2시간 관람 후 확인증 받기"]},
+     {kind:"외출", name:"호남호국기념관", area:"전남 순천", url:"https://www.honam625.or.kr/sub/s0107",
+      how:["'현충시설 기념관 안내' 앱 설치", "호남호국기념관 → '국군 휴가 인증'에 내 정보 등록", "앱을 켜고 2시간 이상 관람", "퀴즈 풀고 모바일 확인증 받기"]},
+     {kind:"외출", name:"유엔평화기념관", area:"부산 남구", url:"https://unpm.or.kr/un2022/sub.php?MenuID=13",
+      how:["휴가증 들고 안내데스크에서 접수", "2시간 이상 관람·교육 듣기", "담당자 확인 후 확인증 받기"]},
+     {kind:"외출", name:"독도의용수비대기념관", area:"경북 울릉"},
+     {kind:"외출", name:"육군박물관", area:"서울 노원"},
+     {kind:"외출", name:"해병3·4기호국관", area:"제주 서귀포"}],
+   steps:["아래 목록에서 갈 곳 고르고 견학 방법 확인", "휴가 중에 휴가증 챙겨서 방문하고 확인증 받기", "확인증을 부대에 내고, 받으면 '휴가' 칸에 포상휴가로 넣기"],
+   ask:"휴가 중에 혼자 간 것만 돼요 (외출·외박 때, 부대 단체 방문은 안 돼요). 군복이 아니어도 휴가증이 있으면 돼요",
+   check:"대상 시설은 국가보훈부 2025-07-30 발표, 견학 방법은 2026-11 기념관 안내 기준이에요. 바뀔 수 있어요"},
+  // 구직 청원휴가 (2026-11): 의무복무기간의 절반(복무율 50%) 이상 복무한 병사가 구직활동을 하려고 2일 범위에서 받아요.
+  //   군인복무기본법 시행령 기준이라 육·해·공군·해병대가 같아요 (사용자 확인: 공군 2일까지).
+  //   절반은 입대할 때 정해진 복무일수 기준이라 svcInfo의 pct(복무율)로 봐요.
   {id:"job-leave", icon:"💼", title:"구직 청원휴가 받기",
-   reward:"전역 전 면접·시험을 보러 갈 수 있는 청원휴가",
-   steps:["인사담당에게 대상·일수 확인", "면접·시험 일정 증빙 준비", "휴가 신청", "승인되면 '휴가' 칸에 청원휴가로 넣기"],
-   check:"대상과 일수는 규정·부대마다 달라서 확인이 필요해요",
-   show:c=>c.info.left<=180},   // 전역 6개월 전부터 보여요
+   badge:"최대 2일",
+   reward:"면접·시험·구직활동을 하러 갈 수 있는 청원휴가 (2일까지)",
+   steps:["면접·시험 일정 증빙 준비", "인사담당에게 휴가 신청", "승인되면 '휴가' 칸에 청원휴가로 넣기"],
+   ask:"복무율 50% 이상이면 받을 수 있어요",
+   show:c=>c.info.pct>=50 && !c.info.done},
 ];
 
 function questState(){ return S.quests || {}; }
@@ -90,16 +131,24 @@ function questList(d){
   });
 }
 
+// 퀘스트 이름 옆 작은 글자: 완료 / 받을 수 있는 횟수(badge) / 단계를 시작했으면 "진행 중"
+//   "0/3" 같은 단계 수는 "3번 받을 수 있다"로 읽혀서 안 써요 (2026-11)
+function questBadge(x){
+  if(x.done) return "완료";
+  const going=x.steps.some(Boolean)?"진행 중":"";
+  return [x.q.badge, going].filter(Boolean).join(" · ");
+}
+
 // ---------- "군 생활" 탭의 퀘스트 칸 ----------
 function questHtml(){
   const L=questList(today());
   const open=L.filter(x=>!x.done && !x.hidden), done=L.filter(x=>x.done && !x.hidden), hid=L.filter(x=>x.hidden);
   const shown=open.length+done.length;
   const card=x=>{
-    const n=x.steps.filter(Boolean).length;
-    return `<details class="fold qst${x.done?" done":""}" data-key="q-${x.q.id}"><summary>${x.q.icon} <b>${esc(x.q.title)}</b> <small class="muted">${x.done?"완료":`${n}/${x.q.steps.length}`}</small></summary>
+    return `<details class="fold qst${x.done?" done":""}" data-key="q-${x.q.id}"><summary>${x.q.icon} <b>${esc(x.q.title)}</b> <small class="muted">${esc(questBadge(x))}</small></summary>
       <p class="ddsub">🎁 ${esc(x.q.reward)}</p>
       <div class="cklist">${x.q.steps.map((t,i)=>`<label class="ck${x.steps[i]||x.done?" done":""}"><input type="checkbox" data-qstep="${x.q.id}:${i}" ${x.steps[i]||x.done?"checked":""} ${x.auto?"disabled":""}><span><b>${i+1}. ${esc(t)}</b></span></label>`).join("")}</div>
+      ${x.q.places?questPlacesHtml(x.q.places):""}
       ${x.q.form==="selfdev"?questSelfdevForm():""}
       ${x.q.ask?`<p class="ddnote">${esc(x.q.ask)}</p>`:""}
       ${x.q.check?warnTag("확인 필요", esc(x.q.check)):""}
@@ -107,11 +156,22 @@ function questHtml(){
         ${x.done&&!x.auto?`<button type="button" class="ddx" data-qundo="${x.q.id}">다시 하기</button>`:""}
         <button type="button" class="ddx" data-qhide="${x.q.id}">관심 없어요</button></div></details>`;
   };
-  return `<div class="ddh"><b>🗺️ 퀘스트</b><span class="ddd sm">${done.length}/${shown}</span></div>
+  return `<div class="ddh"><b>🗺️ 퀘스트</b><span class="ddd sm">${open.length?`${open.length}개 남음`:shown?"다 했어요":""}</span></div>
     ${shown?`<div class="bar ddbar"><i style="width:${shown?done.length/shown*100:0}%"></i></div>`:""}
     ${open.map(card).join("")}
     ${done.length?`<details class="fold" data-key="q-done"><summary>완료한 퀘스트 ${done.length}개</summary>${done.map(card).join("")}</details>`:""}
     ${hid.length?`<details class="fold" data-key="q-hid"><summary>숨긴 퀘스트 ${hid.length}개</summary><div class="ddlist">${hid.map(x=>`<div><span>${x.q.icon} ${esc(x.q.title)}</span><button type="button" class="ddx" data-qshow="${x.q.id}">다시 보기</button></div>`).join("")}</div></details>`:""}`;
+}
+// 현충시설 목록: 휴가 주는 곳 / 외출 주는 곳으로 나눠서, 공식 안내가 있으면 "안내 ›" 링크 (앱에선 바깥 브라우저로, data-ext)
+// 현충시설 목록: 휴가 주는 곳 / 외출 주는 곳. 시설마다 한 줄로 접혀 있고, 누르면 견학 방법 + 공식 안내 링크
+//   (15곳 견학 방법을 다 펼치면 너무 길어서 접어 둬요. data-key로 다시 그려도 펼친 채로)
+//   링크는 앱에선 바깥 브라우저로 열어요 (data-ext)
+function questPlacesHtml(list){
+  const row=p=>`<details class="fold qpl" data-key="qpl-${esc(p.name)}"><summary>${esc(p.name)} <small class="muted">${esc(p.area)}${p.note?` · ${esc(p.note)}`:""}</small></summary>
+    ${p.how?`<ol class="qhow">${p.how.map(t=>`<li>${esc(t)}</li>`).join("")}</ol>`:`<p class="ddsub">견학 방법이 아직 안 나왔어요. 가기 전에 기념관에 물어봐요</p>`}
+    ${p.url?`<a class="ddx" href="${esc(p.url)}" target="_blank" rel="noopener" data-ext>🔗 공식 안내</a>`:""}</details>`;
+  const grp=k=>list.filter(p=>p.kind===k).map(row).join("");
+  return `<div class="qplaces"><p class="ddsub"><b>🏖️ 포상휴가 주는 곳</b></p>${grp("휴가")}<p class="ddsub"><b>🚶 외출 주는 곳</b></p>${grp("외출")}</div>`;
 }
 function questSelfdevForm(){
   const y=today().getFullYear(), R=selfdevLeft(today()), s=questState().selfdev||{}, cur=s.year===y;
