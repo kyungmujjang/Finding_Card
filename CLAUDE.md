@@ -38,7 +38,7 @@
 
 ```
 (카드 데이터: 서버 /api/data, 안 되면 js/data.js) → util → state → parse → calc → score → model → legal → survey
-→ recommend → ui → explain → book → voice → rollover → plan → cards → alerts → backup → install → onboard → service → savings → pay → leave → checklist → quests → discounts → main(항상 마지막)
+→ recommend → ui → explain → book → voice → rollover → plan → cards → alerts → backup → install → onboard → service → savings → pay → goal → leave → checklist → quests → miss → discounts → datepick → main(항상 마지막)
 (js/discounts_data.js는 이 목록에 없어요. 할인업소 탭을 처음 열 때만 따로 불러요)
 ```
 
@@ -69,8 +69,11 @@
 | `js/savings.js` | 장병내일준비적금 (`savingsCalc`: 원금·이자·매칭 계산, 순수 함수). 한도는 `SAVINGS_LIMITS`, 매칭 비율은 `SAVINGS_MATCH` (해마다 바뀌어서 `from`·연도와 같이 적어요). 테스트 `tests/check_service.js` |
 | `js/pay.js` | 월급: 그달 계급 → 봉급(`PAY_TABLE`, 2025년 표·확인 필요, 사용자가 고칠 수 있음) − 적금 = 쓸 수 있는 돈, "가계부 예산으로" 버튼, 매달 10일 💵 |
 | `js/leave.js` | 휴가 달력: 입대한 달~전역하는 달, 종류(붓)를 고르고 날짜를 눌러 칠하기(`S.leave.days`: 날짜→종류). 보기 2가지: 한 달(칠하기) · 전체(`leaveAllHtml`, 군 생활 전체를 작은 달력으로 한눈에, 진급 점·전역 칸·오늘 테두리). "한 달 | 전체" 버튼·두 손가락 오므리기(전체)/벌리기(그 달로)·Ctrl+휠로 바꿔요(`bindLeave`). 전체 보기에서 달을 누르면 그 달로 확대. 색은 `LEAVE_KINDS`(연가 연주황·포상 연노랑·위로 연두·청원 보라·성과제 외박 살구(공군만)). 달력 아래 "📋 휴가 정리" 표(`leaveTableHtml`: 종류별 받음·씀·계획·남음 + 합계, 한 달·전체 보기 둘 다). 받은 휴가: 연가는 계급별 일수(`S.leave.annual`, `leaveAnnualKeys`: 이병~병장, 사회복무요원은 "전체"), 포상·위로·청원 등은 한 줄씩 `grants`(비고 `memo` — 포상·위로·청원은 꼭, `LEAVE_MEMO_NEED`). 예전에 grants로 넣은 연가도 같이 세요. 이어진 날 묶기(`leaveTrips`), 다음 휴가 D-day, 지난 휴가에 쓴 돈, 휴가 때 쓸 만한 카드 혜택. 예전 `plans`(시작~끝)는 읽을 때 날짜별로 옮겨요. 연가 일수 규정은 안 넣어요(사용자가 넣음) |
+| `js/goal.js` | 전역 때 목돈 예상 (`goalInfo`): 적금 만기(원금+이자+매칭) + 남은 달마다 (봉급 − 적금 − 한 달 쓰는 돈) + 지금 모아 둔 돈. 한 달 쓰는 돈은 직접 넣은 값 → 지난 달 기록 평균(최근 3달, 이번 달 빼고) → 가계부 예산 순. 이번 달 월급날이 지났으면 이번 달은 빼요. 가계부 칸 + 군 생활 맨 위 한 줄 |
+| `js/miss.js` | 💸 놓치면 손해 (`missItems`): 자기개발비 남은 금액(퀘스트, `selfdevLeft`), 휴가비 예산(`leaveBudgetInfo`), 적금 직접 넣는 달, 전역 90일 전 남은 휴가, 카드 TIP 중 중요한 것 3개(`tipsList`). 군 생활 탭 맨 위 칸, 처음엔 펼쳐 둬요(`FOLD_OPEN_DEFAULT`) |
+| `js/datepick.js` | 앱 안 날짜 고르기: 모든 `<input type="date">`·`type="month"`를 자동으로 앱 창으로 바꿔요(새로 그린 칸도 `MutationObserver`). 값은 그대로 "YYYY-MM-DD"라 다른 코드는 그냥 `type="date"`로 쓰면 돼요. 폰 기본 창은 년·월을 누르면 날짜로 돌아오기 어려워서 만들었어요 |
 | `js/checklist.js` | 전역 준비: 전역일 기준 할 일(남은 휴가, 적금 마지막 달·해지·매칭 확인, 전역하면 못 받는 카드 혜택, 예비군 안내). 체크는 `S.checklist` |
-| `js/quests.js` | 퀘스트: `QUESTS` 표(제목·받는 것·단계·`show`/`auto` 조건). 단계 체크·완료·숨김은 `S.quests`. 앱이 알 수 있는 건 자동 완료(적금 넣음, 급여 은행 = 가진 카드 은행). 자기개발비는 퀘스트 단계로만 챙겨요(2026-11에 가계부 칸·기록 체크를 뺐어요) |
+| `js/quests.js` | 퀘스트: `QUESTS` 표(제목·받는 것·단계·`show`/`auto` 조건). 단계 체크·완료·숨김은 `S.quests`. 앱이 알 수 있는 건 자동 완료(적금 넣음, 급여 은행 = 가진 카드 은행). 자기개발비는 퀘스트 안에서 올해 한도·청구한 금액을 넣으면 남은 금액(`selfdevLeft`, `S.quests.selfdev={year,limit,claimed}`, 해가 바뀌면 다시 넣어요). 가계부 칸·기록 체크는 2026-11에 뺐어요 |
 | `js/discounts.js` | 장병 할인업소: 지역 → 분류 → 검색 목록, 가게마다 전화·지도·"낼 카드". 🗺️ 지도는 고른 지도 앱(`S.mapApp`, 기본 네이버 지도)으로 열어요: 네이버는 `nmap://` 앱 주소 → 1.5초 안에 앱이 안 열리면 네이버 지도 웹, 컴퓨터는 바로 웹 (`mapLinks`·`openMap`). 카카오맵은 링크만(카카오가 앱으로 넘겨줘요). 지도 SDK·위치 권한 안 써요. `discountsFilter`(순수 함수)가 전국 제휴의 시작·종료일을 화면에서 걸러요 |
 | `js/discounts_data.js` | **자동 생성 (직접 고치지 마세요).** 원본은 `data/discounts/raw/*.csv` + `data/discounts/sources.json` → `python3 tools/build_discounts.py` |
 | `js/onboard.js` | 처음 켤 때 화면(동의 → 나라사랑카드 4장 중 고르기 → 실적·군 급여 계좌 → 설문) |
@@ -94,14 +97,19 @@
 
 2026-11에 "근처 가게" 탭(지도·위치)과 "이번 달 혜택" 탭을 없애고, 너무 길던 군 생활 탭을 성격대로 나눴어요.
 
+- 처음 화면 맨 앞에 "🔒 로그인 없이, 이 폰에만 저장돼요" 상자(`onboard.js .ob-safe`)와 설정 탭 앱 정보에 같은 안내. 개인정보를 앞세우는 게 군에서 큰 장점이라서예요
 - **카드 추천**: 전역일 D-day는 없어요(2026-11에 뺐어요, 군 생활 탭 맨 위에만). 입력창 하나로 두 가지를 해요 (`book.js`의 `run()`).
   - 금액이 있으면 → 카드별 금액 계산 후 한 장 추천 (`recommend` → `renderResult`)
   - 금액이 없으면 → 내 카드 혜택 모아 보기 + 금액 버튼 (`renderSearch`)
   - "📅 이번 달 챙길 혜택" 상자 (`plan.js renderBookBenefits`): **기본은 접혀 있고** 제목 옆에 개수만 보여요. 펼치면 다가오는 혜택 날 3개(💵 월급날·🏖️ 휴가 포함), 안 쓰면 사라지는 이번 달 혜택 3줄(나머지는 "더 보기"), 곧 끝나는 혜택. 항상 이번 달 기준
   - 아래쪽 "내 카드" 상자: 테마, 이번 달 실적, 남은 통합한도, 지난달 실적 고치기, 혜택 전체
   - **스크롤 없이 한 화면** (2026-11): "최근 기록"은 뺐어요(가계부 탭에서 봐요). 탭 내용을 화면 높이로 늘이고 입력 칸(dock)을 `margin-top:auto`로 맨 아래에. 키 작은 폰(높이 700px 이하)은 예시 버튼 줄을 숨겨요. 새 줄을 넣으면 390×844·375×667에서 4장이 입력 칸 위에 다 보이는지 확인해요
-- **가계부**: 맨 위 달력(쓴 돈 + 혜택 날 + 입금일 + 끝나는 날 + 💵·🎖️·🎉, **휴가 날은 휴가 달력과 같은 색으로 칸 배경**(`leaveTypeOn`) — 휴가는 군 생활 탭에서만 칠하고 가계부는 보기만) → 고른 날 상세 → 쓴 돈·예산 → **💵 월급 · 💰 적금** (`service.js renderMoneyParts`, 입대일이 없으면 안내 한 줄만) → 들어올 돈 → 분류·카드별 합계
-- **군 생활** (`service.js renderSvcTab`): D-day·진급 일정(항상 펼침) → 🗺️ 퀘스트(`quests.js`) → 🏖️ 휴가 달력(`leave.js`, 한 달 ↔ 군 생활 전체 확대·축소) → ✅ 전역 준비(`checklist.js`)
+- **날짜 칸**: 앱 전체가 `datepick.js`의 앱 날짜 창을 써요. 새 날짜 칸도 그냥 `<input type="date">`로 적으면 자동으로 바뀌어요 (readonly 글자 칸이라 `required` 검사는 안 돼요, 기본값을 넣어 두세요)
+- **가계부**: 맨 위 달력(쓴 돈 + 혜택 날 + 입금일 + 끝나는 날 + 💵·🎖️·🎉, **휴가 날은 휴가 달력과 같은 색으로 칸 배경**(`leaveTypeOn`) — 휴가는 군 생활 탭에서만 칠하고 가계부는 보기만) → 고른 날 상세 → 쓴 돈·예산 → **💵 월급 · 💰 적금 · 🎯 전역 때 목돈** (`service.js renderMoneyParts`, 입대일이 없으면 안내 한 줄만) → 들어올 돈 → 분류·카드별 합계
+- **군 생활** (`service.js renderSvcTab`): 남색 D-day 상자(항상 펼침) → 💸 놓치면 손해(`miss.js`) → 🗺️ 퀘스트(`quests.js`) → 🏖️ 휴가 달력(`leave.js`, 한 달 ↔ 군 생활 전체 확대·축소, 💸 휴가비 예산 `S.leave.budget`) → ✅ 전역 준비(`checklist.js`) → ✏️ 전역일·입대일·진급일 고치기(맨 아래)
+  - D-day 상자 (2026-11 "군돌이처럼 자세하게"): 실시간 복무율(소수점 4자리, 탭이 보일 때만 1초마다, `svcLivePct`), 칸 6개(복무한 날·남은 기간 ○개월 ○일·전역일 요일·남은 주말·남은 월급날·남은 밥, `svcStats` 순수 함수), 다음 휴가, "이대로면 전역할 때 약 ○만원"(`goal.js`), 진급 일정
+  - 전역일은 본인이 직접 고쳐요: ✏️ 칸과 설정 탭 둘 다 `svcSettingsHtml(p)`·`bindSvcSettings(root, p)`를 써요(p: 설정 "sv", 군 생활 "se" — 두 탭에 동시에 그려져서 id가 겹치지 않게). 계산한 날과 같은 날을 고르면 "직접 고침"으로 남기지 않아요, "↩ 계산한 날로 되돌리기"
+  - 처음 화면 실적: 카드마다 실적 구간 버튼(`rollover.js perfPickHtml`·`bindPerfPick`, 금액은 `perfThresholds`에서) + "이 실적이면 혜택 ○개"(`perfUnlocked`). 카드 추천 탭에도 "입력 전" 카드가 있으면 접힌 한 줄(`renderPerfAsk`, "오늘은 그만 보기")
   - 달력 위 두 손가락 핀치는 화면 전체 확대 대신 달력 확대·축소로 써요(`.lvcal,.lvall{touch-action:pan-y}` + `touchmove`에서 막기). 종류 고르는 줄(옆으로 밀림)에는 걸지 않아요
 - **설정** (`book.js renderSettings` → `#setform`, 2026-11에 화면 맨 아래 접힌 "내 정보 설정"에서 탭으로 뺐어요): 💳 내 카드(가진 카드·IBK 현역병·지난달 실적·기록 전 금액·신한 입금 시기) · 🏦 군 급여 계좌 · 🎖️ 군 복무(`svcSettingsHtml`) · 🎯 추천 방식 · 🖥️ 화면·소리(화면 색 `S.theme` auto/light/dark → `applyTheme`, 지도 앱 `S.mapApp`, 소리로 읽기 `S.speak`) — 여기까진 JS가 그려요. 💾 기록 백업 · ℹ️ 앱 정보(약관, 기록 지우기, 개발·테스트용 날짜)는 `index.html`에 그대로 있어요. 화면 문구에서 위치를 말할 땐 "⚙️ 설정 탭"이라고 써요
 - **할인업소** (`service.js renderDcTab` → `discounts.js`): 지역 → 분류 → 검색 목록. 데이터는 이 탭을 처음 열 때 불러와요. 입대일이 없어도 볼 수 있어요

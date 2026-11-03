@@ -735,3 +735,67 @@ main:has(> #tab-reco:not([hidden])){padding-bottom:0}
 @media (max-height:700px){ #tab-reco .dock .chips.ex{display:none} #tab-reco h1{font-size:23px;margin:0 0 2px} #tab-reco h2{margin:10px 2px 2px} }
 /* 탭 이름 옆 작은 점: 그 탭에 확인할 게 있어요 (카드 추천 탭의 "새 달 실적 확인" 등, book.js renderAll) */
 .tabs button.dot::before{content:"";position:absolute;top:8px;right:-7px;width:7px;height:7px;border-radius:50%;background:#D93025}
+
+/* ===== 앱 안 날짜 고르기 (js/datepick.js) =====
+   폰 기본 날짜 창 대신 써요. 년·월 줄과 날짜 칸이 항상 같이 보여요 */
+input.dpin{cursor:pointer;caret-color:transparent}
+.dpdlg{width:min(360px,94vw);padding:16px}
+.dpt{margin:0 0 8px;font-weight:600;font-size:15px}
+.dph{display:flex;align-items:center;gap:6px;margin-bottom:10px}
+.dph select{flex:1;min-width:0;font:inherit;font-size:16px;font-weight:600;padding:8px 6px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.dpnav{flex:none;width:40px;height:40px;border:none;border-radius:10px;background:var(--bg);color:var(--ink);font-size:22px;line-height:1}
+.dpg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.dpg-m{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.dpw{text-align:center;font-size:12px;color:var(--muted);padding:2px 0}
+.dpw.sun,.dpc.sun{color:#C0392B} .dpw.sat,.dpc.sat{color:#2F6FD6}
+.dpc{aspect-ratio:1/1;border:none;border-radius:12px;background:var(--bg);color:var(--ink);font-size:15px;padding:0;min-width:0}
+.dpg-m .dpc{aspect-ratio:auto;padding:14px 0}
+.dpc.t{box-shadow:inset 0 0 0 2px var(--ink)}
+.dpc.on{background:var(--ink);color:var(--surface);font-weight:700}
+.dpc:disabled{opacity:.25}
+.dpf{display:flex;gap:8px;margin-top:12px}
+.dpf button{flex:1;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:10px;font-size:14px}
+.dpf .ok{background:var(--ink);color:var(--surface);border-color:var(--ink);font-weight:600}
+
+/* ===== 군 생활 탭 맨 위: 자세한 전역 숫자 (service.js svcStats) ===== */
+.ddlive{margin:6px 0 0;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.ddlive b{color:var(--ink);font-size:15px}
+.ddtiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0 8px}
+.ddtiles div{background:rgba(255,255,255,.09);border-radius:12px;padding:8px 10px;min-width:0}
+.ddtiles span{display:block;font-size:11.5px;color:var(--muted)}
+.ddtiles b{display:block;font-family:var(--display);font-weight:400;font-size:19px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.ddtiles small{display:block;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:360px){ .ddtiles b{font-size:17px} }
+.svedit{margin-top:8px}
+.sereset{border:1px solid var(--line)!important;border-radius:8px;padding:6px 10px!important;color:var(--ink)!important}
+
+/* ===== 지난달 실적 빠르게 넣기 (rollover.js perfPickHtml) — 처음 화면·카드 추천 탭 ===== */
+.ppks{display:flex;flex-direction:column;gap:12px;margin:10px 0 4px}
+.ppk{border-top:1px solid var(--line);padding-top:10px}
+.ppk:first-child{border-top:none;padding-top:0}
+.ppkh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.ppkn{color:var(--hana);font-weight:600;font-size:12.5px}
+.ppkc{padding:6px 0 4px}
+.ppkc button{font-size:13px;padding:6px 11px}
+.ppkc button.on{background:var(--ink);color:var(--surface);border-color:var(--ink);font-weight:600}
+.ppki{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted)}
+.ppki input{font:inherit;font-size:15px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+#tab-reco #perfask{margin:10px 0 0}
+
+/* ===== 💸 놓치면 손해 (js/miss.js) ===== */
+.misslist{display:flex;flex-direction:column;margin-top:4px}
+.miss{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:none;border-top:1px solid var(--line);background:none;color:var(--ink);padding:10px 0;font:inherit}
+.miss:first-child{border-top:none}
+.miss .mi{font-size:20px;flex:none;width:26px;text-align:center}
+.miss .mt{flex:1;min-width:0}
+.miss .mt b{display:block;font-size:14.5px}
+.miss .mt small{display:block;font-size:12.5px;color:var(--muted);margin-top:1px}
+.miss .mgo{flex:none;color:var(--muted);font-size:20px}
+.lvbud .ddsub{margin:2px 0 0}
+b.over{color:#C0392B}
+/* 처음 화면: 개인정보 안내를 맨 앞에 크게 (js/onboard.js) */
+.ob-safe{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px 16px;margin:16px 0 4px;border-left:4px solid var(--hana)}
+.ob-safe b{display:block;font-size:16px;margin-bottom:4px}
+.ob-safe span{font-size:14px;color:var(--muted);line-height:1.5}
+#perfask .paf{margin:0}
+#perfask .paf>summary b{font-size:15px}

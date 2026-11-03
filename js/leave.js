@@ -50,10 +50,19 @@ function leaveState(){
     if(!p.from) continue;
     for(let d=svcDate(p.from); iso(d)<=(p.to||p.from); d.setDate(d.getDate()+1)) if(!days[iso(d)]) days[iso(d)]=p.type||"기타";
   }
-  return {annual:l.annual||{}, grants:l.grants||[], days};
+  return {annual:l.annual||{}, grants:l.grants||[], days, budget:+l.budget||0};
 }
 // 저장할 때는 새 모양으로만 (plans는 버려요. 이미 days로 옮겼으니까요)
-function saveLeave(l){ S.leave={annual:l.annual||{}, grants:l.grants, days:l.days}; }
+function saveLeave(l){ S.leave={annual:l.annual||{}, grants:l.grants, days:l.days, budget:+l.budget||0}; }
+// 휴가비 예산 (2026-11, "놓치면 손해"): 휴가 한 번에 쓸 돈을 정해 두면 지금(또는 다음) 휴가에 쓴 돈과 비교해요
+//   S.leave.budget: 휴가 한 번 예산(원). 쓴 돈은 그 휴가 날짜의 가계부 기록 합계(leaveSpent)
+//   돌려주는 값: null(예산 없음 또는 지금·다음 휴가 없음) 또는 {budget, trip, now:휴가 중인지, spent, left, over}
+function leaveBudgetInfo(d){
+  const {budget}=leaveState(); if(!(budget>0)) return null;
+  const L=leaveSummary(d), trip=L.now||(L.next&&L.next.plan); if(!trip) return null;
+  const spent=L.now ? leaveSpent(trip) : 0;
+  return {budget, trip, now:!!L.now, spent, left:budget-spent, over:spent>budget, inDays:L.next&&!L.now?L.next.inDays:0};
+}
 // 연가 계급 칸: 계급이 있는 군은 이병~병장, 사회복무요원은 칸 하나("전체")
 function leaveAnnualKeys(info){ return info && !info.br.ranks ? ["전체"] : ["이병", ...SVC_RANKS.map(r=>r[0])]; }
 // 비고를 꼭 적어야 하는 종류 (언제·왜 받았는지 남겨 두면 나중에 확인하기 쉬워요)
@@ -248,6 +257,7 @@ function leaveHtml(){
     ${info?leaveCalHtml(info, days):""}
     ${leaveTableHtml(L, info, days)}
     ${past&&pastSpent?`<p class="ddsub">지난 휴가(${md(past.from)}~${md(past.to)})에 쓴 돈 <b>${won(pastSpent)}원</b> · 가계부 기록 기준</p>`:""}
+    ${lvBudgetHtml(L, past, pastSpent)}
     ${ben.length?`<div class="svben"><b>휴가 때 쓸 만한 내 카드 혜택</b>${ben.map(x=>`<div><span>${esc(x.cat)}</span><span>${esc(planName(x.b))}</span></div>`).join("")}
       <p class="ddnote">어차피 쓸 일이 있으면 이 카드로 내세요. 실적·한도 조건은 결제할 때 카드 추천에서 다시 계산해요.</p></div>`:""}
     ${leaveGrantsHtml(info, days)}`;
@@ -296,8 +306,20 @@ function bindLeave(){
     if(LEAVE_MEMO_NEED.has(type) && !memo){ $("lgMemo").setCustomValidity(`${type}는 비고를 적어 주세요 (예: 사격 1등, 조부상)`); $("lgMemo").reportValidity(); return; }
     const l=leaveState(); upd({...l, grants:[...l.grants, {id:newId(), type, days, memo, at:iso(today())}]});
   };
+  if($("lvBudgetSave")) $("lvBudgetSave").onclick=()=>upd({...leaveState(), budget:Math.max(0,+$("lvBudget").value||0)});
   if($("lgMemo")) $("lgMemo").oninput=()=>$("lgMemo").setCustomValidity("");
   document.querySelectorAll("[data-lgdel]").forEach(b=>b.onclick=()=>{ const l=leaveState(); upd({...l, grants:l.grants.filter(g=>g.id!==b.dataset.lgdel)}); });
+}
+
+// 휴가비 예산 줄: 예산 넣기 + 지금 휴가에 쓴 돈 / 예산
+function lvBudgetHtml(L, past, pastSpent){
+  const {budget}=leaveState(), B=leaveBudgetInfo(today());
+  const line = B ? (B.now ? `이번 휴가 ${won(B.spent)}원 썼어요 · 예산 ${won(B.budget)}원 중 ${B.over?`<b class="over">${won(-B.left)}원 넘었어요</b>`:`${won(B.left)}원 남음`}`
+                           : `다음 휴가 예산 ${won(B.budget)}원${past&&pastSpent?` · 지난 휴가엔 ${won(pastSpent)}원 썼어요`:""}`) : "";
+  return `<div class="svben lvbud"><b>💸 휴가비 예산</b>${line?`<p class="ddsub">${line}</p>`:""}
+    <div class="svform"><label>휴가 한 번에 쓸 돈 (원)<input type="number" inputmode="numeric" step="10000" min="0" id="lvBudget" value="${budget||""}" placeholder="예: 200000"></label>
+    <button type="button" class="ddok" id="lvBudgetSave">저장</button></div>
+    <p class="ddnote">휴가 날짜에 가계부에 기록한 돈을 더해서 예산과 비교해요. 예산을 넘기면 💸 놓치면 손해 칸에서 알려 드려요.</p></div>`;
 }
 
 // ---------- 가계부 달력 일정 ----------

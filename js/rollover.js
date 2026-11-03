@@ -89,3 +89,75 @@ function renderRollover(){
   };
   $("roll-later").onclick=()=>{ rolloverLater=true; renderRollover(); };
 }
+
+// ---------- 지난달 실적 빠르게 넣기 (2026-11) ----------
+// 왜? 처음 쓰는 사람은 지난달 실적이 0원이라, 실적 조건이 걸린 혜택(대부분)이 다 0원으로 나와요.
+//   그러면 첫날부터 "0원 아껴요"만 보여서 앱을 믿지 못해요. 그래서 처음 화면과 카드 추천 탭에서
+//   카드마다 "실적 구간 버튼"(안 썼어요 / 8만원 이상 / 25만원 이상 …)으로 한 번에 넣게 했어요.
+//   버튼 금액은 카드 혜택 데이터의 실적 조건(perfThresholds, alerts.js)에서 가져와요 (지어낸 숫자 없음).
+//   정확한 금액은 카드사 앱 "지난달 이용금액"을 보고 칸에 직접 넣어도 돼요.
+
+// 지난달 실적이 v원이면 이 카드에서 받을 수 있는 혜택 줄 수 (calc.js checkPerf와 같은 규칙)
+//   실적 조건이 없는 혜택 + "N만원 이상"을 넘는 혜택 (+ 급여이체로 실적이 면제되는 혜택)
+//   "확인 필요"처럼 읽을 수 없는 조건은 세지 않아요
+function perfUnlocked(card, v){
+  let on=0;
+  DATA.benefits.filter(b=>b.card===card).forEach(b=>{
+    const perf=String(b.perf||"없음");
+    if(perf==="없음"){ on++; return; }
+    if(perf.includes("현역병") || perf.includes("급여이체")){ if(checkPerf(b, today())[0]) on++; return; }
+    const m=perf.match(/^(\d+)만원 이상/); if(!m) return;
+    if(b.perf_below && v>=b.perf_below) return;                    // 더 높은 구간 혜택으로 바뀌는 줄
+    if(v>=+m[1]*10000 || (b.perf_sal_free && salaryAt(b))) on++;
+  });
+  return on;
+}
+// 카드별 입력 칸 + 구간 버튼. names: 카드 이름 목록
+function perfPickHtml(names){
+  return `<div class="ppks">${names.map(n=>{
+    const c=CARDS.find(x=>x.name===n); if(!c) return "";
+    const v=S.lastSrc && S.lastSrc[n] ? (S.last[n]||0) : "";
+    const steps=[0, ...perfThresholds(n)];
+    return `<div class="ppk" data-ppk="${esc(n)}">
+      <div class="ppkh"><b>${esc(c.short)}</b><small class="ppkn"></small></div>
+      <div class="chips ppkc">${steps.map(t=>`<button type="button" data-ppv="${t}">${t?`${man(t)} 이상`:"거의 안 썼어요"}</button>`).join("")}</div>
+      <label class="ppki">직접 넣기 (원)<input type="number" inputmode="numeric" min="0" step="1000" data-last="${esc(n)}" value="${v}" placeholder="카드사 앱의 지난달 이용금액"></label>
+    </div>`; }).join("")}</div>`;
+}
+// 버튼·칸 연결: 버튼을 누르면 칸에 그 금액이 들어가고, "혜택 ○개 받아요"가 바로 바뀌어요 (저장은 부르는 쪽에서)
+function bindPerfPick(root){
+  root.querySelectorAll(".ppk").forEach(box=>{
+    const n=box.dataset.ppk, inp=box.querySelector("input"), out=box.querySelector(".ppkn");
+    const upd=()=>{
+      const v=inp.value===""?null:+inp.value;
+      box.querySelectorAll("[data-ppv]").forEach(b=>{
+        // 칸 금액이 들어가는 가장 높은 구간 버튼에 표시
+        const t=+b.dataset.ppv, steps=[...box.querySelectorAll("[data-ppv]")].map(x=>+x.dataset.ppv);
+        b.classList.toggle("on", v!=null && t===Math.max(...steps.filter(s=>s<=v)));
+      });
+      out.textContent = v==null ? "" : `이 실적이면 혜택 ${perfUnlocked(n, v)}개 받아요`;
+    };
+    box.querySelectorAll("[data-ppv]").forEach(b=>b.onclick=()=>{ inp.value=b.dataset.ppv; upd(); });
+    inp.addEventListener("input", upd); upd();
+  });
+}
+// 카드 추천 탭: 지난달 실적을 아직 안 넣은 카드가 있으면 "실적 넣기" 상자 (#perfask)
+//   "나중에"를 누르면 오늘은 안 보여요 (S.perfAskLater = 오늘 날짜)
+function renderPerfAsk(){
+  const box=$("perfask"); if(!box) return;
+  const need=myCards().filter(c=>lastBadge(c.name)==="입력 전").map(c=>c.name);
+  if(!need.length || S.perfAskLater===iso(today())){ box.hidden=true; return; }
+  box.hidden=false;
+  // 접힌 한 줄로 시작해요 (카드 추천 탭이 스크롤 없이 한 화면에 들어오게). 누르면 구간 버튼이 펼쳐져요
+  const open=box.querySelector("details")?.open || false;
+  box.innerHTML=`<details class="svfold paf"${open?" open":""}><summary class="ddh"><b>📝 지난달 실적을 넣어 주세요</b><span class="ddd sm">${need.length}장</span></summary>
+    <p class="bs">대부분의 혜택은 지난달 카드 사용액으로 정해져요. 넣기 전에는 실적 조건이 걸린 혜택이 0원으로 보여요.</p>
+    ${perfPickHtml(need)}
+    <div class="svbtns"><button type="button" class="ddok" id="paSave">저장</button><button type="button" class="ddx" id="paLater">오늘은 그만 보기</button></div></details>`;
+  bindPerfPick(box);
+  $("paSave").onclick=()=>{
+    box.querySelectorAll("[data-last]").forEach(i=>{ if(i.value!=="") setLast(i.dataset.last, i.value, "user"); });
+    changed();
+  };
+  $("paLater").onclick=()=>{ S.perfAskLater=iso(today()); save(); renderPerfAsk(); };
+}

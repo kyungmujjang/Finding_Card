@@ -45,6 +45,9 @@
        예전 "이번 달 혜택" 탭에 있던 내용이에요 (2026-11 카드 추천 탭으로 옮김) -->
   <div class="bkben" id="bk-benefits" hidden></div>
 
+  <!-- 지난달 실적을 아직 안 넣은 카드가 있을 때만: 구간 버튼으로 빠르게 넣기 (js/rollover.js renderPerfAsk) -->
+  <section class="stsec" id="perfask" hidden></section>
+
   <!-- 내 카드: 실적·남은 한도·지난달 실적 + 카드별 혜택 전체 (js/cards.js) -->
   <h2>내 카드</h2>
   <div id="mycards"></div>
@@ -117,6 +120,7 @@
     </section>
     <section class="svsec stsec">
       <div class="sth">ℹ️ 앱 정보</div>
+      <p class="bs"><b>🔒 로그인 없이 이 기기에만 저장돼요.</b> 입대일·휴가·결제 기록은 서버로 보내지 않아요. 서버에서 받는 건 모두에게 같은 카드 혜택 정보뿐이에요. 그래서 폰을 바꾸거나 앱을 지우기 전엔 위 "백업 파일 저장"을 꼭 해 주세요.</p>
       <p class="bs">혜택 데이터: 각 카드사 상품설명서·앱 화면 기준 (2026년 10월 정리). 실제 혜택은 카드사 기준을 따라요. 추천 결과는 참고용이에요.</p>
       <div class="btns">
         <button type="button" id="legalBtn">약관·개인정보 안내</button>

@@ -176,7 +176,7 @@ function renderSettings(){
       <option value="next20" ${S.shinhanPay==="next20"?"selected":""}>다음 달 20일 (주말이면 다음 영업일)</option></select></label>`:""}`) +
   sec("🏦 군 급여 계좌", `<div class="full">${salaryFormHtml("st")}<button type="button" class="ddok stsave" id="salSave">급여 계좌 저장</button></div>`,
       "최대 2개 · 그 은행의 나라사랑카드는 급여이체 혜택이 있어요") +
-  (typeof svcSettingsHtml==="function" ? sec("🎖️ 군 복무", svcSettingsHtml(), "입대일은 이 기기에만 저장돼요") : "") +
+  (typeof svcSettingsHtml==="function" ? sec("🎖️ 군 복무", svcSettingsHtml("sv"), "입대일은 이 기기에만 저장돼요") : "") +
   sec("🎯 추천 방식", `
     <div class="full prof"><span>소비 유형: <b>${esc(profileLabel())}</b></span><button type="button" id="redoSurvey">${S.profile?"설문 다시 하기":"설문 하기"}</button></div>
     <label class="full">추천 기준<select id="scoreMode"><option value="value" ${S.scoreMode!=="amount"?"selected":""}>체감 가치 (받는 형태·횟수 아끼기·다음 달 한도까지)</option><option value="amount" ${S.scoreMode==="amount"?"selected":""}>금액만</option></select></label>
@@ -207,7 +207,7 @@ function renderSettings(){
   if($("stMapApp")) $("stMapApp").onchange=e=>{ S.mapApp=e.target.value; save(); };   // 할인업소 탭은 열 때 다시 그려서 바로 반영돼요
   $("stSpeak").onchange=e=>{ S.speak=e.target.checked; save(); };
   // 군 복무 칸 (service.js). 입대일·진급일은 카드 혜택 계산과 상관없어서 changed() 대신 화면만 다시 그려요
-  if(typeof bindSvcSettings==="function") bindSvcSettings(f);
+  if(typeof bindSvcSettings==="function") bindSvcSettings(f, "sv");
   // 아래 "앱 정보" 칸(index.html에 그대로 있는 칸)의 값
   $("testDate").value=S.testDate||"";
   // 홈 화면 앱이 아니고 폰이면 "홈 화면에 추가하는 법" 버튼 (누르면 카드 추천 탭의 안내 상자를 다시 띄워요)
@@ -218,7 +218,7 @@ function renderAll(){
   renderBook();
   const d=today(); const sp=SPECIAL.includes(iso(d).slice(5));
   $("today").textContent=`${d.getMonth()+1}월 ${d.getDate()}일${S.testDate?" (테스트 날짜)":""}${sp?" · 기념일 혜택일":""}`;
-  applyTheme(); renderSettings(); renderMyCards(); renderBackup(); renderInstall(); renderRollover();
+  applyTheme(); renderSettings(); renderMyCards(); renderBackup(); renderInstall(); renderRollover(); renderPerfAsk();
   if(typeof renderSvcTab==="function") renderSvcTab();     // 군 생활 탭 (service.js)
   if(typeof renderBookBenefits==="function") renderBookBenefits(ymOf(today()));   // 카드 추천 탭의 "이번 달 챙길 혜택" (plan.js)
   updateTipButton();

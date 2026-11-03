@@ -95,6 +95,36 @@ function svcInfo(d, opt){
 const svcMd = d => `${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일`;
 const svcD = n => n===0 ? "D-DAY" : n>0 ? `D-${won(n)}` : `D+${won(-n)}`;
 
+// ---------- 자세한 숫자 (2026-11, "군돌이처럼 자세하게") ----------
+// 오늘(d) 기준. 화면 없이 숫자만 돌려줘요 (tests/check_service.js가 확인해요)
+//   leftMonths·leftDaysPart : 남은 기간을 "○개월 ○일"로 (오늘 다음 날부터 전역일까지, 전역일 포함)
+//   weekends : 남은 토·일 수 (내일 ~ 전역일)    paydays : 남은 월급날(매달 PAY_DAY일) 수 (내일 ~ 전역일)
+//   meals    : 남은 밥 끼니 (남은 날 × 3, 재미로 보여주는 숫자예요)
+//   weeks    : 남은 주 (남은 날 ÷ 7, 버림)
+function svcStats(info, d){
+  if(!info || info.done) return null;
+  const from = info.before ? info.start : new Date(d.getFullYear(), d.getMonth(), d.getDate()+1, 12);   // 내일부터 (입대 전이면 입대일부터)
+  const days = Math.max(0, svcDays(from, info.end)+1);
+  let weekends=0, paydays=0;
+  const payDay = typeof PAY_DAY==="number" ? PAY_DAY : 10;
+  for(let x=new Date(from); x<=info.end; x.setDate(x.getDate()+1)){
+    const w=x.getDay(); if(w===0||w===6) weekends++;
+    if(x.getDate()===payDay) paydays++;
+  }
+  // 남은 기간 ○개월 ○일: from에서 개월 수를 더해 가며 전역일을 넘지 않는 만큼
+  let months=0;
+  while(addMonths(from, months+1) <= new Date(info.end.getTime()+DAY_MS)) months++;
+  const rest = svcDays(addMonths(from, months), info.end)+1;
+  return {days, weeks:Math.floor(days/7), weekends, paydays, meals:days*3, leftMonths:months, leftDaysPart:Math.max(0,rest)};
+}
+// 실시간 복무율 (소수점 4자리): 입대일 0시 ~ 전역일 다음 날 0시 사이에서 지금 시각이 어디쯤인지
+//   d는 날짜(테스트 날짜일 수 있어요), 시각은 지금 시계에서 가져와요
+function svcLivePct(info, d){
+  const now=new Date(), t=new Date(d.getFullYear(), d.getMonth(), d.getDate(), now.getHours(), now.getMinutes(), now.getSeconds());
+  const a=new Date(info.start.getFullYear(), info.start.getMonth(), info.start.getDate()), b=new Date(info.end.getFullYear(), info.end.getMonth(), info.end.getDate()+1);
+  return Math.min(100, Math.max(0, (t-a)/(b-a)*100));
+}
+
 // 그날의 계급 (월급 계산용, pay.js). 입대 전이면 null
 function svcRankAt(info, d){
   if(d<info.start) return null;
@@ -134,7 +164,7 @@ function svcHeadHtml(info){
     : info.br.ranks ? "남은 진급이 없어요. 이제 전역만 남았어요." : "";
   return `<div class="ddh"><b>🎖️ ${endWord}까지</b><span class="ddd">${svcD(info.left)}</span></div>
     <div class="bar ddbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${info.pct.toFixed(1)}" aria-label="복무한 비율"><i style="width:${info.pct.toFixed(1)}%"></i></div>
-    <p class="ddsub">${info.before?`입대까지 ${svcD(svcDays(today(),info.start))}`:`${esc(info.rank)} · 복무 ${info.pct.toFixed(1)}% (${won(info.served)}/${won(info.total)}일)`} · ${endWord} ${svcMd(info.end)}</p>
+    <p class="ddsub">${info.before?`입대까지 ${svcD(svcDays(today(),info.start))}`:`${esc(info.rank)}`} · ${endWord} ${svcMd(info.end)}</p>
     ${nextLine?`<p class="ddsub">${nextLine}</p>`:""}`;
 }
 
@@ -149,6 +179,7 @@ function svcHeadHtml(info){
 //   할인업소 탭: 🏷️ 장병 할인업소 (discounts.js)                                   (외출·외박·휴가 때 갈 곳)
 // 각 파일은 ○○Html()로 칸을 그리고 bind○○()로 버튼을 연결해요. 파일이 없으면(정답 테스트 등) 건너뛰어요.
 const SVC_PARTS = [
+  ["missHtml","bindMiss","miss"],          // 💸 놓치면 손해 (miss.js): 자기개발비·휴가비·적금 직접 넣는 달·카드 TIP
   ["questHtml","bindQuest","quest"],       // 퀘스트 (quests.js): 챙기면 받을 수 있는 것
   ["leaveHtml","bindLeave","leave"],       // 휴가 (leave.js)
   ["checklistHtml","bindChecklist","ck"],  // 전역 준비 (checklist.js)
@@ -156,8 +187,9 @@ const SVC_PARTS = [
 const MONEY_PARTS = [
   ["payHtml","bindPay","pay"],             // 월급 (pay.js) — 입대일이 있어야 계산돼요
   ["savingsHtml","bindSavings","save"],    // 적금 (savings.js) — 입대일이 있어야 계산돼요
+  ["goalHtml","bindGoal","goal"],          // 전역 때 목돈 예상 (goal.js) — 월급·적금을 모아서
 ];
-const NEED_SVC = new Set(["pay","save"]);    // 입대일(svcInfo) 없이는 못 그리는 칸
+const NEED_SVC = new Set(["pay","save","goal"]);    // 입대일(svcInfo) 없이는 못 그리는 칸
 
 // 칸 하나를 "접히는 상자"로: 맨 위 머리줄(<div class="ddh">…</div>, 제목 + 핵심 숫자)을 누르는 줄(summary)로 써요.
 // 그래서 접혀 있어도 "🏖️ 휴가 D-18", "💰 장병내일준비적금 2,019만원"처럼 한 줄 요약이 보여요.
@@ -170,11 +202,13 @@ function foldPart(html, key){
 // 여러 칸을 box에 그리기. 다시 그려도 사용자가 펼쳐 둔 칸(data-key가 있는 details)은 펼친 채로, 접어 둔 칸은 접은 채로 둬요
 //   (svFoldMemo: 탭을 오가도 기억하도록 앱이 켜져 있는 동안 펼침 상태를 모아 둬요. 저장은 안 해요)
 const svFoldMemo={};
-function renderParts(box, parts, head){
+const FOLD_OPEN_DEFAULT = new Set(["sec-miss"]);   // 💸 놓치면 손해는 처음부터 펼쳐 둬요
+function renderParts(box, parts, head, tail){
   box.querySelectorAll("details[data-key]").forEach(d=>{ svFoldMemo[d.dataset.key]=d.open; });
   const ok=parts.filter(([h])=>typeof window[h]==="function");
-  box.innerHTML = (head||"") + ok.map(([h,,key])=>foldPart(window[h](), key)).join("");
-  box.querySelectorAll("details[data-key]").forEach(d=>{ if(d.dataset.key in svFoldMemo) d.open=svFoldMemo[d.dataset.key]; });
+  box.innerHTML = (head||"") + ok.map(([h,,key])=>foldPart(window[h](), key)).join("") + (tail||"");
+  // 처음엔 FOLD_OPEN_DEFAULT 칸만 펼쳐서 보여줘요 (사용자가 접으면 그다음부턴 접힌 채로)
+  box.querySelectorAll("details[data-key]").forEach(d=>{ const k=d.dataset.key; if(k in svFoldMemo) d.open=svFoldMemo[k]; else if(FOLD_OPEN_DEFAULT.has(k)) d.open=true; });   // 그 밖엔 그린 그대로 (예: 받은 휴가를 아직 안 넣었으면 입력 칸이 펼쳐져 있어요)
   ok.forEach(([,b])=>{ if(typeof window[b]==="function") window[b](); });
 }
 
@@ -187,15 +221,50 @@ function renderSvcTab(){
       <p class="ddsub">입대일과 군 종류를 넣으면 전역일·진급일, 휴가, 퀘스트, 전역 준비를 한곳에서 볼 수 있어요. 월급·적금은 가계부 탭에서 계산해요. 이 기기에만 저장돼요.</p>${svcFormHtml("sx")}</section>`;
     bindSvcForm("sx"); return;
   }
-  const endWord=info.br.end;
+  const endWord=info.br.end, st=svcStats(info, today()), sv=svcState();
+  const wd=d=>"일월화수목금토"[d.getDay()];
+  const L=typeof leaveSummary==="function" ? leaveSummary(today()) : null;
+  const goal=typeof goalInfo==="function" ? goalInfo(today()) : null;
+  const tile=(k,v,sub)=>`<div><span>${k}</span><b>${v}</b>${sub?`<small>${sub}</small>`:""}</div>`;
   const head=`<section class="svsec hero">${svcHeadHtml(info)}
+    ${st?`<p class="ddlive" aria-label="실시간 복무율">복무율 <b id="ddLive">${svcLivePct(info,today()).toFixed(4)}</b>%</p>
+    <div class="ddtiles">
+      ${tile("복무한 날", `${won(info.served)}일`, `전체 ${won(info.total)}일`)}
+      ${tile("남은 기간", `${st.leftMonths?`${st.leftMonths}개월 `:""}${st.leftDaysPart}일`, `${won(st.weeks)}주`)}
+      ${tile(`${endWord}일`, `${info.end.getMonth()+1}/${info.end.getDate()} (${wd(info.end)})`, sv.end?"직접 고친 날":`${info.end.getFullYear()}년`)}
+      ${tile("남은 주말", `${won(st.weekends)}일`, "토·일")}
+      ${tile("남은 월급날", `${st.paydays}번`, `매달 ${typeof PAY_DAY==="number"?PAY_DAY:10}일`)}
+      ${tile("남은 밥", `${won(st.meals)}끼`, "하루 3끼")}
+    </div>`:""}
+    ${L && (L.now||L.next) ? `<p class="ddsub">🏖️ ${L.now?"지금 휴가 중이에요":`다음 휴가까지 <b>${svcD(L.next.inDays)}</b> (${esc(L.next.plan.type)} ${L.next.plan.days}일)`}</p>`:""}
+    ${goal && goal.total>0 ? `<p class="ddsub">💰 이대로면 ${endWord}할 때 약 <b>${manRound(goal.total)}</b> <button type="button" class="ddlink" id="svGoGoal">자세히</button></p>`:""}
     ${info.promos.length?`<details class="fold ddmore" data-key="promo"><summary>진급 일정 보기</summary>
-      <div class="ddlist">${[{rank:"이병 (입대)",date:info.start}, ...info.promos.map(p=>({...p, rank:p.rank+(p.fixed?" (직접 고침)":" 예정")})), {rank:endWord, date:info.end}]
+      <div class="ddlist">${[{rank:"이병 (입대)",date:info.start}, ...info.promos.map(p=>({...p, rank:p.rank+(p.fixed?" (직접 고침)":" 예정")})), {rank:endWord+(sv.end?" (직접 고침)":""), date:info.end}]
         .map(p=>`<div class="${p.date<=today()?"past":""}"><span>${esc(p.rank)}</span><span>${svcMd(p.date)}</span></div>`).join("")}</div>
-      <p class="ddnote">진급일은 흔히 쓰는 계산법으로 낸 예정일이에요. 진급 심사나 군마다 다를 수 있어서, 실제 날짜는 ⚙️ 설정 탭의 "군 복무"에서 고칠 수 있어요.</p></details>`:""}
+      <p class="ddnote">진급일은 흔히 쓰는 계산법으로 낸 예정일이에요. 진급 심사나 군마다 다를 수 있어서, 아래 "✏️ 날짜 고치기"에서 실제 날짜로 고칠 수 있어요.</p></details>`:""}
     <p class="ddsub">💵 월급·💰 적금은 <button type="button" class="ddlink" id="svGoBook">가계부 탭</button>에 있어요.</p></section>`;
-  renderParts(box, SVC_PARTS, head);
+  // 날짜 고치기는 자주 안 쓰니까 맨 아래에 (💸 놓치면 손해·퀘스트·휴가가 먼저 보이게)
+  const tail=`<details class="svsec svfold" data-key="sec-svedit"><summary class="ddh"><b>✏️ ${endWord}일·입대일·진급일 고치기</b></summary>
+      <p class="ddsub">휴가 반납·조기 ${endWord}·진급 누락처럼 실제 날짜가 다르면 여기서 고쳐요. 고친 날은 이 기기에만 저장돼요.</p>
+      <div class="set svedit">${svcSettingsHtml("se")}</div></details>`;
+  renderParts(box, SVC_PARTS, head, tail);
+  bindSvcSettings(box, "se");
   $("svGoBook").onclick=()=>{ showTab("book"); const m=$("bk-money"); if(m) m.scrollIntoView({block:"start"}); };
+  if($("svGoGoal")) $("svGoGoal").onclick=()=>{ showTab("book"); const m=document.querySelector('[data-key="sec-goal"]'); if(m){ m.open=true; m.scrollIntoView({block:"start"}); } };
+  svcLiveTick();
+}
+
+// 큰 금액을 "약 1,510만원"처럼 만원 단위로 반올림 (man()은 1510.3만원처럼 소수점이 나와요)
+const manRound = v => `${won(Math.round(v/10000))}만원`;
+
+// 실시간 복무율: 군 생활 탭이 보일 때만 1초마다 숫자를 바꿔요 (안 보이면 아무것도 안 해요)
+let svcLiveTimer=null;
+function svcLiveTick(){
+  clearInterval(svcLiveTimer);
+  svcLiveTimer=setInterval(()=>{
+    const el=$("ddLive"); if(!el || $("tab-svc").hidden || document.hidden) return;
+    const info=svcInfo(today()); if(info) el.textContent=svcLivePct(info, today()).toFixed(4);
+  }, 1000);
 }
 
 // 가계부 탭의 돈 관련 칸 (book.js renderBook이 그릴 때마다 같이 불러요)
@@ -226,24 +295,30 @@ function serviceEvents(ym){
   return out;
 }
 
-// ---------- 설정 화면의 "군 복무" 칸 ----------
-function svcSettingsHtml(){
+// ---------- "군 복무" 입력 칸 (설정 탭 + 군 생활 탭 "✏️ 날짜 고치기") ----------
+// p: id 앞 글자. 두 탭에 같은 칸이 동시에 그려져서 id가 겹치지 않게 나눠요 (설정 탭 "sv", 군 생활 탭 "se")
+// 전역일을 맨 위에 둬요: 휴가 반납·조기 전역·연장처럼 실제 전역일이 계산과 다를 때 본인이 바로 고치게
+function svcSettingsHtml(p="sv"){
   const sv=svcState(), br=svcBranch(), info=svcInfo(today());
   // 제목("🎖️ 군 복무")은 설정 탭의 칸 머리줄(book.js renderSettings)이 달아요
-  return `<label>입대일<input type="date" id="svStart" value="${esc(sv.start||"")}"></label>
-  <label>군 종류<select id="svBranch">${SVC_BRANCHES.map(b=>`<option value="${b.id}" ${br.id===b.id?"selected":""}>${b.label} (${b.months}개월)</option>`).join("")}</select></label>
-  ${info?`<label class="full">${br.end}일 직접 고치기 <small class="muted">비우면 계산한 날: ${svcCalcEnd()}</small><input type="date" id="svEnd" value="${esc(sv.end||"")}"></label>
-  ${br.ranks?SVC_RANKS.map(([r])=>`<label>${r} 진급일<input type="date" data-svpromo="${r}" value="${esc((sv.promo||{})[r]||"")}"></label>`).join(""):""}`:""}`;
+  return `${info?`<label class="full">${br.end}일 <small class="muted">${sv.end?`직접 고친 날 · 계산한 날은 ${svcCalcEnd()}`:"입대일로 계산한 날 · 다르면 눌러서 고쳐요"}</small><input type="date" id="${p}End" value="${esc(sv.end||iso(info.end))}"></label>
+  ${sv.end?`<div class="full"><button type="button" class="ddx sereset" id="${p}EndReset">↩ 계산한 날(${svcCalcEnd()})로 되돌리기</button></div>`:""}`:""}
+  <label>입대일<input type="date" id="${p}Start" value="${esc(sv.start||"")}"></label>
+  <label>군 종류<select id="${p}Branch">${SVC_BRANCHES.map(b=>`<option value="${b.id}" ${br.id===b.id?"selected":""}>${b.label} (${b.months}개월)</option>`).join("")}</select></label>
+  ${info && br.ranks?SVC_RANKS.map(([r])=>`<label>${r} 진급일<input type="date" data-svpromo="${r}" value="${esc((sv.promo||{})[r]||"")}" placeholder="예정일 그대로"></label>`).join(""):""}`;
 }
-// 직접 고친 전역일을 빼고 규칙대로 계산한 전역일 (설정 칸 안내용: "비우면 계산한 날: ○○")
+// 직접 고친 전역일을 빼고 규칙대로 계산한 전역일 (안내용: "계산한 날은 ○○")
 function svcCalcEnd(){
   const info=svcInfo(today(), {calcEnd:true});
   return info ? svcMd(info.end) : "";
 }
-function bindSvcSettings(f){
+function bindSvcSettings(f, p="sv"){
+  const q=id=>f.querySelector("#"+p+id);
   const upd=patch=>{ S.service={...svcState(), ...patch}; svcChanged(); renderSettings(); };
-  if($("svStart")) $("svStart").onchange=e=>upd({start:e.target.value});
-  if($("svBranch")) $("svBranch").onchange=e=>upd({branch:e.target.value, end:"", promo:{}});   // 군 종류를 바꾸면 직접 고친 날짜는 지워요
-  if($("svEnd")) $("svEnd").onchange=e=>upd({end:e.target.value});
+  if(q("Start")) q("Start").onchange=e=>upd({start:e.target.value});
+  if(q("Branch")) q("Branch").onchange=e=>upd({branch:e.target.value, end:"", promo:{}});   // 군 종류를 바꾸면 직접 고친 날짜는 지워요
+  // 전역일: 계산한 날과 같으면 "직접 고침"으로 남기지 않아요 (그래야 입대일을 고칠 때 같이 바뀌어요)
+  if(q("End")) q("End").onchange=e=>{ const v=e.target.value, c=svcInfo(today(),{calcEnd:true}); upd({end: v && c && v===iso(c.end) ? "" : v}); };
+  if(q("EndReset")) q("EndReset").onclick=()=>upd({end:""});
   f.querySelectorAll("[data-svpromo]").forEach(i=>i.onchange=()=>upd({promo:{...(svcState().promo||{}), [i.dataset.svpromo]:i.value}}));
 }

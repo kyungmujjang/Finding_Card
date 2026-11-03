@@ -21,6 +21,7 @@ const DEFAULT = {
   service:{},   // 군 복무: 입대일·군 종류·직접 고친 전역일/진급일 (service.js). 기기에만 저장
   savings:{},   // 장병내일준비적금: 첫 납입 달·계좌별 한 달 납입액·금리 (savings.js). 기기에만 저장
   pay:{},       // 월급: 사용자가 고친 계급별 봉급 (pay.js)
+  goal:{},      // 전역 때 목돈: 지금 모아 둔 돈·한 달에 쓰는 돈 (goal.js)
   leave:{},     // 휴가: 받은 휴가·휴가 계획 (leave.js)
   checklist:{}, // 전역 준비: 체크한 할 일 (checklist.js)
   quests:{},    // 퀘스트: 단계 체크·완료·숨김 (quests.js)

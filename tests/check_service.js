@@ -1,5 +1,5 @@
 // 군 생활 기능 테스트 — 전역일·진급일(service.js), 장병내일준비적금(savings.js), 월급(pay.js), 휴가(leave.js),
-//   전역 준비(checklist.js) 계산이 맞는지 확인해요. (자기개발비 칸은 2026-11에 뺐어요)
+//   전역 준비(checklist.js), 전역 때 목돈(goal.js), 놓치면 손해(miss.js) 계산이 맞는지 확인해요. (자기개발비 칸은 2026-11에 뺐어요)
 // 실행: node tests/check_service.js   (GitHub Actions가 PR마다 실행해요)
 // 화면 없이 계산 함수만 써요. 기대값은 법·국방부 자료에 있는 예시로 정했어요.
 const fs = require("fs"), path = require("path"), vm = require("vm");
@@ -13,7 +13,7 @@ ctx.newId = () => Math.random().toString(36).slice(2);
 ctx.myCards = () => ctx.S.__mine || [];
 ctx.salaryAcctsOf = () => ctx.S.salaryAccts || [];
 ctx.salaryBanks = () => ctx.salaryAcctsOf().map(a => a.bank);
-for (const f of ["util", "service", "savings", "pay", "leave", "checklist", "quests", "discounts", "discounts_data"]) {
+for (const f of ["util", "service", "savings", "pay", "goal", "leave", "checklist", "quests", "miss", "discounts", "discounts_data"]) {
   // const/let은 vm 전역에 안 남아서 var로 바꿔 읽어요 (테스트에서만)
   const src = fs.readFileSync(path.join(ROOT, "js", f + ".js"), "utf8").replace(/^(const|let) /gm, "var ");
   vm.runInContext(src, ctx, { filename: f + ".js" });
@@ -129,6 +129,36 @@ eq("보여줄 퀘스트와 자동 완료 (구직 청원휴가는 전역 6개월 
 run(`S.quests={ebook:{steps:[true,true,true]}}`);
 eq("단계를 다 체크하면 완료", ql().includes("ebook✓"), true);
 eq("전역 6개월 전이면 구직 청원휴가가 보여요", run(`questList(svcDate("2027-03-01")).some(x=>x.q.id==="job-leave")`), true);
+
+// ---------- 전역 숫자 자세히 (svcStats) ----------
+// 육군 2026-01-15 입대 → 2027-07-14 전역. 11월 2일 기준: 내일(11-03)부터 전역일까지
+run(`S.service={start:"2026-01-15",branch:"army"}`);
+eq("남은 날·기간·월급날·밥 (11/3~7/14)", run(`(()=>{ const s=svcStats(svcInfo(svcDate("2026-11-02")), svcDate("2026-11-02")); return [s.days, s.leftMonths, s.leftDaysPart, s.paydays, s.meals, s.weeks, s.weekends]; })()`),
+  [254, 8, 12, 9, 762, 36, 72]);
+eq("직접 고친 전역일로 계산 (8월 5일로 늦춤)", run(`(()=>{ S.service={start:"2026-01-15",branch:"army",end:"2027-08-05"}; const i=svcInfo(svcDate("2026-11-02")); S.service={start:"2026-01-15",branch:"army"}; return iso(i.end); })()`), "2027-08-05");
+eq("실시간 복무율은 0~100 사이", run(`(()=>{ const v=svcLivePct(svcInfo(svcDate("2026-11-02")), svcDate("2026-11-02")); return v>0 && v<100; })()`), true);
+
+// ---------- 전역 때 목돈 (goal.js) ----------
+// 적금: 1월부터 18달 × 55만 → 원금 990만 + 이자 391,875 + 매칭 990만 = 20,191,875
+// 월급: 11월~7월 9달 (상병 120만 4달, 병장 150만 5달) − 적금 55만 = 735만, 한 달 30만씩 쓰면 270만 빠져서 465만
+run(`S.pay={}; S.salaryAccts=[]; S.savings={a1:300000,a2:250000}; S.usage=[]; S.budget=0; S.goal={now:1000000, spend:300000};`);
+const G = run(`(()=>{ const g=goalInfo(svcDate("2026-11-02")); return [g.savings, g.months.length, g.fromPay, g.now, g.total, g.spendFrom]; })()`);
+eq("목돈 = 적금 만기 + 남은 월급에서 남는 돈 + 모아 둔 돈", G, [20191875, 9, 4650000, 1000000, 25841875, "user"]);
+run(`S.goal={}; S.usage=[{date:"2026-09-03",amount:100000},{date:"2026-10-03",amount:300000},{date:"2026-11-01",amount:999999}]`);
+eq("한 달 쓰는 돈을 안 넣으면 지난 달 기록 평균 (이번 달은 빼요)", run(`(()=>{ const g=goalInfo(svcDate("2026-11-02")); return [g.spend, g.spendFrom]; })()`), [200000, "record"]);
+run(`S.usage=[]`);
+eq("쓰는 돈을 모르면 월급 부분은 빼고 적금만", run(`(()=>{ const g=goalInfo(svcDate("2026-11-02")); return [g.spend, g.fromPay, g.total]; })()`), [null, 0, 20191875]);
+eq("월급날(10일)이 지났으면 이번 달은 빼요", run(`goalInfo(svcDate("2026-11-15")).months[0].ym`), "2026-12");
+
+// ---------- 놓치면 손해 (자기개발비·휴가비, miss.js) ----------
+run(`S.quests={selfdev:{year:2026,limit:100000,claimed:30000}}`);
+eq("자기개발비 남은 금액 = 올해 한도 − 청구", run(`selfdevLeft(svcDate("2026-11-02")).left`), 70000);
+eq("해가 바뀌면 다시 넣어야 해요", run(`selfdevLeft(svcDate("2027-01-02"))`), null);
+run(`S.leave={days:{"2026-11-02":"연가","2026-11-03":"연가"}, budget:100000}; S.usage=[{id:"x",date:"2026-11-02",amount:40000,place:"KTX"}];`);
+eq("휴가 중: 쓴 돈 / 예산", run(`(()=>{ const b=leaveBudgetInfo(svcDate("2026-11-02")); return [b.now, b.spent, b.left, b.over]; })()`), [true, 40000, 60000, false]);
+eq("휴가비 예산은 저장해도 남아요", run(`(()=>{ saveLeave(leaveState()); return S.leave.budget; })()`), 100000);
+eq("놓치면 손해 목록: 자기개발비 → 휴가비", run(`missItems(svcDate("2026-11-02")).map(x=>x.k)`), ["sd", "lvb"]);
+run(`S.usage=[]; S.leave={}; S.quests={}; S.goal={};`);
 
 // ---------- 장병 할인업소 ----------
 const dc = opt => run(`(()=>{ const r=discountsFilter(DISCOUNTS, ${JSON.stringify(opt)}); return {n:r.list.length, total:r.total, names:r.list.slice(0,3).map(p=>p.n), cats:r.cats}; })()`);

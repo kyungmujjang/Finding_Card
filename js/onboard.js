@@ -75,10 +75,12 @@ function renderOnboard(){
     el.innerHTML = obFrame(`
       <div class="ob-hero"><img src="icons/icon-192.png" alt="" width="72" height="72" onerror="this.remove()"><h2>어떤 카드 낼까</h2>
       <p>가진 <b>나라사랑카드</b> 중에 <b>지금 결제에 가장 이득인 카드</b>를 알려드려요.</p></div>
+      <div class="ob-safe"><b>🔒 로그인 없이, 이 폰에만 저장돼요</b>
+        <span>회원가입·로그인이 없어요. 입대일·휴가·결제 기록은 서버로 보내지 않고 이 폰 안에만 있어요. 카드사·은행 계정도 연결하지 않아요.</span></div>
       <ul class="ob-list">
-        <li>🗣️ "스타벅스 만오천원"이라고 말하면 바로 추천</li>
-        <li>📒 결제 기록이 가계부로 쌓이고, 받을 캐시백 일정까지</li>
-        <li>🔒 기록은 내 폰에만 저장돼요</li>
+        <li>💳 PX·편의점에서 가진 나라사랑카드 중 가장 이득인 카드를 바로</li>
+        <li>🎖️ 전역일·휴가·월급·적금, 전역 때 모일 목돈까지</li>
+        <li>💸 자기개발비·휴가비처럼 놓치면 손해인 것도 챙겨 드려요</li>
       </ul>`,
       `<button type="button" class="ob-main" id="ob-next">시작하기</button>`, {back:false});
     $("ob-next").onclick=()=>{ OB.step="consent"; renderOnboard(); };
@@ -210,14 +212,15 @@ function renderCardsStep(el){
   // ② 지난달 실적 + 군 급여 계좌
   el.innerHTML = obFrame(`
     <h2>지난달에 카드별로 얼마 썼어요?</h2>
-    <p class="ob-sub">대부분의 혜택은 지난달 사용액(실적)으로 정해져요. 카드사 앱의 "지난달 이용금액"을 보면 정확해요. 모르면 비워 두고 나중에 넣어도 돼요.</p>
-    <div class="rgrid">${OB.mine.map(n=>{ const c=CARDS.find(x=>x.name===n); return `<label>${esc(c.short)}<input type="number" inputmode="numeric" min="0" step="1000" data-last="${esc(n)}" value="${S.last[n]||""}" placeholder="0"></label>`; }).join("")}</div>
+    <p class="ob-sub">대부분의 혜택은 지난달 사용액(실적)으로 정해져요. 비슷한 구간 버튼만 눌러도 돼요. 정확한 금액은 카드사 앱의 "지난달 이용금액"에 있어요.</p>
+    ${perfPickHtml(OB.mine)}
     <div class="ob-field"><b>군 급여 받는 계좌</b>
       <small>급여를 받는 은행의 나라사랑카드는 실적 조건이 면제되거나 혜택이 더 커지는 게 있어요. 두 계좌로 나눠 받으면 "+ 급여 계좌 추가"를 눌러 주세요.</small>
       ${salaryFormHtml("ob")}</div>
     ${OB.mine.includes("IBK 나라사랑")?`<label class="ob-check"><input type="checkbox" id="ob-ibk" ${S.ibkSoldier!==false?"checked":""}> IBK 현역병 인정 (IBK 장병내일준비적금 보유 또는 복무확인서 제출)</label>`:""}`,
     `<button type="button" class="ob-main" id="ob-next">${OB.only?"저장":"다음"}</button>`);
   bindSalaryForm("ob");
+  bindPerfPick(el);   // 실적 구간 버튼 (rollover.js)
   $("ob-back").onclick=()=>{ P.view="pick"; renderOnboard(); };
   $("ob-next").onclick=()=>{
     // 고른 카드·실적·급여 계좌를 실제 설정(S)에 반영
