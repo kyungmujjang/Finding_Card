@@ -146,34 +146,51 @@ $("dform").onsubmit=e=>{
 $("f-cancel").onclick=()=>$("dlg").close();
 $("f-del").onclick=()=>{ if(editing && confirm("이 기록을 지울까요?")){ S.usage=S.usage.filter(u=>u!==editing); recalcAll(); save(); $("dlg").close(); renderAll(); if(last) run(last.text,false);} };
 
+// ---------- 설정 탭 (2026-11) ----------
+// 예전엔 화면 맨 아래 접힌 "내 정보 설정" 하나에 다 있었어요. 이제 탭 하나로 빼고, 성격대로 칸을 나눴어요.
+//   💳 내 카드 · 🏦 군 급여 계좌 · 🎖️ 군 복무 · 🎯 추천 방식 · 🖥️ 화면·소리   ← 여기(#setform)에 그려요
+//   💾 기록 백업 · ℹ️ 앱 정보(약관·기록 지우기·테스트 날짜)                     ← index.html에 그대로 있어요
+// 칸 모양은 군 생활 탭과 같은 흰 카드(.svsec)예요. 머리줄은 .sth
+const THEMES_UI=[["auto","폰 설정 따라가기"],["light","밝게"],["dark","어둡게"]];
+// 화면 테마: S.theme이 light·dark면 <html data-theme="…">로 고정, auto(기본)면 폰 설정(prefers-color-scheme)을 따라가요.
+//   색은 css :root[data-theme="dark"] 등에 이미 있어요
+function applyTheme(){
+  const t=S.theme, r=document.documentElement;
+  if(t==="light"||t==="dark") r.dataset.theme=t; else delete r.dataset.theme;
+}
 function renderSettings(){
   const f=$("setform");
   const mine=myCards().map(c=>c.name), hasIBK=mine.includes("IBK 나라사랑");
-  f.innerHTML=`<div class="head">내가 가진 카드</div>
-  <div class="full mycards">${myCards().map(c=>`<span>${esc(c.short)}</span>`).join("")}<button type="button" id="pickCards">카드 고르기</button></div>
-  <div class="head">군 급여 받는 계좌 <small class="muted">최대 2개 · 그 은행의 나라사랑카드는 급여이체 혜택이 있어요</small></div>
-  <div class="full">${salaryFormHtml("st")}<button type="button" id="salSave">급여 계좌 저장</button></div>
-  <div class="full prof"><span>소비 유형: <b>${esc(profileLabel())}</b></span><button type="button" id="redoSurvey">${S.profile?"설문 다시 하기":"설문 하기"}</button></div>
-  <label class="full">추천 기준<select id="scoreMode"><option value="value" ${S.scoreMode!=="amount"?"selected":""}>체감 가치 (받는 형태·횟수 아끼기·다음 달 한도까지)</option><option value="amount" ${S.scoreMode==="amount"?"selected":""}>금액만</option></select></label>
-  <label class="full chk"><span><input type="checkbox" id="noPoints" ${S.noPoints?"checked":""}> 포인트는 잘 안 써요</span></label>
-  <label class="full chk"><span><input type="checkbox" id="useModel" ${S.useModel!==false?"checked":""}> 내 기록으로 추천 조정 (시험 중)
-    <small class="muted">${modelInfo()}</small></span></label>
-  ${hasIBK?`<label class="full chk"><span><input type="checkbox" id="ibkSoldier" ${S.ibkSoldier!==false?"checked":""}> IBK 현역병 인정 (IBK 장병내일준비적금 보유, 또는 복무확인서 제출)</span></label>`:""}
-  ${typeof svcSettingsHtml==="function"?svcSettingsHtml():""}
-  <div class="head">지난달 실적 (이번 달 한도를 정해요) <small class="muted">매달 1일 기록으로 자동으로 넘어가요</small></div>
-  ${myCards().map(c=>`<label>${c.short}<input type="number" inputmode="numeric" step="10000" data-last="${c.name}" value="${S.last[c.name]||0}"></label>`).join("")}
-  <div class="head">이번 달 지금까지 쓴 금액 (기록 전)</div>
-  ${myCards().map(c=>`<label>${c.short}<input type="number" inputmode="numeric" step="10000" data-base="${c.name}" value="${S.base[c.name]||0}"></label>`).join("")}
-  <label class="full">신한 캐시백 입금 시기<select id="shPay">
-    <option value="unknown" ${S.shinhanPay==="unknown"?"selected":""}>모름</option>
-    <option value="3biz" ${S.shinhanPay==="3biz"?"selected":""}>결제 후 3영업일 안</option>
-    <option value="next20" ${S.shinhanPay==="next20"?"selected":""}>다음 달 20일 (주말이면 다음 영업일)</option></select></label>
-  <label class="full">날짜 바꿔서 테스트 (비우면 오늘)<input type="date" id="testDate" value="${S.testDate||""}"></label>
-`;
+  const sec=(title,body,sub)=>`<section class="svsec stsec"><div class="sth">${title}${sub?` <small class="muted">${sub}</small>`:""}</div><div class="set">${body}</div></section>`;
+  f.innerHTML =
+  sec("💳 내 카드", `
+    <div class="full mycards">${myCards().map(c=>`<span>${esc(c.short)}</span>`).join("")}<button type="button" id="pickCards">카드 고르기</button></div>
+    ${hasIBK?`<label class="full chk"><span><input type="checkbox" id="ibkSoldier" ${S.ibkSoldier!==false?"checked":""}> IBK 현역병 인정 (IBK 장병내일준비적금 보유, 또는 복무확인서 제출)</span></label>`:""}
+    <div class="head">지난달 실적 <small class="muted">이번 달 한도를 정해요 · 매달 1일 기록으로 자동으로 넘어가요</small></div>
+    ${myCards().map(c=>`<label>${c.short}<input type="number" inputmode="numeric" step="10000" data-last="${c.name}" value="${S.last[c.name]||0}"></label>`).join("")}
+    <div class="head">이번 달 지금까지 쓴 금액 <small class="muted">앱에 기록하기 전에 쓴 돈</small></div>
+    ${myCards().map(c=>`<label>${c.short}<input type="number" inputmode="numeric" step="10000" data-base="${c.name}" value="${S.base[c.name]||0}"></label>`).join("")}
+    ${mine.includes("신한 나라사랑")?`<label class="full">신한 캐시백 입금 시기<select id="shPay">
+      <option value="unknown" ${S.shinhanPay==="unknown"?"selected":""}>모름</option>
+      <option value="3biz" ${S.shinhanPay==="3biz"?"selected":""}>결제 후 3영업일 안</option>
+      <option value="next20" ${S.shinhanPay==="next20"?"selected":""}>다음 달 20일 (주말이면 다음 영업일)</option></select></label>`:""}`) +
+  sec("🏦 군 급여 계좌", `<div class="full">${salaryFormHtml("st")}<button type="button" class="ddok stsave" id="salSave">급여 계좌 저장</button></div>`,
+      "최대 2개 · 그 은행의 나라사랑카드는 급여이체 혜택이 있어요") +
+  (typeof svcSettingsHtml==="function" ? sec("🎖️ 군 복무", svcSettingsHtml(), "입대일은 이 기기에만 저장돼요") : "") +
+  sec("🎯 추천 방식", `
+    <div class="full prof"><span>소비 유형: <b>${esc(profileLabel())}</b></span><button type="button" id="redoSurvey">${S.profile?"설문 다시 하기":"설문 하기"}</button></div>
+    <label class="full">추천 기준<select id="scoreMode"><option value="value" ${S.scoreMode!=="amount"?"selected":""}>체감 가치 (받는 형태·횟수 아끼기·다음 달 한도까지)</option><option value="amount" ${S.scoreMode==="amount"?"selected":""}>금액만</option></select></label>
+    <label class="full chk"><span><input type="checkbox" id="noPoints" ${S.noPoints?"checked":""}> 포인트는 잘 안 써요</span></label>
+    <label class="full chk"><span><input type="checkbox" id="useModel" ${S.useModel!==false?"checked":""}> 내 기록으로 추천 조정 (시험 중)
+      <small class="muted">${modelInfo()}</small></span></label>`) +
+  sec("🖥️ 화면·소리", `
+    <label class="full">화면 색<select id="stTheme">${THEMES_UI.map(([v,l])=>`<option value="${v}" ${(S.theme||"auto")===v?"selected":""}>${l}</option>`).join("")}</select></label>
+    ${typeof MAP_APPS!=="undefined"?`<label class="full">할인업소 🗺️ 지도로 열 앱<select id="stMapApp">${MAP_APPS.map(([v,l])=>`<option value="${v}" ${(S.mapApp||"naver")===v?"selected":""}>${l}</option>`).join("")}</select></label>`:""}
+    <label class="full chk"><span><input type="checkbox" id="stSpeak" ${S.speak?"checked":""}> 말로 물어보면 결과도 소리로 읽어 주기</span></label>`);
   // 급여 계좌: 칸마다 바로 저장하면 설정 화면이 다시 그려져서 다음 칸을 못 눌러요 → 버튼으로 한 번에
   bindSalaryForm("st");
   $("salSave").onclick=()=>{ setSalaryAccts(readSalaryForm("st")); changed(); };
-  // 카드 고르기: 처음 화면과 같은 "카드사 → 종류 → 카드" 화면을 열어요
+  // 카드 고르기: 처음 화면과 같은 "나라사랑카드 4장 중 고르기" 화면을 열어요
   $("pickCards").onclick=()=>openOnboard("cardsOnly");
   $("scoreMode").onchange=e=>{S.scoreMode=e.target.value;changed();};
   // 설문만 다시 하기 (처음 화면의 설문 단계부터)
@@ -184,18 +201,24 @@ function renderSettings(){
   // 설정에서 고친 지난달 실적은 "직접 입력(확정)"으로 표시
   f.querySelectorAll("[data-last]").forEach(i=>i.onchange=()=>{ setLast(i.dataset.last, i.value, "user"); changed(); });
   f.querySelectorAll("[data-base]").forEach(i=>i.onchange=()=>{S.base[i.dataset.base]=+i.value||0;changed();});
-  $("shPay").onchange=e=>{S.shinhanPay=e.target.value;changed();};
-  $("testDate").onchange=e=>{S.testDate=e.target.value;changed();};
+  if($("shPay")) $("shPay").onchange=e=>{S.shinhanPay=e.target.value;changed();};
+  // 화면·소리: 카드 혜택 계산과 상관없어서 저장만 해요 (changed()로 전부 다시 계산할 필요 없어요)
+  $("stTheme").onchange=e=>{ S.theme=e.target.value; save(); applyTheme(); };
+  if($("stMapApp")) $("stMapApp").onchange=e=>{ S.mapApp=e.target.value; save(); };   // 할인업소 탭은 열 때 다시 그려서 바로 반영돼요
+  $("stSpeak").onchange=e=>{ S.speak=e.target.checked; save(); };
   // 군 복무 칸 (service.js). 입대일·진급일은 카드 혜택 계산과 상관없어서 changed() 대신 화면만 다시 그려요
   if(typeof bindSvcSettings==="function") bindSvcSettings(f);
-  $("speakToggle").textContent = S.speak ? "결과 읽어주기 켜짐" : "결과 읽어주기 꺼짐";
+  // 아래 "앱 정보" 칸(index.html에 그대로 있는 칸)의 값
+  $("testDate").value=S.testDate||"";
+  // 홈 화면 앱이 아니고 폰이면 "홈 화면에 추가하는 법" 버튼 (누르면 카드 추천 탭의 안내 상자를 다시 띄워요)
+  if(typeof isStandalone==="function") $("st-install-wrap").hidden = isStandalone() || platformOf()==="desktop";
 }
 function changed(){ recalcAll(); save(); renderAll(); if(last) run(last.text,false); else if(lastSearch) renderSearch(lastSearch); }
 function renderAll(){
   renderBook();
   const d=today(); const sp=SPECIAL.includes(iso(d).slice(5));
   $("today").textContent=`${d.getMonth()+1}월 ${d.getDate()}일${S.testDate?" (테스트 날짜)":""}${sp?" · 기념일 혜택일":""}`;
-  renderSettings(); renderMyCards(); renderHist(); renderBackup(); renderInstall(); renderRollover();
+  applyTheme(); renderSettings(); renderMyCards(); renderBackup(); renderInstall(); renderRollover();
   if(typeof renderService==="function") renderService();   // 전역일 D-day (service.js)
   if(typeof renderSvcTab==="function") renderSvcTab();     // 군 생활 탭 (service.js)
   if(typeof renderBookBenefits==="function") renderBookBenefits(ymOf(today()));   // 카드 추천 탭의 "이번 달 챙길 혜택" (plan.js)

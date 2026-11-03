@@ -34,7 +34,7 @@ const QUESTS = [
    show:c=>!!c.sv && c.sv.from===iso(c.d).slice(0,7)},
   {id:"sal-bank", icon:"🏦", title:"급여 받는 은행 넣고 급여이체 혜택 챙기기",
    reward:"급여를 받는 은행의 나라사랑카드는 실적 조건이 면제되거나 혜택 횟수가 늘어나요",
-   steps:["맨 아래 '내 정보 설정'의 '군 급여 받는 계좌'에 은행 넣기 (2개까지)"],
+   steps:["⚙️ 설정 탭의 '군 급여 받는 계좌'에 은행 넣기 (2개까지)"],
    show:c=>c.mineBanks.length>0, auto:c=>c.banks.some(b=>c.mineBanks.includes(b))},
   {id:"ibk-soldier", icon:"🪖", title:"IBK 현역병 인정 받기",
    reward:"IBK 나라사랑카드의 현역병 혜택 (PX 할인 등)",

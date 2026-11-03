@@ -26,6 +26,7 @@
     <button role="tab" id="t-book" aria-controls="tab-book" aria-selected="false">가계부</button>
     <button role="tab" id="t-svc" aria-controls="tab-svc" aria-selected="false">군 생활</button>
     <button role="tab" id="t-dc" aria-controls="tab-dc" aria-selected="false">할인업소</button>
+    <button role="tab" id="t-set" aria-controls="tab-set" aria-selected="false">설정</button>
   </nav>
   <!-- 💡 TIP 버튼을 누르면 중요도 순서로 한 개씩 (js/alerts.js) -->
   <div class="tipcard" id="tip" role="status" hidden></div>
@@ -48,9 +49,6 @@
   <!-- 내 카드: 실적·남은 한도·지난달 실적 + 카드별 혜택 전체 (js/cards.js) -->
   <h2>내 카드</h2>
   <div id="mycards"></div>
-
-  <h2>최근 기록</h2>
-  <div id="hist"></div>
 
   <!-- 입력창은 화면 아래에 붙어 있어요 (계산대 앞에서 엄지로 바로 누르게). 내용이 길어도 스크롤하면 따라와요 -->
   <div class="dock">
@@ -101,10 +99,13 @@
   </section>
 
 
-  <details id="settings">
-    <summary>내 정보 설정</summary>
-    <div class="backup">
-      <div class="head">기록 백업</div>
+  <!-- 설정 탭 (2026-11, 예전엔 화면 맨 아래 접힌 "내 정보 설정")
+       위쪽 칸들은 book.js renderSettings가 #setform에 그려요. 백업·앱 정보는 여기 그대로 있어요 -->
+  <section id="tab-set" role="tabpanel" aria-labelledby="t-set" hidden>
+    <h1 class="sr">설정</h1>
+    <div id="setform"></div>
+    <section class="svsec stsec backup">
+      <div class="sth">💾 기록 백업 <small class="muted">기록은 이 기기에만 있어서, 폰을 바꾸기 전에 꼭 저장해요</small></div>
       <p class="bs" id="b-status"></p>
       <div class="btns">
         <button type="button" id="b-export">백업 파일 저장</button>
@@ -113,15 +114,20 @@
         <button type="button" id="b-csv">엑셀(CSV)로 저장</button>
       </div>
       <input type="file" id="b-file" accept=".json,application/json,text/plain" hidden>
-    </div>
-    <div class="set" id="setform"></div>
-    <div class="btns">
-      <button type="button" id="speakToggle"></button>
-      
-      <button type="button" id="reset">기록 모두 지우기</button>
-      <button type="button" id="legalBtn">약관·개인정보 안내</button>
-    </div>
-  </details>
+      <div class="btns" id="st-install-wrap" hidden><button type="button" id="st-install">📲 홈 화면에 추가하는 법</button></div>
+    </section>
+    <section class="svsec stsec">
+      <div class="sth">ℹ️ 앱 정보</div>
+      <p class="bs">혜택 데이터: 각 카드사 상품설명서·앱 화면 기준 (2026년 10월 정리). 실제 혜택은 카드사 기준을 따라요. 추천 결과는 참고용이에요.</p>
+      <div class="btns">
+        <button type="button" id="legalBtn">약관·개인정보 안내</button>
+        <button type="button" class="danger" id="reset">기록 모두 지우기</button>
+      </div>
+      <details class="fold" data-key="st-dev"><summary>개발·테스트용</summary>
+        <div class="set"><label class="full">날짜 바꿔서 테스트 (비우면 오늘)<input type="date" id="testDate"></label></div>
+      </details>
+    </section>
+  </section>
   <dialog id="tipdlg">
     <h3>💡 TIP 전체</h3>
     <p class="bs">중요한 순서예요. 중요도 = 예상 금액 × 급한 정도 × 확실한 정도</p>
@@ -158,7 +164,6 @@
       <div class="drow"><button type="button" class="del" id="f-del">삭제</button><button type="button" class="no" id="f-cancel">취소</button><button type="submit" class="ok">저장</button></div>
     </form>
   </dialog>
-  <p class="foot">혜택 데이터: 각 카드사 상품설명서·앱 화면 기준 (2026년 10월 정리). 실제 혜택은 카드사 기준을 따릅니다. 추천 결과는 참고용이에요.</p>
 </main>
 
 

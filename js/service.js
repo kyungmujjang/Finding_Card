@@ -141,6 +141,8 @@ function svcHeadHtml(info){
 
 // ---------- 카드 추천 탭 맨 위 상자 (짧게) ----------
 // 자세한 내용(진급 일정·휴가·퀘스트·전역 준비)은 "군 생활" 탭에 있어요. 여기선 D-day와 바로 가기만.
+// 2026-11: 카드 추천 탭이 스크롤 없이 한 화면에 들어오게, 상자를 3줄(제목·막대·한 줄 요약)로 줄이고
+//   상자 전체를 누르면 군 생활 탭으로 가게 했어요 (따로 있던 "보기 →" 링크 줄을 없앴어요)
 function renderService(){
   const box=$("dday"); if(!box) return;
   const sv=svcState();
@@ -158,10 +160,17 @@ function renderService(){
     box.innerHTML=`<div class="ddh"><b>🎉 ${info.br.end}을 축하해요!</b><span class="ddd">${svcD(info.left)}</span></div>
       <p class="ddsub">${svcMd(info.end)} ${info.br.end} · ${won(info.total)}일 동안 고생 많으셨어요.</p>
       <p class="ddsub"><button type="button" class="ddlink" id="ddGo">전역 준비 확인하기 →</button></p>`;
+    $("ddGo").onclick=()=>{ showTab("svc"); window.scrollTo(0,0); };
   } else {
-    box.innerHTML=svcHeadHtml(info)+`<p class="ddsub"><button type="button" class="ddlink" id="ddGo">휴가·퀘스트·전역 준비 보기 →</button></p>`;
+    const md=d=>`${d.getMonth()+1}/${d.getDate()}`;
+    const line = info.before ? `입대까지 ${svcD(svcDays(today(),info.start))}`
+      : `${esc(info.rank)} · ${info.pct.toFixed(1)}%${info.next?` · ${info.next.rank} 진급 ${md(info.next.date)}`:""}`;
+    box.innerHTML=`<button type="button" class="ddmini" id="ddGo" aria-label="군 생활 탭 열기: ${info.br.end}까지 ${svcD(info.left)}">
+      <span class="ddh"><b>🎖️ ${info.br.end}까지</b><span class="ddd">${svcD(info.left)}</span></span>
+      <span class="bar ddbar"><i style="width:${info.pct.toFixed(1)}%"></i></span>
+      <span class="ddsub">${line}<span class="ddgo" aria-hidden="true">군 생활 ›</span></span></button>`;
+    $("ddGo").onclick=()=>{ showTab("svc"); window.scrollTo(0,0); };
   }
-  $("ddGo").onclick=()=>{ showTab("svc"); window.scrollTo(0,0); };
 }
 function hideService(){ S.service={...svcState(), hide:true}; save(); renderService(); renderSettings(); }
 
@@ -216,7 +225,7 @@ function renderSvcTab(){
     ${info.promos.length?`<details class="fold ddmore" data-key="promo"><summary>진급 일정 보기</summary>
       <div class="ddlist">${[{rank:"이병 (입대)",date:info.start}, ...info.promos.map(p=>({...p, rank:p.rank+(p.fixed?" (직접 고침)":" 예정")})), {rank:endWord, date:info.end}]
         .map(p=>`<div class="${p.date<=today()?"past":""}"><span>${esc(p.rank)}</span><span>${svcMd(p.date)}</span></div>`).join("")}</div>
-      <p class="ddnote">진급일은 흔히 쓰는 계산법으로 낸 예정일이에요. 진급 심사나 군마다 다를 수 있어서, 실제 날짜는 맨 아래 "내 정보 설정"의 "군 복무"에서 고칠 수 있어요.</p></details>`:""}
+      <p class="ddnote">진급일은 흔히 쓰는 계산법으로 낸 예정일이에요. 진급 심사나 군마다 다를 수 있어서, 실제 날짜는 ⚙️ 설정 탭의 "군 복무"에서 고칠 수 있어요.</p></details>`:""}
     <p class="ddsub">💵 월급·💰 적금은 <button type="button" class="ddlink" id="svGoBook">가계부 탭</button>에 있어요.</p></section>`;
   renderParts(box, SVC_PARTS, head);
   $("svGoBook").onclick=()=>{ showTab("book"); const m=$("bk-money"); if(m) m.scrollIntoView({block:"start"}); };
@@ -253,8 +262,8 @@ function serviceEvents(ym){
 // ---------- 설정 화면의 "군 복무" 칸 ----------
 function svcSettingsHtml(){
   const sv=svcState(), br=svcBranch(), info=svcInfo(today());
-  return `<div class="head">군 복무 <small class="muted">입대일은 이 기기에만 저장돼요</small></div>
-  <label>입대일<input type="date" id="svStart" value="${esc(sv.start||"")}"></label>
+  // 제목("🎖️ 군 복무")은 설정 탭의 칸 머리줄(book.js renderSettings)이 달아요
+  return `<label>입대일<input type="date" id="svStart" value="${esc(sv.start||"")}"></label>
   <label>군 종류<select id="svBranch">${SVC_BRANCHES.map(b=>`<option value="${b.id}" ${br.id===b.id?"selected":""}>${b.label} (${b.months}개월)</option>`).join("")}</select></label>
   ${info?`<label class="full">${br.end}일 직접 고치기 <small class="muted">비우면 계산한 날: ${svcCalcEnd()}</small><input type="date" id="svEnd" value="${esc(sv.end||"")}"></label>
   ${br.ranks?SVC_RANKS.map(([r])=>`<label>${r} 진급일<input type="date" data-svpromo="${r}" value="${esc((sv.promo||{})[r]||"")}"></label>`).join(""):""}`:""}
