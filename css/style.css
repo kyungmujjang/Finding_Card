@@ -939,3 +939,9 @@ h1{letter-spacing:0}
 .salsvc button.on{background:var(--mil);border-color:var(--mil);color:#fff;font-weight:600}
 /* 💡 TIP 카드의 "👋 시작하기" (숨긴 처음 시작하기 다시 보기, guide.js guideCanReopen) */
 .tipb.tipguide{color:var(--mil);font-weight:600}
+
+/* 퀘스트 현충시설 목록 (quests.js questPlacesHtml): 이름은 왼쪽, "안내 ›"는 오른쪽 끝, 좁은 폭에서도 줄바꿈 */
+.qplaces div{align-items:center;gap:8px}
+.qplaces div span{min-width:0}
+.qplaces a{white-space:nowrap;font-size:.85em;color:var(--mil);font-weight:600;text-decoration:none}
+.qplaces p.ddsub{margin:10px 0 2px}

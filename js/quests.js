@@ -53,13 +53,30 @@ const QUESTS = [
   //   대상 15곳 목록은 places에 적어요 (2026-11 사용자 요청). 바뀔 수 있어서 "확인 필요"도 붙여요.
   {id:"memorial-leave", icon:"🎖️", title:"현충시설 견학하고 휴가·외출 받기",
    badge:"휴가 1회 · 외출 1회",
-   reward:"휴가 주는 곳에서 포상휴가 1회, 외출 주는 곳에서 외출 1회 (복무 중 한 번씩)",
+   reward:"휴가 주는 곳에서 휴가 1회, 외출 주는 곳에서 외출 1회 (여러 곳을 가도 이만큼만)",
    // 대상 15곳: 국가보훈부 보도자료 「'휴가 병사 견학 보상' 현충시설 기념관 8월부터 확대」(2025-07-30)
-   places:[["🏖️ 휴가", "독립기념관 · 국립대한민국임시정부기념관 · 서대문형무소역사관 · 전쟁기념관 · 서해수호관"],
-           ["🚶 외출", "백범김구기념관 · 안중근의사기념관 · 유엔평화기념관 · 호남호국기념관 · 매헌윤봉길의사기념관 · 독도의용수비대기념관 · 육군박물관 · 공군박물관 · 해병3·4기호국관 · 해병대기념관"]],
-   steps:["아래 목록에서 갈 곳 고르기", "휴가·외출 때 방문해서 인증(군인 티켓·인증 사진 등)", "인증 자료를 부대에 내고, 받으면 '휴가' 칸에 넣기"],
-   ask:"인증 방법은 기념관마다 달라요. 가기 전에 기념관 안내를 확인해요",
-   check:"대상 시설은 국가보훈부 2025-07-30 발표 기준이에요. 바뀔 수 있어요"},
+   // 인증 방법은 기념관마다 다르고 자주 바뀌어서 앱에 적지 않고, 각 기념관 공식 안내 페이지로 연결해요 (url).
+   //   url이 없는 곳은 2026-11 기준 인증 방법 안내를 찾지 못한 곳이에요.
+   //   (군돌이 정리글은 "무단 복제·변형 금지"라 문장·팁은 가져오지 않았어요. 위치·보상 같은 사실만 확인용으로 봤어요)
+   places:[
+     {kind:"휴가", name:"전쟁기념관", area:"서울 용산", url:"https://www.warmemo.or.kr:8443/Home/H40000/H40200/H40201/boardView?board_key=863"},
+     {kind:"휴가", name:"독립기념관", area:"충남 천안", url:"https://i815.or.kr/2018/tour/armyVisit.do"},
+     {kind:"휴가", name:"서대문형무소역사관", area:"서울 서대문", url:"https://sphh.sscmc.or.kr/bbs/board.php?bo_table=notice&wr_id=6146"},
+     {kind:"휴가", name:"국립대한민국임시정부기념관", area:"서울 서대문", url:"https://www.nmkpg.go.kr/main/content/view/MN01070000.do"},
+     {kind:"휴가", name:"서해수호관", area:"경기 평택"},
+     {kind:"외출", name:"백범김구기념관", area:"서울 용산", url:"https://www.kimkoomuseum.org/mobile/inf/inf_1_view.asp?BoardDiv=Notice&Idx=4867"},
+     {kind:"외출", name:"안중근의사기념관", area:"서울 중구", url:"https://www.ahnjunggeun.or.kr/kwa-47034-260?search_value=%EC%9C%A1%EA%B5%B0"},
+     {kind:"외출", name:"매헌윤봉길의사기념관", area:"서울 서초", url:"http://www.yunbonggil.or.kr/_memorial_hall/bbs/board.php?bo_table=mem06_01&wr_id=519"},
+     {kind:"외출", name:"해병대기념관", area:"서울 용산", url:"https://www.rokmc.mil.kr/contents/view.do?sMenuKey=250&contentKey=143", note:"미리 견학 신청"},
+     {kind:"외출", name:"공군박물관", area:"충북 청주", url:"https://rokaf.airforce.mil.kr/afa/1272/subview.do", note:"미리 견학 신청"},
+     {kind:"외출", name:"호남호국기념관", area:"전남 순천", url:"https://www.honam625.or.kr/sub/s0107"},
+     {kind:"외출", name:"유엔평화기념관", area:"부산 남구", url:"https://unpm.or.kr/un2022/sub.php?MenuID=13"},
+     {kind:"외출", name:"독도의용수비대기념관", area:"경북 울릉"},
+     {kind:"외출", name:"육군박물관", area:"서울 노원"},
+     {kind:"외출", name:"해병3·4기호국관", area:"제주 서귀포"}],
+   steps:["아래 목록에서 갈 곳 고르고 그곳 안내 확인 (미리 신청해야 하는 곳도 있어요)", "휴가 중에 휴가증 챙겨서 방문하고 인증 받기", "인증 자료를 부대에 내고, 받으면 '휴가' 칸에 넣기"],
+   ask:"휴가 중에 간 것만 인정돼요 (외출·외박 때는 안 돼요). 군복이 아니어도 휴가증이 있으면 돼요",
+   check:"대상 시설은 국가보훈부 2025-07-30 발표 기준이에요. 받은 휴가가 포상휴가인지 위로휴가인지는 부대마다 달라요"},
   // 구직 청원휴가 (2026-11): 의무복무기간의 절반(복무율 50%) 이상 복무한 병사가 구직활동을 하려고 2일 범위에서 받아요.
   //   군인복무기본법 시행령 기준이라 육·해·공군·해병대가 같아요 (사용자 확인: 공군 2일까지).
   //   절반은 입대할 때 정해진 복무일수 기준이라 svcInfo의 pct(복무율)로 봐요.
@@ -118,7 +135,7 @@ function questHtml(){
     return `<details class="fold qst${x.done?" done":""}" data-key="q-${x.q.id}"><summary>${x.q.icon} <b>${esc(x.q.title)}</b> <small class="muted">${esc(questBadge(x))}</small></summary>
       <p class="ddsub">🎁 ${esc(x.q.reward)}</p>
       <div class="cklist">${x.q.steps.map((t,i)=>`<label class="ck${x.steps[i]||x.done?" done":""}"><input type="checkbox" data-qstep="${x.q.id}:${i}" ${x.steps[i]||x.done?"checked":""} ${x.auto?"disabled":""}><span><b>${i+1}. ${esc(t)}</b></span></label>`).join("")}</div>
-      ${x.q.places?`<div class="ddlist">${x.q.places.map(([k,v])=>`<div><span><b>${k}</b> <small>${esc(v)}</small></span></div>`).join("")}</div>`:""}
+      ${x.q.places?questPlacesHtml(x.q.places):""}
       ${x.q.form==="selfdev"?questSelfdevForm():""}
       ${x.q.ask?`<p class="ddnote">${esc(x.q.ask)}</p>`:""}
       ${x.q.check?warnTag("확인 필요", esc(x.q.check)):""}
@@ -131,6 +148,12 @@ function questHtml(){
     ${open.map(card).join("")}
     ${done.length?`<details class="fold" data-key="q-done"><summary>완료한 퀘스트 ${done.length}개</summary>${done.map(card).join("")}</details>`:""}
     ${hid.length?`<details class="fold" data-key="q-hid"><summary>숨긴 퀘스트 ${hid.length}개</summary><div class="ddlist">${hid.map(x=>`<div><span>${x.q.icon} ${esc(x.q.title)}</span><button type="button" class="ddx" data-qshow="${x.q.id}">다시 보기</button></div>`).join("")}</div></details>`:""}`;
+}
+// 현충시설 목록: 휴가 주는 곳 / 외출 주는 곳으로 나눠서, 공식 안내가 있으면 "안내 ›" 링크 (앱에선 바깥 브라우저로, data-ext)
+function questPlacesHtml(list){
+  const grp=k=>list.filter(p=>p.kind===k).map(p=>`<div><span>${esc(p.name)} <small class="muted">${esc(p.area)}${p.note?` · ${esc(p.note)}`:""}</small></span>
+    ${p.url?`<a href="${esc(p.url)}" target="_blank" rel="noopener" data-ext>안내 ›</a>`:`<small class="muted">안내 없음</small>`}</div>`).join("");
+  return `<div class="ddlist qplaces"><p class="ddsub"><b>🏖️ 휴가 주는 곳</b></p>${grp("휴가")}<p class="ddsub"><b>🚶 외출 주는 곳</b></p>${grp("외출")}</div>`;
 }
 function questSelfdevForm(){
   const y=today().getFullYear(), R=selfdevLeft(today()), s=questState().selfdev||{}, cur=s.year===y;
