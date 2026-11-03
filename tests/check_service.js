@@ -164,7 +164,7 @@ eq("놓치면 손해 목록: 자기개발비 → 휴가비", run(`missItems(svcD
 run(`S.usage=[]; S.leave={}; S.quests={}; S.goal={};`);
 
 // ---------- 계급 따라 바뀌는 말투 (tone.js) ----------
-// 상병부터는 앱이 후임(다나까), 이병·일병은 앱이 선임(반말). 화면 문구는 해요체로 쓰고 끝말만 바꿔요
+// 일병부터는 앱이 후임(다나까), 이병은 앱이 선임(반말). 화면 문구는 해요체로 쓰고 끝말만 바꿔요
 const tw = (w, m) => run(`toneWord(${JSON.stringify(w)}, ${JSON.stringify(m)})`);
 eq("다나까: 있어요·넣어 주세요·추천해요·받아요", ["있어요","주세요","추천해요","받아요"].map(w=>tw(w,"up")), ["있습니다","주십시오","추천합니다","받습니다"]);
 eq("다나까: 물음 (쓰세요? · 지울까요? · 있어요?)", ["쓰세요?","지울까요?","있어요?"].map(w=>tw(w,"up")), ["쓰시겠습니까?","지우겠습니까?","있습니까?"]);
@@ -175,7 +175,8 @@ eq("문장 전체: 다나까", run(`toneText("이번 달 한도가 남았어요.
 run(`S.service={start:"2026-08-03",branch:"army"}; S.nick="민수"; S.toneMode="rank";`);
 // today()는 state.js에 있어서 여기선 날짜를 정해 두고 흉내만 내요
 run(`var today = () => svcDate(S.__today || "2026-11-12");`);
-eq("일병이면 앱이 선임 (반말) · 부르는 말 \"민수 일병\"", run(`[toneMode(), toneAddr()]`), ["down", "민수 일병"]);
+eq("일병부터 앱이 후임 (다나까) · \"민수 일병님\"", run(`[toneMode(), toneAddr()]`), ["up", "민수 일병님"]);
+eq("이병이면 앱이 선임 (반말) · \"민수 이병\"", run(`(()=>{ const k=S.service; S.service={start:"2026-10-05",branch:"army"}; const r=[toneMode(), toneAddr()]; S.service=k; return r; })()`), ["down", "민수 이병"]);
 eq("상병이면 앱이 후임 (다나까) · \"민수 상병님\"", run(`(()=>{ S.service={start:"2025-12-01",branch:"army"}; S.__today="2026-11-12"; return [toneMode(), toneAddr()]; })()`), ["up", "민수 상병님"]);
 eq("입대일이 없으면 해요체 그대로", run(`(()=>{ const k=S.service; S.service={}; const m=toneMode(); S.service=k; return m; })()`), "plain");
 eq("말투 고르기: 해요체로 두면 안 바꿔요", run(`(()=>{ S.toneMode="plain"; const m=toneMode(); S.toneMode="rank"; return m; })()`), "plain");

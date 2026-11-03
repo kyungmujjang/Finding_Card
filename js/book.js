@@ -194,7 +194,7 @@ function renderSettings(){
   sec("st-view","🖥️ 화면·소리", esc(themeL), `
     <label class="full">화면 색<select id="stTheme">${THEMES_UI.map(([v,l])=>`<option value="${v}" ${(S.theme||"auto")===v?"selected":""}>${l}</option>`).join("")}</select></label>
     ${typeof MAP_APPS!=="undefined"?`<label class="full">지도 앱<select id="stMapApp">${MAP_APPS.map(([v,l])=>`<option value="${v}" ${(S.mapApp||"naver")===v?"selected":""}>${l}</option>`).join("")}</select></label>`:""}
-    <label class="full">말투<select id="stTone"><option value="rank" ${S.toneMode!=="plain"?"selected":""}>계급 따라 (이병·일병은 선임, 상병부터 후임)</option><option value="plain" ${S.toneMode==="plain"?"selected":""}>해요체</option></select></label>
+    <label class="full">말투<select id="stTone"><option value="rank" ${S.toneMode!=="plain"?"selected":""}>계급 따라 (이병은 선임, 일병부터 후임)</option><option value="plain" ${S.toneMode==="plain"?"selected":""}>해요체</option></select></label>
     <label class="full chk"><span><input type="checkbox" id="stSpeak" ${S.speak?"checked":""}> 결과를 소리로 읽어 주기</span></label>`);
   // 급여 계좌: 칸마다 바로 저장하면 설정 화면이 다시 그려져서 다음 칸을 못 눌러요 → 버튼으로 한 번에
   bindSalaryForm("st");
