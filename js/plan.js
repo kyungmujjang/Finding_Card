@@ -107,7 +107,8 @@ function planList(d){
 // 돌려주는 값: { "2026-10-10": [{icon, text}], ... }
 function planEvents(ym){
   const [y,m]=ym.split("-").map(Number), dim=new Date(y,m,0).getDate(), ev={};
-  const add=(day,icon,text)=>{ (ev[day]=ev[day]||[]).push({icon,text}); };
+  // cell:false 인 일정은 그날 보기에만 나오고 달력 칸 아이콘엔 안 그려요 (예: 🚫 휴가통제·훈련은 칸에 빗금이 있어서)
+  const add=(day,icon,text,cell)=>{ (ev[day]=ev[day]||[]).push(cell===false?{icon,text,cell}:{icon,text}); };
   // ① 특정 날짜 혜택: 매월 10일, 국군의날·현충일 (b.date에 "외"가 없는 것만)
   for(const b of DATA.benefits){
     const t=String(b.date||"");
@@ -129,7 +130,7 @@ function planEvents(ym){
   Object.entries(ends).forEach(([day,list])=>add(day,"⏳",`혜택 ${list.length}개 끝나는 날`));
   // ④ 진급 예정일 🎖️ · 전역일 🎉 (service.js, 입대일을 넣은 경우만)
   //    service.js는 plan.js보다 늦게 불러와서, 있는지 확인하고 써요 (정답 테스트는 service.js를 안 읽어요)
-  if(typeof serviceEvents==="function") serviceEvents(ym).forEach(e=>add(e.day,e.icon,e.text));
+  if(typeof serviceEvents==="function") serviceEvents(ym).forEach(e=>add(e.day,e.icon,e.text,e.cell));
   return ev;
 }
 
