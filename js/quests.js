@@ -18,7 +18,10 @@
  *   ctx = { d:오늘, info:svcInfo, sv:savingsInfo, mine:가진 카드 이름 Set, banks:급여 은행 }
  *
  * ⚠ 숫자를 지어내지 않아요. 적금 내용은 국방부 장병내일준비적금 안내(2025-01)와 2026년 매칭 100%(2026-11 확인)만 썼고,
- *   포상휴가·청원휴가·e-book처럼 부대·해마다 다른 건 "어디에 확인하는지"만 적었어요.
+ *   현충시설 견학 보상(국가보훈부 2025-08 발표)·구직 청원휴가(군인복무기본법 시행령)는 육·해·공군·해병대 공통이에요.
+ *   자기개발비처럼 부대·해마다 다른 건 "어디에 확인하는지"만 적었어요.
+ *   퀘스트 이름 옆에는 "0/3" 같은 단계 수를 안 써요 — 3번 받을 수 있는 것처럼 보여서 헷갈렸어요 (2026-11).
+ *   대신 받을 수 있는 횟수(badge, 예: "휴가 1회 · 외출 1회")를 적고, 단계를 시작했으면 "진행 중"을 붙여요.
  * ===================================================================== */
 
 const QUESTS = [
@@ -36,28 +39,33 @@ const QUESTS = [
    reward:"급여를 받는 은행의 나라사랑카드는 실적 조건이 면제되거나 혜택 횟수가 늘어나요",
    steps:["⚙️ 설정 탭의 '군 급여 받는 계좌'에 은행 넣기 (2개까지)"],
    show:c=>c.mineBanks.length>0, auto:c=>c.banks.some(b=>c.mineBanks.includes(b))},
-  {id:"ibk-soldier", icon:"🪖", title:"IBK 현역병 인정 받기",
-   reward:"IBK 나라사랑카드의 현역병 혜택 (PX 할인 등)",
-   steps:["IBK 장병내일준비적금 가입, 또는 복무확인서 제출", "설정에서 'IBK 현역병 인정' 켜기"],
-   show:c=>c.mine.has("IBK 나라사랑")},
-  {id:"selfdev", icon:"📚", title:"자기개발비 지원 받기",
-   reward:"책·강의·자격증 비용 일부를 지원받아요",
-   steps:["부대 공지로 올해 한도·대상 확인", "결제하고 영수증 보관 (가계부 기록 메모에 '자기개발비'라고 적어 두면 찾기 쉬워요)", "청구하기"],
+  // IBK 현역병 인정 퀘스트는 2026-11에 뺐어요: 처음 화면에서 "IBK 현역병 인정"을 켰으면 이미 된 거고,
+  //   안 켰으면 적금을 다른 은행에 든 사람이라 챙길 게 없어요 (사용자 의견).
+  // 자기개발비와 e-book 지원은 같은 제도라 하나로 합쳤어요 (2026-11 사용자 의견). 예전 "ebook" 체크 기록은 그냥 안 써요.
+  {id:"selfdev", icon:"📚", title:"자기개발비 지원 받기 (e-book 포함)",
+   reward:"책·e-book·강의·자격증 비용 일부를 지원받아요",
+   steps:["부대 공지로 올해 한도·대상 확인", "결제하고 영수증 보관", "청구하기"],
    ask:"한도·지원 비율은 해마다 달라요. 부대 공지나 인사담당에게 확인해요",
    form:"selfdev"},   // 올해 한도·청구한 금액을 넣으면 남은 금액을 보여줘요 (아래 selfdevLeft, 💸 놓치면 손해 칸에도 나와요)
-  {id:"ebook", icon:"📖", title:"e-book 지원 받기",
-   reward:"전자책을 지원받아 읽을 수 있어요",
-   steps:["부대·국방부 공지에서 신청 방법 확인", "신청하기", "받으면 완료 체크"],
-   check:"지원 방법·금액은 해마다 바뀌어서 공지로 확인이 필요해요"},
-  {id:"memorial-leave", icon:"🎖️", title:"현충시설 방문하고 포상휴가 받기",
-   reward:"포상휴가",
-   steps:["우리 부대에 현충시설 방문 포상휴가 제도가 있는지 확인", "휴가·외출 때 현충시설 방문", "방문 인증(사진 등) 부대에 제출", "포상휴가를 받으면 '휴가' 칸에 넣기"],
-   check:"부대·군마다 제도와 인정 기준이 달라요. 인사담당에게 확인해요"},
+  // 현충시설 견학 보상 (국가보훈부·국방부, 2025-08부터 15곳, 육·해·공군·해병대 모두):
+  //   휴가를 주는 곳(독립기념관·국립대한민국임시정부기념관·서대문형무소역사관·전쟁기념관·서해수호관)에서 휴가 1회,
+  //   나머지 외출을 주는 곳에서 외출 1회 — 복무 중 한 번씩 (2026-11 사용자 확인: 공군 포상휴가 1회·주말외출 1회).
+  //   대상 시설은 바뀔 수 있어서 보훈부 공지를 보라고 적어요.
+  {id:"memorial-leave", icon:"🎖️", title:"현충시설 견학하고 휴가·외출 받기",
+   badge:"휴가 1회 · 외출 1회",
+   reward:"휴가를 주는 곳에서 포상휴가 1회, 외출을 주는 곳에서 외출 1회 (복무 중 한 번씩)",
+   steps:["휴가를 주는 곳 고르기: 독립기념관 · 임시정부기념관 · 서대문형무소역사관 · 전쟁기념관 · 서해수호관", "휴가·외출 때 방문해서 인증(군인 티켓·인증 사진 등)", "인증 자료를 부대에 내고, 받으면 '휴가' 칸에 넣기"],
+   ask:"외출을 주는 나머지 10곳과 인증 방법은 국가보훈부 공지·각 기념관에서 확인해요",
+   check:"대상 시설·인증 방법은 바뀔 수 있어요"},
+  // 구직 청원휴가 (2026-11): 의무복무기간의 절반(복무율 50%) 이상 복무한 병사가 구직활동을 하려고 2일 범위에서 받아요.
+  //   군인복무기본법 시행령 기준이라 육·해·공군·해병대가 같아요 (사용자 확인: 공군 2일까지).
+  //   절반은 입대할 때 정해진 복무일수 기준이라 svcInfo의 pct(복무율)로 봐요.
   {id:"job-leave", icon:"💼", title:"구직 청원휴가 받기",
-   reward:"전역 전 면접·시험을 보러 갈 수 있는 청원휴가",
-   steps:["인사담당에게 대상·일수 확인", "면접·시험 일정 증빙 준비", "휴가 신청", "승인되면 '휴가' 칸에 청원휴가로 넣기"],
-   check:"대상과 일수는 규정·부대마다 달라서 확인이 필요해요",
-   show:c=>c.info.left<=180},   // 전역 6개월 전부터 보여요
+   badge:"최대 2일",
+   reward:"면접·시험·구직활동을 하러 갈 수 있는 청원휴가 (2일까지)",
+   steps:["면접·시험 일정 증빙 준비", "인사담당에게 휴가 신청", "승인되면 '휴가' 칸에 청원휴가로 넣기"],
+   ask:"복무율 50% 이상이면 받을 수 있어요",
+   show:c=>c.info.pct>=50 && !c.info.done},
 ];
 
 function questState(){ return S.quests || {}; }
@@ -90,14 +98,21 @@ function questList(d){
   });
 }
 
+// 퀘스트 이름 옆 작은 글자: 완료 / 받을 수 있는 횟수(badge) / 단계를 시작했으면 "진행 중"
+//   "0/3" 같은 단계 수는 "3번 받을 수 있다"로 읽혀서 안 써요 (2026-11)
+function questBadge(x){
+  if(x.done) return "완료";
+  const going=x.steps.some(Boolean)?"진행 중":"";
+  return [x.q.badge, going].filter(Boolean).join(" · ");
+}
+
 // ---------- "군 생활" 탭의 퀘스트 칸 ----------
 function questHtml(){
   const L=questList(today());
   const open=L.filter(x=>!x.done && !x.hidden), done=L.filter(x=>x.done && !x.hidden), hid=L.filter(x=>x.hidden);
   const shown=open.length+done.length;
   const card=x=>{
-    const n=x.steps.filter(Boolean).length;
-    return `<details class="fold qst${x.done?" done":""}" data-key="q-${x.q.id}"><summary>${x.q.icon} <b>${esc(x.q.title)}</b> <small class="muted">${x.done?"완료":`${n}/${x.q.steps.length}`}</small></summary>
+    return `<details class="fold qst${x.done?" done":""}" data-key="q-${x.q.id}"><summary>${x.q.icon} <b>${esc(x.q.title)}</b> <small class="muted">${esc(questBadge(x))}</small></summary>
       <p class="ddsub">🎁 ${esc(x.q.reward)}</p>
       <div class="cklist">${x.q.steps.map((t,i)=>`<label class="ck${x.steps[i]||x.done?" done":""}"><input type="checkbox" data-qstep="${x.q.id}:${i}" ${x.steps[i]||x.done?"checked":""} ${x.auto?"disabled":""}><span><b>${i+1}. ${esc(t)}</b></span></label>`).join("")}</div>
       ${x.q.form==="selfdev"?questSelfdevForm():""}
@@ -107,7 +122,7 @@ function questHtml(){
         ${x.done&&!x.auto?`<button type="button" class="ddx" data-qundo="${x.q.id}">다시 하기</button>`:""}
         <button type="button" class="ddx" data-qhide="${x.q.id}">관심 없어요</button></div></details>`;
   };
-  return `<div class="ddh"><b>🗺️ 퀘스트</b><span class="ddd sm">${done.length}/${shown}</span></div>
+  return `<div class="ddh"><b>🗺️ 퀘스트</b><span class="ddd sm">${open.length?`${open.length}개 남음`:shown?"다 했어요":""}</span></div>
     ${shown?`<div class="bar ddbar"><i style="width:${shown?done.length/shown*100:0}%"></i></div>`:""}
     ${open.map(card).join("")}
     ${done.length?`<details class="fold" data-key="q-done"><summary>완료한 퀘스트 ${done.length}개</summary>${done.map(card).join("")}</details>`:""}
