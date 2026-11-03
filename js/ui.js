@@ -11,7 +11,8 @@ function renderResult(res){
   // 목록에 없는 곳이라도 "모든 가맹점" 기본 혜택(all)을 주는 카드가 있으면 그대로 추천해요 (지금 나라사랑카드 4장엔 없어요)
   if(res.unknown && !(res.rank && res.top>0)){
     el.innerHTML=q+`<div class="slab none"><div class="name">"${esc(res.place)}"은(는) 혜택 목록에 없는 곳이에요</div><div class="amt">혜택 없음</div><div class="what">가진 카드 모두 할인이 없어요. 가계부에는 '기타'로 기록할 수 있어요.</div></div>
-      <div class="rec">${[...myCards().map(c=>c.name),"현금"].map(n=>`<button data-pay="${n}">${payName(n)}로 기록</button>`).join("")}</div>`;
+      <!-- "신한 나라사랑으로"처럼 받침에 맞는 조사 (예전엔 "신한 나라사랑로 기록"으로 나왔어요, josa는 alerts.js) -->
+      <div class="rec">${[...myCards().map(c=>c.name),"현금"].map(n=>`<button data-pay="${n}">${esc(josa(payName(n),"으로","로"))} 기록</button>`).join("")}</div>`;
     el.querySelectorAll("[data-pay]").forEach(b=>b.onclick=()=>pay(b.dataset.pay));
     return;
   }
@@ -54,7 +55,16 @@ function renderResult(res){
     // 한도·횟수 때문에 덜 받는 카드는 얼마나 썼는지, 언제 다시 생기는지 같이 보여줘요
     const L=limitedBy(r);
     if(L) sub=(r.total>0?sub+" · ":"")+limitText(L, res.d);
-    if(S.scoreMode!=="amount" && r.total>0 && Math.abs(r.sc.score-r.total)>=Math.max(100,r.total*0.1)) sub+=` · 체감 ${won(Math.max(0,Math.round(r.sc.score)))}원`;
+    // 금액과 순위 점수(score.js 체감 가치)가 크게 다르면 왜 다른지 짧게 붙여요.
+    //   예전엔 "체감 588원"만 적어서 "체감"이 무슨 뜻인지 몰랐어요 (2026-11) → "확인 필요라 값어치 약 588원"처럼 까닭을 앞에
+    if(S.scoreMode!=="amount" && r.total>0 && Math.abs(r.sc.score-r.total)>=Math.max(100,r.total*0.1)){
+      const v=won(Math.max(0,Math.round(r.sc.score)));
+      const lowp=(r.sc.parts||[]).find(p=>p.x && p.x.b && p.x.b.check) || (r.sc.parts||[]).find(p=>p.w<=0.9);
+      const cause=lowp ? (lowp.x && lowp.x.b && lowp.x.b.check ? "확인 필요" : SCORE.formName[lowp.form]) : "";
+      // 점수가 금액보다 크면 다음 달 혜택(통합한도·실적 채우기)까지 더한 거예요
+      sub+= r.sc.score>r.total ? ` · 다음 달 혜택까지 치면 약 ${v}원`
+        : cause ? ` · ${josa(cause,"이라","라")} 값어치 약 ${v}원` : ` · 따져 보면 약 ${v}원`;
+    }
     // 받는 금액이 있으면 카드사 색 띠, 0원이면 회색으로 낮춰요 (혜택 없는 카드가 눈에 띄지 않게)
     const has=r.total>0, kind=r.card.kind?`<span class="k">${esc(r.card.kind)}</span>`:"";
     return `<div class="row ${has?"strip":"zero"}"${has?` style="background:${r.card.color};color:${r.card.ink}"`:""}><span class="sw" style="background:${has?r.card.color:"var(--line)"}"></span><div><div class="n">${r.card.name}${kind}</div><div class="r">${esc(sub)}</div></div><div><div class="v">${has?`${won(r.total)}원`:"혜택 없음"}</div><button class="p" data-pay="${r.card.name}">이 카드로 결제</button></div></div>`;

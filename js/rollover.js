@@ -21,11 +21,13 @@
 
 // ---------- 지난달 실적 값과 출처 ----------
 function lastSrc(card){ return (S.lastSrc||{})[card]; }
-function lastConfirmed(card){ const s=lastSrc(card); return s==="user" || s==="accepted"; }
+// "rough": 처음 화면에서 "지난달 대략 20~30만원"처럼 구간으로 고른 값 (onboard.js OB_SPEND).
+//   "입력 전" 안내를 다시 띄우지 않게 확인한 값처럼 다루지만, 기록 믿음 판단(score.js)엔 "user"만 써요.
+function lastConfirmed(card){ const s=lastSrc(card); return s==="user" || s==="accepted" || s==="rough"; }
 // 화면에 보여줄 출처 이름
 function lastBadge(card){
   const s=lastSrc(card);
-  return (s==="user" || s==="accepted") ? "확인됨" : s==="record" ? "앱 기록 추정" : s==="kept" ? "지난 값 유지" : "입력 전";
+  return (s==="user" || s==="accepted") ? "확인됨" : s==="rough" ? "대략" : s==="record" ? "앱 기록 추정" : s==="kept" ? "지난 값 유지" : "입력 전";
 }
 // 지난달 실적 바꾸기. 바꾼 값은 이번 달 기록(lastByMonth)에도 같이 남겨요.
 function setLast(card, value, src="user"){

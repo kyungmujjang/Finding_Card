@@ -76,7 +76,9 @@ function payHtml(){
   if(!p.amount) return `<div class="ddh"><b>💵 월급</b></div>
     <p class="ddsub">한 달 받는 금액을 넣으면 적금을 빼고 쓸 수 있는 돈을 알려드려요.</p>${form}`;
   const md=d=>`${d.getMonth()+1}월 ${d.getDate()}일`;
-  return `<div class="ddh"><b>💵 이번 달 월급</b><span class="ddd sm">${man(p.amount)}</span></div>
+  // 머리줄 숫자는 봉급이 아니라 "실제로 통장에 들어오는 돈"(봉급 − 적금)이에요.
+  //   예전엔 봉급(150만원)을 보여줘서, 적금 55만원을 넣는 사람이 150만원이 들어오는 줄 알았어요 (2026-11)
+  return `<div class="ddh"><b>💵 이번 달 월급</b><span class="ddd sm">${man(p.left)}</span></div>
     <p class="ddsub">${esc(p.rank)} · 월급날 ${md(p.day)}${p.day<today()?" (받음)":` (${svcD(svcDays(today(),p.day))})`}</p>
     <div class="ddlist">
       <div><span>봉급${p.fromTable?` (${p.tableYear}년 표)`:" (직접 넣은 금액)"}</span><span>${won(p.amount)}원</span></div>

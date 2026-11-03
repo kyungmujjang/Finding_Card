@@ -251,7 +251,7 @@ function renderSvcTab(){
     ${info.promos.length?`<details class="fold ddmore" data-key="promo"><summary>진급 일정 보기</summary>
       <div class="ddlist">${[{rank:"이병 (입대)",date:info.start}, ...info.promos.map(p=>({...p, rank:p.rank+(p.fixed?" (직접 고침)":"")})), {rank:endWord+(sv.end?" (직접 고침)":""), date:info.end}]
         .map(p=>`<div class="${p.date<=today()?"past":""}"><span>${esc(p.rank)}</span><span>${svcMd(p.date)}</span></div>`).join("")}</div>
-      <p class="ddnote">실제와 다르면 맨 아래 ✏️에서 조기 진급·누락을 눌러요.</p></details>`:""}
+      <p class="ddnote">실제와 다르면 맨 아래 ✏️에서 조기 진급·누락을 눌러 주세요.</p></details>`:""}
 </section>`;
   // 날짜 고치기는 자주 안 쓰니까 맨 아래에 (💸 놓치면 손해·퀘스트·휴가가 먼저 보이게)
   const tail=`<details class="svsec svfold" data-key="sec-svedit"><summary class="ddh"><b>✏️ ${endWord}일·입대일·진급일 고치기</b></summary>

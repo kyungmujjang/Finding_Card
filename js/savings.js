@@ -114,7 +114,8 @@ function savingsHtml(){
     <p class="ddnote">한 달 한도: 계좌당 ${man(lim.perAcct)}, 합계 ${man(lim.total)} (서로 다른 은행 2계좌, 5만원 단위)</p>`;
   if(!s) return `<div class="ddh"><b>💰 장병내일준비적금</b></div>
     <p class="ddsub">한 달 납입액을 넣으면 전역 때 받을 돈을 계산해요.</p>${form}`;
-  return `<div class="ddh"><b>💰 장병내일준비적금</b><span class="ddd sm">${man(s.total)}</span></div>
+  // 머리줄은 🎯 목돈 칸과 같은 "2,019만원" 모양(manRound, service.js). man()은 "2019.2만원"처럼 나와서 칸마다 달라 보였어요
+  return `<div class="ddh"><b>💰 장병내일준비적금</b><span class="ddd sm">${manRound(s.total)}</span></div>
     <p class="ddsub">전역할 때 받을 돈 (예상)</p>
     <div class="ddlist">
       <div><span>넣은 돈 (한 달 ${man(s.monthly)} × ${s.n}달, ${s.from.slice(2,4)}년 ${+s.from.slice(5)}월~${s.last.slice(2,4)}년 ${+s.last.slice(5)}월)</span><span>${won(s.principal)}원</span></div>

@@ -55,11 +55,25 @@ function perfFor(card, d){
   const recs=S.usage.filter(u=>u.card===card && u.date.startsWith(pm) && u.counts!==false);
   return recs.length ? recs.reduce((t,u)=>t+u.amount,0) : (S.last[card]||0);
 }
+// 그날 현역 병사인지 (IBK "현역병" 조건 혜택에 써요)
+//   예전엔 처음 화면·설정에 "IBK 현역병 인정" 체크칸을 두고 사용자가 직접 켰어요.
+//   2026-11 사용자 의견("전역일 넣으면 현역인지 딱 알잖아")으로 체크칸을 없애고 입대일·전역일로 판단해요.
+//     - 입대일을 모르면 현역병으로 봐요 (앱이 장병 전용이라, 예전 체크칸 기본값도 켜짐이었어요)
+//     - 입대 전·전역 뒤·사회복무요원(계급 없음)이면 아니에요
+//   결제 날짜(d) 기준이라, 전역 전에 쓴 기록은 전역 뒤에 다시 계산해도 혜택이 그대로 남아요.
+function soldierAt(d){
+  const i = typeof svcInfo==="function" ? svcInfo(d||today()) : null;
+  if(!i) return {ok:true, why:""};
+  if(i.before) return {ok:false, why:"입대 전이라 현역병 혜택 대상 아님"};
+  if(i.done) return {ok:false, why:"전역해서 현역병 혜택 대상 아님"};
+  if(!i.br.ranks) return {ok:false, why:"현역병만 받는 혜택"};
+  return {ok:true, why:""};
+}
 function checkPerf(b,d){
   const perf=String(b.perf||"없음");
   if(perf==="없음") return [true,""];
-  if(perf.includes("현역병")){ const ok = salaryAt(b) || S.ibkSoldier!==false;
-    return [ok, ok?"":"IBK 현역병 인정이 필요해요 (설정에서 바꿀 수 있어요)"]; }
+  if(perf.includes("현역병")){ const s=soldierAt(d), ok = salaryAt(b) || s.ok;   // 병 급여이체자는 현역병으로 봐요
+    return [ok, ok?"":s.why]; }
   if(perf.includes("급여이체")){ const ok = salaryAt(b), banks=salaryBanks();
     return [ok, ok?"":banks.length?`군 급여를 ${banks.map(salaryBankLabel).join("·")}으로 받고 있어서 대상 아님`:"군 급여 받는 은행을 설정에서 넣어 주세요"]; }
   const m=perf.match(/(\d+)만원 이상/);

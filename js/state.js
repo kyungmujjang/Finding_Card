@@ -7,10 +7,11 @@ const DEFAULT = {
   last:{"신한 나라사랑":0,"하나 나라사랑":0,"KB국민 나라사랑":0,"IBK 나라사랑":0},
   base:{"신한 나라사랑":0,"하나 나라사랑":0,"KB국민 나라사랑":0,"IBK 나라사랑":0},
   myCards:null,   // 가진 카드 (null이면 전부)
-  ibkSoldier:true,
+  ibkSoldier:true, // 예전 "IBK 현역병 인정" 체크칸 값. 2026-11부터 안 써요 (calc.js soldierAt) — 백업 파일 모양이 안 바뀌게 남겨 둬요
   // 지난달 실적 값이 어디서 왔는지 카드별로 기록 (rollover.js의 lastSrc 참고)
   //   "user"   : 사용자가 직접 입력함 (가장 정확)
   //   "accepted": 새 달 확인 상자에서 기록 합계를 그대로 두고 "확인했어요"만 누름 (화면에선 "확인됨", 기록 믿음 판단엔 안 씀)
+  //   "rough"  : 처음 화면에서 "10~20만원"처럼 구간으로 고름 (구간 아래 끝 금액, 화면에선 "대략", 기록 믿음 판단엔 안 씀)
   //   "record" : 앱 가계부 기록으로 추정 (기록을 다 안 넣었으면 실제보다 작을 수 있음)
   //   "kept"   : 지난달 기록이 없어 그 전 값을 그대로 둠
   lastSrc:{},
@@ -102,7 +103,8 @@ function setSalaryAccts(list){
 function salaryFormHtml(p, opt={}){
   const bank=(salaryAcctsOf()[0]||{}).bank||"";
   const sv=S.savings||{}, sum=(+sv.a1||0)+(+sv.a2||0);
-  return `<div class="salrow one"><label>급여 받는 은행<select id="${p}Bank0"><option value="">모르겠어요</option>${SALARY_BANKS.map(([v,l])=>`<option value="${v}" ${bank===v?"selected":""}>${l}</option>`).join("")}</select></label></div>
+  // 고르는 칸(option)은 말투가 안 바뀌어서(tone.js TONE_SKIP) "모르겠어요"로 두면 옆 버튼("안 넣습니다")과 말투가 섞여요 → 말투 없는 "잘 모름"
+  return `<div class="salrow one"><label>급여 받는 은행<select id="${p}Bank0"><option value="">잘 모름</option>${SALARY_BANKS.map(([v,l])=>`<option value="${v}" ${bank===v?"selected":""}>${l}</option>`).join("")}</select></label></div>
     ${opt.savings?`<div class="salsv"><b>장병내일준비적금 한 달에</b>
       <div class="chips salsvc">${[[0,"안 넣어요"],[550000,"55만원 (최대)"]].map(([v,l])=>`<button type="button" data-salsv="${v}" class="${sum===v&&(v||sv.a1!=null)?"on":""}">${l}</button>`).join("")}</div>
       <label class="ppki">직접 넣기 (원)<input type="number" inputmode="numeric" min="0" max="550000" step="50000" id="${p}Sv" value="${sum||""}" placeholder="5만원 단위"></label></div>`:""}`;

@@ -58,7 +58,6 @@ $("addEntry").onclick=()=>openEntry(null);
 $("guideShow").onclick=()=>{ S.guideHide=false; save(); renderSvcTab(); showTab("svc"); window.scrollTo(0,0); };   // 설정 → 앱 정보 (guide.js)
 $("legalBtn").onclick=()=>openOnboard("docs");   // 설정의 약관 보기
 $("testDate").onchange=e=>{ S.testDate=e.target.value; changed(); };   // 설정 탭 "개발·테스트용"
-$("st-install").onclick=()=>{ S.installSnooze=null; save(); renderInstall(); showTab("reco"); window.scrollTo(0,0); };
 $("reset").onclick=()=>{ if(confirm("결제 기록을 모두 지울까요? 한도와 실적 계산이 처음으로 돌아가요.")){ S.usage=[]; S.baseMonth=null; save(); renderAll(); renderResult(null);} };
 
 // ---------- 바깥 링크 (전화·지도·안내 페이지) ----------
