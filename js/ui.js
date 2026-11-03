@@ -83,7 +83,7 @@ function renderResult(res){
   { const seen=new Set(); notes=notes.filter(n=>!seen.has(n.t) && seen.add(n.t)); }   // 같은 안내 두 번 안 보이게
   // 한 화면에 경고 1줄 + 확인 1줄만 (alerts.js). 나머지 설명은 "자세히"에 접어 둬요.
   const al=resultAlerts(res);
-  const alerts=(al.warn?`<div class="alert warn"><span aria-hidden="true">⚠️</span> ${esc(al.warn)}</div>`:"")+(al.ok?`<div class="alert ok"><span aria-hidden="true">✓</span> ${esc(al.ok)}</div>`:"");
+  const alerts=(al.warn?warnTag(esc(al.warnTag||"주의"), esc(al.warn)):"")+(al.ok?`<div class="alert ok"><span aria-hidden="true">✓</span> ${esc(al.ok)}</div>`:"");
   const more=(tie||notes.length)?`<details class="fold"><summary>자세히</summary>${tie}${notes.length?`<ul class="notes">${notes.map(n=>`<li class="${n.warn?"warn":""}">${esc(n.t)}</li>`).join("")}</ul>`:""}</details>`:"";
   // 이 사용처에서 내 카드들이 주는 혜택 조건 전체 (예전 "내 카드" 탭의 혜택 찾기)
   const sr=searchBenefits(res.label), sh=sr?searchHTML(sr):{n:0};

@@ -814,3 +814,17 @@ b.over{color:#C0392B}
 .ptl p.ptr{color:var(--muted);font-size:12px}
 .ppkw{margin:2px 0 4px;font-size:12.5px;color:var(--muted);min-height:0}
 .ppkw:empty{display:none}
+
+/* ===== 경고 스티커 (util.js warnTag) =====
+   평소엔 작은 노란 스티커만, 누르면 아래에 자세한 내용. 위쪽 기본 details 모양(굵은 줄·큰 글씨)을 덮어써요 */
+details.wtag{display:block;margin:8px 0 0;border:none;padding:0}
+details.wtag>summary{display:inline-flex;align-items:center;gap:4px;font-family:var(--body);font-size:12.5px;font-weight:600;line-height:1.3;
+  padding:4px 10px;border-radius:999px;background:var(--warnbg);color:var(--warn);cursor:pointer;list-style:none}
+details.wtag>summary::-webkit-details-marker{display:none}
+details.wtag>summary::after{width:5px;height:5px;border-color:currentColor;margin-left:4px;transform:translateY(-2px) rotate(45deg)}
+details.wtag[open]>summary::after{transform:translateY(1px) rotate(-135deg)}
+details.wtag.info>summary{background:var(--bg);color:var(--muted)}
+.wtd{margin:6px 0 2px;padding:8px 10px;border-radius:10px;background:var(--warnbg);color:var(--warn);font-size:13px;line-height:1.5}
+details.wtag.info .wtd{background:var(--bg);color:var(--muted)}
+.hero details.wtag>summary{background:rgba(255,255,255,.14);color:#FFE08A}
+.mcs details.wtag{margin-top:4px}

@@ -102,7 +102,7 @@ function questHtml(){
       <div class="cklist">${x.q.steps.map((t,i)=>`<label class="ck${x.steps[i]||x.done?" done":""}"><input type="checkbox" data-qstep="${x.q.id}:${i}" ${x.steps[i]||x.done?"checked":""} ${x.auto?"disabled":""}><span><b>${i+1}. ${esc(t)}</b></span></label>`).join("")}</div>
       ${x.q.form==="selfdev"?questSelfdevForm():""}
       ${x.q.ask?`<p class="ddnote">${esc(x.q.ask)}</p>`:""}
-      ${x.q.check?`<p class="ddnote">확인 필요: ${esc(x.q.check)}</p>`:""}
+      ${x.q.check?warnTag("확인 필요", esc(x.q.check)):""}
       <div class="svbtns">${x.done||x.auto?"":`<button type="button" class="ddx" data-qdone="${x.q.id}">다 했어요</button>`}
         ${x.done&&!x.auto?`<button type="button" class="ddx" data-qundo="${x.q.id}">다시 하기</button>`:""}
         <button type="button" class="ddx" data-qhide="${x.q.id}">관심 없어요</button></div></details>`;

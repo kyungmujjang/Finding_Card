@@ -74,7 +74,7 @@ function goalHtml(){
     </div>
     ${G.spend==null?`<p class="ddnote">한 달에 쓰는 돈을 넣으면 월급에서 남는 돈도 더해요.</p>`
       :""}
-    ${G.unconfirmed?`<p class="ddnote">확인 필요: 봉급표·매칭 비율 일부가 확인 전 값이에요.</p>`:""}
+    ${G.unconfirmed?warnTag("확인 필요", "봉급표·적금 매칭 비율 일부가 확인 전 값이라 실제와 다를 수 있어요."):""}
     <details class="fold" data-key="goal-form"><summary>금액 넣기·고치기</summary><div class="svform">
       <label>지금 모아 둔 돈 (원)<input type="number" inputmode="numeric" step="10000" min="0" id="glNow" value="${+g.now||""}" placeholder="통장 잔액"></label>
       <label>한 달에 쓰는 돈 (원)<input type="number" inputmode="numeric" step="10000" min="0" id="glSpend" value="${+g.spend||""}" placeholder="${G.spendFrom&&G.spendFrom!=="user"?`비우면 ${won(G.spend)}`:"비우면 가계부 평균"}"></label>

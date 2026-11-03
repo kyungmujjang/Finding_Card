@@ -162,7 +162,7 @@ function renderBookBenefits(ym){
     <div class="plist">${top.length?top.map(row).join(""):`<p class="empty">이번 달에 남은 횟수 제한 혜택이 없어요.</p>`}</div>
     ${more.length?`<details><summary>${more.length}개 더 보기</summary><div class="plist">${more.map(row).join("")}</div></details>`:""}
     ${endN?`<p class="bbend">⏳ ${md(endDay)}부터 혜택 ${endN}개가 차례로 끝나요.</p>`:""}
-    ${L.blockedByPerf?`<p class="remind">지난달 실적이 확인 전이라 빠진 혜택이 ${L.blockedByPerf}개 있어요. 카드 추천 탭 아래 "내 카드"에서 지난달 실적을 고쳐 주세요.</p>`:""}</details>`;
+    ${L.blockedByPerf?warnTag(`실적 확인 전 · ${L.blockedByPerf}개 빠짐`, `지난달 실적이 확인 전이라 빠진 혜택이 ${L.blockedByPerf}개 있어요. 아래 "내 카드"에서 지난달 실적을 고쳐 주세요.`):""}</details>`;
   box.querySelector("details").ontoggle=e=>{ planOpen=e.target.open; };
   box.hidden=false;
 }

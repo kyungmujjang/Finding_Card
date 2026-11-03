@@ -123,7 +123,7 @@ function savingsHtml(){
       <div><b>합계</b><b>${won(s.total)}원</b></div>
     </div>
     <p class="ddnote">원금·이자 ${md(s.payDay)}~ 해지할 때 · 매칭지원금 ${md(s.matchDay)} 예정</p>
-    ${[...s.warn.map(w=>`<p class="remind">⚠ ${esc(w)}</p>`), ...s.check.map(c=>`<p class="ddnote">확인 필요: ${esc(c)}</p>`)].join("")}
+    ${s.warn.length?warnTag("입력 확인", s.warn.map(esc).join("<br>")):""}${s.check.length?warnTag("확인 필요", s.check.map(esc).join("<br>")):""}
     <details class="fold" data-key="sg-form"><summary>납입액·금리 고치기</summary>${form}</details>
     <p class="ddnote">출처: ${SAVINGS_SRC}</p>`;
 }

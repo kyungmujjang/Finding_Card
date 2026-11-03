@@ -185,7 +185,7 @@ function renderMyCards(){
     const ps=perfStatus(c.name,d);
     const perfLine = (ps ? `<div class="pbar" aria-hidden="true"><i style="width:${Math.min(100,ps.spend/(ps.next||ps.max)*100)}%;background:${c.color}"></i></div>
       <span>${ps.done ? `이번 달 실적 ✓ 다 채웠어요 (약 ${man(ps.spend)})` : `이번 달 실적 약 ${man(ps.spend)} / ${man(ps.next)} · <b>${man(ps.gap)} 남음</b>`}</span>` : `<span>실적 조건 없는 카드예요 · 이번 달 기록 ${man(monthSpend(c.name,d))}</span>`)
-      + (perf && have<need ? `<span class="warnc">지난달 실적 부족 · 이번 달 일부 혜택 없음</span>` : "");
+      + (perf && have<need ? warnTag(lastBadge(c.name)==="입력 전"?"지난달 실적 입력 전":"지난달 실적 부족", "지난달 실적이 기준보다 낮아서 이번 달에 못 받는 혜택이 있어요. 실제 실적이 더 많다면 아래에서 고쳐 주세요.") : "");
     let poolLine="";
     if(c.pool){ const lim=poolLimit(c.pool,have), used=usedOf("pool",c.pool,"month",d)[0];
       poolLine = lim ? `<span>이번 달 남은 통합한도 <b>${won(Math.max(lim-used,0))}원</b> / ${won(lim)}원</span>` : ""; }
