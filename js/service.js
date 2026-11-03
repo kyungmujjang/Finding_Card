@@ -5,7 +5,6 @@
  * 다음 진급 예정일을 보여줘요. 군 장병 전용 앱이 되면서 처음 넣은 "군 생활" 기능이에요.
  *
  *   - svcInfo(d)       : 오늘(d) 기준 전역일·남은 날·진급 일정 계산 (화면 없이 숫자만)
- *   - renderService()  : 카드 추천 탭 맨 위의 D-day 상자 (#dday)
  *   - serviceEvents(ym): 가계부 달력에 넣을 진급일 🎖️·전역일 🎉 (plan.js planEvents가 불러요)
  *   - renderSvcTab()   : "군 생활" 탭 (D-day·진급 일정 + 퀘스트·휴가·전역 준비 칸)
  *   - renderMoneyParts(): 가계부 탭의 돈 관련 칸 (월급·적금)
@@ -107,7 +106,7 @@ function svcRankAt(info, d){
 // 군 생활 기능(월급·적금·휴가·전역 준비·퀘스트)에서 값을 바꾼 뒤 부르는 공통 함수.
 // 카드 혜택 계산과 상관없어서 changed()(모든 기록 다시 계산) 대신 저장 + 관련 화면만 다시 그려요.
 function svcChanged(){
-  save(); renderService(); renderSvcTab();
+  save(); renderSvcTab();
   // 가계부 탭이 보이면 통째로(예산까지) 다시, 아니면 돈 관련 칸만
   if(typeof renderBook==="function" && !$("tab-book").hidden) renderBook(); else renderMoneyParts();
 }
@@ -139,40 +138,8 @@ function svcHeadHtml(info){
     ${nextLine?`<p class="ddsub">${nextLine}</p>`:""}`;
 }
 
-// ---------- 카드 추천 탭 맨 위 상자 (짧게) ----------
-// 자세한 내용(진급 일정·휴가·퀘스트·전역 준비)은 "군 생활" 탭에 있어요. 여기선 D-day와 바로 가기만.
-// 2026-11: 카드 추천 탭이 스크롤 없이 한 화면에 들어오게, 상자를 3줄(제목·막대·한 줄 요약)로 줄이고
-//   상자 전체를 누르면 군 생활 탭으로 가게 했어요 (따로 있던 "보기 →" 링크 줄을 없앴어요)
-function renderService(){
-  const box=$("dday"); if(!box) return;
-  const sv=svcState();
-  if(sv.hide){ box.hidden=true; return; }
-  const info=svcInfo(today());
-  box.hidden=false;
-  box.classList.toggle("hero", !!info);   // 입대일이 있으면 진한 남색 카드로 (css .hero). 입력 칸일 땐 보통 상자
-  if(!info){
-    box.innerHTML=`<div class="ddh"><b>🎖️ 전역일 계산</b><button type="button" class="ddx" id="ddHide" aria-label="전역일 상자 숨기기">숨기기</button></div>
-      <p class="ddsub">입대일을 넣으면 전역일·진급일·월급날·적금까지 알려드려요. 이 기기에만 저장돼요.</p>${svcFormHtml("dd")}`;
-    bindSvcForm("dd"); $("ddHide").onclick=hideService;
-    return;
-  }
-  if(info.done){
-    box.innerHTML=`<div class="ddh"><b>🎉 ${info.br.end}을 축하해요!</b><span class="ddd">${svcD(info.left)}</span></div>
-      <p class="ddsub">${svcMd(info.end)} ${info.br.end} · ${won(info.total)}일 동안 고생 많으셨어요.</p>
-      <p class="ddsub"><button type="button" class="ddlink" id="ddGo">전역 준비 확인하기 →</button></p>`;
-    $("ddGo").onclick=()=>{ showTab("svc"); window.scrollTo(0,0); };
-  } else {
-    const md=d=>`${d.getMonth()+1}/${d.getDate()}`;
-    const line = info.before ? `입대까지 ${svcD(svcDays(today(),info.start))}`
-      : `${esc(info.rank)} · ${info.pct.toFixed(1)}%${info.next?` · ${info.next.rank} 진급 ${md(info.next.date)}`:""}`;
-    box.innerHTML=`<button type="button" class="ddmini" id="ddGo" aria-label="군 생활 탭 열기: ${info.br.end}까지 ${svcD(info.left)}">
-      <span class="ddh"><b>🎖️ ${info.br.end}까지</b><span class="ddd">${svcD(info.left)}</span></span>
-      <span class="bar ddbar"><i style="width:${info.pct.toFixed(1)}%"></i></span>
-      <span class="ddsub">${line}<span class="ddgo" aria-hidden="true">군 생활 ›</span></span></button>`;
-    $("ddGo").onclick=()=>{ showTab("svc"); window.scrollTo(0,0); };
-  }
-}
-function hideService(){ S.service={...svcState(), hide:true}; save(); renderService(); renderSettings(); }
+// (예전 renderService: 카드 추천 탭 맨 위의 D-day 상자. 2026-11에 군 생활 탭을 맨 앞에 두면서 뺐어요.
+//  전역일 계산·D-day는 군 생활 탭 맨 위(renderSvcTab)에서만 보여요)
 
 // ---------- 칸 나누기: 군 생활 탭 · 가계부 탭 · 할인업소 탭 (2026-11) ----------
 // 예전엔 군 생활 탭 한 곳에 8칸이 다 있어서 너무 길었어요. 성격대로 나눴어요.
@@ -266,8 +233,7 @@ function svcSettingsHtml(){
   return `<label>입대일<input type="date" id="svStart" value="${esc(sv.start||"")}"></label>
   <label>군 종류<select id="svBranch">${SVC_BRANCHES.map(b=>`<option value="${b.id}" ${br.id===b.id?"selected":""}>${b.label} (${b.months}개월)</option>`).join("")}</select></label>
   ${info?`<label class="full">${br.end}일 직접 고치기 <small class="muted">비우면 계산한 날: ${svcCalcEnd()}</small><input type="date" id="svEnd" value="${esc(sv.end||"")}"></label>
-  ${br.ranks?SVC_RANKS.map(([r])=>`<label>${r} 진급일<input type="date" data-svpromo="${r}" value="${esc((sv.promo||{})[r]||"")}"></label>`).join(""):""}`:""}
-  <label class="full chk"><span><input type="checkbox" id="svShow" ${sv.hide?"":"checked"}> 카드 추천 탭에 ${br.end}일 D-day 보이기</span></label>`;
+  ${br.ranks?SVC_RANKS.map(([r])=>`<label>${r} 진급일<input type="date" data-svpromo="${r}" value="${esc((sv.promo||{})[r]||"")}"></label>`).join(""):""}`:""}`;
 }
 // 직접 고친 전역일을 빼고 규칙대로 계산한 전역일 (설정 칸 안내용: "비우면 계산한 날: ○○")
 function svcCalcEnd(){
@@ -280,5 +246,4 @@ function bindSvcSettings(f){
   if($("svBranch")) $("svBranch").onchange=e=>upd({branch:e.target.value, end:"", promo:{}});   // 군 종류를 바꾸면 직접 고친 날짜는 지워요
   if($("svEnd")) $("svEnd").onchange=e=>upd({end:e.target.value});
   f.querySelectorAll("[data-svpromo]").forEach(i=>i.onchange=()=>upd({promo:{...(svcState().promo||{}), [i.dataset.svpromo]:i.value}}));
-  if($("svShow")) $("svShow").onchange=e=>upd({hide:!e.target.checked});
 }

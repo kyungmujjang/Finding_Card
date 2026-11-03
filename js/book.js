@@ -219,10 +219,12 @@ function renderAll(){
   const d=today(); const sp=SPECIAL.includes(iso(d).slice(5));
   $("today").textContent=`${d.getMonth()+1}월 ${d.getDate()}일${S.testDate?" (테스트 날짜)":""}${sp?" · 기념일 혜택일":""}`;
   applyTheme(); renderSettings(); renderMyCards(); renderBackup(); renderInstall(); renderRollover();
-  if(typeof renderService==="function") renderService();   // 전역일 D-day (service.js)
   if(typeof renderSvcTab==="function") renderSvcTab();     // 군 생활 탭 (service.js)
   if(typeof renderBookBenefits==="function") renderBookBenefits(ymOf(today()));   // 카드 추천 탭의 "이번 달 챙길 혜택" (plan.js)
   updateTipButton();
+  // 앱은 군 생활 탭부터 열려요. 카드 추천 탭에 "새 달 실적 확인" 상자(rollover.js)가 떠 있으면
+  // 놓치지 않게 탭 이름 옆에 작은 점을 찍어요 (css .tabs button.dot)
+  $("t-reco").classList.toggle("dot", !$("rollover").hidden);
 }
 
 // 입력 하나로 두 가지를 해요 (예전 "카드 추천" + "내 카드 혜택 찾기"를 합쳤어요)

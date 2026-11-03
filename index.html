@@ -22,19 +22,18 @@
 <main>
   <div class="top"><span id="today"></span><span class="topr"><button type="button" class="tipbtn" id="tipBtn">💡 TIP</button></span></div>
   <nav class="tabs" role="tablist">
-    <button role="tab" id="t-reco" aria-controls="tab-reco" aria-selected="true">카드 추천</button>
+    <!-- 군 생활 탭이 맨 앞이고, 앱을 켜면 이 탭부터 보여요 (2026-11) -->
+    <button role="tab" id="t-svc" aria-controls="tab-svc" aria-selected="true">군 생활</button>
+    <button role="tab" id="t-reco" aria-controls="tab-reco" aria-selected="false">카드 추천</button>
     <button role="tab" id="t-book" aria-controls="tab-book" aria-selected="false">가계부</button>
-    <button role="tab" id="t-svc" aria-controls="tab-svc" aria-selected="false">군 생활</button>
     <button role="tab" id="t-dc" aria-controls="tab-dc" aria-selected="false">할인업소</button>
     <button role="tab" id="t-set" aria-controls="tab-set" aria-selected="false">설정</button>
   </nav>
   <!-- 💡 TIP 버튼을 누르면 중요도 순서로 한 개씩 (js/alerts.js) -->
   <div class="tipcard" id="tip" role="status" hidden></div>
-  <section id="tab-reco" role="tabpanel" aria-labelledby="t-reco">
+  <section id="tab-reco" role="tabpanel" aria-labelledby="t-reco" hidden>
   <div class="install roll" id="rollover" hidden></div>
   <div class="install" id="install" hidden></div>
-  <!-- 전역일 D-day: 입대일로 전역일·진급 예정일 (js/service.js) -->
-  <div class="dday" id="dday" hidden></div>
   <h1>어디서 쓰세요?</h1>
 
   <!-- 혜택 모아 보기: 내 카드들의 테마 (js/cards.js) -->
@@ -66,7 +65,7 @@
   </section>
 
   <!-- 군 생활 탭: D-day·진급, 퀘스트, 휴가, 전역 준비 (js/service.js renderSvcTab) -->
-  <section id="tab-svc" role="tabpanel" aria-labelledby="t-svc" hidden>
+  <section id="tab-svc" role="tabpanel" aria-labelledby="t-svc">
     <h1 class="sr">군 생활</h1>   <!-- 탭 이름과 같아서 화면엔 안 보이게 (화면 읽기 프로그램용) -->
     <div id="svc"></div>
   </section>
