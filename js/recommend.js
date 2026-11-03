@@ -98,7 +98,7 @@ function recommend(text){
   }
   // 실적 채우기 안내: 기록을 못 믿어서 점수에 안 넣었지만, 넣었다면 1위였을 카드가 있으면 한 줄로 알려줘요 (ui.js)
   if(S.scoreMode!=="amount"){
-    const beta=userWeights().beta;
+    const beta=SCORE.beta;
     const h=rank.slice(1).find(r=>r.sc.fill && !r.sc.fill.trusted && r.sc.score + beta*r.sc.fill.raw*r.sc.fill.factor > rank[0].sc.score);
     if(h) res.fillHint={card:h.card, level:h.sc.fill.level, now:h.nm.before, raw:h.sc.fill.raw, coverage:h.sc.fill.coverage};
   }

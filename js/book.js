@@ -187,7 +187,6 @@ function renderSettings(){
       `<div class="full">${salaryFormHtml("st")}<button type="button" class="ddok stsave" id="salSave">저장</button></div>`) +
   (typeof svcSettingsHtml==="function" ? sec("st-svc","🎖️ 군 복무", si?`${esc(si.br.label)} · ${si.end.getFullYear()%100}.${si.end.getMonth()+1}.${si.end.getDate()} ${si.br.end}`:`<em class="warnc">입대일 입력 전</em>`, svcSettingsHtml("sv")) : "") +
   sec("st-reco","🎯 추천 방식", esc(S.scoreMode==="amount"?"금액만":"체감 가치"), `
-    <div class="full prof"><span>소비 유형: <b>${esc(profileLabel())}</b></span><button type="button" id="redoSurvey">${S.profile?"설문 다시 하기":"설문 하기"}</button></div>
     <label class="full">추천 기준<select id="scoreMode"><option value="value" ${S.scoreMode!=="amount"?"selected":""}>체감 가치</option><option value="amount" ${S.scoreMode==="amount"?"selected":""}>금액만</option></select></label>
     <label class="full chk"><span><input type="checkbox" id="noPoints" ${S.noPoints?"checked":""}> 포인트는 잘 안 써요</span></label>
     <label class="full chk"><span><input type="checkbox" id="useModel" ${S.useModel!==false?"checked":""}> 내 기록으로 추천 조정 (시험 중)</span></label>`) +
@@ -202,8 +201,6 @@ function renderSettings(){
   // 카드 고르기: 처음 화면과 같은 "나라사랑카드 4장 중 고르기" 화면을 열어요
   $("pickCards").onclick=()=>openOnboard("cardsOnly");
   $("scoreMode").onchange=e=>{S.scoreMode=e.target.value;changed();};
-  // 설문만 다시 하기 (처음 화면의 설문 단계부터)
-  $("redoSurvey").onclick=()=>{ openOnboard("survey"); };
   $("noPoints").onchange=e=>{S.noPoints=e.target.checked;changed();};
   $("useModel").onchange=e=>{S.useModel=e.target.checked;changed();};
   if($("ibkSoldier")) $("ibkSoldier").onchange=e=>{S.ibkSoldier=e.target.checked;changed();};

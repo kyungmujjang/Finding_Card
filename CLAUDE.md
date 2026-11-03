@@ -43,7 +43,7 @@
 `index.html`은 `js/boot.js` 하나만 불러요. boot.js가 **카드 데이터를 먼저 준비**하고, 나머지 JS 파일을 `APP_SCRIPTS` 목록 **순서대로** 불러요. 순서를 바꾸면 안 돼요.
 
 ```
-(카드 데이터: 서버 /api/data, 안 되면 js/data.js) → util → state → parse → calc → score → model → legal → survey
+(카드 데이터: 서버 /api/data, 안 되면 js/data.js) → util → state → parse → calc → score → model → legal
 → recommend → ui → explain → book → voice → rollover → plan → cards → alerts → backup → install → onboard → service → savings → pay → goal → leave → checklist → quests → miss → discounts → guide → datepick → tone → main(항상 마지막)
 (js/discounts_data.js는 이 목록에 없어요. 할인업소 탭을 처음 열 때만 따로 불러요)
 ```
@@ -63,7 +63,7 @@
 | `js/data.js` | **자동 생성 (직접 고치지 마세요).** 혜택·통합한도·분류·카드·줄임말·카드사·실적제외. 원본은 `data/cards/` |
 | `js/parse.js` | 입력 해석(금액·날짜·가맹점·어떤 카드로 냈는지), 혜택 받는 방식(`payoutOf`) |
 | `js/calc.js` | 혜택 하나 계산(한도·횟수·실적·날짜), 모든 가맹점 혜택(`universalFor`, 지금 4장엔 없음), 기록 전체 다시 계산(`recalcAll`) |
-| `js/survey.js` | 소비 유형 설문 **1문항**(2026-11에 4문항 → 1문항: 혜택을 바로 깎기 / 포인트로 모아도 됨 / 포인트 안 씀 / 상관없음). 나라사랑카드 4장 사이에선 이것만 추천을 갈라요. 예전 4문항 답은 `typeOf`가 예전 규칙으로 그대로 읽어요. "포인트 안 써요"를 고르면 `S.noPoints`도 켜요 |
+| ~~`js/survey.js`~~ | **2026-11에 없앴어요.** 설문·설문 가중치 없이 모두 같은 기본값(`SCORE`)으로 추천해요. 사용자가 직접 고르는 "포인트는 잘 안 써요"(`S.noPoints`)만 남았어요. (예전 설명: 소비 유형 설문 1문항(2026-11에 4문항 → 1문항: 혜택을 바로 깎기 / 포인트로 모아도 됨 / 포인트 안 씀 / 상관없음). 나라사랑카드 4장 사이에선 이것만 추천을 갈라요. 예전 4문항 답은 `typeOf`가 예전 규칙으로 그대로 읽어요. "포인트 안 써요"를 고르면 `S.noPoints`도 켜요 |
 | `js/score.js` | 체감 가치 점수, 실적 채우기(`perfFill`: 이번 결제로 "지난달 실적 ○만원 이상"을 넘으면 다음 달 살아나는 혜택, 기록을 믿을 수 있을 때만) |
 | `js/model.js` | 내 기록으로 예측 (다음 달 가치·기회비용 수요, 반영도 최대 30%, 기기 안에서만). **지금은 관찰 모드**(`MODEL.canChangeTop=false`)라 1위 추천은 안 바꿔요. 켜기 전에 시뮬레이터로 손해 0 확인 |
 | `js/recommend.js` | 카드 순위 매기기 |
@@ -85,7 +85,7 @@
 | `js/quests.js` | 퀘스트: `QUESTS` 표(제목·받는 것·단계·`show`/`auto` 조건). 단계 체크·완료·숨김은 `S.quests`. 앱이 알 수 있는 건 자동 완료(적금 넣음, 급여 은행 = 가진 카드 은행). 자기개발비는 퀘스트 안에서 올해 한도·청구한 금액을 넣으면 남은 금액(`selfdevLeft`, `S.quests.selfdev={year,limit,claimed}`, 해가 바뀌면 다시 넣어요). 가계부 칸·기록 체크는 2026-11에 뺐어요 |
 | `js/discounts.js` | 장병 할인업소: 지역 → 분류 → 검색 목록, 가게마다 전화·지도·"낼 카드". 🗺️ 지도는 고른 지도 앱(`S.mapApp`, 기본 네이버 지도)으로 열어요: 네이버는 `nmap://` 앱 주소 → 1.5초 안에 앱이 안 열리면 네이버 지도 웹, 컴퓨터는 바로 웹 (`mapLinks`·`openMap`). 카카오맵은 링크만(카카오가 앱으로 넘겨줘요). 지도 SDK·위치 권한 안 써요. `discountsFilter`(순수 함수)가 전국 제휴의 시작·종료일을 화면에서 걸러요 |
 | `js/discounts_data.js` | **자동 생성 (직접 고치지 마세요).** 원본은 `data/discounts/raw/*.csv` + `data/discounts/sources.json` → `python3 tools/build_discounts.py` |
-| `js/onboard.js` | 처음 켤 때 화면(동의 → 부를 이름(닉네임) → 나라사랑카드 4장 중 고르기 → 군 급여 계좌 → 설문 1문항). 지난달 실적은 2026-11부터 처음 화면에서 안 물어봐요(카드 추천 탭 접힌 안내·👋 시작하기에서 넣어요) |
+| `js/onboard.js` | 처음 켤 때 화면(동의 → 부를 이름(닉네임) → 나라사랑카드 4장 중 고르기 → 군 급여 계좌 → 끝, 설문은 2026-11에 없앴어요). 지난달 실적은 2026-11부터 처음 화면에서 안 물어봐요(카드 추천 탭 접힌 안내·👋 시작하기에서 넣어요) |
 | `data/cards/` | **카드 혜택 원본** (카드 1장 = JSON 1개). 형식은 `data/README.md` |
 | `tools/build_data.py` | 카드 파일 → `js/data.js` + 엑셀 |
 | `tools/check_data.py` | 카드 파일 검사 (PR마다 자동) |
@@ -186,7 +186,7 @@
 ## 6. 자주 틀리는 곳 (예전에 실제로 생긴 버그)
 
 - **적금 숫자는 "언제부터"가 중요해요** (`savings.js`). 한도는 2024-12까지 20만/40만원, 2025-01부터 30만/55만원. 매칭은 2022년 원리금 33%, 2023년 원리금 71%, 2024~2026년 원금 100% (2026년은 2026-11 사용자 확인). 2027년 이후는 100%로 가정하고 "확인 필요"를 띄워요. 새 해를 확인하면 `SAVINGS_MATCH`에 `confirmed:true`로 넣고 `SAVINGS_MATCH_LAST`를 올려요. 봉급(`pay.js PAY_TABLE`)도 같은 방식이에요 (지금은 2025년 표, `confirmed:false`)
-- **전역일 계산** (`service.js`): 입대일 + 개월 수 − 1일. 끝나는 달에 같은 날이 없으면 그 달 마지막 날(민법 제160조, 1월 31일 입대 → 하루 일찍 나오는 실수 주의). 날짜는 항상 낮 12시로 만들어요(시간대 때문에 하루 밀리지 않게). 복무 기간·진급 규칙이 바뀌면 `SVC_BRANCHES`·`SVC_RANKS`만 고쳐요
+- **전역일 계산** (`service.js`): 입대일 + 개월 수 − 1일. 끝나는 달에 같은 날이 없으면 그 달 마지막 날(민법 제160조, 1월 31일 입대 → 하루 일찍 나오는 실수 주의). 날짜는 항상 낮 12시로 만들어요(시간대 때문에 하루 밀리지 않게). 복무 기간·진급 규칙이 바뀌면 `SVC_BRANCHES`·`SVC_RANKS`만 고쳐요. 진급 개월 수가 군마다 다르면 `SVC_BRANCHES`의 `rankMonths`([이병,일병,상병])로 — **공군은 [3,6,6]**(이병 3개월, 2026-11 실제 진급일로 확인), 육군·해병·해군은 기본 [2,6,6](해군은 확인 필요). 화면엔 "예정"이라는 말을 쓰지 않아요
 - **군 급여 계좌는 최대 2개** (`state.js salaryAcctsOf`·`setSalaryAccts`). 입력 칸은 처음엔 1개, "+ 급여 계좌 추가"로 2번째를 열어요(`salaryFormHtml`·`bindSalaryForm`, 처음 화면·설정 둘 다 `bindSalaryForm` 꼭 불러요). `S.salaryAccts=[{bank, amount}]`, 금액 0 = 나머지 전부. 급여이체 조건 혜택은 `salaryAt()`이 두 은행 모두 봐요. 예전 `S.salary`(은행 하나)만 있는 사람도 그대로 돼요. 은행 이름을 직접 비교하지 말고 `salaryBanks()`를 써요
 - **카드 이름으로 카드사를 판단하지 마세요.** 이름 앞글자로 짐작하지 말고 `CARDS`의 `issuer`를 쓰세요.
 - **어떤 카드로 냈는지는 카드사 이름으로만 알아요** (`parse.js intentOf`: "신한으로", "IBK로"). 사용처에서는 "카드사 + 로/으로"만 지워요. 단어 끝의 "로"를 함부로 지우면 "종로 김밥"이 "종 김밥"이 돼요 (2026-11 실제 버그, `tests/run_cases.js`의 입력 해석 검사)

@@ -139,7 +139,7 @@ const TONE_SKIP = ".ob-doc, .dcrow, .entry, #list, .lvgl, .why, [data-notone], s
 //   그래서 앱과 반대 말투: 앱이 선임(반말)이면 사용자는 다나까("결제했습니다"),
 //                        앱이 후임(다나까)이면 사용자는 반말("결제했어"). 해요체면 그대로.
 //   (앱이 알려주는 줄을 버튼으로 만든 💸 놓치면 손해(.miss)·👋 시작하기(.gstep)는 앱 말이라 앱 말투)
-const TONE_USER = "button:not(.miss):not(.gstep)";
+const TONE_USER = "button:not(.miss):not(.gstep), label.chk";   // 체크 칸 글("포인트는 잘 안 써요")도 사용자가 하는 말
 //   계급을 모를 때(처음 화면 등)는 앱도 사용자도 다나까예요 (처음 만난 사이라 서로 존대, 2026-11)
 const toneUserMode = (m, unknown) => unknown && m!=="plain" ? "up" : m==="up" ? "down" : m==="down" ? "up" : "plain";
 function toneRankUnknown(){ const i=typeof svcInfo==="function" ? svcInfo(today()) : null; return !i || i.before || !i.br.ranks; }

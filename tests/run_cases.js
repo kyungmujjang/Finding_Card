@@ -12,7 +12,7 @@ const ctx = {
 };
 ctx.window = ctx; vm.createContext(ctx);
 // 계산에 필요한 파일만, index.html과 같은 순서로
-for (const f of ["data","util","state","parse","calc","score","model","legal","survey","recommend","alerts","rollover"]) {
+for (const f of ["data","util","state","parse","calc","score","model","legal","recommend","alerts","rollover"]) {
   // const/let은 vm 전역에 안 남아서 var로 바꿔 읽어요 (테스트에서만)
   const src = fs.readFileSync(path.join(ROOT,"js",f+".js"),"utf8").replace(/^(const|let) /gm,"var ");
   try { vm.runInContext(src, ctx, {filename:f+".js"}); }

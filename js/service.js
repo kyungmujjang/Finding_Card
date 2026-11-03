@@ -33,11 +33,15 @@ const SVC_BRANCHES = [
   {id:"army",    label:"육군",        months:18, ranks:true,  end:"전역"},
   {id:"marine",  label:"해병대",      months:18, ranks:true,  end:"전역"},
   {id:"navy",    label:"해군",        months:20, ranks:true,  end:"전역"},
-  {id:"air",     label:"공군",        months:21, ranks:true,  end:"전역"},
+  {id:"air",     label:"공군",        months:21, ranks:true,  end:"전역", rankMonths:[3,6,6]},   // 공군은 이병 3개월 (아래 설명)
   {id:"social",  label:"사회복무요원", months:21, ranks:false, end:"소집해제"},
 ];
 // 진급: [계급, 앞 계급에서 보내는 개월 수]. 이병은 입대한 달부터 2개월 → 3번째 달 1일에 일병
 const SVC_RANKS = [["일병",2],["상병",6],["병장",6]];
+// 군마다 다르면 SVC_BRANCHES의 rankMonths로 [이병, 일병, 상병] 개월 수를 따로 적어요.
+//   공군: [3,6,6] — 2026-11 실제 사용자 진급일로 확인 (2025-04-14 입대 → 일병 7/1 · 상병 1/1 · 병장 7/1)
+//   해군: 아직 확인한 자료가 없어서 기본(2·6·6) 그대로예요 (확인 필요)
+const svcRankMonths = br => br.rankMonths || SVC_RANKS.map(r=>r[1]);
 
 const DAY_MS = 86400000;
 // 날짜 문자열 "YYYY-MM-DD" → 그날 낮 12시 (서머타임·시간대 때문에 날짜가 하루 밀리지 않게 낮으로 잡아요)
@@ -75,8 +79,9 @@ function svcInfo(d, opt){
   const promos=[];
   if(br.ranks){
     let at=new Date(start.getFullYear(), start.getMonth(), 1, 12);
-    for(const [rank,months] of SVC_RANKS){
-      at=addMonths(at, months);
+    const rm=svcRankMonths(br);
+    for(const [k,[rank]] of SVC_RANKS.entries()){
+      at=addMonths(at, rm[k]);
       const fix=(sv.promo||{})[rank];
       if(fix) at=svcDate(fix);
       if(at>end) break;                                   // 전역보다 늦은 진급은 없어요
@@ -244,7 +249,7 @@ function renderSvcTab(){
     ${L && (L.now||L.next) ? `<p class="ddsub">🏖️ ${L.now?"지금 휴가 중이에요":`다음 휴가까지 <b>${svcD(L.next.inDays)}</b> (${esc(L.next.plan.type)} ${L.next.plan.days}일)`}</p>`:""}
     ${goal && goal.total>0 ? `<p class="ddsub">💰 이대로면 ${endWord}할 때 약 <b>${manRound(goal.total)}</b> <button type="button" class="ddlink" id="svGoGoal">자세히</button></p>`:""}
     ${info.promos.length?`<details class="fold ddmore" data-key="promo"><summary>진급 일정 보기</summary>
-      <div class="ddlist">${[{rank:"이병 (입대)",date:info.start}, ...info.promos.map(p=>({...p, rank:p.rank+(p.fixed?" (직접 고침)":" 예정")})), {rank:endWord+(sv.end?" (직접 고침)":""), date:info.end}]
+      <div class="ddlist">${[{rank:"이병 (입대)",date:info.start}, ...info.promos.map(p=>({...p, rank:p.rank+(p.fixed?" (직접 고침)":"")})), {rank:endWord+(sv.end?" (직접 고침)":""), date:info.end}]
         .map(p=>`<div class="${p.date<=today()?"past":""}"><span>${esc(p.rank)}</span><span>${svcMd(p.date)}</span></div>`).join("")}</div>
       <p class="ddnote">실제와 다르면 맨 아래 ✏️에서 조기 진급·누락을 눌러요.</p></details>`:""}
 </section>`;
@@ -293,7 +298,7 @@ function renderDcTab(){
 function serviceEvents(ym){
   const info=svcInfo(today()); if(!info) return [];
   const out=[];
-  info.promos.forEach(p=>{ if(iso(p.date).startsWith(ym)) out.push({day:iso(p.date), icon:"🎖️", text:`${p.rank} 진급${p.fixed?"":" 예정"}`}); });
+  info.promos.forEach(p=>{ if(iso(p.date).startsWith(ym)) out.push({day:iso(p.date), icon:"🎖️", text:`${p.rank} 진급`}); });
   if(iso(info.end).startsWith(ym)) out.push({day:iso(info.end), icon:"🎉", text:`${info.br.end}일`});
   // 다른 군 생활 파일의 날: 적금(💰 직접 넣는 달·매칭 입금), 월급날(💵), 휴가(🏖️)
   for(const f of ["savingsEvents","payEvents","leaveEvents"]) if(typeof window[f]==="function") out.push(...window[f](ym));
@@ -320,7 +325,7 @@ function svcSettingsHtml(p="sv"){
 function svcPromoRowsHtml(info, sv){
   const md=d=>`${String(d.getFullYear()).slice(2)}.${d.getMonth()+1}.${d.getDate()}`;
   return `<div class="full prlist"><b class="prh">진급일</b>${info.promos.map(p=>`<div class="prrow">
-      <span class="prr"><b>${p.rank}</b> ${md(p.date)} <small class="muted">${p.date<=today()?"달았음":"예정"}${p.fixed?" · 고침":""}</small></span>
+      <span class="prr"><b>${p.rank}</b> ${md(p.date)} <small class="muted">${p.date<=today()?"✓":""}${p.fixed?" 고침":""}</small></span>
       <span class="prb"><button type="button" class="ddx" data-prshift="${p.rank}:-1">조기 −1달</button><button type="button" class="ddx" data-prshift="${p.rank}:1">누락 +1달</button>${p.fixed?`<button type="button" class="ddx" data-prreset="${p.rank}">↩</button>`:""}</span>
     </div>`).join("")}</div>`;
 }
