@@ -5,7 +5,8 @@
  * 설명 글을 화면 곳곳에 까는 대신(2026-11 "설명이 너무 많아요"), 할 일 목록 하나로 이끌어요.
  *   - 앱이 알 수 있는 건 저절로 ✓ (입대일·지난달 실적·받은 휴가·카드 추천 기록·백업)
  *   - 줄을 누르면 그 일을 하는 곳으로 바로 가요 (탭 이동 + 그 칸 펼치기)
- *   - 다 하면 저절로 사라지고, "숨기기"로 먼저 닫을 수도 있어요 (⚙️ 설정 → 앱 정보에서 다시 보기)
+ *   - 다 하면 저절로 사라지고, "숨기기"로 먼저 닫을 수도 있어요
+ *     (다시 보기: 오른쪽 위 💡 TIP 카드의 "👋 시작하기" 버튼, 또는 ⚙️ 설정 → 앱 정보)
  *
  *   - guideSteps()           : 할 일과 했는지 (화면 없이)
  *   - guideHtml() / bindGuide() : 군 생활 탭 맨 위 상자 (service.js renderSvcTab이 불러요)
@@ -36,6 +37,10 @@ function guideSteps(){
     {id:"backup",icon:"💾", text:"기록 백업 한 번 하기",       done:!!S.lastBackup, go:()=>guideOpen("set", '[data-key="st-backup"]')},
   ].filter(s=>s.need!==false);
 }
+
+// 숨겼는데 아직 다 안 했으면 true → 💡 TIP 카드에 "👋 시작하기 다시 보기" 버튼 (alerts.js showTip)
+function guideCanReopen(){ return !!S.guideHide && guideSteps().some(s=>!s.done); }
+function guideReopen(){ S.guideHide=false; save(); showTab("svc"); renderSvcTab(); window.scrollTo(0,0); }
 
 function guideHtml(){
   if(S.guideHide) return "";
