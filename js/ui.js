@@ -11,7 +11,8 @@ function renderResult(res){
   // 목록에 없는 곳이라도 "모든 가맹점" 기본 혜택(all)을 주는 카드가 있으면 그대로 추천해요 (지금 나라사랑카드 4장엔 없어요)
   if(res.unknown && !(res.rank && res.top>0)){
     el.innerHTML=q+`<div class="slab none"><div class="name">"${esc(res.place)}"은(는) 혜택 목록에 없는 곳이에요</div><div class="amt">혜택 없음</div><div class="what">가진 카드 모두 할인이 없어요. 가계부에는 '기타'로 기록할 수 있어요.</div></div>
-      <div class="rec">${[...myCards().map(c=>c.name),"현금"].map(n=>`<button data-pay="${n}">${payName(n)}로 기록</button>`).join("")}</div>`;
+      <!-- "신한 나라사랑으로"처럼 받침에 맞는 조사 (예전엔 "신한 나라사랑로 기록"으로 나왔어요, josa는 alerts.js) -->
+      <div class="rec">${[...myCards().map(c=>c.name),"현금"].map(n=>`<button data-pay="${n}">${esc(josa(payName(n),"으로","로"))} 기록</button>`).join("")}</div>`;
     el.querySelectorAll("[data-pay]").forEach(b=>b.onclick=()=>pay(b.dataset.pay));
     return;
   }
