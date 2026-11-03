@@ -31,7 +31,7 @@ function checklistItems(d){
   const s=typeof savingsInfo==="function" ? savingsInfo(d) : null;
   if(s){
     if(s.last===s.to) items.push({id:"sv-lastpay", when:new Date(end.getFullYear(), end.getMonth(), 1, 12), text:"적금 마지막 달은 직접 넣기",
-      sub:"전역하는 달은 급여에서 자동으로 안 빠져요. 전역일 전까지 적금 계좌에 직접 넣어요."});
+      sub:"전역하는 달은 급여에서 자동으로 안 빠져요. 전역일 전까지 적금 계좌에 직접 넣어 주세요."});
     items.push({id:"sv-close", when:end, text:"적금 만기 해지하기",
       sub:"전역일이 적힌 서류(전역증·병적증명서 등)를 가지고 가입한 은행에 가거나, 나라사랑포털 앱에서 비대면으로 해지해요. 은행마다 1부씩 필요해요."});
     items.push({id:"sv-match", when:s.matchDay, text:"매칭지원금 들어왔는지 확인",
@@ -48,7 +48,7 @@ function checklistItems(d){
     }
   }
   // ④ 예비군: 날짜는 사람마다 달라서 안내만
-  items.push({id:"reserve", when:null, text:"예비군 안내 확인하기", sub:"전역 후 병무청·예비군 안내(문자, 홈페이지)로 편성과 훈련 일정을 확인해요."});
+  items.push({id:"reserve", when:null, text:"예비군 안내 확인하기", sub:"전역 후 병무청·예비군 안내(문자, 홈페이지)로 편성과 훈련 일정을 확인해 주세요."});
   // 날짜 순 (날짜 없는 건 맨 뒤)
   return items.sort((a,b)=>(a.when?+a.when:Infinity)-(b.when?+b.when:Infinity));
 }

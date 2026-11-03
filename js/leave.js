@@ -235,9 +235,9 @@ function leaveGrantsHtml(info, days){
       <div class="svform">
         <label>종류<select id="lgType">${others.map(k=>`<option>${k.type}</option>`).join("")}</select></label>
         <label>일수<input type="number" inputmode="numeric" min="1" id="lgDays" placeholder="예: 2"></label>
-        <label class="lvmemo">비고 <small id="lgMemoNeed">포상·위로·청원은 꼭 적어요</small><input id="lgMemo" placeholder="예: 사격 1등, 조부상, 구직 면접" maxlength="40"></label>
+        <label class="lvmemo">비고 <small id="lgMemoNeed">포상·위로·청원은 꼭 적어 주세요</small><input id="lgMemo" placeholder="예: 사격 1등, 조부상, 구직 면접" maxlength="40"></label>
         <button type="button" class="ddok" id="lgAdd">넣기</button></div></div>
-    <p class="ddnote">부대에서 안내받은 일수를 넣어요.</p></details>`;
+    <p class="ddnote">부대에서 안내받은 일수를 넣어 주세요.</p></details>`;
 }
 
 // ---------- "군 생활" 탭의 휴가 칸 ----------

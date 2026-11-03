@@ -33,7 +33,7 @@ function missItems(d){
   // ③ 적금 직접 넣는 달
   const sv=typeof savingsInfo==="function" ? savingsInfo(d) : null;
   if(sv && ym===sv.from) out.push({k:"svf", icon:"💰", text:"이번 달 적금은 직접 넣어야 해요", sub:"가입한 첫 달은 급여에서 자동으로 안 빠져요. 넣지 않으면 그달 매칭지원금도 없어요", go:"book"});
-  else if(sv && ym===sv.last && sv.last===sv.to) out.push({k:"svl", icon:"💰", text:"전역하는 달 적금은 직접 넣어야 해요", sub:"전역일 전까지 적금 계좌에 직접 넣어요", go:"book"});
+  else if(sv && ym===sv.last && sv.last===sv.to) out.push({k:"svl", icon:"💰", text:"전역하는 달 적금은 직접 넣어야 해요", sub:"전역일 전까지 적금 계좌에 직접 넣어 주세요", go:"book"});
   // ④ 남은 휴가
   const L=typeof leaveSummary==="function" ? leaveSummary(d) : null;
   if(L && L.granted && L.left>0 && info.left<=MISS_LEAVE_DAYS) out.push({k:"lvl", icon:"🏖️", text:`남은 휴가 ${L.left}일`, sub:`${info.br.end}까지 ${svcD(info.left)} · 전역 전에 다 쓸 수 있게 날짜를 잡아요`});

@@ -5,6 +5,7 @@
  *
  *   1. 시작 화면      앱 소개
  *   2. 동의           필수 동의 4개 (legal.js)
+ *   2-1. 부를 이름   2-2. 입대일·군 종류 (2026-11: 앱에서 제일 중요한 값이라 처음에 물어봐요, 건너뛸 수 있어요)
  *   3. 내 카드        가진 나라사랑카드 고르기(4장을 한 화면에) → 카드마다 지난달 대략 얼마 썼는지(버튼 한 번)
  *                     → 군 급여 받는 은행·적금·IBK 현역병
  *   (소비 유형 설문은 2026-11에 없앴어요 — 나라사랑카드 4장 사이에선 추천이 거의 안 갈려서)
@@ -27,7 +28,7 @@ const OB = {
   only: false,         // 설정에서 "카드 고르기"만 열었을 때 true (끝나면 바로 닫기)
 };
 
-const OB_STEPS = ["consent","name","cards","done"];   // 위쪽 진행 표시에 쓰는 순서
+const OB_STEPS = ["consent","name","svc","cards","done"];   // 위쪽 진행 표시에 쓰는 순서
 
 // 처음 화면 "지난달 대략 얼마 썼어요?" 구간 [저장할 금액(구간 아래 끝), 버튼 글자]
 //   아래 끝으로 저장하는 이유: 나라사랑카드 실적 기준이 "10만·20만·30만·50만원 이상"이라
@@ -119,7 +120,8 @@ function renderOnboard(){
     $("ob-next").onclick=()=>{
       // 동의 기록 저장: 버전, 시각, 항목 (나중에 "언제 무엇에 동의했는지" 확인용)
       S.consent = { version:LEGAL_VERSION, at:new Date().toISOString(), items:{...OB.consent} };
-      save(); OB.step = OB.returning && S.nick!=null ? "cards" : "name"; renderOnboard();
+      // 이미 쓰던 사람: 닉네임을 넣은 적 있으면 건너뛰고, 입대일이 없으면 입대일부터
+      save(); OB.step = OB.returning && S.nick!=null ? (svcState().start ? "cards" : "svc") : "name"; renderOnboard();
     };
     return;
   }
@@ -132,7 +134,31 @@ function renderOnboard(){
       <label class="ob-field">이름 (닉네임)<input id="ob-nick" maxlength="10" value="${esc(S.nick||"")}" placeholder="예: 민수" autocomplete="nickname"></label>`,
       `<button type="button" class="ob-main" id="ob-next">다음</button>`);
     $("ob-back").onclick=()=>{ OB.step="consent"; renderOnboard(); };
-    $("ob-next").onclick=()=>{ S.nick=$("ob-nick").value.trim(); save(); OB.step="cards"; renderOnboard(); };
+    $("ob-next").onclick=()=>{ S.nick=$("ob-nick").value.trim(); save(); OB.step="svc"; renderOnboard(); };
+    return;
+  }
+
+  // 2-2. 입대일·군 종류 (2026-11 사용자 요청)
+  //   예전엔 처음 화면에서 안 물어서, 시작하자마자 군 생활 탭이 "입대일부터 넣어 주세요"를 또 띄웠어요.
+  //   입대일이 있어야 전역일·계급 말투·월급·적금이 다 맞게 나와서 여기서 물어봐요. 모르면 건너뛰어도 돼요
+  //   (그럼 지금처럼 군 생활 탭·👋 시작하기에서 넣어요). 칸 모양은 군 생활 탭과 같은 svcFormHtml을 써요 (service.js)
+  if(s==="svc"){
+    const sv=svcState();
+    el.innerHTML = obFrame(`
+      <h2>언제 입대했어요?</h2>
+      <p class="ob-sub">전역일·진급일·월급을 계산해요.</p>
+      <label class="ob-field">입대일<input type="date" id="ob-start" value="${esc(sv.start||"")}"></label>
+      <label class="ob-field">군 종류<select id="ob-branch">${SVC_BRANCHES.map(b=>`<option value="${b.id}" ${svcBranch().id===b.id?"selected":""}>${b.label}</option>`).join("")}</select></label>`,
+      `<button type="button" class="ob-main" id="ob-next">다음</button>
+       <button type="button" class="ob-skip" id="ob-skip">나중에 넣을게요</button>`);
+    $("ob-back").onclick=()=>{ OB.step="name"; renderOnboard(); };
+    $("ob-skip").onclick=()=>{ OB.step="cards"; renderOnboard(); };
+    $("ob-next").onclick=()=>{
+      const v=$("ob-start").value;
+      if(!v){ $("ob-start").click(); return; }   // 날짜 칸이 비었으면 날짜 창을 열어요 (datepick.js)
+      S.service={...sv, start:v, branch:$("ob-branch").value, hide:false}; save();
+      OB.step="cards"; renderOnboard();
+    };
     return;
   }
 
@@ -145,7 +171,7 @@ function renderOnboard(){
       <div class="ob-hero"><h2>준비 끝!</h2></div>
       <ul class="ob-list">
         <li>🗣️ "스벅 만오천원"처럼 말하면 카드를 골라 드려요</li>
-        <li>🎖️ 군 생활 탭에서 입대일부터 넣어 주세요</li>
+        ${svcState().start?"":`<li>🎖️ 군 생활 탭에서 입대일부터 넣어 주세요</li>`}
         <li>💾 기록은 이 기기에만 있어요. 가끔 백업해 주세요</li>
       </ul>`,
       `<button type="button" class="ob-main" id="ob-next">시작하기</button>`);
@@ -185,7 +211,7 @@ function renderCardsStep(el){
       OB.mine = c.checked ? [...new Set([...OB.mine, c.dataset.card])] : OB.mine.filter(n=>n!==c.dataset.card);
       renderOnboard();
     });
-    if($("ob-back")) $("ob-back").onclick=()=>{ OB.step="consent"; renderOnboard(); };
+    if($("ob-back")) $("ob-back").onclick=()=>{ OB.step="svc"; renderOnboard(); };
     $("ob-next").onclick=()=>{ P.view="spend"; P.i=0; renderOnboard(); };
     return;
   }

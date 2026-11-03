@@ -61,7 +61,7 @@ function recommend(text){
     const combo=bestForCard(results,amount,d,false);
     if(results.some(r=>r.event)) res.eventNote=true;
     const total=combo.reduce((t,x)=>t+x.value,0);
-    const why = combo.length?"":[...new Set(results.map(r=>r.why).filter(Boolean))].join(" / ");
+    const why = combo.length?"":whyLine(results);
     return {card:c,total,combo,why,list,results};   // results: 혜택별 계산 결과 (못 받은 이유 확인용)
   });
   // 동점이면 다음 달 혜택(통합한도)이 더 커지는 카드 우선
@@ -124,4 +124,18 @@ function recommend(text){
     } finally { S.usage=keepU; _probe=false; }
   }
   return res;
+}
+
+// 혜택 0원인 카드 줄의 "왜 못 받는지" 한 줄 (2026-11)
+//   예전엔 혜택 줄마다 이유를 다 이어 붙여서 "지난달 실적 0원 (기준 8만원) / 행사상품일 때만 / 지난달 실적 0원 (기준 25만원)"처럼
+//   같은 말이 겹쳐 나왔어요. 그래서
+//     - 실적 부족 이유는 하나로 합치고 가장 낮은 기준만 보여줘요 (그 금액부터 혜택이 생기니까)
+//     - 실적 이유를 맨 앞에, 나머지 이유는 1개까지만 (전부 보려면 "혜택 조건 모두 보기")
+function whyLine(results){
+  const all=[...new Set(results.map(r=>r.why).filter(Boolean))];
+  const perf=all.map(w=>w.match(/^지난달 실적 (.+?) \(기준 (.+?)\)$/)).filter(Boolean);
+  const toWon=t=>{ const m=String(t).match(/([\d.]+)만원/); return m ? +m[1]*10000 : +String(t).replace(/[^\d]/g,"")||0; };
+  const low=perf.sort((a,b)=>toWon(a[2])-toWon(b[2]))[0];
+  const rest=all.filter(w=>!/^지난달 실적 .+\(기준 /.test(w));
+  return [low ? `지난달 실적 ${low[1]} (${low[2]}부터 혜택)` : null, ...rest].filter(Boolean).slice(0,2).join(" / ");
 }

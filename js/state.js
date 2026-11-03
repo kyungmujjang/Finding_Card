@@ -103,7 +103,8 @@ function setSalaryAccts(list){
 function salaryFormHtml(p, opt={}){
   const bank=(salaryAcctsOf()[0]||{}).bank||"";
   const sv=S.savings||{}, sum=(+sv.a1||0)+(+sv.a2||0);
-  return `<div class="salrow one"><label>급여 받는 은행<select id="${p}Bank0"><option value="">모르겠어요</option>${SALARY_BANKS.map(([v,l])=>`<option value="${v}" ${bank===v?"selected":""}>${l}</option>`).join("")}</select></label></div>
+  // 고르는 칸(option)은 말투가 안 바뀌어서(tone.js TONE_SKIP) "모르겠어요"로 두면 옆 버튼("안 넣습니다")과 말투가 섞여요 → 말투 없는 "잘 모름"
+  return `<div class="salrow one"><label>급여 받는 은행<select id="${p}Bank0"><option value="">잘 모름</option>${SALARY_BANKS.map(([v,l])=>`<option value="${v}" ${bank===v?"selected":""}>${l}</option>`).join("")}</select></label></div>
     ${opt.savings?`<div class="salsv"><b>장병내일준비적금 한 달에</b>
       <div class="chips salsvc">${[[0,"안 넣어요"],[550000,"55만원 (최대)"]].map(([v,l])=>`<button type="button" data-salsv="${v}" class="${sum===v&&(v||sv.a1!=null)?"on":""}">${l}</button>`).join("")}</div>
       <label class="ppki">직접 넣기 (원)<input type="number" inputmode="numeric" min="0" max="550000" step="50000" id="${p}Sv" value="${sum||""}" placeholder="5만원 단위"></label></div>`:""}`;
