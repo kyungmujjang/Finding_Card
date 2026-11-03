@@ -940,8 +940,8 @@ h1{letter-spacing:0}
 /* 💡 TIP 카드의 "👋 시작하기" (숨긴 처음 시작하기 다시 보기, guide.js guideCanReopen) */
 .tipb.tipguide{color:var(--mil);font-weight:600}
 
-/* 퀘스트 현충시설 목록 (quests.js questPlacesHtml): 이름은 왼쪽, "안내 ›"는 오른쪽 끝, 좁은 폭에서도 줄바꿈 */
-.qplaces div{align-items:center;gap:8px}
-.qplaces div span{min-width:0}
-.qplaces a{white-space:nowrap;font-size:.85em;color:var(--mil);font-weight:600;text-decoration:none}
+/* 퀘스트 현충시설 목록 (quests.js questPlacesHtml): 시설마다 접힌 한 줄, 펼치면 견학 방법 번호 목록 */
 .qplaces p.ddsub{margin:10px 0 2px}
+.qplaces details.qpl{border-top:1px solid var(--line);padding:2px 0}
+.qplaces details.qpl summary{padding:8px 0;font-size:.95em}
+.qplaces .qhow{margin:2px 0 8px;padding-left:1.3em;font-size:.9em;line-height:1.6}
