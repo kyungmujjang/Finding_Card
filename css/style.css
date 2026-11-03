@@ -534,16 +534,7 @@ details.svfold{margin:0 0 12px;border-top:1px solid var(--line);padding:12px 14p
 .lvbrush button.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);font-weight:600}
 .lvbrush i,.lvdot{display:inline-block;width:12px;height:12px;border-radius:50%;border:1px solid rgba(0,0,0,.15);flex:none}
 .lvdot{margin-right:5px;vertical-align:-1px}
-.lvnav{margin:4px 0}
-.lvnav b small{font-weight:400}
-.lvcal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
-.lvcal .wd{text-align:center;font-size:11px;color:var(--muted)}
-.lvc{aspect-ratio:1/1;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-size:14px;padding:0;min-width:0}
-.lvc.empty{border:none;background:none}
-.lvc.on{color:#17213A;border-color:rgba(0,0,0,.12);font-weight:600}   /* 연한 색 위라 어두운 화면에서도 글자는 어둡게 */
-.lvc.today{outline:2px solid var(--ink);outline-offset:-2px}
-.lvc:disabled{opacity:.3}
-/* 가계부 달력의 휴가 날 (book.js): 휴가 달력과 같은 색 */
+/* 달력·가계부 탭의 휴가 날 (book.js): 휴가 종류 색. 꾹 눌러 칠해요 (leave.js bindLeavePaint) */
 .cal .cd.lv{background:var(--lv);color:#17213A}
 .cal .cd.lv em,.cal .cd.lv>span{color:#17213A}
 /* 급여 계좌 "빼기" */
@@ -553,11 +544,7 @@ details.svfold{margin:0 0 12px;border-top:1px solid var(--line);padding:12px 14p
 .bbfold>summary{list-style:none;font-family:inherit;font-size:inherit;padding:0;cursor:pointer}
 .bbfold>summary::-webkit-details-marker{display:none}
 .bbfold>summary em{font-style:normal;font-size:12px;background:var(--ink);color:var(--bg);border-radius:999px;padding:1px 7px;margin-left:4px;vertical-align:2px}
-/* 휴가 달력 보기 바꾸기 + 전체 보기 (js/leave.js leaveZoomBar·leaveAllHtml) */
-.lvcal,.lvall{touch-action:pan-y}   /* 달력 위에서 두 손가락 핀치는 우리 코드가 받아요 (화면 전체 확대 대신 달력 확대·축소). 종류 고르는 줄은 옆으로 밀려야 해서 빼요 */
-.lvzoom{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin:10px 0 0}
-.lvzoom button{border:none;background:var(--bg);color:var(--muted);font-size:13px;padding:6px 12px}
-.lvzoom button.on{background:var(--ink);color:var(--bg);font-weight:600}
+/* 휴가 전체 보기 (js/leave.js leaveAllHtml). 한 달 칠하기 달력·보기 바꾸기 버튼은 2026-11에 달력·가계부 탭으로 합치면서 없앴어요 */
 .lvall{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 4px}
 @media (min-width:520px){ .lvall{grid-template-columns:repeat(4,1fr)} }
 .lvmini{display:block;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:6px 6px 7px;text-align:left;min-width:0}
@@ -669,7 +656,6 @@ summary{font-size:21px}
 .cal .cd{border-radius:12px}
 .bkday .add,.add{border-width:1.5px}
 /* 휴가 달력: 칸 테두리를 빼고 회색 칸으로 (칠한 날·오늘만 또렷하게) */
-.lvc{border-color:transparent;border-radius:10px}
 .lvmini{border-color:transparent}
 .lvmini.now{box-shadow:inset 0 0 0 2px var(--ink)}
 
@@ -685,7 +671,7 @@ summary{font-size:21px}
    띄어쓰기 없이 아주 긴 글자(주소·링크)는 칸을 넘지 않게 어디서든 끊어요 */
 body{word-break:keep-all;overflow-wrap:break-word}
 /* 달력 칸은 내용(🎯💵 아이콘 여러 개)이 길어도 7칸 너비를 넘지 않게: minmax(0,1fr) + 넘친 건 숨겨요 */
-.cal,.lvcal{grid-template-columns:repeat(7,minmax(0,1fr))}
+.cal{grid-template-columns:repeat(7,minmax(0,1fr))}
 .cal .cd{min-width:0;overflow:hidden}
 .cal .cd i{white-space:nowrap}
 /* 접히는 칸 제목은 한 줄로 (좁은 폰에서 "💰" 아이콘만 윗줄에 남지 않게, 넘치면 …) */
@@ -892,7 +878,7 @@ h1{letter-spacing:0}
 /* 고른 탭 밑줄·진행 막대·고른 칩: 국방색 */
 .tabs button[aria-selected="true"]::after{background:var(--mil)}
 .svsec .ddbar i,.bar i,.budget .bar i,.ct .bar i{background:var(--mil)}
-.chips button.on,.ppkc button.on,.lvzoom button.on{background:var(--mil);border-color:var(--mil);color:#fff}
+.chips button.on,.ppkc button.on{background:var(--mil);border-color:var(--mil);color:#fff}
 .ptag{background:var(--mil)}
 .guide{border-left-color:var(--mil)} .guide .ddbar i{background:var(--mil)}
 .ob-safe{border-left-color:var(--mil)}
@@ -950,3 +936,10 @@ h1{letter-spacing:0}
 .qplaces details.qpl{border-top:1px solid var(--line);padding:2px 0}
 .qplaces details.qpl summary{padding:8px 0;font-size:.95em}
 .qplaces .qhow{margin:2px 0 8px;padding-left:1.3em;font-size:.9em;line-height:1.6}
+
+/* 달력·가계부 탭: 꾹 눌러 휴가 칠하기 (js/leave.js bindLeavePaint, 2026-11)
+   - 꾹 누를 때 폰이 글자 고르기·메뉴를 띄우지 않게 막아요
+   - 칠하는 동안(.painting)엔 칸 색이 바로 바뀌게 애니메이션을 꺼요 */
+.cal .cd{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.cal.painting .cd{transition:none}
+.lvbrush .lvhint{flex:none;align-self:center;font-size:12px;color:var(--muted);padding-right:2px}

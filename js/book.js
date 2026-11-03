@@ -18,7 +18,11 @@ function renderBook(){
   const cur=iso(today()).slice(0,7); const m=viewMonth||cur;
   const [y,mo]=m.split("-").map(Number);
   $("mlabel").textContent=`${y}년 ${mo}월`;
-  $("mnext").disabled = m>=cur;
+  // 다음 달: 예전엔 이번 달까지만 볼 수 있었어요. 휴가를 이 달력에서 미리 칠하게 되면서(2026-11)
+  //   입대일이 있으면 전역하는 달까지 넘겨 볼 수 있게 했어요 (앞으로의 월급날·진급·전역도 같이 보여요)
+  const si=typeof svcInfo==="function" ? svcInfo(today()) : null;
+  const maxM = si && iso(si.end).slice(0,7)>cur ? iso(si.end).slice(0,7) : cur;
+  $("mnext").disabled = m>=maxM;
   const list=S.usage.filter(u=>u.date.startsWith(m)).reverse().sort((a,b)=>b.date.localeCompare(a.date));
   const spent=list.reduce((t,u)=>t+u.amount,0), saved=list.reduce((t,u)=>t+(u.value||0),0);
   $("spent").innerHTML=`${won(spent)}<small>원 썼어요</small>`;
@@ -78,14 +82,16 @@ function renderBookCal(m, list){
   for(let dd=1; dd<=dim; dd++){
     const day=iso(new Date(y,mo-1,dd)), es=ev[day]||[], spent=byDay[day]||0;
     const cls=["cd", day===iso(d)?"today":"", day===bkDay?"sel":"", (es.length||spent)?"has":""].join(" ");
-    // 휴가 날은 군 생활 탭 휴가 달력과 같은 색으로 칸을 칠해요 (leave.js leaveTypeOn). 휴가는 거기서만 칠하고, 여기선 보기만 해요
+    // 휴가 날은 휴가 종류 색으로 칸을 칠해요 (leave.js leaveTypeOn). 칠하기는 이 달력에서 날짜를 꾹 눌러서 해요 (leave.js bindLeavePaint, 2026-11)
     const lv=typeof leaveTypeOn==="function" ? leaveTypeOn(day) : null;
     cells+=`<button type="button" class="${cls}${lv?" lv":""}" data-bday="${day}"${lv?` style="--lv:${leaveColor(lv)}"`:""} aria-label="${mo}월 ${dd}일${lv?`, ${lv}`:""}${spent?`, ${won(spent)}원 씀`:""}${es.length?`, 일정 ${es.length}개`:""}">
       <span>${dd}</span><em>${spent?shortWon(spent):""}</em><i>${[...new Set(es.map(e=>e.icon))].join("")}</i></button>`;
   }
-  $("bk-cal").innerHTML=`<div class="cal">${"일월화수목금토".split("").map(w=>`<span class="wd">${w}</span>`).join("")}${cells}</div>
-    <p class="legend">🎯 혜택 · 💰 입금 · ⏳ 끝남${typeof svcInfo==="function"&&svcInfo(today())?" · 💵 월급 · 🎖️ 진급 · 🎉 전역 · 색칠: 휴가":""}</p>`;
+  // 달력 위 휴가 붓 줄(입대일이 있을 때만) + 달력
+  $("bk-cal").innerHTML=(typeof leaveBrushHtml==="function"?leaveBrushHtml():"")+`<div class="cal">${"일월화수목금토".split("").map(w=>`<span class="wd">${w}</span>`).join("")}${cells}</div>
+    <p class="legend">🎯 혜택 · 💰 입금 · ⏳ 끝남${typeof svcInfo==="function"&&svcInfo(today())?" · 💵 월급 · 🎖️ 진급 · 🎉 전역":""}</p>`;
   $("bk-cal").querySelectorAll("[data-bday]").forEach(b=>b.onclick=()=>{ bkDay = bkDay===b.dataset.bday ? null : b.dataset.bday; renderBookCal(m, list); });
+  if(typeof bindLeavePaint==="function") bindLeavePaint($("bk-cal"), ()=>renderBookCal(m, list));
   renderBookDay(ev);
 }
 // 고른 날의 상세: 그날 혜택 일정 + 그날 기록 + 기록 추가 버튼

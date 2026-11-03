@@ -41,7 +41,8 @@ const leaveColor = t => (LEAVE_KINDS.find(k=>k.type===t)||LEAVE_KINDS[LEAVE_KIND
 const LEAVE_CATS = ["기차·버스", "대중교통", "택시", "영화", "놀이공원", "외식", "커피", "여행·레저"];
 
 // 달력 화면 상태 (저장 안 해요): 보고 있는 달, 고른 종류(붓, "erase"는 지우개), 보기("month" 한 달 | "all" 군 생활 전체)
-let lvMonth = null, lvBrush = "연가", lvZoom = "month";
+// lvBrush: 달력·가계부 탭에서 꾹 눌러 칠할 휴가 종류 ("erase"면 지우개)
+let lvBrush = "연가";
 
 // 저장된 휴가 읽기. 예전 plans(시작~끝)가 있으면 날짜별로 풀어서 days에 합쳐요 (days에 이미 있는 날은 그대로)
 function leaveState(){
@@ -135,14 +136,8 @@ function leaveMonths(info){
   return out;
 }
 
-// 보기 바꾸기 버튼 ("한 달 | 전체"). 두 손가락으로 오므리기·벌리기로도 바뀌어요 (bindLeave의 핀치)
-function leaveZoomBar(){
-  return `<div class="lvzoom" role="group" aria-label="달력 보기">
-    <button type="button" data-lvzoom="month" aria-pressed="${lvZoom==="month"}" class="${lvZoom==="month"?"on":""}">🔍 한 달</button>
-    <button type="button" data-lvzoom="all" aria-pressed="${lvZoom==="all"}" class="${lvZoom==="all"?"on":""}">🗓️ 전체</button></div>`;
-}
-
-// 전체 보기: 군 생활 전체(입대 달~전역 달)를 작은 달력으로 한 화면에. 칸은 누를 수 없고(너무 작아서), 달을 누르면 그 달로 확대해요
+// 전체 보기: 군 생활 전체(입대 달~전역 달)를 작은 달력으로 한 화면에. 칸은 누를 수 없고(너무 작아서),
+//   달을 누르면 "달력·가계부" 탭의 그 달로 가요. 휴가 칠하기는 거기서 날짜를 꾹 눌러서 해요 (2026-11, 달력을 하나로 합침)
 //   표시: 휴가 색 · 오늘(테두리) · 진급일 🎖️(진한 점) · 전역일 🎉(진한 칸) · 복무 기간 밖은 흐리게
 function leaveAllHtml(info, days){
   const s=iso(info.start), e=iso(info.end), t=iso(today());
@@ -159,39 +154,12 @@ function leaveAllHtml(info, days){
     }
     const n=Object.keys(days).filter(k=>k.startsWith(ym)).length;
     const label=`${String(y).slice(2)}년 ${m}월`;
-    return `<button type="button" class="lvmini${ym===t.slice(0,7)?" now":""}" data-lvopen="${ym}" aria-label="${y}년 ${m}월 크게 보기${n?`, 휴가 ${n}일`:""}">
+    return `<button type="button" class="lvmini${ym===t.slice(0,7)?" now":""}" data-lvopen="${ym}" aria-label="${y}년 ${m}월 달력에서 보기${n?`, 휴가 ${n}일`:""}">
       <b>${label}${n?` <small>${n}일</small>`:""}${ym===e.slice(0,7)?" 🎉":""}</b><span class="lvmg">${c}</span></button>`;
   };
   return `<p class="ddsub">군 생활 ${months.length}개월 · 칠한 날 <b>${total}일</b> </p>
-    <div class="lvall swipe-no">${months.map(mini).join("")}</div>
-    <p class="ddnote lvlegend"><i class="lvdot pr"></i>진급 · <i class="lvdot end"></i>전역 · <i class="lvdot t"></i>오늘 · 두 손가락으로 벌리면 한 달 보기로 돌아가요</p>`;
-}
-
-function leaveCalHtml(info, days){
-  const first=iso(info.start).slice(0,7), last=iso(info.end).slice(0,7);
-  const cur=iso(today()).slice(0,7);
-  if(!lvMonth) lvMonth = cur<first ? first : cur>last ? last : cur;
-  if(lvMonth<first) lvMonth=first; if(lvMonth>last) lvMonth=last;   // 입대일·군 종류를 바꿔서 범위가 달라졌을 때
-  if(lvZoom==="all") return `<div class="lvwrap">${leaveZoomBar()}${leaveAllHtml(info, days)}</div>`;
-  const [y,m]=lvMonth.split("-").map(Number), dim=new Date(y,m,0).getDate(), pad=new Date(y,m-1,1).getDay();
-  const s=iso(info.start), e=iso(info.end), t=iso(today());
-  let cells=""; for(let i=0;i<pad;i++) cells+=`<span class="lvc empty"></span>`;
-  for(let dd=1; dd<=dim; dd++){
-    const day=`${lvMonth}-${String(dd).padStart(2,"0")}`, ty=days[day], out=day<s || day>e;
-    cells+=`<button type="button" class="lvc${ty?" on":""}${day===t?" today":""}" data-lvday="${day}" ${out?"disabled":""}
-      ${ty?`style="background:${leaveColor(ty)}"`:""} aria-label="${m}월 ${dd}일${ty?`, ${ty}`:""}">${dd}</button>`;
-  }
-  const kinds=leaveKindsFor(info, days);
-  if(lvBrush!=="erase" && !kinds.some(k=>k.type===lvBrush)) lvBrush=kinds[0].type;
-  const n=Object.keys(days).filter(k=>k.startsWith(lvMonth)).length;
-  return `<div class="lvwrap">${leaveZoomBar()}<div class="lvbrush swipe-no" role="radiogroup" aria-label="칠할 휴가 종류">
-      ${kinds.map(k=>`<button type="button" role="radio" aria-checked="${lvBrush===k.type}" class="${lvBrush===k.type?"on":""}" data-lvbrush="${k.type}"><i style="background:${k.color}"></i>${k.type}</button>`).join("")}
-      <button type="button" role="radio" aria-checked="${lvBrush==="erase"}" class="${lvBrush==="erase"?"on":""}" data-lvbrush="erase">🧽 지우개</button></div>
-    <div class="mnav lvnav"><button type="button" id="lvPrev" aria-label="이전 달" ${lvMonth<=first?"disabled":""}>‹</button>
-      <b>${y}년 ${m}월${n?` <small class="muted">${n}일</small>`:""}</b>
-      <button type="button" id="lvNext" aria-label="다음 달" ${lvMonth>=last?"disabled":""}>›</button></div>
-    <div class="lvcal swipe-no">${"일월화수목금토".split("").map(w=>`<span class="wd">${w}</span>`).join("")}${cells}</div>
-    <p class="ddnote">종류를 고르고 날짜를 눌러 칠해요 · 오므리면 전체 보기</p></div>`;
+    <div class="lvall">${months.map(mini).join("")}</div>
+    <p class="ddnote lvlegend"><i class="lvdot pr"></i>진급 · <i class="lvdot end"></i>전역 · <i class="lvdot t"></i>오늘</p>`;
 }
 
 // ---------- 휴가 정리 표 ----------
@@ -241,6 +209,8 @@ function leaveGrantsHtml(info, days){
 }
 
 // ---------- "군 생활" 탭의 휴가 칸 ----------
+// 2026-11부터 여기엔 한 달 달력이 없어요. 칠하기는 "달력·가계부" 탭에서 꾹 눌러서 하고(bindLeavePaint),
+// 여기는 숫자(다음 휴가·휴가 정리 표·받은 휴가)와 접힌 "군 생활 전체 보기"(작은 달력 19~21개월)만 둬요
 function leaveHtml(){
   const {grants, days}=leaveState(), L=leaveSummary(today()), info=svcInfo(today());
   const md=s=>{ const d=svcDate(s); return `${d.getMonth()+1}/${d.getDate()}`; };
@@ -254,7 +224,8 @@ function leaveHtml(){
   const past=L.trips.filter(p=>p.to<iso(today())).pop(), pastSpent=past ? leaveSpent(past) : 0;
   return `<div class="ddh"><b>🏖️ 휴가</b>${headRight}</div>
     <p class="ddsub">${sub}</p>
-    ${info?leaveCalHtml(info, days):""}
+    ${info?`<div class="svbtns"><button type="button" class="ddok" id="lvGoCal">📅 달력에서 휴가 칠하기</button></div>
+    <details class="fold" data-key="lv-all"><summary>🗓️ 군 생활 전체 보기</summary>${leaveAllHtml(info, days)}</details>`:""}
     ${leaveTableHtml(L, info, days)}
     ${past&&pastSpent?`<p class="ddsub">지난 휴가(${md(past.from)}~${md(past.to)})에 쓴 돈 <b>${won(pastSpent)}원</b></p>`:""}
     ${lvBudgetHtml(L, past, pastSpent)}
@@ -263,37 +234,9 @@ function leaveHtml(){
 }
 function bindLeave(){
   const upd=l=>{ saveLeave(l); svcChanged(); };
-  // 달력: 붓 고르기 · 달 넘기기는 저장할 게 없어서 휴가 칸만 다시 그려요(renderSvcTab). 날짜 누르기는 저장까지
-  document.querySelectorAll("[data-lvbrush]").forEach(b=>b.onclick=()=>{ lvBrush=b.dataset.lvbrush; renderSvcTab(); });
-  const move=n=>{ const [y,m]=lvMonth.split("-").map(Number); lvMonth=iso(new Date(y,m-1+n,1,12)).slice(0,7); renderSvcTab(); };
-  if($("lvPrev")) $("lvPrev").onclick=()=>move(-1);
-  if($("lvNext")) $("lvNext").onclick=()=>move(1);
-  // 확대·축소: 버튼, 전체 보기에서 달 누르기, 두 손가락 오므리기(→ 전체)·벌리기(→ 한 달), 컴퓨터는 Ctrl+휠(트랙패드 핀치)
-  const zoom=(z, ym)=>{ if(ym) lvMonth=ym; if(lvZoom===z && !ym) return; lvZoom=z; renderSvcTab(); };
-  document.querySelectorAll("[data-lvzoom]").forEach(b=>b.onclick=()=>zoom(b.dataset.lvzoom));
-  document.querySelectorAll("[data-lvopen]").forEach(b=>b.onclick=()=>zoom("month", b.dataset.lvopen));
-  const wrap=document.querySelector(".lvwrap");
-  if(wrap){
-    // 두 손가락 사이 거리가 처음보다 0.8배 아래로 줄면 축소, 1.25배 넘게 늘면 확대. 손을 뗄 때 한 번만 바꿔요
-    let d0=0, ratio=1, at=null;
-    const dist=t=>Math.hypot(t[0].clientX-t[1].clientX, t[0].clientY-t[1].clientY);
-    wrap.addEventListener("touchstart", e=>{ if(e.touches.length===2){ d0=dist(e.touches); ratio=1;
-      // 벌릴 때 어느 달로 들어갈지: 두 손가락 가운데에 있는 작은 달
-      const x=(e.touches[0].clientX+e.touches[1].clientX)/2, y=(e.touches[0].clientY+e.touches[1].clientY)/2;
-      const el=document.elementFromPoint(x,y); at=el && el.closest("[data-lvopen]") ? el.closest("[data-lvopen]").dataset.lvopen : null; } }, {passive:true});
-    // 두 손가락일 때는 화면 전체가 확대되지 않게 막아요 (이 달력 안에서만)
-    wrap.addEventListener("touchmove", e=>{ if(e.touches.length===2 && d0){ e.preventDefault(); ratio=dist(e.touches)/d0; } }, {passive:false});
-    wrap.addEventListener("touchend", e=>{ if(!d0 || e.touches.length) return;
-      const r=ratio; d0=0; ratio=1;
-      if(r<0.8) zoom("all"); else if(r>1.25) zoom("month", lvZoom==="all" ? at : null); });
-    wrap.addEventListener("wheel", e=>{ if(!e.ctrlKey) return; e.preventDefault();
-      if(e.deltaY>0) zoom("all"); else if(e.deltaY<0){ const el=e.target.closest("[data-lvopen]"); zoom("month", el?el.dataset.lvopen:null); } }, {passive:false});
-  }
-  document.querySelectorAll("[data-lvday]").forEach(b=>b.onclick=()=>{
-    const l=leaveState(), day=b.dataset.lvday, days={...l.days};
-    if(lvBrush==="erase" || days[day]===lvBrush) delete days[day]; else days[day]=lvBrush;
-    upd({...l, days});
-  });
+  // 휴가 칠하기는 "달력·가계부" 탭 달력에서 날짜를 꾹 눌러서 해요 (bindLeavePaint). 여기선 그 탭으로 보내기만
+  if($("lvGoCal")) $("lvGoCal").onclick=()=>leaveOpenCal(iso(today()).slice(0,7));
+  document.querySelectorAll("[data-lvopen]").forEach(b=>b.onclick=()=>leaveOpenCal(b.dataset.lvopen));
   // 연가 계급별 저장 (비운 칸은 0으로 봐서 빼요)
   if($("lvAnnSave")) $("lvAnnSave").onclick=()=>{
     const annual={}; document.querySelectorAll("[data-lvann]").forEach(i=>{ const v=Math.max(0,+i.value||0); if(v) annual[i.dataset.lvann]=v; });
@@ -332,4 +275,96 @@ function leaveEvents(ym){
     }
   }
   return out;
+}
+
+
+// ---------- 달력·가계부 탭에서 꾹 눌러 휴가 칠하기 (2026-11) ----------
+// 예전엔 휴가 달력(군 생활 탭)과 가계부 달력이 따로 있어서 "어디서 고치지?"가 헷갈렸어요.
+// 그래서 달력은 "달력·가계부" 탭 하나만 두고, 휴가는 거기서 칠해요.
+//   - 그냥 누르기(탭): 지금처럼 그날 기록·혜택 보기
+//   - 꾹 누르기(0.45초): 고른 종류(붓)로 그날을 칠해요. 손을 떼지 않고 옆 날짜로 끌면 이어서 칠해져요
+//   - 이미 같은 종류로 칠한 날을 꾹 누르면 지우기로 바뀌어요 (끌면 이어서 지워요). 🧽 지우개 붓도 있어요
+//   - 복무 기간 밖의 날은 안 칠해요
+// 저장 모양(S.leave.days: 날짜 → 종류)은 예전과 같아서 옮길 기록은 없어요.
+const LV_HOLD_MS = 450;     // 이만큼 누르고 있으면 칠하기 시작
+const LV_MOVE_CANCEL = 10;  // 그 전에 손가락이 이만큼(px) 움직이면 스크롤·스와이프로 보고 취소
+let lvPaintEndAt = 0;       // 마지막으로 칠하기가 끝난 시각 (main.js 탭 스와이프가 이걸 보고 안 넘겨요)
+function leavePaintBusy(){ return lvPainting || Date.now()-lvPaintEndAt<400; }
+let lvPainting = false;
+
+// 군 생활 탭 → 달력·가계부 탭의 그 달로 가기
+function leaveOpenCal(ym){
+  if(typeof viewMonth!=="undefined") viewMonth=ym;
+  showTab("book"); if(typeof renderBook==="function") renderBook();
+  const el=$("bk-cal"); if(el) el.scrollIntoView({block:"start"});
+}
+
+// 달력 위 붓 줄 (book.js renderBookCal이 달력 위에 그려요). 입대일이 없으면 안 보여요
+function leaveBrushHtml(){
+  const info=svcInfo(today()); if(!info) return "";
+  const days=leaveState().days, kinds=leaveKindsFor(info, days);
+  if(lvBrush!=="erase" && !kinds.some(k=>k.type===lvBrush)) lvBrush=kinds[0].type;
+  return `<div class="lvbrush swipe-no" role="radiogroup" aria-label="꾹 눌러 칠할 휴가 종류">
+      <span class="lvhint">꾹 눌러 칠하기</span>
+      ${kinds.map(k=>`<button type="button" role="radio" aria-checked="${lvBrush===k.type}" class="${lvBrush===k.type?"on":""}" data-lvbrush="${k.type}"><i style="background:${k.color}"></i>${k.type}</button>`).join("")}
+      <button type="button" role="radio" aria-checked="${lvBrush==="erase"}" class="${lvBrush==="erase"?"on":""}" data-lvbrush="erase">🧽 지우개</button></div>`;
+}
+
+// 꾹 눌러 칠하기 연결. root: 달력 칸들이 든 상자, cellSel: 날짜 칸("[data-bday]"), redraw: 붓을 바꾼 뒤 다시 그리기
+function bindLeavePaint(root, redraw){
+  const info=svcInfo(today()); if(!root || !info) return;
+  root.querySelectorAll("[data-lvbrush]").forEach(b=>b.onclick=()=>{ lvBrush=b.dataset.lvbrush; redraw(); });
+  const cal=root.querySelector(".cal"); if(!cal) return;
+  const s=iso(info.start), e=iso(info.end);
+  // base: 꾹 누르기 전 휴가 날들, from: 처음 누른 날, to: 지금 손가락이 있는 날
+  //   끌면 손가락이 지나간 칸이 아니라 from~to "기간 전체"를 칠해요 (주가 바뀌는 줄에서 엉뚱한 칸이 칠해지지 않게).
+  //   되돌아오면 줄어든 만큼 원래대로 돌아가요
+  let timer=null, start=null, mode=null, base=null, days=null, from=null, to=null;
+  const cellAt=(x,y)=>{ const el=document.elementFromPoint(x,y); return el && el.closest ? el.closest("[data-bday]") : null; };
+  const apply=()=>{
+    days={...base};
+    const [lo,hi]=from<=to ? [from,to] : [to,from];
+    for(let d=svcDate(lo); iso(d)<=hi; d.setDate(d.getDate()+1)){
+      const day=iso(d); if(day<s || day>e) continue;          // 복무 기간 밖은 안 칠해요
+      if(mode==="erase") delete days[day]; else days[day]=mode;
+    }
+    // 저장은 손을 뗄 때 한 번만. 칠하는 동안엔 칸 색만 바로 바꿔요
+    cal.querySelectorAll("[data-bday]").forEach(c=>{
+      const ty=days[c.dataset.bday];
+      c.classList.toggle("lv", !!ty);
+      if(ty) c.style.setProperty("--lv", leaveColor(ty)); else c.style.removeProperty("--lv");
+    });
+  };
+  const stop=()=>{ clearTimeout(timer); timer=null; start=null; };
+  cal.addEventListener("pointerdown", e=>{
+    if(e.button>0) return;
+    const b=e.target.closest("[data-bday]"); if(!b) return;
+    start={x:e.clientX, y:e.clientY};
+    timer=setTimeout(()=>{
+      timer=null; lvPainting=true; base={...leaveState().days};
+      from=to=b.dataset.bday;
+      mode = (lvBrush==="erase" || base[from]===lvBrush) ? "erase" : lvBrush;
+      cal.classList.add("painting");
+      if(navigator.vibrate) navigator.vibrate(15);   // 안드로이드: 칠하기 시작을 손끝으로 알려요
+      apply();
+    }, LV_HOLD_MS);
+  });
+  cal.addEventListener("pointermove", e=>{
+    if(lvPainting){ const c=cellAt(e.clientX, e.clientY); if(c && c.dataset.bday!==to){ to=c.dataset.bday; apply(); } return; }
+    if(start && Math.hypot(e.clientX-start.x, e.clientY-start.y)>LV_MOVE_CANCEL) stop();
+  });
+  const end=()=>{
+    stop();
+    if(!lvPainting) return;
+    lvPainting=false; lvPaintEndAt=Date.now(); cal.classList.remove("painting");
+    saveLeave({...leaveState(), days}); svcChanged();   // 군 생활 탭(휴가 정리 표)과 이 달력을 같이 다시 그려요
+  };
+  cal.addEventListener("pointerup", end);
+  cal.addEventListener("pointercancel", end);
+  // 칠하는 동안엔 화면이 스크롤되지 않게 (passive:false 라야 막을 수 있어요)
+  cal.addEventListener("touchmove", e=>{ if(lvPainting) e.preventDefault(); }, {passive:false});
+  // 꾹 누른 뒤 손을 떼면 "누르기(click)"도 같이 와요 → 그날 보기로 바뀌지 않게 막아요
+  cal.addEventListener("click", e=>{ if(Date.now()-lvPaintEndAt<400){ e.stopPropagation(); e.preventDefault(); } }, true);
+  // 꾹 누르면 뜨는 폰 메뉴(복사·저장 등)도 막아요
+  cal.addEventListener("contextmenu", e=>{ if(e.target.closest("[data-bday]")) e.preventDefault(); });
 }
