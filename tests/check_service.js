@@ -13,7 +13,7 @@ ctx.newId = () => Math.random().toString(36).slice(2);
 ctx.myCards = () => ctx.S.__mine || [];
 ctx.salaryAcctsOf = () => ctx.S.salaryAccts || [];
 ctx.salaryBanks = () => ctx.salaryAcctsOf().map(a => a.bank);
-for (const f of ["util", "service", "savings", "pay", "goal", "leave", "checklist", "quests", "miss", "discounts", "discounts_data"]) {
+for (const f of ["util", "service", "savings", "pay", "goal", "leave", "checklist", "quests", "miss", "discounts", "discounts_data", "tone"]) {
   // const/let은 vm 전역에 안 남아서 var로 바꿔 읽어요 (테스트에서만)
   const src = fs.readFileSync(path.join(ROOT, "js", f + ".js"), "utf8").replace(/^(const|let) /gm, "var ");
   vm.runInContext(src, ctx, { filename: f + ".js" });
@@ -162,6 +162,20 @@ eq("휴가 중: 쓴 돈 / 예산", run(`(()=>{ const b=leaveBudgetInfo(svcDate("
 eq("휴가비 예산은 저장해도 남아요", run(`(()=>{ saveLeave(leaveState()); return S.leave.budget; })()`), 100000);
 eq("놓치면 손해 목록: 자기개발비 → 휴가비", run(`missItems(svcDate("2026-11-02")).map(x=>x.k)`), ["sd", "lvb"]);
 run(`S.usage=[]; S.leave={}; S.quests={}; S.goal={};`);
+
+// ---------- 계급 따라 바뀌는 말투 (tone.js) ----------
+// 상병부터는 앱이 후임(다나까), 이병·일병은 앱이 선임(반말). 화면 문구는 해요체로 쓰고 끝말만 바꿔요
+const tw = (w, m) => run(`toneWord(${JSON.stringify(w)}, ${JSON.stringify(m)})`);
+eq("다나까: 있어요·넣어 주세요·추천해요·받아요", ["있어요","주세요","추천해요","받아요"].map(w=>tw(w,"up")), ["있습니다","주십시오","추천합니다","받습니다"]);
+eq("다나까: 물음 (쓰세요? · 지울까요? · 있어요?)", ["쓰세요?","지울까요?","있어요?"].map(w=>tw(w,"up")), ["쓰시겠습니까?","지우겠습니까?","있습니까?"]);
+eq("다나까: 줄어든 꼴·불규칙 (나와요·눌러요·어려워요·카드예요)", ["나와요","눌러요","어려워요","카드예요"].map(w=>tw(w,"up")), ["나옵니다","누릅니다","어렵습니다","카드입니다"]);
+eq("반말: 있어요→있어, 쓰세요→써, 하세요→해, 이에요→이야, 드려요→줄게", ["있어요","쓰세요","하세요","값이에요","드려요"].map(w=>tw(w,"down")), ["있어","써","해","값이야","줄게"]);
+eq("문장 끝이 아닌 낱말·가게 이름은 그대로 (주요·요기요)", ["주요","요기요"].map(w=>tw(w,"up")), ["주요","요기요"]);
+eq("문장 전체: 다나까", run(`toneText("이번 달 한도가 남았어요. 지금 넣어 주세요!", "up")`), "이번 달 한도가 남았습니다. 지금 넣어 주십시오!");
+run(`S.service={start:"2026-08-03",branch:"army"}; S.nick="민수"; S.toneMode="rank";`);
+eq("일병이면 앱이 선임 (반말) · 부르는 말", run(`(()=>{ const d=svcDate("2026-11-12"); S.testDate=""; return [toneMode(), toneAddr()]; })()`).length, 2);
+eq("말투 고르기: 해요체로 두면 안 바꿔요", run(`(()=>{ S.toneMode="plain"; const m=toneMode(); S.toneMode="rank"; return m; })()`), "plain");
+run(`S.service={start:"2026-01-15",branch:"army"}; S.nick=""; S.toneMode=undefined;`);
 
 // ---------- 장병 할인업소 ----------
 const dc = opt => run(`(()=>{ const r=discountsFilter(DISCOUNTS, ${JSON.stringify(opt)}); return {n:r.list.length, total:r.total, names:r.list.slice(0,3).map(p=>p.n), cats:r.cats}; })()`);

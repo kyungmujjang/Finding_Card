@@ -29,7 +29,7 @@ const OB = {
   only: false,         // 설정에서 "카드 고르기"만 열었을 때 true (끝나면 바로 닫기)
 };
 
-const OB_STEPS = ["consent","cards","survey","done"];   // 위쪽 진행 표시에 쓰는 순서
+const OB_STEPS = ["consent","name","cards","survey","done"];   // 위쪽 진행 표시에 쓰는 순서
 
 // ---------- 열기·닫기 ----------
 function openOnboard(startStep){
@@ -111,8 +111,20 @@ function renderOnboard(){
     $("ob-next").onclick=()=>{
       // 동의 기록 저장: 버전, 시각, 항목 (나중에 "언제 무엇에 동의했는지" 확인용)
       S.consent = { version:LEGAL_VERSION, at:new Date().toISOString(), items:{...OB.consent} };
-      save(); OB.step="cards"; renderOnboard();
+      save(); OB.step = OB.returning && S.nick!=null ? "cards" : "name"; renderOnboard();
     };
+    return;
+  }
+
+  // 2-1. 부를 이름 (닉네임): 계급과 같이 "민수 상병님"처럼 불러요 (tone.js toneAddr). 비워도 돼요
+  if(s==="name"){
+    el.innerHTML = obFrame(`
+      <h2>어떻게 불러 드릴까요?</h2>
+      <p class="ob-sub">계급과 같이 불러요. 예: 민수 상병님</p>
+      <label class="ob-field">이름 (닉네임)<input id="ob-nick" maxlength="10" value="${esc(S.nick||"")}" placeholder="예: 민수" autocomplete="nickname"></label>`,
+      `<button type="button" class="ob-main" id="ob-next">다음</button>`);
+    $("ob-back").onclick=()=>{ OB.step="consent"; renderOnboard(); };
+    $("ob-next").onclick=()=>{ S.nick=$("ob-nick").value.trim(); save(); OB.step="cards"; renderOnboard(); };
     return;
   }
 

@@ -24,7 +24,8 @@
 
 - 지금은 **혼자 개발**해요 (2026-11부터, 예전 팀·fork 작업은 끝났어요).
 - **주석은 한국어로 자세히.** 코드를 처음 보는 사람(개발 초보 포함, 몇 달 뒤의 나)이 읽어도 알 수 있게 "왜 이렇게 했는지"를 적어요.
-- **화면 문구도 쉬운 한국어로.** 짧게, 존댓말(~해요). 전문용어는 풀어서.
+- **화면 문구도 쉬운 한국어로.** 짧게, **코드에는 해요체(~해요)로** 적어요. 전문용어는 풀어서.
+- **계급 따라 바뀌는 말투** (`tone.js`, 2026-11): 화면에 그려진 해요체 문장 끝을 계급에 맞춰 바꿔요. 이병·일병 → 앱이 선임(반말 "있어", "써"), 상병·병장·전역 후 → 앱이 후임(다나까 "있습니다", "쓰십시오", "하시겠습니까?"), 입대일 없음·입대 전·사회복무요원·설정 "해요체" → 그대로. 부르는 말 `toneAddr()` = 닉네임(`S.nick`) + 계급(+님). 규칙은 `toneWord`(순수 함수, 테스트 있음). 버튼 글자(사용자가 하는 말)·가게 이름·기록·메모·약관은 안 바꿔요(`TONE_SKIP`). 새 문구도 그냥 해요체로 쓰면 돼요. 이상하게 바뀌는 낱말은 `TONE_UP_EXACT`·`TONE_DOWN_EXACT`·`TONE_KEEP`에 넣어요
 - **설명 문구는 최소로** (2026-11 "자잘한 설명이 너무 많아요"): 화면엔 숫자·상태·경고·"확인 필요"와, 비어 있을 때 무엇을 넣을지 한 줄만. "~하면 ~해 드려요" 같은 사용법 설명, 다른 칸에 이미 나온 내용, "참고용이에요" 반복은 넣지 않아요. 왜 그런지는 코드 주석에 적어요
 - **화면 낱말은 쉬운 말로**: 코드·데이터 이름(`pool`)은 그대로 두고 화면엔 "통합한도" 대신 "혜택 한도", "실적"은 처음 나올 때 "지난달 카드 사용액"처럼 풀어서
 - **경고는 스티커로** (2026-11): 경고·"확인 필요"는 `warnTag(짧은 이름, 자세한 내용)`(util.js)로 그려요. 평소엔 "⚠ 확인 필요"·"⚠ 이번 결제로 한도 끝" 같은 작은 노란 스티커만, 누르면 아래에 내용이 펼쳐져요. 결과 화면 경고는 `resultAlerts`가 `warnTag`(이름)·`warn`(내용)을 같이 돌려줘요. 긴 경고 문장을 화면에 바로 깔지 마세요
@@ -41,7 +42,7 @@
 
 ```
 (카드 데이터: 서버 /api/data, 안 되면 js/data.js) → util → state → parse → calc → score → model → legal → survey
-→ recommend → ui → explain → book → voice → rollover → plan → cards → alerts → backup → install → onboard → service → savings → pay → goal → leave → checklist → quests → miss → discounts → guide → datepick → main(항상 마지막)
+→ recommend → ui → explain → book → voice → rollover → plan → cards → alerts → backup → install → onboard → service → savings → pay → goal → leave → checklist → quests → miss → discounts → guide → datepick → tone → main(항상 마지막)
 (js/discounts_data.js는 이 목록에 없어요. 할인업소 탭을 처음 열 때만 따로 불러요)
 ```
 
@@ -75,12 +76,13 @@
 | `js/goal.js` | 전역 때 목돈 예상 (`goalInfo`): 적금 만기(원금+이자+매칭) + 남은 달마다 (봉급 − 적금 − 한 달 쓰는 돈) + 지금 모아 둔 돈. 한 달 쓰는 돈은 직접 넣은 값 → 지난 달 기록 평균(최근 3달, 이번 달 빼고) → 가계부 예산 순. 이번 달 월급날이 지났으면 이번 달은 빼요. 가계부 칸 + 군 생활 맨 위 한 줄 |
 | `js/miss.js` | 💸 놓치면 손해 (`missItems`): 자기개발비 남은 금액(퀘스트, `selfdevLeft`), 휴가비 예산(`leaveBudgetInfo`), 적금 직접 넣는 달, 전역 90일 전 남은 휴가, 카드 TIP 중 중요한 것 3개(`tipsList`). 군 생활 탭 맨 위 칸, 처음엔 펼쳐 둬요(`FOLD_OPEN_DEFAULT`) |
 | `js/guide.js` | 👋 처음 시작하기: 군 생활 탭 맨 위 할 일 목록(입대일 → 지난달 카드 사용액 → 받은 휴가 → 카드 추천 써 보기 → 백업). 앱이 알 수 있으면 저절로 ✓, 줄을 누르면 그 칸으로 바로 가요(`guideOpen`). 다 하면 사라지고 "숨기기"(`S.guideHide`) 가능, ⚙️ 설정 → 앱 정보 "시작하기 다시 보기". 처음 쓰는 사람 안내는 설명 글 대신 이 목록으로 해요 |
+| `js/tone.js` | 계급 따라 바뀌는 말투(위 "작업 규칙" 참고): `toneWord`·`toneText`(순수 함수) · `toneMode`(up/down/plain) · `toneAddr`("민수 상병님") · 화면 글자 바꾸기(`MutationObserver`, 원래 글 `node.__tone0` 기억 → 말투가 바뀌면 `toneRefresh`) |
 | `js/datepick.js` | 앱 안 날짜 고르기: 모든 `<input type="date">`·`type="month"`를 자동으로 앱 창으로 바꿔요(새로 그린 칸도 `MutationObserver`). 값은 그대로 "YYYY-MM-DD"라 다른 코드는 그냥 `type="date"`로 쓰면 돼요. 폰 기본 창은 년·월을 누르면 날짜로 돌아오기 어려워서 만들었어요 |
 | `js/checklist.js` | 전역 준비: 전역일 기준 할 일(남은 휴가, 적금 마지막 달·해지·매칭 확인, 전역하면 못 받는 카드 혜택, 예비군 안내). 체크는 `S.checklist` |
 | `js/quests.js` | 퀘스트: `QUESTS` 표(제목·받는 것·단계·`show`/`auto` 조건). 단계 체크·완료·숨김은 `S.quests`. 앱이 알 수 있는 건 자동 완료(적금 넣음, 급여 은행 = 가진 카드 은행). 자기개발비는 퀘스트 안에서 올해 한도·청구한 금액을 넣으면 남은 금액(`selfdevLeft`, `S.quests.selfdev={year,limit,claimed}`, 해가 바뀌면 다시 넣어요). 가계부 칸·기록 체크는 2026-11에 뺐어요 |
 | `js/discounts.js` | 장병 할인업소: 지역 → 분류 → 검색 목록, 가게마다 전화·지도·"낼 카드". 🗺️ 지도는 고른 지도 앱(`S.mapApp`, 기본 네이버 지도)으로 열어요: 네이버는 `nmap://` 앱 주소 → 1.5초 안에 앱이 안 열리면 네이버 지도 웹, 컴퓨터는 바로 웹 (`mapLinks`·`openMap`). 카카오맵은 링크만(카카오가 앱으로 넘겨줘요). 지도 SDK·위치 권한 안 써요. `discountsFilter`(순수 함수)가 전국 제휴의 시작·종료일을 화면에서 걸러요 |
 | `js/discounts_data.js` | **자동 생성 (직접 고치지 마세요).** 원본은 `data/discounts/raw/*.csv` + `data/discounts/sources.json` → `python3 tools/build_discounts.py` |
-| `js/onboard.js` | 처음 켤 때 화면(동의 → 나라사랑카드 4장 중 고르기 → 실적·군 급여 계좌 → 설문) |
+| `js/onboard.js` | 처음 켤 때 화면(동의 → 부를 이름(닉네임) → 나라사랑카드 4장 중 고르기 → 실적·군 급여 계좌 → 설문) |
 | `data/cards/` | **카드 혜택 원본** (카드 1장 = JSON 1개). 형식은 `data/README.md` |
 | `tools/build_data.py` | 카드 파일 → `js/data.js` + 엑셀 |
 | `tools/check_data.py` | 카드 파일 검사 (PR마다 자동) |

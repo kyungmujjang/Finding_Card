@@ -136,7 +136,7 @@ function svcRankAt(info, d){
 // 군 생활 기능(월급·적금·휴가·전역 준비·퀘스트)에서 값을 바꾼 뒤 부르는 공통 함수.
 // 카드 혜택 계산과 상관없어서 changed()(모든 기록 다시 계산) 대신 저장 + 관련 화면만 다시 그려요.
 function svcChanged(){
-  save(); renderSvcTab();
+  save(); renderSvcTab(); if(typeof toneRefresh==="function") toneRefresh();   // 진급일을 고치면 말투가 바뀔 수 있어요
   // 가계부 탭이 보이면 통째로(예산까지) 다시, 아니면 돈 관련 칸만
   if(typeof renderBook==="function" && !$("tab-book").hidden) renderBook(); else renderMoneyParts();
 }
@@ -162,7 +162,8 @@ function svcHeadHtml(info){
   // (2026-11 "글씨가 너무 많아요") 두 줄이던 계급·다음 진급을 "상병 → 병장 D-119" 한 줄로, 복무율은 막대 옆 숫자로
   const rankLine = info.before ? `입대까지 ${svcD(svcDays(today(),info.start))}`
     : info.next ? `${esc(info.rank)} → ${info.next.rank} ${svcD(info.next.left)}` : esc(info.rank);
-  return `<div class="ddh"><b>🎖️ ${endWord}까지</b><span class="ddd">${svcD(info.left)}</span></div>
+  const addr = typeof toneAddr==="function" ? toneAddr() : "";   // "민수 상병님" / "민수 일병" / "" (tone.js)
+  return `<div class="ddh"><b>🎖️ ${addr?esc(addr)+" ":""}${endWord}까지</b><span class="ddd">${svcD(info.left)}</span></div>
     <div class="bar ddbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${info.pct.toFixed(1)}" aria-label="복무한 비율"><i style="width:${info.pct.toFixed(1)}%"></i></div>
     <p class="ddsub ddline"><span>${rankLine}</span><b id="ddLive">${(info.before?0:svcLivePct(info,today())).toFixed(4)}%</b></p>`;
 }
@@ -225,7 +226,7 @@ function renderSvcTab(){
   const wd=d=>"일월화수목금토"[d.getDay()];
   const L=typeof leaveSummary==="function" ? leaveSummary(today()) : null;
   const goal=typeof goalInfo==="function" ? goalInfo(today()) : null;
-  const tile=(k,v)=>`<div><span>${k}</span><b>${v}</b></div>`;   // 작은 설명 줄은 뺐어요 (2026-11)
+  const tile=(k,v)=>`<div><span>${k}</span><b class="${String(v).replace(/<[^>]+>/g,"").length>7?"lg":""}">${v}</b></div>`;   // 긴 값("14개월 2일")은 글자를 줄여요   // 작은 설명 줄은 뺐어요 (2026-11)
   const head=(typeof guideHtml==="function"?guideHtml():"")+`<section class="svsec hero">${svcHeadHtml(info)}
     ${st?`<div class="ddtiles">
       ${tile("복무한 날", `${won(info.served)}일`, `전체 ${won(info.total)}일`)}
@@ -299,7 +300,8 @@ function serviceEvents(ym){
 function svcSettingsHtml(p="sv"){
   const sv=svcState(), br=svcBranch(), info=svcInfo(today());
   // 제목("🎖️ 군 복무")은 설정 탭의 칸 머리줄(book.js renderSettings)이 달아요
-  return `${info?`<label class="full">${br.end}일 <small class="muted">${sv.end?`직접 고친 날 · 계산한 날은 ${svcCalcEnd()}`:"계산한 날"}</small><input type="date" id="${p}End" value="${esc(sv.end||iso(info.end))}"></label>
+  return `<label class="full">부를 이름 <small class="muted">예: 민수 → "민수 상병님"</small><input id="${p}Nick" maxlength="10" value="${esc(S.nick||"")}" placeholder="비우면 계급만"></label>
+  ${info?`<label class="full">${br.end}일 <small class="muted">${sv.end?`직접 고친 날 · 계산한 날은 ${svcCalcEnd()}`:"계산한 날"}</small><input type="date" id="${p}End" value="${esc(sv.end||iso(info.end))}"></label>
   ${sv.end?`<div class="full"><button type="button" class="ddx sereset" id="${p}EndReset">↩ 계산한 날(${svcCalcEnd()})로 되돌리기</button></div>`:""}`:""}
   <label>입대일<input type="date" id="${p}Start" value="${esc(sv.start||"")}"></label>
   <label>군 종류<select id="${p}Branch">${SVC_BRANCHES.map(b=>`<option value="${b.id}" ${br.id===b.id?"selected":""}>${b.label} (${b.months}개월)</option>`).join("")}</select></label>
@@ -324,6 +326,7 @@ function svcCalcEnd(){
 function bindSvcSettings(f, p="sv"){
   const q=id=>f.querySelector("#"+p+id);
   const upd=patch=>{ S.service={...svcState(), ...patch}; svcChanged(); renderSettings(); };
+  if(q("Nick")) q("Nick").onchange=e=>{ S.nick=e.target.value.trim(); svcChanged(); renderSettings(); };
   if(q("Start")) q("Start").onchange=e=>upd({start:e.target.value});
   if(q("Branch")) q("Branch").onchange=e=>upd({branch:e.target.value, end:"", promo:{}});   // 군 종류를 바꾸면 직접 고친 날짜는 지워요
   // 전역일: 계산한 날과 같으면 "직접 고침"으로 남기지 않아요 (그래야 입대일을 고칠 때 같이 바뀌어요)

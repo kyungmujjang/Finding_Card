@@ -921,3 +921,6 @@ h1{letter-spacing:0}
 /* 두꺼운 글꼴은 글자가 넓어서, D-day 칸 숫자를 조금 줄여요 (320px 폰에서 "8개월 9일"이 잘리지 않게) */
 .ddtiles b{font-size:17px}
 @media (max-width:360px){ .ddtiles{gap:5px} .ddtiles div{padding:7px 8px} .ddtiles b{font-size:14.5px} }
+.ob-field input{font:inherit;font-size:16px;font-weight:400;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
+.ddtiles b.lg{font-size:14px}
+@media (max-width:360px){ .ddtiles b.lg{font-size:12.5px} }

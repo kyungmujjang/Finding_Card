@@ -194,6 +194,7 @@ function renderSettings(){
   sec("st-view","🖥️ 화면·소리", esc(themeL), `
     <label class="full">화면 색<select id="stTheme">${THEMES_UI.map(([v,l])=>`<option value="${v}" ${(S.theme||"auto")===v?"selected":""}>${l}</option>`).join("")}</select></label>
     ${typeof MAP_APPS!=="undefined"?`<label class="full">지도 앱<select id="stMapApp">${MAP_APPS.map(([v,l])=>`<option value="${v}" ${(S.mapApp||"naver")===v?"selected":""}>${l}</option>`).join("")}</select></label>`:""}
+    <label class="full">말투<select id="stTone"><option value="rank" ${S.toneMode!=="plain"?"selected":""}>계급 따라 (이병·일병은 선임, 상병부터 후임)</option><option value="plain" ${S.toneMode==="plain"?"selected":""}>해요체</option></select></label>
     <label class="full chk"><span><input type="checkbox" id="stSpeak" ${S.speak?"checked":""}> 결과를 소리로 읽어 주기</span></label>`);
   // 급여 계좌: 칸마다 바로 저장하면 설정 화면이 다시 그려져서 다음 칸을 못 눌러요 → 버튼으로 한 번에
   bindSalaryForm("st");
@@ -214,6 +215,8 @@ function renderSettings(){
   $("stTheme").onchange=e=>{ S.theme=e.target.value; save(); applyTheme(); };
   if($("stMapApp")) $("stMapApp").onchange=e=>{ S.mapApp=e.target.value; save(); };   // 할인업소 탭은 열 때 다시 그려서 바로 반영돼요
   $("stSpeak").onchange=e=>{ S.speak=e.target.checked; save(); };
+  // 말투 (tone.js): 바꾸면 화면 글자를 원래 글에서 다시 바꿔요
+  $("stTone").onchange=e=>{ S.toneMode=e.target.value; save(); renderAll(); if(typeof toneRefresh==="function") toneRefresh(); };
   // 군 복무 칸 (service.js). 입대일·진급일은 카드 혜택 계산과 상관없어서 changed() 대신 화면만 다시 그려요
   if(typeof bindSvcSettings==="function") bindSvcSettings(f, "sv");
   // 아래 "앱 정보" 칸(index.html에 그대로 있는 칸)의 값
@@ -233,6 +236,7 @@ function renderAll(){
   // 앱은 군 생활 탭부터 열려요. 카드 추천 탭에 "새 달 실적 확인" 상자(rollover.js)가 떠 있으면
   // 놓치지 않게 탭 이름 옆에 작은 점을 찍어요 (css .tabs button.dot)
   $("t-reco").classList.toggle("dot", !$("rollover").hidden);
+  if(typeof toneRefresh==="function") toneRefresh();   // 날짜·계급이 바뀌면 말투도 (tone.js)
 }
 
 // 입력 하나로 두 가지를 해요 (예전 "카드 추천" + "내 카드 혜택 찾기"를 합쳤어요)
