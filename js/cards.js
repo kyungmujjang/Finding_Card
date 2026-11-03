@@ -61,7 +61,7 @@ function stateOf(b){
   if(ok) return {ok:true};
   if(/다른 구간/.test(why)) return {ok:false, why:"", higher:true};   // 실적이 더 높아 위 구간 혜택을 받는 경우
   if(/급여이체/.test(why)) return {ok:false, why:"급여이체 필요"};
-  if(/현역병/.test(why)) return {ok:false, why:"현역병 인정 필요"};
+  if(/현역병/.test(why)) return {ok:false, why:"현역병만"};
   return {ok:false, why:"실적 부족"};
 }
 const bPct = r => +(r*100).toFixed(1)+"%";

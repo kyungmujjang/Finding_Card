@@ -7,7 +7,7 @@ const DEFAULT = {
   last:{"신한 나라사랑":0,"하나 나라사랑":0,"KB국민 나라사랑":0,"IBK 나라사랑":0},
   base:{"신한 나라사랑":0,"하나 나라사랑":0,"KB국민 나라사랑":0,"IBK 나라사랑":0},
   myCards:null,   // 가진 카드 (null이면 전부)
-  ibkSoldier:true,
+  ibkSoldier:true, // 예전 "IBK 현역병 인정" 체크칸 값. 2026-11부터 안 써요 (calc.js soldierAt) — 백업 파일 모양이 안 바뀌게 남겨 둬요
   // 지난달 실적 값이 어디서 왔는지 카드별로 기록 (rollover.js의 lastSrc 참고)
   //   "user"   : 사용자가 직접 입력함 (가장 정확)
   //   "accepted": 새 달 확인 상자에서 기록 합계를 그대로 두고 "확인했어요"만 누름 (화면에선 "확인됨", 기록 믿음 판단엔 안 씀)

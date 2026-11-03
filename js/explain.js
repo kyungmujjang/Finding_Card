@@ -10,7 +10,7 @@ function benefitName(b){
 function benefitConds(b, d){
   const c=[], sal=salaryAt(b), perf=String(b.perf||"없음");
   if(perf==="없음") c.push("실적 조건 없음");
-  else if(perf.includes("현역병")) c.push("현역병 인정 또는 급여이체");
+  else if(perf.includes("현역병")) c.push("현역병 (입대일·전역일로 판단) 또는 급여이체");
   else if(perf.includes("급여이체")) c.push("군 급여이체");
   else c.push(`지난달 실적 ${perf}${b.perf_sal_free?" (급여이체 시 면제)":""}`);
   if(b.min) c.push(`${man(b.min)} 이상 결제`);

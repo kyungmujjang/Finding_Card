@@ -7,7 +7,7 @@
  *   2. 동의           필수 동의 4개 (legal.js)
  *   2-1. 부를 이름   2-2. 입대일·군 종류 (2026-11: 앱에서 제일 중요한 값이라 처음에 물어봐요, 건너뛸 수 있어요)
  *   3. 내 카드        가진 나라사랑카드 고르기(4장을 한 화면에) → 카드마다 지난달 대략 얼마 썼는지(버튼 한 번)
- *                     → 군 급여 받는 은행·적금·IBK 현역병
+ *                     → 군 급여 받는 은행·적금 (IBK 현역병은 체크칸 없이 입대일·전역일로 판단, calc.js soldierAt)
  *   (소비 유형 설문은 2026-11에 없앴어요 — 나라사랑카드 4장 사이에선 추천이 거의 안 갈려서)
  *   5. 완료           유형 결과 보여주고 시작
  *
@@ -194,7 +194,7 @@ function renderOnboard(){
 // 한 화면에 4장을 큰 버튼으로 보여주고 가진 것만 누르게 했어요.
 //   ① pick  : 가진 나라사랑카드 고르기 (여러 장 가능)
 //   ② spend : 카드마다 "지난달 대략 얼마 썼어요?" — 구간 버튼 한 번 누르면 바로 다음 카드로 (P.i = 몇 번째 카드)
-//   ③ info  : 군 급여 받는 은행 + 적금 + IBK 현역병
+//   ③ info  : 군 급여 받는 은행 + 적금
 function renderCardsStep(el){
   const P=OB.pick, has=n=>OB.mine.includes(n);
   if(P.view!=="info" && P.view!=="spend") P.view="pick";
@@ -247,8 +247,7 @@ function renderCardsStep(el){
   el.innerHTML = obFrame(`
     <h2>군 급여는 어디로 받아요?</h2>
     <p class="ob-sub">그달 계급의 봉급에서 적금을 뺀 나머지가 이 은행으로 들어와요.</p>
-    <div class="ob-field">${salaryFormHtml("ob", {savings:true})}</div>
-    ${OB.mine.includes("IBK 나라사랑")?`<label class="ob-check"><input type="checkbox" id="ob-ibk" ${S.ibkSoldier!==false?"checked":""}> IBK 현역병 인정</label>`:""}`,
+    <div class="ob-field">${salaryFormHtml("ob", {savings:true})}</div>`,
     `<button type="button" class="ob-main" id="ob-next">${OB.only?"저장":"다음"}</button>`);
   bindSalaryForm("ob");
   $("ob-back").onclick=()=>{ P.view="spend"; P.i=Math.max(0,OB.mine.length-1); renderOnboard(); };
@@ -257,7 +256,6 @@ function renderCardsStep(el){
     S.myCards=[...OB.mine];
     setSalaryAccts(readSalaryForm("ob"));
     readSalarySavings("ob");   // 장병내일준비적금 한 달 납입액 (state.js)
-    if($("ob-ibk")) S.ibkSoldier=$("ob-ibk").checked;
     if(!S.perfMonth) S.perfMonth=iso(today()).slice(0,7);   // 이번 달 실적으로 인정 (rollover.js)
     // 지난달 실적은 바로 앞 ② 화면에서 구간으로 받았어요. "모르겠어요"를 누른 카드는 "입력 전"으로 남아서
     //   카드 추천 탭의 접힌 안내(rollover.js renderPerfAsk)와 👋 처음 시작하기에서 넣을 수 있어요

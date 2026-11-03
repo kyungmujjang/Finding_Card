@@ -166,7 +166,7 @@ function applyTheme(){
 }
 function renderSettings(){
   const f=$("setform");
-  const mine=myCards().map(c=>c.name), hasIBK=mine.includes("IBK 나라사랑");
+  const mine=myCards().map(c=>c.name);
   // 2026-11 "설정 탭이 너무 복잡해요": 칸마다 한 줄(제목 + 지금 값)로 접어 두고, 누르면 입력 칸이 펼쳐져요 (폰 설정 앱처럼).
   //   right: 접힌 줄 오른쪽에 보일 지금 값 (예: "신한은행", "2027.7.11 전역")
   //   다시 그려도 펼친 칸은 펼친 채로 둬요 (아래 open 기억)
@@ -179,7 +179,7 @@ function renderSettings(){
   f.innerHTML =
   sec("st-cards","💳 내 카드", `${mine.length}장`, `
     <div class="full mycards">${myCards().map(c=>`<span>${esc(c.short)}</span>`).join("")}<button type="button" id="pickCards">카드 고르기</button></div>
-    ${hasIBK?`<label class="full chk"><span><input type="checkbox" id="ibkSoldier" ${S.ibkSoldier!==false?"checked":""}> IBK 현역병 인정</span></label>`:""}`) +
+`) +
   sec("st-perf","📊 지난달 실적", lastIn?`<em class="warnc">입력 전 ${lastIn}장</em>`:"", `
     ${myCards().map(c=>`<label>${c.short}<input type="number" inputmode="numeric" step="10000" data-last="${c.name}" value="${S.last[c.name]||0}"></label>`).join("")}
     <details class="fold full" data-key="st-perf-more"><summary>더 고치기</summary><div class="set">
@@ -209,7 +209,7 @@ function renderSettings(){
   $("scoreMode").onchange=e=>{S.scoreMode=e.target.value;changed();};
   $("noPoints").onchange=e=>{S.noPoints=e.target.checked;changed();};
   $("useModel").onchange=e=>{S.useModel=e.target.checked;changed();};
-  if($("ibkSoldier")) $("ibkSoldier").onchange=e=>{S.ibkSoldier=e.target.checked;changed();};
+  // "IBK 현역병 인정" 체크칸은 2026-11에 없앴어요. 입대일·전역일로 판단해요 (calc.js soldierAt)
   // 설정에서 고친 지난달 실적은 "직접 입력(확정)"으로 표시
   f.querySelectorAll("[data-last]").forEach(i=>i.onchange=()=>{ setLast(i.dataset.last, i.value, "user"); changed(); });
   f.querySelectorAll("[data-base]").forEach(i=>i.onchange=()=>{S.base[i.dataset.base]=+i.value||0;changed();});
