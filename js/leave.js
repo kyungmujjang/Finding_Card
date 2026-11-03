@@ -24,7 +24,8 @@
  * ===================================================================== */
 
 // 휴가 종류와 색 (사용자가 정한 색: 연가 연주황, 포상 연노랑, 위로 연두, 청원 보라)
-//   2026-11: 성과제 외박을 살구색 → 하늘색으로 (연가 연주황과 구분이 안 됐어요), 공가(분홍) 추가
+//   2026-11: 성과제 외박을 살구색 → 하늘색으로 (연가 연주황과 구분이 안 됐어요), 공가(분홍)·외출(민트)·외박(연한 빨강) 추가
+//   외출·외박은 휴가는 아니지만 달력에 같이 표시하고 싶어서 넣었어요 (사용자 요청). 받은 일수는 없어서 "남음"은 "-"로 나와요
 //   글자는 어두운 색으로 고정해요 (어두운 화면에서도 연한 배경 위라 잘 보이게)
 //   air: true 인 종류는 공군일 때만 고를 수 있어요 (이미 칠해 둔 날이 있으면 다른 군이어도 보여줘요)
 const LEAVE_KINDS = [
@@ -34,6 +35,8 @@ const LEAVE_KINDS = [
   {type:"청원휴가",    color:"#CDB6F2"},
   {type:"성과제 외박", color:"#A9D8F5", air:true},
   {type:"공가",        color:"#F7B7D3"},
+  {type:"외출",        color:"#8EE0CC"},
+  {type:"외박",        color:"#F4A39B"},
   {type:"기타",        color:"#D7DDE6"},
 ];
 const LEAVE_TYPES = LEAVE_KINDS.map(k=>k.type);
@@ -322,7 +325,7 @@ function leaveOpenCal(ym){
 }
 
 // 달력 위 붓 줄 (book.js renderBookCal이 달력 위에 그려요). 입대일이 없으면 안 보여요
-//   연가·포상·위로·청원은 꾹 누르면 늘 나오니까 여기엔 ↖ 자리에 넣을 것만: 성과제 외박(공군)·공가·기타·지우개
+//   연가·포상·위로·청원은 꾹 누르면 늘 나오니까 여기엔 ↖ 자리에 넣을 것만: 성과제 외박(공군)·공가·외출·외박·기타·지우개
 function leaveBrushHtml(){
   const info=svcInfo(today()); if(!info) return "";
   const extra=leaveKindsFor(info, leaveState().days).filter(k=>!LV_BASIC.includes(k.type));

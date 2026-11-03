@@ -125,7 +125,7 @@ eq("육군: 성과제 외박 없음", run(`leaveKindsFor({br:{id:"army"}}, {}).s
 eq("공군: 성과제 외박 있음", run(`leaveKindsFor({br:{id:"air"}}, {}).some(k=>k.type==="성과제 외박")`), true);
 // 휴가 색은 모두 달라야 해요 (2026-11: 성과제 외박 살구색이 연가 연주황과 구분이 안 됐어요)
 eq("휴가 종류 색이 모두 달라요", run(`new Set(LEAVE_KINDS.map(k=>k.color)).size===LEAVE_KINDS.length`), true);
-eq("공가가 있어요", run(`LEAVE_TYPES.includes("공가")`), true);
+eq("공가·외출·외박이 있어요", run(`["공가","외출","외박"].every(t=>LEAVE_TYPES.includes(t))`), true);
 // 꾹 눌러 5방향 고르기: ↑연가 ↗포상 ↘위로 ↙청원 ↖붓 줄에서 고른 것(기본 지우개)
 eq("5방향 고르기", run(`(()=>{ lvBrush="erase"; const d=leaveDirs(); return [[0,-50],[50,-15],[30,40],[-30,40],[-50,-15]].map(([x,y])=>leaveDirAt(x,y,d).type); })()`),
   ["연가","포상휴가","위로휴가","청원휴가","erase"]);
