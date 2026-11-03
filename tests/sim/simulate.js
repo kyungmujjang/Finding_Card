@@ -35,7 +35,7 @@ function loadApp() {
     localStorage: { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } },
     document: fakeEl, window: {}, navigator: { userAgent: "node" }, location: { search: "", hash: "" } };
   ctx.window = ctx; vm.createContext(ctx);
-  for (const f of ["data", "util", "state", "parse", "calc", "score", "model", "legal", "survey", "recommend", "alerts"]) {
+  for (const f of ["data", "util", "state", "parse", "calc", "score", "model", "legal", "recommend", "alerts"]) {
     const src = fs.readFileSync(path.join(ROOT, "js", f + ".js"), "utf8").replace(/^(const|let) /gm, "var ");
     vm.runInContext(src, ctx, { filename: f + ".js" });
   }

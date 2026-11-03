@@ -31,17 +31,17 @@ function prepOf(b){
   if(/마이태그|인증|쿠폰|등록|외화 하나머니|해외겸용/.test(p)) return "once";
   return "none";
 }
-// 받는 형태 가중치. 기본값(SCORE)에 설문 결과(survey.js userWeights)를 더한 값을 써요.
+// 받는 형태 가중치 (SCORE.form). 예전엔 설문 답(survey.js)으로 ±0.15 바꿨는데, 2026-11에 설문을 없애서
+// 모든 사람이 같은 기본값을 써요 (나라사랑카드 4장 사이에선 설문으로 추천이 거의 안 갈렸어요).
+// 설정 "포인트는 잘 안 써요"(S.noPoints)만 남겼어요 — 사용자가 직접 고르는 거라서요.
 function formWeight(f){
-  const W=userWeights();
-  let w=W.form[f]??1;
+  let w=SCORE.form[f]??1;
   if(S.noPoints && (f==="point"||f==="partner")) w-=SCORE.noPointsCut;
   return w;
 }
 function itemWeight(b){
   const prep=prepOf(b);
-  const W=userWeights();   // 설문으로 조정된 수고 계수
-  return formWeight(formOf(b)) * (b.check?SCORE.check:1) * (prep==="each"?W.effortEach:prep==="once"?W.effortOnce:1);
+  return formWeight(formOf(b)) * (b.check?SCORE.check:1) * (prep==="each"?SCORE.effortEach:prep==="once"?SCORE.effortOnce:1);
 }
 
 // ---------- 한도 기회비용 ----------
@@ -225,9 +225,8 @@ function scoreCard(r, d){
   // 늘어나는 통합한도와 살아나는 혜택이 같은 이득이라 두 번 세지 않게 큰 쪽 하나만 써요.
   const futPool = (1-w)*futNow + w*futModel;
   const fut = (futFill && r.nm.gain>0) ? Math.max(futPool, futFill) : futPool + futFill;
-  // α(기회비용 반영도)와 β(다음 달 가치 반영도)도 설문 결과로 사람마다 조금씩 달라요
-  const W=userWeights();
-  const score = eff - W.alpha*opp + W.beta*fut;
+  // α(기회비용 반영도)·β(다음 달 가치 반영도)는 모든 사람이 같은 값 (SCORE)
+  const score = eff - SCORE.alpha*opp + SCORE.beta*fut;
   return {score, eff, opp, oppInfo, fut, futNow, futModel, futFill, fill, w, parts:nominalForms};
 }
 

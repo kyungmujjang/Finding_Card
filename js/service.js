@@ -22,10 +22,11 @@
  *               사회복무요원 21개월. 법이 바뀌면 SVC_BRANCHES의 months만 고치면 돼요.
  *   - 전역일 = 입대일 + 복무 개월 수 − 1일 (예: 2026-01-15 입대, 18개월 → 2027-07-14 전역)
  *     끝나는 달에 같은 날이 없으면 그 달 마지막 날 (민법 제160조, 예: 1월 31일 입대 20개월 → 9월 30일)
- *   - 진급 예정일: 흔히 쓰는 계산법으로 넣었어요 (입대한 달을 1개월째로 세서
- *     이병 2개월 → 일병 6개월 → 상병 6개월 → 병장, 진급은 그달 1일).
- *     ※ 군마다·진급 심사(누락·조기 진급)에 따라 달라질 수 있어서 화면에 "예정"이라고만 쓰고,
- *       설정에서 실제 진급일로 고칠 수 있어요. 공식 규정과 맞는지 확인이 필요해요.
+ *   - 진급일 (2026-11 사용자 확인): 이병은 **만 2개월을 다 채운 뒤 오는 1일**에 일병이에요.
+ *       1일 입대면 딱 2개월 뒤 1일 (4/1 입대 → 6/1 일병)
+ *       2일 이후 입대면 2개월이 그달 1일엔 안 차서 그다음 달 1일 (4/14 입대 → 6/14에 2개월 → 7/1 일병)
+ *     그다음은 일병 6개월 → 상병, 상병 6개월 → 병장 (진급은 그달 1일)
+ *     ※ 진급 심사(누락·조기 진급)로 달라지면 ✏️ 칸의 [조기 −1달]·[누락 +1달]로 고쳐요.
  * ===================================================================== */
 
 // 군 종류별 복무 개월 수. ranks:false 는 계급 진급이 없는 경우(사회복무요원)
@@ -36,7 +37,7 @@ const SVC_BRANCHES = [
   {id:"air",     label:"공군",        months:21, ranks:true,  end:"전역"},
   {id:"social",  label:"사회복무요원", months:21, ranks:false, end:"소집해제"},
 ];
-// 진급: [계급, 앞 계급에서 보내는 개월 수]. 이병은 입대한 달부터 2개월 → 3번째 달 1일에 일병
+// 진급: [계급, 앞 계급에서 보내는 개월 수]. 이병은 입대일부터 만 2개월을 채운 뒤 오는 1일에 일병 (위 설명)
 const SVC_RANKS = [["일병",2],["상병",6],["병장",6]];
 
 const DAY_MS = 86400000;
@@ -71,12 +72,16 @@ function svcInfo(d, opt){
   const br=svcBranch(), start=svcDate(sv.start);
   const calcEnd=svcEndOf(start, br.months);
   const end = sv.end && !(opt&&opt.calcEnd) ? svcDate(sv.end) : calcEnd;
-  // 진급 예정일: 입대한 달 1일에서 개월 수를 더해 가요. 직접 고친 날이 있으면 그 날부터 다시 세요.
+  // 진급일: 일병은 만 2개월 채운 뒤 1일, 그다음은 개월 수를 더해 가요. 직접 고친 날이 있으면 그 날부터 다시 세요.
   const promos=[];
   if(br.ranks){
-    let at=new Date(start.getFullYear(), start.getMonth(), 1, 12);
-    for(const [rank,months] of SVC_RANKS){
-      at=addMonths(at, months);
+    let at=null;
+    for(const [k,[rank,months]] of SVC_RANKS.entries()){
+      if(k===0){
+        // 일병: 입대일 + 2개월이 되는 날(만 2개월 다 채움). 그날이 1일이면 그날, 아니면 다음 달 1일
+        const full=addMonths(start, months);
+        at=new Date(full.getFullYear(), full.getMonth() + (full.getDate()===1?0:1), 1, 12);
+      } else at=addMonths(at, months);
       const fix=(sv.promo||{})[rank];
       if(fix) at=svcDate(fix);
       if(at>end) break;                                   // 전역보다 늦은 진급은 없어요
@@ -244,7 +249,7 @@ function renderSvcTab(){
     ${L && (L.now||L.next) ? `<p class="ddsub">🏖️ ${L.now?"지금 휴가 중이에요":`다음 휴가까지 <b>${svcD(L.next.inDays)}</b> (${esc(L.next.plan.type)} ${L.next.plan.days}일)`}</p>`:""}
     ${goal && goal.total>0 ? `<p class="ddsub">💰 이대로면 ${endWord}할 때 약 <b>${manRound(goal.total)}</b> <button type="button" class="ddlink" id="svGoGoal">자세히</button></p>`:""}
     ${info.promos.length?`<details class="fold ddmore" data-key="promo"><summary>진급 일정 보기</summary>
-      <div class="ddlist">${[{rank:"이병 (입대)",date:info.start}, ...info.promos.map(p=>({...p, rank:p.rank+(p.fixed?" (직접 고침)":" 예정")})), {rank:endWord+(sv.end?" (직접 고침)":""), date:info.end}]
+      <div class="ddlist">${[{rank:"이병 (입대)",date:info.start}, ...info.promos.map(p=>({...p, rank:p.rank+(p.fixed?" (직접 고침)":"")})), {rank:endWord+(sv.end?" (직접 고침)":""), date:info.end}]
         .map(p=>`<div class="${p.date<=today()?"past":""}"><span>${esc(p.rank)}</span><span>${svcMd(p.date)}</span></div>`).join("")}</div>
       <p class="ddnote">실제와 다르면 맨 아래 ✏️에서 조기 진급·누락을 눌러요.</p></details>`:""}
 </section>`;
@@ -293,7 +298,7 @@ function renderDcTab(){
 function serviceEvents(ym){
   const info=svcInfo(today()); if(!info) return [];
   const out=[];
-  info.promos.forEach(p=>{ if(iso(p.date).startsWith(ym)) out.push({day:iso(p.date), icon:"🎖️", text:`${p.rank} 진급${p.fixed?"":" 예정"}`}); });
+  info.promos.forEach(p=>{ if(iso(p.date).startsWith(ym)) out.push({day:iso(p.date), icon:"🎖️", text:`${p.rank} 진급`}); });
   if(iso(info.end).startsWith(ym)) out.push({day:iso(info.end), icon:"🎉", text:`${info.br.end}일`});
   // 다른 군 생활 파일의 날: 적금(💰 직접 넣는 달·매칭 입금), 월급날(💵), 휴가(🏖️)
   for(const f of ["savingsEvents","payEvents","leaveEvents"]) if(typeof window[f]==="function") out.push(...window[f](ym));
@@ -320,7 +325,7 @@ function svcSettingsHtml(p="sv"){
 function svcPromoRowsHtml(info, sv){
   const md=d=>`${String(d.getFullYear()).slice(2)}.${d.getMonth()+1}.${d.getDate()}`;
   return `<div class="full prlist"><b class="prh">진급일</b>${info.promos.map(p=>`<div class="prrow">
-      <span class="prr"><b>${p.rank}</b> ${md(p.date)} <small class="muted">${p.date<=today()?"달았음":"예정"}${p.fixed?" · 고침":""}</small></span>
+      <span class="prr"><b>${p.rank}</b> ${md(p.date)} <small class="muted">${p.date<=today()?"✓":""}${p.fixed?" 고침":""}</small></span>
       <span class="prb"><button type="button" class="ddx" data-prshift="${p.rank}:-1">조기 −1달</button><button type="button" class="ddx" data-prshift="${p.rank}:1">누락 +1달</button>${p.fixed?`<button type="button" class="ddx" data-prreset="${p.rank}">↩</button>`:""}</span>
     </div>`).join("")}</div>`;
 }
