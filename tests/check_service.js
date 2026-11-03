@@ -123,18 +123,26 @@ eq("포상·위로·청원은 비고가 꼭 필요해요", run(`["포상휴가",
 // 성과제 외박은 공군만 고를 수 있어요 (이미 칠한 날이 있으면 다른 군이어도 보여줘요)
 eq("육군: 성과제 외박 없음", run(`leaveKindsFor({br:{id:"army"}}, {}).some(k=>k.type==="성과제 외박")`), false);
 eq("공군: 성과제 외박 있음", run(`leaveKindsFor({br:{id:"air"}}, {}).some(k=>k.type==="성과제 외박")`), true);
-// 휴가 색은 모두 달라야 해요 (2026-11: 성과제 외박 살구색이 연가 연주황과 구분이 안 됐어요)
-eq("휴가 종류 색이 모두 달라요", run(`new Set(LEAVE_KINDS.map(k=>k.color)).size===LEAVE_KINDS.length`), true);
+// 휴가 색은 눈으로 확실히 구분돼야 해요 (2026-11: 연가·성과제 외박, 외출·위로처럼 비슷한 색이 있었어요)
+//   색끼리 RGB 거리가 가장 가까운 쌍도 80 넘게 (눈대중 기준. 비슷한 계열 연주황·살구는 40쯤이었어요)
+eq("휴가 종류 색이 서로 확실히 달라요", run(`(()=>{ const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+  let min=999; for(let i=0;i<LEAVE_KINDS.length;i++) for(let j=i+1;j<LEAVE_KINDS.length;j++){
+    const a=rgb(LEAVE_KINDS[i].color), b=rgb(LEAVE_KINDS[j].color); min=Math.min(min, Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2])); }
+  return min>80; })()`), true);
 eq("공가·외출·외박이 있어요", run(`["공가","외출","외박"].every(t=>LEAVE_TYPES.includes(t))`), true);
-// 꾹 눌러 5방향 고르기: ↑연가 ↗포상 ↘위로 ↙청원 ↖붓 줄에서 고른 것(기본 지우개)
-eq("5방향 고르기", run(`(()=>{ lvBrush="erase"; const d=leaveDirs(); return [[0,-50],[50,-15],[30,40],[-30,40],[-50,-15]].map(([x,y])=>leaveDirAt(x,y,d).type); })()`),
-  ["연가","포상휴가","위로휴가","청원휴가","erase"]);
+// 버튼 고르고 날짜 누르기 (leavePaintDay): 칠하기 → 같은 종류 다시 = 지우기, 통제·훈련은 휴가와 따로, 지우개는 둘 다
+eq("눌러서 칠하기", run(`(()=>{ let st={days:{}, blocks:{}}; const D="2026-11-20", r=[];
+  st=leavePaintDay(st,D,"연가"); r.push(st.days[D]);
+  st=leavePaintDay(st,D,"block"); r.push(st.days[D], !!st.blocks[D]);
+  st=leavePaintDay(st,D,"외박"); r.push(st.days[D]);
+  st=leavePaintDay(st,D,"외박"); r.push(st.days[D]||null);
+  st=leavePaintDay(leavePaintDay(st,D,"연가"),D,"erase"); r.push(st.days[D]||null, !!st.blocks[D]);
+  return r; })()`), ["연가","연가",true,"외박",null,null,false]);
 // 외출은 "한 번 나간 휴가"가 아니에요 → 다음 휴가 D-day·합계에서 빠져요. 외박은 휴가로 쳐요. 휴가통제·훈련(blocks)은 휴가와 따로 저장
 eq("외출은 휴가 D-day에서 빠지고 외박은 휴가", run(`(()=>{ const keep=S.leave;
   S.leave={annual:{}, grants:[], days:{"2026-11-10":"외출","2026-11-12":"외박","2026-11-20":"연가"}, blocks:{"2026-11-20":true}};
   const L=leaveSummary(svcDate("2026-11-05")), r=[L.next.plan.from, leaveTrips().length, L.left, leaveBlockOn("2026-11-20"), leaveTypeOn("2026-11-20")];
   saveLeave(leaveState()); r.push(!!S.leave.blocks["2026-11-20"]); S.leave=keep; return r; })()`), ["2026-11-12", 2, -2, true, "연가", true]);
-eq("↖ 자리는 붓 줄에서 고른 것",run(`(()=>{ lvBrush="공가"; const t=leaveDirAt(-50,-15,leaveDirs()).type; lvBrush="erase"; return t; })()`), "공가");
 eq("휴가 중 쓴 돈 (가계부 기록)", run(`(()=>{ const keep=S.usage; S.usage=[{date:"2026-12-02",amount:30000},{date:"2026-12-05",amount:9000}]; const v=leaveSpent(leaveTrips()[0]); S.usage=keep; return v; })()`), 30000);
 
 // ---------- 전역 준비 ----------

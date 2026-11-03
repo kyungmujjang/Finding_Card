@@ -528,9 +528,9 @@ details.svfold{margin:0 0 12px;border-top:1px solid var(--line);padding:12px 14p
 #tab-reco #bk-benefits{margin:6px 0 18px}
 
 /* 휴가 달력 (js/leave.js): 종류(붓) 고르기 → 날짜 누르기. 색은 leave.js LEAVE_KINDS */
-.lvbrush{display:flex;gap:6px;overflow-x:auto;margin:10px 0 6px;padding-bottom:2px;scrollbar-width:none}
-.lvbrush::-webkit-scrollbar{display:none}
-.lvbrush button{flex:none;display:flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 10px;font-size:13px}
+/* 휴가 종류 버튼: 스크롤 없이 모두 한눈에 (여러 줄로 감싸요, 2026-11) */
+.lvbrush{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0 6px}
+.lvbrush button{flex:none;display:flex;align-items:center;gap:4px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:5px 9px;font-size:12.5px}
 .lvbrush button.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);font-weight:600}
 .lvbrush i,.lvdot{display:inline-block;width:12px;height:12px;border-radius:50%;border:1px solid rgba(0,0,0,.15);flex:none}
 .lvdot{margin-right:5px;vertical-align:-1px}
@@ -937,22 +937,10 @@ h1{letter-spacing:0}
 .qplaces details.qpl summary{padding:8px 0;font-size:.95em}
 .qplaces .qhow{margin:2px 0 8px;padding-left:1.3em;font-size:.9em;line-height:1.6}
 
-/* 달력·가계부 탭: 꾹 눌러 휴가 칠하기 (js/leave.js bindLeavePaint, 2026-11)
-   - 꾹 누를 때 폰이 글자 고르기·메뉴를 띄우지 않게 막아요
-   - 칠하는 동안(.painting)엔 칸 색이 바로 바뀌게 애니메이션을 꺼요 */
-.cal .cd{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
-.cal.painting .cd{transition:none}
-.lvbrush .lvhint{flex:none;align-self:center;font-size:12px;color:var(--muted);padding-right:2px}
-
-/* 꾹 눌렀을 때 손가락 둘레 5방향 휴가 고르기 (js/leave.js leaveRadial, 2026-11)
-   가운데가 손가락 자리, 동그라미 5개는 transform으로 둘레에 놓아요. 손가락에 가려지지 않게 반지름 62px */
-.lvradial{position:fixed;width:0;height:0;z-index:60;pointer-events:none}
-.lvradial[hidden]{display:none}
-.lvradial .lvr-c{position:absolute;left:-30px;top:-30px;width:60px;height:60px;border-radius:50%;background:rgba(0,0,0,.18)}
-.lvradial .lvr-i{position:absolute;left:-27px;top:-27px;width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;
-  font-size:12.5px;font-weight:700;color:#17213A;box-shadow:0 2px 8px rgba(0,0,0,.25);border:2px solid rgba(255,255,255,.9);text-align:center;line-height:1.1;word-break:keep-all}
-.lvradial .lvr-i.on{outline:3px solid var(--mil);outline-offset:1px;font-size:13.5px}
-
+/* 달력·가계부 탭: 버튼 고르고 날짜 눌러 휴가 칠하기 (js/leave.js bindLeavePaint, 2026-11)
+   고른 동안(.painting)엔 날짜 칸에 점선 테두리를 둘러서 "누르면 칠해진다"를 보여줘요 */
+.cal .cd{-webkit-user-select:none;user-select:none}
+.cal.painting .cd:not(.empty){border-style:dashed;border-color:var(--muted)}
 /* 휴가통제·훈련 기간: 빨간 빗금 (js/leave.js S.leave.blocks, 2026-11). 휴가 색 위에 겹쳐 보이게 ::after로 덮어요 */
 .cal .cd{position:relative}
 .cal .cd.blk::after,.lvmg i.blk::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
@@ -960,4 +948,3 @@ h1{letter-spacing:0}
 .lvmg i{position:relative}
 .lvmg i.blk::after{background:repeating-linear-gradient(135deg, rgba(220,38,38,.7) 0 1px, transparent 1px 3px);box-shadow:none}
 .lvblk{background:repeating-linear-gradient(135deg, #DC2626 0 2px, #fff 2px 4px)!important}
-.lvradial .lvr-i[data-lvr="block"]{background:repeating-linear-gradient(135deg, rgba(220,38,38,.35) 0 3px, #fff 3px 8px)!important}
