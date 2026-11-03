@@ -69,7 +69,10 @@ const QUESTS = [
       how:["휴가증 챙기기", "사람이 있는 매표소에서 군인용 티켓 받고 도장 받기", "안내데스크에서 퀴즈지 받아 풀기", "입장 1시간이 지나면 시간이 찍히는 앱으로 인증 사진", "만점 점수·군번·이름이 보이게 캡처해서 티켓과 함께 부대에 내기"]},
      {kind:"휴가", name:"국립대한민국임시정부기념관", area:"서울 서대문", url:"https://www.nmkpg.go.kr/main/content/view/MN01070000.do",
       how:["안내데스크에서 휴가보상 프로그램 신청 (해설 듣기 또는 활동지 받고 혼자 관람)", "2시간 이상 관람", "휴가증에 관람 도장 받기", "그 휴가증을 부대에 내기"]},
-     {kind:"휴가", name:"서해수호관", area:"경기 평택"},
+     // 서해수호관: 해군 2함대 기지 안이라 미리 신청해야 들어가요. 입장 시간·휴관일·신분증은 서해수호관 누리집(wsph.navy.mil.kr) 안내.
+     //   확인증 받는 방법은 공식 안내에서 못 찾아서 "현장에서 물어봐요"로 적었어요
+     {kind:"휴가", name:"서해수호관", area:"경기 평택 (해군 2함대 안)", url:"https://wsph.navy.mil.kr/", note:"미리 신청",
+      how:["서해수호관 누리집에서 미리 견학 신청 (해군 기지 안이라 신청 안 하면 못 들어가요)", "입장 10시·13시·15시, 15분 전까지 도착 (일·월·공휴일 휴관)", "휴가증·신분증 챙기기 (신분증이 없으면 못 들어가요)", "해설 따라 관람하고, 확인증 받는 방법은 현장에서 물어봐요"]},
      {kind:"외출", name:"백범김구기념관", area:"서울 용산", url:"https://www.kimkoomuseum.org/mobile/inf/inf_1_view.asp?BoardDiv=Notice&Idx=4867",
       how:["'현충시설 기념관 안내' 앱 설치", "백범김구기념관 → '국군휴가인증'", "2시간 관람 후 퀴즈 풀기", "스탬프 받고 확인증 내려받기"]},
      {kind:"외출", name:"안중근의사기념관", area:"서울 중구", url:"https://www.ahnjunggeun.or.kr/kwa-47034-260?search_value=%EC%9C%A1%EA%B5%B0",
@@ -84,9 +87,14 @@ const QUESTS = [
       how:["'현충시설 기념관 안내' 앱 설치", "호남호국기념관 → '국군 휴가 인증'에 내 정보 등록", "앱을 켜고 2시간 이상 관람", "퀴즈 풀고 모바일 확인증 받기"]},
      {kind:"외출", name:"유엔평화기념관", area:"부산 남구", url:"https://unpm.or.kr/un2022/sub.php?MenuID=13",
       how:["휴가증 들고 안내데스크에서 접수", "2시간 이상 관람·교육 듣기", "담당자 확인 후 확인증 받기"]},
-     {kind:"외출", name:"독도의용수비대기념관", area:"경북 울릉"},
-     {kind:"외출", name:"육군박물관", area:"서울 노원"},
-     {kind:"외출", name:"해병3·4기호국관", area:"제주 서귀포"}],
+     // 아래 3곳은 2026-11 기준 공식 안내를 못 찾았어요. 사용자가 준 검색 요약(AI 답변)을 그대로 믿을 수 없어서
+     //   unverified:true로 "⚠ 확인 전" 스티커를 붙여요. 공식으로 확인되면 unverified를 지워요
+     {kind:"외출", name:"독도의용수비대기념관", area:"경북 울릉", unverified:true,
+      how:["'현충시설 기념관 안내' 앱 설치", "'국군휴가인증'에 내 정보 등록", "위치·블루투스 켜고 관람, 퀴즈 풀고 모바일 확인증 받기"]},
+     {kind:"외출", name:"육군박물관", area:"서울 노원 (육군사관학교 안)", unverified:true,
+      how:["'전쟁·군사박물관 전시안내' 앱 설치", "앱 '국군 휴가 인증 프로그램'에 내 정보 등록", "관람하고 확인증 받기"]},
+     {kind:"외출", name:"해병3·4기호국관", area:"제주 서귀포", unverified:true,
+      how:["안내데스크에 휴가 장병 견학이라고 말하고 신분 확인", "관람하고 확인증 받기"]}],
    steps:["아래 목록에서 갈 곳 고르고 견학 방법 확인", "휴가 중에 휴가증 챙겨서 방문하고 확인증 받기", "확인증을 부대에 내고, 받으면 '휴가' 칸에 포상휴가로 넣기"],
    ask:"휴가 중에 혼자 간 것만 돼요 (외출·외박 때, 부대 단체 방문은 안 돼요). 군복이 아니어도 휴가증이 있으면 돼요",
    check:"대상 시설은 국가보훈부 2025-07-30 발표, 견학 방법은 2026-11 기념관 안내 기준이에요. 바뀔 수 있어요"},
@@ -168,6 +176,7 @@ function questHtml(){
 //   링크는 앱에선 바깥 브라우저로 열어요 (data-ext)
 function questPlacesHtml(list){
   const row=p=>`<details class="fold qpl" data-key="qpl-${esc(p.name)}"><summary>${esc(p.name)} <small class="muted">${esc(p.area)}${p.note?` · ${esc(p.note)}`:""}</small></summary>
+    ${p.unverified?warnTag("확인 전", "공식 안내로 확인하지 못한 방법이에요. 가기 전에 기념관에 물어봐요"):""}
     ${p.how?`<ol class="qhow">${p.how.map(t=>`<li>${esc(t)}</li>`).join("")}</ol>`:`<p class="ddsub">견학 방법이 아직 안 나왔어요. 가기 전에 기념관에 물어봐요</p>`}
     ${p.url?`<a class="ddx" href="${esc(p.url)}" target="_blank" rel="noopener" data-ext>🔗 공식 안내</a>`:""}</details>`;
   const grp=k=>list.filter(p=>p.kind===k).map(row).join("");
