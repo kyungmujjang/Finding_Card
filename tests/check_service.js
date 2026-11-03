@@ -179,6 +179,8 @@ eq("일병부터 앱이 후임 (다나까) · \"민수 일병님\"", run(`[toneM
 eq("이병이면 앱이 선임 (반말) · \"민수 이병\"", run(`(()=>{ const k=S.service; S.service={start:"2026-10-05",branch:"army"}; const r=[toneMode(), toneAddr()]; S.service=k; return r; })()`), ["down", "민수 이병"]);
 eq("상병이면 앱이 후임 (다나까) · \"민수 상병님\"", run(`(()=>{ S.service={start:"2025-12-01",branch:"army"}; S.__today="2026-11-12"; return [toneMode(), toneAddr()]; })()`), ["up", "민수 상병님"]);
 eq("입대일이 없어도 다나까 · \"민수님\"", run(`(()=>{ const k=S.service; S.service={}; const r=[toneMode(), toneAddr()]; S.service=k; return r; })()`), ["up", "민수님"]);
+eq("사용자 말(버튼)은 앱과 반대 말투", run(`[toneUserMode("up"), toneUserMode("down"), toneUserMode("plain")]`), ["down","up","plain"]);
+eq("버튼 예: 결제했어요 → 결제했습니다(이병) / 결제했어(일병부터)", ["up","down"].map(m=>tw("결제했어요",m)), ["결제했습니다","결제했어"]);
 eq("말투 고르기: 해요체로 두면 안 바꿔요", run(`(()=>{ S.toneMode="plain"; const m=toneMode(); S.toneMode="rank"; return m; })()`), "plain");
 run(`S.service={start:"2026-01-15",branch:"army"}; S.nick=""; S.toneMode=undefined;`);
 

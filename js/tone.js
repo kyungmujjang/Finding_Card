@@ -119,9 +119,13 @@ function toneAddr(){
 
 // ---------- 화면 글자 바꾸기 ----------
 // 사용자가 넣은 글(가게 이름·기록·메모), 약관, 입력 칸은 안 바꿔요.
-// 버튼 글자("결제했어요", "다 했어요", "관심 없어요")는 사용자가 하는 말이라 그대로 둬요.
-//   (앱이 알려주는 줄을 버튼으로 만든 💸 놓치면 손해(.miss)·👋 시작하기(.gstep)만 바꿔요)
-const TONE_SKIP = ".ob-doc, .dcrow, .entry, #list, .lvgl, .why, [data-notone], script, style, textarea, input, select, option, button:not(.miss):not(.gstep), summary.wtag-no";
+const TONE_SKIP = ".ob-doc, .dcrow, .entry, #list, .lvgl, .why, [data-notone], script, style, textarea, input, select, option";
+// 버튼 글자("결제했어요", "다 했어요", 설문 답 "포인트로 모아도 괜찮아요")는 **사용자가 하는 말**이에요 (2026-11).
+//   그래서 앱과 반대 말투: 앱이 선임(반말)이면 사용자는 다나까("결제했습니다"),
+//                        앱이 후임(다나까)이면 사용자는 반말("결제했어"). 해요체면 그대로.
+//   (앱이 알려주는 줄을 버튼으로 만든 💸 놓치면 손해(.miss)·👋 시작하기(.gstep)는 앱 말이라 앱 말투)
+const TONE_USER = "button:not(.miss):not(.gstep)";
+const toneUserMode = m => m==="up" ? "down" : m==="down" ? "up" : "plain";
 const TONE_WORD_RE = /[가-힣]+요[?!.]*(?=[\s,·)\]"'’”…]|$)/g;
 let toneNow = null;   // 지금 화면에 쓴 말투 (바뀌면 원래 글에서 다시 바꿔요)
 function toneText(t, mode){ return mode==="plain" ? t : t.replace(TONE_WORD_RE, w=>toneWord(w, mode)); }
@@ -138,7 +142,7 @@ function toneApply(root, force){
   for(const n of list){
     // 이 앱이 바꾼 뒤의 글이면(같은 글) 원래 글에서 다시, 새로 들어온 글이면 그게 원래 글
     if(n.__tone0==null || (n.nodeValue!==n.__toneV)) n.__tone0=n.nodeValue;
-    const v=toneText(n.__tone0, mode);
+    const v=toneText(n.__tone0, n.parentElement.closest(TONE_USER) ? toneUserMode(mode) : mode);
     if(v!==n.nodeValue || force){ n.__toneV=v; if(v!==n.nodeValue) n.nodeValue=v; } else n.__toneV=v;
   }
 }
