@@ -92,6 +92,7 @@
 | `js/boot.js` | 앱 시작 준비: 카드 데이터 받기(서버 → 안 되면 data.js) + JS 파일 순서(`APP_SCRIPTS`) |
 | `tools/export_d1.py` · `tests/check_api.mjs` | 서버 DB용 SQL 만들기 / 서버 데이터가 data.js와 같은지·API가 잘 되는지 확인 |
 | `tools/build_site.js` | 배포할 사이트 파일만 `dist/`로 모으기 (`SITE_FILES` 목록) |
+| `tools/make_icons.js` | 앱 아이콘 원본 `icons/icon.svg` → `icon-180·192·512·maskable-512.png` (Playwright로 그려요) |
 
 새 기능은 `js/기능이름.js`로 만들고 `js/boot.js`의 `APP_SCRIPTS`에서 `"main"` 앞에 추가해요.
 
@@ -122,6 +123,7 @@
 - **칸 만드는 규칙** (군 생활·가계부의 칸): 각 파일은 `○○Html()`·`bind○○()` 두 함수로 칸을 그려요. `Html()`은 꼭 머리줄 `<div class="ddh"><b>제목</b><span class="ddd sm">핵심 숫자</span></div>`로 시작해요 — `foldPart`가 이 줄을 접히는 칸의 누르는 줄로 써서, 접혀 있어도 "🏖️ 휴가 D-18"처럼 보여요. 칸 목록은 `SVC_PARTS`(군 생활)·`MONEY_PARTS`(가계부). 값이 바뀌면 `svcChanged()`(저장 + 군 생활·가계부 다시 그리기, 카드 혜택 재계산은 안 함). 입력 칸은 "저장/계산하기" 버튼으로 한 번에 저장해요(칸마다 저장하면 다시 그려져서 다음 칸을 못 눌러요). 펼친 칸은 `data-key`로 다시 그려도·탭을 오가도 펼친 채로 둬요(`svFoldMemo`). 달력의 💵·🏖️·💰·🎖️·🎉는 `serviceEvents()`가 모아요
 - **탭 스와이프** (`main.js`): 화면을 옆으로 밀면 앞·뒤 탭으로 가요. 옆으로 스크롤되는 줄·입력칸·카드 줄(밀면 "빼기")에서 시작하면 안 넘겨요(`SWIPE_SKIP`). 화면 양쪽 끝 24px(`SWIPE_EDGE`)에서 시작한 것도 빼요(iOS·안드로이드 "뒤로 가기" 제스처와 안 겹치게)
 
+- **군 장병 느낌** (2026-11, `css/style.css` 맨 끝 "군 장병 느낌" 묶음): 국방색 `--mil`(#4B5D2A)·`--mil2`(#34411F)·모래색 `--sand`(#E9DFC0), 글자색은 짙은 국방색, 바탕은 살짝 누런 회색. 제목·숫자 글꼴은 Black Han Sans(`--display`). 강조(고른 탭 밑줄·막대·고른 칩·D-day 상자)는 국방색, 카드 그림은 카드사 색 그대로. 앱 아이콘은 `icons/icon.svg`(국방색 바탕 + 군번줄 인식표 + 카드 + 체크)가 원본이고 PNG는 `node tools/make_icons.js`로 만들어요. `manifest.webmanifest`·`index.html`의 theme-color는 #34411F
 - **디자인** (`css/style.css` 맨 끝 "디자인 정리" 묶음, 2026-11): 바탕은 옅은 회색(`--bg`), 칸은 흰 카드(`--surface`) + 옅은 그림자(`--shadow`, 어두운 화면은 얇은 테두리), 모서리 `--radius` 16px. 칸마다 테두리 선을 다시 넣지 마세요(상자 안의 상자처럼 복잡해져요). 전역일 D-day는 군 생활 탭 맨 위 남색 카드(`.svsec.hero`, 안쪽 색은 변수만 바꿔요). 탭 줄은 맨 위에 붙어 있어요(sticky). 접는 줄의 꺾쇠는 `summary::after` 하나로 통일. 한글 줄바꿈은 `word-break:keep-all`(낱말 중간에서 안 끊어요) — 그래서 달력처럼 좁은 칸은 `minmax(0,1fr)`로 넘치지 않게 해요. 고친 뒤 320px 폭에서 옆으로 밀리지 않는지 봐요
 
 탭 이름은 `main.js`의 `TABS`(`svc`·`reco`·`book`·`dc`·`set`, 화면·스와이프 순서)와 `index.html`의 `t-○○`·`tab-○○`가 같아야 해요.

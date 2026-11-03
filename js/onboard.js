@@ -74,13 +74,13 @@ function renderOnboard(){
   if(s==="welcome"){
     el.innerHTML = obFrame(`
       <div class="ob-hero"><img src="icons/icon-192.png" alt="" width="72" height="72" onerror="this.remove()"><h2>어떤 카드 낼까</h2>
-      <p>가진 <b>나라사랑카드</b> 중에 <b>지금 결제에 가장 이득인 카드</b>를 알려드려요.</p></div>
+      <p>군 장병을 위한 나라사랑카드 도우미</p></div>
       <div class="ob-safe"><b>🔒 로그인 없이, 이 폰에만 저장돼요</b>
-        <span>회원가입·로그인이 없어요. 입대일·휴가·결제 기록은 서버로 보내지 않고 이 폰 안에만 있어요. 카드사·은행 계정도 연결하지 않아요.</span></div>
+        <span>기록은 서버로 보내지 않아요. 카드사·은행 계정도 연결하지 않아요.</span></div>
       <ul class="ob-list">
-        <li>💳 PX·편의점에서 가진 나라사랑카드 중 가장 이득인 카드를 바로</li>
-        <li>🎖️ 전역일·휴가·월급·적금, 전역 때 모일 목돈까지</li>
-        <li>💸 자기개발비·휴가비처럼 놓치면 손해인 것도 챙겨 드려요</li>
+        <li>💳 지금 낼 가장 이득인 나라사랑카드</li>
+        <li>🎖️ 전역일·휴가·월급·적금</li>
+        <li>💸 놓치면 손해인 것 챙기기</li>
       </ul>`,
       `<button type="button" class="ob-main" id="ob-next">시작하기</button>`, {back:false});
     $("ob-next").onclick=()=>{ OB.step="consent"; renderOnboard(); };

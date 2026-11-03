@@ -49,6 +49,7 @@ function missItems(d){
 
 function missHtml(){
   const M=missItems(today());
+  if(!M.length) return "";   // 챙길 게 없으면 칸을 아예 안 보여줘요
   return `<div class="ddh"><b>💸 놓치면 손해</b><span class="ddd sm">${M.length?`${M.length}개`:"없음"}</span></div>
     ${M.length?`<div class="misslist">${M.map(x=>`<${x.go?`button type="button" data-missgo="${x.go}"`:"div"} class="miss"><span class="mi">${x.icon}</span>
       <span class="mt"><b>${esc(x.text)}</b>${x.sub?`<small>${esc(x.sub)}</small>`:""}</span>${x.go?`<span class="mgo" aria-hidden="true">›</span>`:""}</${x.go?"button":"div"}>`).join("")}</div>`

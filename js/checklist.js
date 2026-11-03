@@ -59,8 +59,9 @@ function checklistHtml(){
   const n=items.filter(i=>done[i.id]).length;
   const when=i=>{ if(!i.when) return "전역 후"; const k=svcDays(today(), i.when); return `${i.when.getMonth()+1}/${i.when.getDate()} (${svcD(k)})`; };
   return `<div class="ddh"><b>✅ 전역 준비</b><span class="ddd sm">${n}/${items.length}</span></div>
-    <div class="cklist">${items.map(i=>`<label class="ck${done[i.id]?" done":""}"><input type="checkbox" data-ck="${i.id}" ${done[i.id]?"checked":""}>
-      <span><b>${esc(i.text)}</b> <small class="muted">${when(i)}</small><small>${esc(i.sub)}</small></span></label>`).join("")}</div>`;
+    <div class="cklist">${items.map(i=>`<div class="ck${done[i.id]?" done":""}"><input type="checkbox" data-ck="${i.id}" ${done[i.id]?"checked":""} aria-label="${esc(i.text)} 했어요">
+      <details class="ckd"><summary><b>${esc(i.text)}</b> <small class="muted">${when(i)}</small></summary><small>${esc(i.sub)}</small></details></div>`).join("")}</div>`;
+  // (2026-11 "글씨가 너무 많아요") 할 일 설명은 접어 두고 제목을 누르면 펼쳐져요
 }
 function bindChecklist(){
   document.querySelectorAll("[data-ck]").forEach(c=>c.onchange=()=>{

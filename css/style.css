@@ -860,3 +860,64 @@ details.stfold:has(.stv)>summary::after{margin-left:8px}
 .gstep .mgo{margin-left:auto;color:var(--muted);font-size:20px}
 .gstep.done{color:var(--muted);text-decoration:line-through}
 .gstep.done .gi{color:var(--hana);font-weight:700;text-decoration:none}
+
+/* =====================================================================
+   군 장병 느낌 (2026-11) — 국방색(올리브)·모래색, 두꺼운 제목 글꼴
+   - 앱 아이콘(icons/icon.svg)과 같은 색: 국방색 #4B5D2A~#34411F, 모래색 #E9DFC0
+   - 글자색(--ink)은 검정에 가까운 짙은 국방색, 바탕은 살짝 누런 회색(군복 천 느낌)
+   - 강조(막대·고른 탭·고른 칩·D-day 상자)는 --mil(국방색)
+   - 카드 그림(신한 파랑·하나 초록 등)은 카드사 색 그대로
+   이 묶음이 맨 아래라 위 색을 덮어써요
+   ===================================================================== */
+:root{
+  --display:"Black Han Sans","Do Hyeon","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --mil:#4B5D2A; --mil2:#34411F; --sand:#E9DFC0; --sandink:#5B5131;
+  --bg:#F1F0E8; --surface:#FFFFFF; --ink:#1E261A; --muted:#626A58; --line:#E3E1D4;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#11150E;--surface:#1A2016;--ink:#E7E9DE;--muted:#9EA593;--line:#2D3527;--mil:#8FA35E;--shadow:0 0 0 1px #2A3224}}
+:root[data-theme="dark"]{--bg:#11150E;--surface:#1A2016;--ink:#E7E9DE;--muted:#9EA593;--line:#2D3527;--mil:#8FA35E;--shadow:0 0 0 1px #2A3224}
+
+/* 두꺼운 글꼴은 조금 작게 써야 균형이 맞아요 */
+h1{letter-spacing:0}
+#tab-reco h1{font-size:24px}
+.tabs button{font-size:17px}
+@media (max-width:360px){ .tabs button{font-size:16px} }
+.ddd{letter-spacing:.5px}
+
+/* 고른 탭 밑줄·진행 막대·고른 칩: 국방색 */
+.tabs button[aria-selected="true"]::after{background:var(--mil)}
+.svsec .ddbar i,.bar i,.budget .bar i,.ct .bar i{background:var(--mil)}
+.chips button.on,.ppkc button.on,.lvzoom button.on{background:var(--mil);border-color:var(--mil);color:#fff}
+.ptag{background:var(--mil)}
+.guide{border-left-color:var(--mil)} .guide .ddbar i{background:var(--mil)}
+.ob-safe{border-left-color:var(--mil)}
+
+/* 군 생활 탭 맨 위 D-day: 국방색 + 아주 옅은 위장 무늬 (원 몇 개를 겹쳐서, 그림 파일 없이) */
+.svsec.hero{--ink:#FFFFFF;--muted:rgba(240,236,214,.78);--line:rgba(233,223,192,.2);--bg:#34411F;
+  background:
+    radial-gradient(60% 40% at 85% 15%, rgba(233,223,192,.10), transparent 70%),
+    radial-gradient(40% 30% at 10% 80%, rgba(0,0,0,.18), transparent 70%),
+    radial-gradient(35% 25% at 60% 95%, rgba(233,223,192,.07), transparent 70%),
+    linear-gradient(140deg,#5C7034 0%,#3B4A22 60%,#2C3719 100%);
+  box-shadow:0 8px 24px rgba(52,65,31,.28)}
+.svsec.hero .ddbar{background:rgba(233,223,192,.22)}
+.svsec.hero .ddbar i{background:var(--sand)}
+.svsec.hero .ddd{color:var(--sand)}
+.ddtiles div{background:rgba(233,223,192,.10)}
+.ddline{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.ddline b{font-variant-numeric:tabular-nums;color:var(--sand)!important;font-size:13px}
+
+/* 계급장처럼: 제목 옆 작은 꺾쇠 무늬 대신 접힌 칸 머리줄을 조금 더 단단하게 */
+.svfold>summary b,.stfold>summary b{letter-spacing:-.2px}
+
+/* 전역 준비: 체크 칸 + 접히는 제목 (설명은 누르면) */
+.ck{align-items:flex-start}
+.ckd{margin:0;border:none;padding:0;flex:1;min-width:0}
+.ckd>summary{font-family:var(--body);font-size:14px;padding:0;list-style:none;cursor:pointer}
+.ckd>summary::-webkit-details-marker{display:none}
+.ckd>summary::after{width:6px;height:6px;margin-left:6px}
+.ckd>small{display:block;font-size:12.5px;color:var(--muted);margin-top:4px;line-height:1.5}
+.ck.done .ckd b{text-decoration:line-through;color:var(--muted)}
+/* 두꺼운 글꼴은 글자가 넓어서, D-day 칸 숫자를 조금 줄여요 (320px 폰에서 "8개월 9일"이 잘리지 않게) */
+.ddtiles b{font-size:17px}
+@media (max-width:360px){ .ddtiles{gap:5px} .ddtiles div{padding:7px 8px} .ddtiles b{font-size:14.5px} }

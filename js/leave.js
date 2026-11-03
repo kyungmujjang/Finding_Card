@@ -247,7 +247,7 @@ function leaveHtml(){
   const headRight = L.now ? `<span class="ddd sm">휴가 중</span>` : L.next ? `<span class="ddd sm">${svcD(L.next.inDays)}</span>` : "";
   const sub = L.now ? `${esc(L.now.type)} ${md(L.now.from)}~${md(L.now.to)} · 잘 쉬고 오세요`
     : L.next ? `다음 휴가: ${esc(L.next.plan.type)} ${md(L.next.plan.from)}~${md(L.next.plan.to)} (${L.next.plan.days}일)`
-    : L.granted ? `남은 휴가 ${L.left}일 · 아직 칠한 휴가가 없어요. 아래 달력에서 날짜를 눌러 보세요.` : "받은 휴가를 넣고 달력에 칠하면 남은 날을 세어 드려요.";
+    : L.granted ? `남은 휴가 ${L.left}일` : "받은 휴가를 넣어 주세요";
   // 다음(또는 지금) 휴가 날 기준 카드 혜택
   const lp=L.now||(L.next&&L.next.plan), ben=lp ? leaveBenefits(svcDate(lp.from)) : [];
   // 가장 최근에 다녀온 휴가에 쓴 돈 (가계부 기록 기준)
@@ -258,7 +258,7 @@ function leaveHtml(){
     ${leaveTableHtml(L, info, days)}
     ${past&&pastSpent?`<p class="ddsub">지난 휴가(${md(past.from)}~${md(past.to)})에 쓴 돈 <b>${won(pastSpent)}원</b></p>`:""}
     ${lvBudgetHtml(L, past, pastSpent)}
-    ${ben.length?`<div class="svben"><b>휴가 때 쓸 만한 내 카드 혜택</b>${ben.map(x=>`<div><span>${esc(x.cat)}</span><span>${esc(planName(x.b))}</span></div>`).join("")}</div>`:""}
+    ${ben.length?`<details class="fold" data-key="lv-ben"><summary>💳 휴가 때 쓸 카드 ${ben.length}</summary><div class="svben">${ben.map(x=>`<div><span>${esc(x.cat)}</span><span>${esc(planName(x.b))}</span></div>`).join("")}</div></details>`:""}
     ${leaveGrantsHtml(info, days)}`;
 }
 function bindLeave(){
@@ -315,9 +315,9 @@ function lvBudgetHtml(L, past, pastSpent){
   const {budget}=leaveState(), B=leaveBudgetInfo(today());
   const line = B ? (B.now ? `이번 휴가 ${won(B.spent)}원 썼어요 · 예산 ${won(B.budget)}원 중 ${B.over?`<b class="over">${won(-B.left)}원 넘었어요</b>`:`${won(B.left)}원 남음`}`
                            : `다음 휴가 예산 ${won(B.budget)}원${past&&pastSpent?` · 지난 휴가엔 ${won(pastSpent)}원 썼어요`:""}`) : "";
-  return `<div class="svben lvbud"><b>💸 휴가비 예산</b>${line?`<p class="ddsub">${line}</p>`:""}
+  return `<details class="fold" data-key="lv-bud"><summary>💸 휴가비 예산${budget?` ${man(budget)}`:""}</summary><div class="svben lvbud">${line?`<p class="ddsub">${line}</p>`:""}
     <div class="svform"><label>휴가 한 번에 쓸 돈 (원)<input type="number" inputmode="numeric" step="10000" min="0" id="lvBudget" value="${budget||""}" placeholder="예: 200000"></label>
-    <button type="button" class="ddok" id="lvBudgetSave">저장</button></div></div>`;
+    <button type="button" class="ddok" id="lvBudgetSave">저장</button></div></div></details>`;
 }
 
 // ---------- 가계부 달력 일정 ----------

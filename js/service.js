@@ -159,13 +159,12 @@ function bindSvcForm(p){
 // D-day 머리 (전역까지 D-○, 막대, 계급·복무 비율)
 function svcHeadHtml(info){
   const endWord=info.br.end;
-  const nextLine = info.next
-    ? `다음 진급: <b>${info.next.rank}</b> ${info.next.date.getMonth()+1}월 ${info.next.date.getDate()}일 예정 (${svcD(info.next.left)})`
-    : info.br.ranks ? "남은 진급이 없어요. 이제 전역만 남았어요." : "";
+  // (2026-11 "글씨가 너무 많아요") 두 줄이던 계급·다음 진급을 "상병 → 병장 D-119" 한 줄로, 복무율은 막대 옆 숫자로
+  const rankLine = info.before ? `입대까지 ${svcD(svcDays(today(),info.start))}`
+    : info.next ? `${esc(info.rank)} → ${info.next.rank} ${svcD(info.next.left)}` : esc(info.rank);
   return `<div class="ddh"><b>🎖️ ${endWord}까지</b><span class="ddd">${svcD(info.left)}</span></div>
     <div class="bar ddbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${info.pct.toFixed(1)}" aria-label="복무한 비율"><i style="width:${info.pct.toFixed(1)}%"></i></div>
-    <p class="ddsub">${info.before?`입대까지 ${svcD(svcDays(today(),info.start))}`:`${esc(info.rank)}`} · ${endWord} ${svcMd(info.end)}</p>
-    ${nextLine?`<p class="ddsub">${nextLine}</p>`:""}`;
+    <p class="ddsub ddline"><span>${rankLine}</span><b id="ddLive">${(info.before?0:svcLivePct(info,today())).toFixed(4)}%</b></p>`;
 }
 
 // (예전 renderService: 카드 추천 탭 맨 위의 D-day 상자. 2026-11에 군 생활 탭을 맨 앞에 두면서 뺐어요.
@@ -206,7 +205,8 @@ const FOLD_OPEN_DEFAULT = new Set(["sec-miss"]);   // 💸 놓치면 손해는 �
 function renderParts(box, parts, head, tail){
   box.querySelectorAll("details[data-key]").forEach(d=>{ svFoldMemo[d.dataset.key]=d.open; });
   const ok=parts.filter(([h])=>typeof window[h]==="function");
-  box.innerHTML = (head||"") + ok.map(([h,,key])=>foldPart(window[h](), key)).join("") + (tail||"");
+  // 칸 함수가 빈 글("")을 돌려주면 그 칸은 통째로 안 그려요 (예: 💸 놓치면 손해가 없을 때, 2026-11 "글씨가 너무 많아요")
+  box.innerHTML = (head||"") + ok.map(([h,,key])=>{ const html=window[h](); return html ? foldPart(html, key) : ""; }).join("") + (tail||"");
   // 처음엔 FOLD_OPEN_DEFAULT 칸만 펼쳐서 보여줘요 (사용자가 접으면 그다음부턴 접힌 채로)
   box.querySelectorAll("details[data-key]").forEach(d=>{ const k=d.dataset.key; if(k in svFoldMemo) d.open=svFoldMemo[k]; else if(FOLD_OPEN_DEFAULT.has(k)) d.open=true; });   // 그 밖엔 그린 그대로 (예: 받은 휴가를 아직 안 넣었으면 입력 칸이 펼쳐져 있어요)
   ok.forEach(([,b])=>{ if(typeof window[b]==="function") window[b](); });
@@ -225,10 +225,9 @@ function renderSvcTab(){
   const wd=d=>"일월화수목금토"[d.getDay()];
   const L=typeof leaveSummary==="function" ? leaveSummary(today()) : null;
   const goal=typeof goalInfo==="function" ? goalInfo(today()) : null;
-  const tile=(k,v,sub)=>`<div><span>${k}</span><b>${v}</b>${sub?`<small>${sub}</small>`:""}</div>`;
+  const tile=(k,v)=>`<div><span>${k}</span><b>${v}</b></div>`;   // 작은 설명 줄은 뺐어요 (2026-11)
   const head=(typeof guideHtml==="function"?guideHtml():"")+`<section class="svsec hero">${svcHeadHtml(info)}
-    ${st?`<p class="ddlive" aria-label="실시간 복무율">복무율 <b id="ddLive">${svcLivePct(info,today()).toFixed(4)}</b>%</p>
-    <div class="ddtiles">
+    ${st?`<div class="ddtiles">
       ${tile("복무한 날", `${won(info.served)}일`, `전체 ${won(info.total)}일`)}
       ${tile("남은 기간", `${st.leftMonths?`${st.leftMonths}개월 `:""}${st.leftDaysPart}일`, `${won(st.weeks)}주`)}
       ${tile(`${endWord}일`, `${info.end.getMonth()+1}/${info.end.getDate()} (${wd(info.end)})`, sv.end?"직접 고친 날":`${info.end.getFullYear()}년`)}
@@ -262,7 +261,7 @@ function svcLiveTick(){
   clearInterval(svcLiveTimer);
   svcLiveTimer=setInterval(()=>{
     const el=$("ddLive"); if(!el || $("tab-svc").hidden || document.hidden) return;
-    const info=svcInfo(today()); if(info) el.textContent=svcLivePct(info, today()).toFixed(4);
+    const info=svcInfo(today()); if(info) el.textContent=svcLivePct(info, today()).toFixed(4)+"%";
   }, 1000);
 }
 
