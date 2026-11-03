@@ -840,3 +840,23 @@ details.stfold .set{margin:0}
 details.stfold .fold.full{grid-column:1/-1;margin:4px 0 0}
 /* 값(.stv)이 있는 줄은 값을 오른쪽 끝(꺾쇠 바로 앞)에 붙여요 */
 details.stfold:has(.stv)>summary::after{margin-left:8px}
+
+/* 진급 줄 (service.js svcPromoRowsHtml): 계급 · 날짜 · [조기 −1달][누락 +1달] */
+.prlist{display:flex;flex-direction:column;gap:2px;margin-top:4px}
+.prh{font-size:13px;color:var(--muted);font-weight:500}
+.prrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:8px 0;border-top:1px solid var(--line)}
+.prr{font-size:14.5px;color:var(--ink)} .prr b{margin-right:4px}
+.prb{display:flex;gap:6px}
+.prb .ddx{border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-size:12.5px;color:var(--ink);background:var(--surface)}
+
+/* ===== 👋 처음 시작하기 (js/guide.js) — 군 생활 탭 맨 위 ===== */
+.guide{border-left:4px solid var(--hana)}
+.guide .ddbar{height:6px;margin:8px 0 4px}
+.guide .ddbar i{background:var(--hana)}
+.glist{display:flex;flex-direction:column}
+.gstep{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:none;border-top:1px solid var(--line);background:none;color:var(--ink);padding:11px 0;font:inherit;font-size:15px}
+.gstep:first-child{border-top:none}
+.gstep .gi{width:24px;text-align:center;flex:none}
+.gstep .mgo{margin-left:auto;color:var(--muted);font-size:20px}
+.gstep.done{color:var(--muted);text-decoration:line-through}
+.gstep.done .gi{color:var(--hana);font-weight:700;text-decoration:none}

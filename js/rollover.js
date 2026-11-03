@@ -154,10 +154,10 @@ function perfTiersHtml(card, last, spend){
     <ol class="ptl">${T.map((t,i)=>`<li class="${i===now?"now":""}">
       <div class="pth"><b>${t.from?`${man(t.from)} 이상`:"실적 없이"}</b>
         ${i===now?`<span class="ptag">이번 달</span>`:""}${next!=null && i===next && i!==now?`<span class="ptag nx">다음 달 예상</span>`:""}
-        ${t.pool>0 && (i===0 || t.pool!==T[i-1].pool) ? `<small>통합한도 월 ${won(t.pool)}원</small>`:""}</div>
+        ${t.pool>0 && (i===0 || t.pool!==T[i-1].pool) ? `<small>혜택 한도 월 ${won(t.pool)}원</small>`:""}</div>
       ${t.added.length?`<p>${i?"＋ ":""}${esc(perfBenefitWords(t.added, 30))}</p>`:""}
       ${t.removed.length?`<p class="ptr">→ 아래 구간의 ${esc(perfBenefitWords(t.removed,3))}는 더 큰 혜택으로 바뀌어요</p>`:""}
-      ${!t.added.length && !t.removed.length && i?`<p class="ptr">${t.pool>0 && t.pool!==T[i-1].pool?"통합한도만 커져요":"같은 혜택"}</p>`:""}
+      ${!t.added.length && !t.removed.length && i?`<p class="ptr">${t.pool>0 && t.pool!==T[i-1].pool?"혜택 한도만 커져요":"같은 혜택"}</p>`:""}
     </li>`).join("")}</ol>
 </details>`;
 }

@@ -136,7 +136,7 @@ function calc(b, amount, d, ev){
   return r;
 }
 // 통합한도 이름을 사람이 읽는 말로: "하나_Basic" → "Basic 통합한도", "KP_LIFE" → "LIFE 통합한도"
-function poolLabel(p){ return String(p).replace(/^[^_]+_/,"").replace(/_/g," ")+" 통합한도"; }
+function poolLabel(p){ return String(p).replace(/^[^_]+_/,"").replace(/_/g," ")+" 혜택 한도"; }   // 화면에 보이는 이름 (예: "Life 혜택 한도 5,000원")
 // 한도·횟수가 다시 생기는 날 (하루 → 내일, 월 → 다음 달 1일, 분기 → 다음 분기 첫날, 연 → 내년 1월 1일)
 function resetDay(period, d){
   if(period==="day") return new Date(d.getFullYear(), d.getMonth(), d.getDate()+1, 12);

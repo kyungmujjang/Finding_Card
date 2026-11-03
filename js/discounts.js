@@ -127,8 +127,7 @@ function discountsHtml(){
   const r = cat==="전체" ? all : discountsFilter(D, {src:src.id, cat, q:dcQuery, today:iso(today())});
   const cats=Object.entries(r.cats).sort((a,b)=>b[1]-a[1]);
   return head+`<div class="svform"><label>지역<select id="dcSrc">${D.sources.map(s=>`<option value="${s.id}" ${s.id===src.id?"selected":""}>${esc(s.label)} (${s.count}곳)</option>`).join("")}</select></label>
-      <label>검색<input type="search" id="dcQ" value="${esc(dcQuery)}" placeholder="예: 짜장, 미용실, 문산" autocomplete="off"></label>
-      <label>지도 앱<select id="dcMapApp">${MAP_APPS.map(([v,l])=>`<option value="${v}" ${(S.mapApp||"naver")===v?"selected":""}>${l}</option>`).join("")}</select></label></div>
+      <label>검색<input type="search" id="dcQ" value="${esc(dcQuery)}" placeholder="예: 짜장, 미용실, 문산" autocomplete="off"></label></div>
     <div class="dcchips swipe-no">${[["전체",r.total], ...cats].map(([c,n])=>`<button type="button" class="${c===cat?"on":""}" data-dccat="${esc(c)}">${esc(c)} ${n}</button>`).join("")}</div>
     <div id="dcList">${dcListHtml(r)}</div>
     <p class="ddnote">출처: ${esc(src.publisher)} (${esc(src.updated||"기준일 모름")} 기준) · 가기 전에 가게에 확인해 주세요</p>`;
@@ -137,7 +136,6 @@ function bindDiscounts(){
   if(!window.DISCOUNTS) return;
   const upd=patch=>{ S.discount={...discountState(), ...patch}; dcShow=DC_PAGE; save(); renderDcTab(); };
   if($("dcSrc")) $("dcSrc").onchange=e=>{ dcQuery=""; upd({src:e.target.value, cat:"전체"}); };
-  if($("dcMapApp")) $("dcMapApp").onchange=e=>{ S.mapApp=e.target.value; save(); };   // 다시 그릴 필요 없어요 (누를 때 읽어요)
   document.querySelectorAll("[data-dccat]").forEach(b=>b.onclick=()=>upd({cat:b.dataset.dccat}));
   // 검색: 글자를 칠 때마다 아래 목록만 다시 그려요 (칸 전체를 다시 그리면 키보드가 닫혀요)
   const drawList=()=>{

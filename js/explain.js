@@ -22,7 +22,7 @@ function benefitConds(b, d){
   }
   if(b.day_lim) c.push(`하루 ${won(b.day_lim)}원 한도`);
   if(b.mon_lim) c.push(`월 ${won(b.mon_lim)}원 한도`);
-  if(b.pool){ const lim=poolLimit(b.pool, perfFor(b.card,d)); c.push(`통합한도 ${b.pool.replace(/_/g," ")} (이번 달 ${won(lim)}원)`); }
+  if(b.pool){ const lim=poolLimit(b.pool, perfFor(b.card,d)); c.push(`혜택 한도 ${b.pool.replace(/_/g," ")} (이번 달 ${won(lim)}원)`); }
   if(b.date) c.push(b.date);
   if(b.until) c.push(`${b.until}까지`);
   if(b.pay) c.push(b.pay);

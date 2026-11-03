@@ -23,7 +23,7 @@ function renderResult(res){
     const lim=limitedBy(w), isNew=lastSlabCard!==c.name; lastSlabCard=c.name;
     slab=`<div class="pick">지갑에서 이 카드를 꺼내세요</div><div class="slab${isNew?" new":""}" style="background:${c.color};color:${c.ink}"><div class="meta">${esc(c.issuer||"")}${c.kind?` · ${esc(c.kind)}`:""}</div><div class="name">${c.name}</div>${lim?`<div class="lim">${esc(limitText(lim,res.d))}</div>`:""}<div class="amt">${won(res.top)}<small>원 아껴요</small></div><div class="what">${esc(names)}</div></div>`;
     w.combo.forEach(x=>x.notes.forEach(n=>notes.push(n)));
-    w.combo.forEach(x=>{ if(x.poolLeft!=null) notes.push({t:`통합한도 남은 금액 ${won(x.poolLeft)}원 (이번 결제 전)`}); });
+    w.combo.forEach(x=>{ if(x.poolLeft!=null) notes.push({t:`혜택 한도 남은 금액 ${won(x.poolLeft)}원 (이번 결제 전)`}); });
   } else {
     lastSlabCard=null;
     slab=`<div class="slab none"><div class="name">어느 카드도 받을 혜택이 없어요</div><div class="amt">${c.short} 카드로 실적 채우기</div><div class="what">혜택이 같으니 다음 달 혜택에 도움 되는 카드를 골랐어요</div></div>`;
@@ -44,8 +44,8 @@ function renderResult(res){
     let msg;
     if(!w.counts) msg=`${c.short} 카드는 이 결제가 실적에 들어가지 않아요.`;
     else if(!c.pool) msg=`${res.tie?`같은 금액을 주는 카드가 ${res.tie}장이에요. `:""}${c.short} 카드는 실적 구간이 아니라 영역별 한도로 혜택을 줘요. 다음 달 실적 조건을 채우려는 카드가 있다면 그 카드로 내도 돼요.`;
-    else if(n.gain>0) msg=`동점이라 ${c.short} 카드를 추천해요. 이번 결제로 이번 달 실적이 ${man(n.before)} → ${man(n.after)}가 되어, 다음 달 통합한도가 ${won(n.limBefore)}원 → ${won(n.limAfter)}원으로 올라가요.`;
-    else if(n.nextAt) msg=`${res.top>0?"동점이라 ":""}다음 구간에 가장 가까운 ${c.short} 카드를 추천해요. 결제 후 이번 달 실적 ${man(n.after)}, ${man(n.gap)} 더 쓰면 다음 달 통합한도가 ${won(n.nextLimit)}원이 돼요.`;
+    else if(n.gain>0) msg=`동점이라 ${c.short} 카드를 추천해요. 이번 결제로 이번 달 실적이 ${man(n.before)} → ${man(n.after)}가 되어, 다음 달 혜택 한도가 ${won(n.limBefore)}원 → ${won(n.limAfter)}원으로 올라가요.`;
+    else if(n.nextAt) msg=`${res.top>0?"동점이라 ":""}다음 구간에 가장 가까운 ${c.short} 카드를 추천해요. 결제 후 이번 달 실적 ${man(n.after)}, ${man(n.gap)} 더 쓰면 다음 달 혜택 한도가 ${won(n.nextLimit)}원이 돼요.`;
     else msg=`${c.short} 카드는 이미 최고 구간이에요.`;
     tie=`<div class="tie">${msg}</div>`;
   }
