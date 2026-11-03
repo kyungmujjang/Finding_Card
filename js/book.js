@@ -152,6 +152,12 @@ $("f-del").onclick=()=>{ if(editing && confirm("이 기록을 지울까요?")){ 
 //   💾 기록 백업 · ℹ️ 앱 정보(약관·기록 지우기·테스트 날짜)                     ← index.html에 그대로 있어요
 // 칸 모양은 군 생활 탭과 같은 흰 카드(.svsec)예요. 머리줄은 .sth
 const THEMES_UI=[["auto","폰 설정 따라가기"],["light","밝게"],["dark","어둡게"]];
+// 설정 "군 급여 받는 은행" 아래 한 줄: 이번 달 들어오는 돈 = 봉급 − 적금 (pay.js payInfo)
+function salaryIncomeLine(){
+  const p=typeof payInfo==="function" ? payInfo(today()) : null;
+  if(!p || !p.amount) return "";
+  return `<p class="bs">이번 달 들어오는 돈 <b>${won(p.left)}원</b> (봉급 ${man(p.amount)}${p.saving?` − 적금 ${man(p.saving)}`:""})</p>`;
+}
 // 화면 테마: S.theme이 light·dark면 <html data-theme="…">로 고정, auto(기본)면 폰 설정(prefers-color-scheme)을 따라가요.
 //   색은 css :root[data-theme="dark"] 등에 이미 있어요
 function applyTheme(){
@@ -183,8 +189,8 @@ function renderSettings(){
         <option value="unknown" ${S.shinhanPay==="unknown"?"selected":""}>모름</option>
         <option value="3biz" ${S.shinhanPay==="3biz"?"selected":""}>결제 후 3영업일 안</option>
         <option value="next20" ${S.shinhanPay==="next20"?"selected":""}>다음 달 20일</option></select></label>`:""}</div></details>`) +
-  sec("st-sal","🏦 군 급여 계좌", banks.length?esc(banks.join("·")):`<em class="warnc">입력 전</em>`,
-      `<div class="full">${salaryFormHtml("st")}<button type="button" class="ddok stsave" id="salSave">저장</button></div>`) +
+  sec("st-sal","🏦 군 급여 받는 은행", banks.length?esc(banks.join("·")):`<em class="warnc">입력 전</em>`,
+      `<div class="full">${salaryFormHtml("st")}${salaryIncomeLine()}<button type="button" class="ddok stsave" id="salSave">저장</button></div>`) +
   (typeof svcSettingsHtml==="function" ? sec("st-svc","🎖️ 군 복무", si?`${esc(si.br.label)} · ${si.end.getFullYear()%100}.${si.end.getMonth()+1}.${si.end.getDate()} ${si.br.end}`:`<em class="warnc">입대일 입력 전</em>`, svcSettingsHtml("sv")) : "") +
   sec("st-reco","🎯 추천 방식", esc(S.scoreMode==="amount"?"금액만":"체감 가치"), `
     <label class="full">추천 기준<select id="scoreMode"><option value="value" ${S.scoreMode!=="amount"?"selected":""}>체감 가치</option><option value="amount" ${S.scoreMode==="amount"?"selected":""}>금액만</option></select></label>

@@ -930,3 +930,10 @@ h1{letter-spacing:0}
 .appname{font-family:var(--display);font-weight:400;font-size:19px;color:var(--mil);letter-spacing:.3px;white-space:nowrap}
 #today{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}
 .tonenote{border-left:4px solid var(--mil)}
+
+/* 군 급여 받는 은행 + 적금 (state.js salaryFormHtml) — 처음 화면·설정 */
+.salrow.one{grid-template-columns:1fr}
+.salsv{margin-top:14px}
+.salsv>b{display:block;font-size:14px}
+.salsvc{padding:8px 0 6px}
+.salsvc button.on{background:var(--mil);border-color:var(--mil);color:#fff;font-weight:600}

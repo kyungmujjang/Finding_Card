@@ -77,14 +77,15 @@ function issuerIcon(name){
   const small = i.badge.length>=3 ? " s" : "";
   return `<span class="iicon${small}" style="background:${i.color};color:${i.ink}" aria-hidden="true">${esc(i.badge)}</span>`;
 }
-// ---------- 군 급여 받는 계좌 (최대 2개) ----------
-// 군 급여는 두 계좌로 나눠 받을 수 있어서, 은행과 금액을 2개까지 적어요.
-//   S.salaryAccts = [{bank:"KB", amount:900000}, {bank:"신한", amount:0}]   amount 0(비움) = "나머지 전부"
+// ---------- 군 급여 받는 은행 ----------
+// 2026-11 바뀐 구조 (사용자 확인): 군 급여는 **그달 계급의 봉급에서 장병내일준비적금을 뺀 나머지**가 고른 은행 한 곳으로 들어와요.
+//   그래서 금액을 묻지 않고 은행만 골라요. 들어오는 돈은 pay.js payInfo가 계산해요 (봉급표 − 적금).
+//   S.salaryAccts = [{bank:"신한", amount:0}]   amount 0 = "나머지 전부" (예전에 두 계좌·금액을 넣어 둔 사람은 저장할 때까지 그대로 읽어요)
 //   bank 값은 CARDS의 bank(KB·하나·신한·IBK)와 같아요. "기타"는 나라사랑카드가 없는 다른 은행이에요.
 // 예전 설정(S.salary 하나)만 있는 사람은 그 은행 하나로 봐요 (salaryAcctsOf).
-// 급여이체 조건 혜택은 "그 카드의 은행으로 급여를 받는지"만 봐요. 금액 조건이 있는 혜택은 지금 데이터에 없어요.
+// 급여이체 조건 혜택은 "그 카드의 은행으로 급여를 받는지"만 봐요.
 const SALARY_BANKS = [["KB","KB국민은행"],["하나","하나은행"],["신한","신한은행"],["IBK","IBK기업은행"],["기타","다른 은행"]];
-const SALARY_MAX = 2;
+const SALARY_MAX = 2;   // 예전 데이터(두 계좌)를 읽을 때만 써요. 화면에선 한 곳만 골라요
 function salaryAcctsOf(){
   if(Array.isArray(S.salaryAccts)) return S.salaryAccts.filter(a=>a && a.bank).slice(0,SALARY_MAX);
   return S.salary ? [{bank:S.salary, amount:0}] : [];
@@ -97,28 +98,32 @@ function setSalaryAccts(list){
   S.salary=(S.salaryAccts[0]||{}).bank||"";
 }
 // 입력 칸 (처음 화면·설정에서 같이 써요). p: id 앞에 붙일 글자
-// 처음엔 1개만 보이고, "+ 계좌 추가"를 누르면 2번째 칸이 나와요 (이미 2개를 넣어 둔 사람은 처음부터 2개).
-// 2번째 칸은 숨겨 두기만 하고 그려 두어요 → bindSalaryForm이 화면을 다시 그리지 않고 보였다 숨겼다 해요
-function salaryFormHtml(p){
-  const a=salaryAcctsOf(), two=a.length>1;
-  const row=i=>{ const x=a[i]||{bank:"",amount:0};
-    return `<div class="salrow" id="${p}Row${i}"${i&&!two?" hidden":""}><label>${SALARY_MAX>1?`${i+1}번째 `:""}계좌 은행<select id="${p}Bank${i}"><option value="">${i?"없음":"모르겠어요·안 넣기"}</option>${SALARY_BANKS.map(([v,l])=>`<option value="${v}" ${x.bank===v?"selected":""}>${l}</option>`).join("")}</select></label>
-      <label>한 달에 들어오는 돈 <small>비우면 ${i?"나머지 전부":"전부"}</small><input type="number" inputmode="numeric" min="0" step="10000" id="${p}Amt${i}" value="${+x.amount||""}" placeholder="예: 600000"></label>
-      ${i?`<button type="button" class="ddx salx" id="${p}Del${i}">✕ 이 계좌 빼기</button>`:""}</div>`; };
-  return [...Array(SALARY_MAX).keys()].map(row).join("")
-    + `<button type="button" class="ddlink" id="${p}AddAcct"${two?" hidden":""}>+ 급여 계좌 추가 (두 계좌로 나눠 받을 때)</button>`;
+//   opt.savings: 장병내일준비적금 한 달 납입액도 같이 물어봐요 (처음 화면). 설정에선 적금을 가계부 💰 칸에서 고쳐요
+function salaryFormHtml(p, opt={}){
+  const bank=(salaryAcctsOf()[0]||{}).bank||"";
+  const sv=S.savings||{}, sum=(+sv.a1||0)+(+sv.a2||0);
+  return `<div class="salrow one"><label>급여 받는 은행<select id="${p}Bank0"><option value="">모르겠어요</option>${SALARY_BANKS.map(([v,l])=>`<option value="${v}" ${bank===v?"selected":""}>${l}</option>`).join("")}</select></label></div>
+    ${opt.savings?`<div class="salsv"><b>장병내일준비적금 한 달에</b>
+      <div class="chips salsvc">${[[0,"안 넣어요"],[550000,"55만원 (최대)"]].map(([v,l])=>`<button type="button" data-salsv="${v}" class="${sum===v&&(v||sv.a1!=null)?"on":""}">${l}</button>`).join("")}</div>
+      <label class="ppki">직접 넣기 (원)<input type="number" inputmode="numeric" min="0" max="550000" step="50000" id="${p}Sv" value="${sum||""}" placeholder="5만원 단위"></label></div>`:""}`;
 }
 function bindSalaryForm(p){
-  const add=$(p+"AddAcct"), row=$(p+"Row1"), del=$(p+"Del1");
-  if(add && row) add.onclick=()=>{ row.hidden=false; add.hidden=true; $(p+"Bank1").focus(); };
-  // 빼기: 칸을 비우고 숨겨요. 실제 저장은 "저장"·"다음"을 누를 때 (readSalaryForm이 빈 칸은 건너뛰어요)
-  if(del && row) del.onclick=()=>{ $(p+"Bank1").value=""; $(p+"Amt1").value=""; row.hidden=true; if(add) add.hidden=false; };
+  document.querySelectorAll("[data-salsv]").forEach(b=>b.onclick=()=>{
+    const i=$(p+"Sv"); if(i) i.value=+b.dataset.salsv||"";
+    document.querySelectorAll("[data-salsv]").forEach(x=>x.classList.toggle("on", x===b));
+  });
 }
 function readSalaryForm(p){
-  const out=[];
-  for(let i=0;i<SALARY_MAX;i++){ const b=$(p+"Bank"+i); if(b && b.value) out.push({bank:b.value, amount:Math.max(0,+$(p+"Amt"+i).value||0)}); }
-  // 같은 은행을 두 번 고르면 하나로 합쳐요
-  const m={}; out.forEach(x=>{ m[x.bank]=m[x.bank] ? {bank:x.bank, amount:(m[x.bank].amount||0)+(x.amount||0)} : x; });
-  return Object.values(m);
+  const b=$(p+"Bank0");
+  return b && b.value ? [{bank:b.value, amount:0}] : [];
+}
+// 처음 화면의 적금 납입액 저장: 합계를 계좌 2개로 나눠요 (2025년부터 계좌당 30만원까지 → 앞 계좌 30만 + 나머지)
+function readSalarySavings(p){
+  const i=$(p+"Sv"); if(!i) return;
+  const on=document.querySelector("[data-salsv].on");
+  if(i.value==="" && !on) return;                                   // 안 고르면 그대로 (가계부 적금 칸에서 넣어요)
+  const total=Math.max(0, Math.min(550000, Math.round((+i.value||0)/50000)*50000));
+  const per = typeof savingsLimitAt==="function" ? (savingsLimitAt(iso(today()).slice(0,7))||{perAcct:300000}).perAcct : 300000;
+  S.savings={...(S.savings||{}), a1:Math.min(total, per), a2:Math.max(0, total-per)};
 }
 
