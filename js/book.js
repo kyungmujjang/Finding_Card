@@ -275,9 +275,21 @@ function run(text, fromVoice){
   }
   if(fromVoice && S.speak && res.rank) speak(res);
 }
+// 소리로 읽기 (마이크로 물어봤을 때만, 설정 S.speak — 기본 켜짐)
+//  - 목소리: 앱이 고르지 않아요. 언어만 "ko-KR"로 정하면 폰에 깔린 기본 한국어 목소리로 읽어요
+//    (아이폰: 설정 → 손쉬운 사용 → 읽기 및 말하기에서 고른 목소리, 안드로이드: Google 음성 등).
+//    그래서 폰마다 목소리가 달라요. 목소리 파일을 앱에 넣거나 서버로 보내지 않아요.
+//  - 말투: 화면 글자와 같게 계급 말투로 바꿔서 읽어요 (tone.js toneText).
+//  - 기본으로 켜져 있어서, 처음 한 번만 "설정에서 끌 수 있어요"를 안내 줄에 붙여요 (S.speakSeen).
 function say(msg){
   if(!("speechSynthesis" in window)) return;
+  if(typeof toneText==="function") msg=toneText(msg, toneMode());
   const u=new SpeechSynthesisUtterance(msg); u.lang="ko-KR"; speechSynthesis.cancel(); speechSynthesis.speak(u);
+  if(!S.speakSeen){
+    S.speakSeen=true; save();
+    const h=$("hint"), note="🔊 소리로 읽었어요 · ⚙️ 설정 탭 → 화면·소리에서 끌 수 있어요";
+    h.textContent = h.textContent ? `${h.textContent} ${note}` : note;
+  }
 }
 function speak(res){
   if(!("speechSynthesis" in window)) return;
