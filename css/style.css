@@ -937,3 +937,5 @@ h1{letter-spacing:0}
 .salsv>b{display:block;font-size:14px}
 .salsvc{padding:8px 0 6px}
 .salsvc button.on{background:var(--mil);border-color:var(--mil);color:#fff;font-weight:600}
+/* 💡 TIP 카드의 "👋 시작하기" (숨긴 처음 시작하기 다시 보기, guide.js guideCanReopen) */
+.tipb.tipguide{color:var(--mil);font-weight:600}

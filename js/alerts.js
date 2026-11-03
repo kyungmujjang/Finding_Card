@@ -189,14 +189,16 @@ function updateTipButton(){
   const t=iso(today());
   if(hi && S.tipAuto!==t && $("tip").hidden){ S.tipAuto=t; save(); showTip(0); }
 }
+// 👋 처음 시작하기를 숨겼는데 아직 할 일이 남았으면, TIP 카드에서 다시 열 수 있어요 (guide.js, 2026-11)
+const tipGuideBtn = () => typeof guideCanReopen==="function" && guideCanReopen() ? `<button type="button" class="tipb tipguide" id="tipGuide">👋 시작하기</button>` : "";
 function showTip(i){
   const el=$("tip"), T=tipsList();
-  if(!T.length){ el.hidden=false; el.innerHTML=`<span class="tipt">지금은 알려드릴 팁이 없어요 👍</span><button type="button" class="tipb" id="tipAll">전체 보기</button><button type="button" class="tipb" id="tipClose" aria-label="닫기">×</button>`; bindTip(); return; }
+  if(!T.length){ el.hidden=false; el.innerHTML=`<span class="tipt">지금은 알려드릴 팁이 없어요 👍</span>${tipGuideBtn()}<button type="button" class="tipb" id="tipAll">전체 보기</button><button type="button" class="tipb" id="tipClose" aria-label="닫기">×</button>`; bindTip(); return; }
   tipIdx=((i%T.length)+T.length)%T.length; const x=T[tipIdx];
   el.hidden=false;
   el.innerHTML=`<span class="lv ${x.level[2]}">${x.level[1]}</span>
     <span class="tipt">${esc(x.t)}<small>${esc(x.why)}</small></span>
-    <span class="tipnav"><button type="button" class="tipb" id="tipNext" aria-label="다음 팁">${tipIdx+1}/${T.length} ›</button>
+    <span class="tipnav">${tipGuideBtn()}<button type="button" class="tipb" id="tipNext" aria-label="다음 팁">${tipIdx+1}/${T.length} ›</button>
     <button type="button" class="tipb" id="tipAll">전체 보기</button></span>
     <button type="button" class="tipb" id="tipClose" aria-label="닫기">×</button>`;
   bindTip();
@@ -205,6 +207,7 @@ function bindTip(){
   if($("tipNext")) $("tipNext").onclick=()=>showTip(tipIdx+1);
   $("tipAll").onclick=openTipList;
   $("tipClose").onclick=()=>{ $("tip").hidden=true; };
+  if($("tipGuide")) $("tipGuide").onclick=()=>{ $("tip").hidden=true; guideReopen(); };
 }
 function openTipList(){
   const all=tipsList(true), on=all.filter(x=>!x.off), off=all.filter(x=>x.off);
