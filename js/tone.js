@@ -125,12 +125,14 @@ const TONE_SKIP = ".ob-doc, .dcrow, .entry, #list, .lvgl, .why, [data-notone], s
 //                        앱이 후임(다나까)이면 사용자는 반말("결제했어"). 해요체면 그대로.
 //   (앱이 알려주는 줄을 버튼으로 만든 💸 놓치면 손해(.miss)·👋 시작하기(.gstep)는 앱 말이라 앱 말투)
 const TONE_USER = "button:not(.miss):not(.gstep)";
-const toneUserMode = m => m==="up" ? "down" : m==="down" ? "up" : "plain";
+//   계급을 모를 때(처음 화면 등)는 앱도 사용자도 다나까예요 (처음 만난 사이라 서로 존대, 2026-11)
+const toneUserMode = (m, unknown) => unknown && m!=="plain" ? "up" : m==="up" ? "down" : m==="down" ? "up" : "plain";
+function toneRankUnknown(){ const i=typeof svcInfo==="function" ? svcInfo(today()) : null; return !i || i.before || !i.br.ranks; }
 const TONE_WORD_RE = /[가-힣]+요[?!.]*(?=[\s,·)\]"'’”…]|$)/g;
 let toneNow = null;   // 지금 화면에 쓴 말투 (바뀌면 원래 글에서 다시 바꿔요)
 function toneText(t, mode){ return mode==="plain" ? t : t.replace(TONE_WORD_RE, w=>toneWord(w, mode)); }
 function toneApply(root, force){
-  const mode=toneMode();
+  const mode=toneMode(), userMode=toneUserMode(mode, toneRankUnknown());
   if(!root) return;
   const host = root.nodeType===3 ? root.parentElement : root;
   if(!host || (host.closest && host.closest(TONE_SKIP))) return;
@@ -142,15 +144,15 @@ function toneApply(root, force){
   for(const n of list){
     // 이 앱이 바꾼 뒤의 글이면(같은 글) 원래 글에서 다시, 새로 들어온 글이면 그게 원래 글
     if(n.__tone0==null || (n.nodeValue!==n.__toneV)) n.__tone0=n.nodeValue;
-    const v=toneText(n.__tone0, n.parentElement.closest(TONE_USER) ? toneUserMode(mode) : mode);
+    const v=toneText(n.__tone0, n.parentElement.closest(TONE_USER) ? userMode : mode);
     if(v!==n.nodeValue || force){ n.__toneV=v; if(v!==n.nodeValue) n.nodeValue=v; } else n.__toneV=v;
   }
 }
 // 말투가 바뀌었을 수 있을 때(계급·설정이 바뀜) 화면 전체 다시
-function toneRefresh(){ const m=toneMode(); if(m!==toneNow){ toneNow=m; toneApply(document.body, true); } }
+function toneRefresh(){ const m=toneMode()+(toneRankUnknown()?"?":""); if(m!==toneNow){ toneNow=m; toneApply(document.body, true); } }
 
 if(typeof document!=="undefined" && document.body && typeof MutationObserver!=="undefined"){
-  toneNow=toneMode(); toneApply(document.body);
+  toneNow=toneMode()+(toneRankUnknown()?"?":""); toneApply(document.body);
   new MutationObserver(ms=>{
     for(const m of ms){
       if(m.type==="characterData"){ if(m.target.nodeValue!==m.target.__toneV) toneApply(m.target); }
