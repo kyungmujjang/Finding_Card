@@ -216,6 +216,7 @@ function renderMyCards(){
       <div class="themes">${th.length?th.map(t=>`<span class="theme">${t.icon} ${esc(t.id)}</span>`).join(""):`<span class="theme">기타</span>`}</div>
       <div class="mcs">${perfLine}${poolLine}</div>
       ${lastRow}
+      ${typeof perfTiersHtml==="function" ? perfTiersHtml(c.name, have, ps ? ps.spend : null) : ""}
       <button type="button" class="mcopen" data-mcopen="${esc(c.name)}" aria-expanded="${open}">${open?"혜택 접기":`혜택 모두 보기 (${groups.length})`}</button>
       ${open?`<div class="bens">${groups.map(g=>benefitRow(g, perf)).join("")}${note}<p class="bnote">줄을 누르면 원래 조건을 볼 수 있어요. 혜택은 바뀔 수 있으니 결제 전 카드사 앱에서 최종 확인하세요.</p></div>`:""}
     </article></div>`;

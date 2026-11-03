@@ -12,7 +12,7 @@ const ctx = {
 };
 ctx.window = ctx; vm.createContext(ctx);
 // 계산에 필요한 파일만, index.html과 같은 순서로
-for (const f of ["data","util","state","parse","calc","score","model","legal","survey","recommend","alerts"]) {
+for (const f of ["data","util","state","parse","calc","score","model","legal","survey","recommend","alerts","rollover"]) {
   // const/let은 vm 전역에 안 남아서 var로 바꿔 읽어요 (테스트에서만)
   const src = fs.readFileSync(path.join(ROOT,"js",f+".js"),"utf8").replace(/^(const|let) /gm,"var ");
   try { vm.runInContext(src, ctx, {filename:f+".js"}); }
@@ -65,6 +65,20 @@ for (const [say, place, amount, card] of PARSE_CASES) {
   if (!ok) { pfail++; fail++; }
   console.log(`${ok?"✓":"✗"} 입력 해석 "${say}" → 사용처 "${r.place}" · ${r.amount}원 · ${r.card||"카드 모름"}${ok?"":`  (기대: "${place}" · ${amount}원 · ${card||"카드 모름"})`}`);
 }
+
+// ---------- 실적 구간별 혜택 (rollover.js perfTiers) ----------
+// 신한 나라사랑: 실적 없이 PX(슈퍼쏠저) → 10만원 이상 Life(편의점·커피 등)·통합한도 5천원 → 20만원 2만원 → 30만원 놀이공원
+// (2026-11 신한 상품설명서 PDF와 대조한 숫자)
+vm.runInContext(`S.myCards=["신한 나라사랑"]; S.testDate="2026-11-12"; S.salaryAccts=[]; S.salary="";`, ctx);
+const tiers = vm.runInContext(`perfTiers("신한 나라사랑").map(t=>[t.from, t.pool, t.added.map(b=>b.id).sort().join(",")])`, ctx);
+const tierWant = [[0,0,"SH-01,SH-02,SH-03,SH-04,SH-19,SH-20,SH-22"], [100000,5000,"SH-05,SH-06,SH-07,SH-08,SH-09,SH-10,SH-11,SH-12,SH-13,SH-14,SH-15,SH-16"],
+  [200000,20000,""], [300000,20000,"SH-17,SH-18"], [500000,30000,""], [700000,40000,""], [1000000,50000,""]];
+const tok = JSON.stringify(tiers)===JSON.stringify(tierWant);
+if(!tok) fail++;
+console.log(`${tok?"✓":"✗"} 신한 실적 구간별 혜택: ${tiers.map(t=>`${t[0]/10000}만(${t[2].split(",").filter(Boolean).length}개, 한도 ${t[1]})`).join(" → ")}${tok?"":`  (기대 ${JSON.stringify(tierWant)})`}`);
+const ib = vm.runInContext(`perfTiers("IBK 나라사랑").find(t=>t.from===250000).removed.map(b=>b.id).sort().join(",")`, ctx);
+const ibok = ib==="IB-10,IB-17"; if(!ibok) fail++;
+console.log(`${ibok?"✓":"✗"} IBK 25만원 이상이면 8만·20만 구간 편의점·대중교통이 All in One으로 바뀜 (빠지는 줄: ${ib})`);
 
 console.log(`\n정답 테스트 ${cases.length}개 + 입력 해석 ${PARSE_CASES.length}개 중 실패 ${fail}개${skip?` · 공개 전 카드라 건너뜀 ${skip}개`:""}`);
 process.exit(fail?1:0);

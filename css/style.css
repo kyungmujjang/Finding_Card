@@ -799,3 +799,18 @@ b.over{color:#C0392B}
 .ob-safe span{font-size:14px;color:var(--muted);line-height:1.5}
 #perfask .paf{margin:0}
 #perfask .paf>summary b{font-size:15px}
+
+/* ===== 실적 구간별 혜택 (rollover.js perfTiersHtml) — 내 카드 상자 안 ===== */
+.ptiers{margin:8px 0 0}
+.ptl{list-style:none;margin:6px 0;padding:0}
+.ptl li{border-left:3px solid var(--line);padding:6px 0 6px 12px;margin:0}
+.ptl li.now{border-left-color:var(--ink)}
+.pth{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.pth b{font-size:14px}
+.pth small{color:var(--muted);font-size:12px;margin-left:auto}
+.ptag{font-size:11px;font-weight:600;border-radius:999px;padding:1px 8px;background:var(--ink);color:var(--surface)}
+.ptag.nx{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.ptl p{margin:3px 0 0;font-size:13px;line-height:1.5}
+.ptl p.ptr{color:var(--muted);font-size:12px}
+.ppkw{margin:2px 0 4px;font-size:12.5px;color:var(--muted);min-height:0}
+.ppkw:empty{display:none}
