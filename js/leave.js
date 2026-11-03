@@ -18,6 +18,8 @@
  *   - grants: 포상·위로·청원 등 받을 때마다 한 줄. memo = 비고 (포상·위로·청원은 꼭 적어요: "사격 1등", "조부상" 등)
  *             예전에 grants로 넣은 연가(type "연가")도 그대로 세요
  *   - days  : 날짜마다 휴가 종류 하나 (칠한 날 = 그 종류 1일). 하루에 두 종류는 못 칠해요
+ *   - blocks: 휴가통제·훈련 기간 {"2026-12-01":true, …} (2026-11). 빨간 빗금으로 보여요.
+ *             휴가와 따로 저장해서 같은 날에 휴가도 칠할 수 있어요 (통제 중에도 휴가를 쓸 수 있어서요)
  *   - 예전(2026-11 이전)에는 plans:[{type, from, to, days}](시작~끝)로 저장했어요.
  *     읽을 때 날짜별로 풀어서 옮기고(leaveState), 다음에 저장할 때 plans는 지워져요.
  * 휴가 일수 규정(연가 며칠 등)은 숫자를 지어내지 않으려고 넣지 않았어요.
@@ -40,6 +42,9 @@ const LEAVE_KINDS = [
   {type:"기타",        color:"#D7DDE6"},
 ];
 const LEAVE_TYPES = LEAVE_KINDS.map(k=>k.type);
+// 휴가가 아닌 외출·외박: 달력엔 칠하지만 "한 번 나간 휴가"(leaveTrips)로 안 세요
+//   → 다음 휴가 D-day·휴가 중·휴가비 예산·🏖️ 일정에서 빠져요 (2026-11 사용자 요청). 성과제 외박도 외박이라 같이 빼요
+const LEAVE_OUTING = new Set(["외출","외박","성과제 외박"]);
 const leaveColor = t => (LEAVE_KINDS.find(k=>k.type===t)||LEAVE_KINDS[LEAVE_KINDS.length-1]).color;
 // 휴가 때 자주 쓰는 분류 (내 카드 혜택 보여줄 때)
 const LEAVE_CATS = ["기차·버스", "대중교통", "택시", "영화", "놀이공원", "외식", "커피", "여행·레저"];
@@ -55,10 +60,10 @@ function leaveState(){
     if(!p.from) continue;
     for(let d=svcDate(p.from); iso(d)<=(p.to||p.from); d.setDate(d.getDate()+1)) if(!days[iso(d)]) days[iso(d)]=p.type||"기타";
   }
-  return {annual:l.annual||{}, grants:l.grants||[], days, budget:+l.budget||0};
+  return {annual:l.annual||{}, grants:l.grants||[], days, budget:+l.budget||0, blocks:{...(l.blocks||{})}};
 }
 // 저장할 때는 새 모양으로만 (plans는 버려요. 이미 days로 옮겼으니까요)
-function saveLeave(l){ S.leave={annual:l.annual||{}, grants:l.grants, days:l.days, budget:+l.budget||0}; }
+function saveLeave(l){ S.leave={annual:l.annual||{}, grants:l.grants, days:l.days, budget:+l.budget||0, blocks:l.blocks||{}}; }
 // 휴가비 예산 (2026-11, "놓치면 손해"): 휴가 한 번에 쓸 돈을 정해 두면 지금(또는 다음) 휴가에 쓴 돈과 비교해요
 //   S.leave.budget: 휴가 한 번 예산(원). 쓴 돈은 그 휴가 날짜의 가계부 기록 합계(leaveSpent)
 //   돌려주는 값: null(예산 없음 또는 지금·다음 휴가 없음) 또는 {budget, trip, now:휴가 중인지, spent, left, over}
@@ -75,11 +80,14 @@ const LEAVE_MEMO_NEED = new Set(["포상휴가","위로휴가","청원휴가"]);
 // 시작일~끝일 날 수 (둘 다 포함)
 function leaveDays(from, to){ return from && to && to>=from ? svcDays(svcDate(from), svcDate(to))+1 : 0; }
 function leaveTypeOn(day){ return leaveState().days[day] || null; }
+// 휴가통제·훈련 기간인지 (빨간 빗금)
+function leaveBlockOn(day){ return !!leaveState().blocks[day]; }
 
 // 칠한 날을 하루도 안 끊기고 이어진 덩어리로 묶어요 = 한 번 나간 휴가 (종류가 섞여도 한 번으로 봐요. 예: 연가 3일 + 포상 2일)
+//   외출·외박(LEAVE_OUTING)은 휴가가 아니라서 빼요
 // 돌려주는 값: [{from, to, days, type(가장 많은 종류), types:{연가:3, 포상휴가:2}}]
 function leaveTrips(){
-  const keys=Object.keys(leaveState().days).sort(), days=leaveState().days, out=[];
+  const days=leaveState().days, keys=Object.keys(days).filter(k=>!LEAVE_OUTING.has(days[k])).sort(), out=[];
   for(const k of keys){
     const last=out[out.length-1];
     if(last && svcDays(svcDate(last.to), svcDate(k))===1){ last.to=k; last.days++; last.types[days[k]]=(last.types[days[k]]||0)+1; }
@@ -107,7 +115,9 @@ function leaveSummary(d){
   const trips=leaveTrips();
   const now=trips.find(p=>p.from<=today_ && p.to>=today_) || null;
   const nx=trips.find(p=>p.from>today_);
-  return {byType, granted:byType.reduce((s,t)=>s+t.granted,0), left:byType.reduce((s,t)=>s+t.left,0),
+  // 합계(받은·남은 휴가)는 휴가만. 외출·외박은 줄은 있어도 합계에 안 넣어요 (받은 일수 없이 칠하면 남은 휴가가 줄어 보여서)
+  const leaves=byType.filter(t=>!LEAVE_OUTING.has(t.type));
+  return {byType, granted:leaves.reduce((s,t)=>s+t.granted,0), left:leaves.reduce((s,t)=>s+t.left,0),
     now, next: nx ? {plan:nx, inDays:svcDays(d, svcDate(nx.from))} : null, trips};
 }
 
@@ -153,7 +163,7 @@ function leaveAllHtml(info, days){
     let c=""; for(let i=0;i<pad;i++) c+=`<i class="e"></i>`;
     for(let dd=1; dd<=dim; dd++){
       const day=`${ym}-${String(dd).padStart(2,"0")}`, ty=days[day];
-      const cls=[day<s||day>e?"out":"", day===t?"t":"", day===e?"end":"", promo.has(day)?"pr":""].filter(Boolean).join(" ");
+      const cls=[day<s||day>e?"out":"", day===t?"t":"", day===e?"end":"", promo.has(day)?"pr":"", leaveBlockOn(day)?"blk":""].filter(Boolean).join(" ");
       c+=`<i${cls?` class="${cls}"`:""}${ty?` style="background:${leaveColor(ty)}"`:""}></i>`;
     }
     const n=Object.keys(days).filter(k=>k.startsWith(ym)).length;
@@ -174,7 +184,7 @@ function leaveTableHtml(L, info, days){
   const shown=leaveKindsFor(info, days).map(k=>k.type).filter(t=>always.includes(t) || L.byType.some(x=>x.type===t));
   const row=t=>L.byType.find(x=>x.type===t) || {type:t, granted:0, used:0, planned:0, left:0};
   const rows=shown.map(row);
-  const sum=k=>rows.reduce((s,r)=>s+r[k],0);
+  const sum=k=>rows.filter(r=>!LEAVE_OUTING.has(r.type)).reduce((s,r)=>s+r[k],0);   // 합계는 휴가만 (외출·외박 빼고)
   // 남음: 받은 일수를 아직 안 넣은 종류는 "-" (칠하기만 했는데 −2처럼 빨갛게 나오면 틀린 것처럼 보여서요)
   const cell=(r,k)=> k==="left" ? (r.granted ? `<td class="${r.left<0?"over":""}">${r.left}</td>` : `<td class="muted">-</td>`) : `<td${r[k]?"":` class="muted"`}>${r[k]||"-"}</td>`;
   return `<table class="lvsum"><caption>📋 휴가 정리 <small>단위: 일</small></caption>
@@ -270,7 +280,10 @@ function lvBudgetHtml(L, past, pastSpent){
 // ---------- 가계부 달력 일정 ----------
 // 휴가 날마다 🏖️ 한 줄 ("연가 (2/5일째)"). 칸 배경색은 book.js가 leaveTypeOn으로 칠해요
 function leaveEvents(ym){
-  const out=[];
+  const out=[], st=leaveState();
+  // 외출·외박: 휴가 줄(🏖️) 대신 한 줄씩. 휴가통제·훈련: 그날 보기에만 (칸엔 빗금이 있어서 아이콘은 안 그려요, cell:false)
+  for(const [k,t] of Object.entries(st.days)) if(LEAVE_OUTING.has(t) && k.startsWith(ym)) out.push({day:k, icon:t==="외출"?"🚶":"🌙", text:t});
+  for(const k of Object.keys(st.blocks)) if(k.startsWith(ym)) out.push({day:k, icon:"🚫", text:"휴가통제·훈련", cell:false});
   for(const t of leaveTrips()){
     let i=0;
     for(let d=svcDate(t.from); iso(d)<=t.to; d.setDate(d.getDate()+1)){
@@ -304,6 +317,7 @@ function leavePaintBusy(){ return lvPainting || Date.now()-lvPaintEndAt<400; }
 // 5방향: 각도(도, 0 = 오른쪽, 시계 방향)와 종류. 72도씩 나눠요
 function leaveDirs(){
   const slot5 = lvBrush==="erase" ? {type:"erase", label:"🧽 지우개", color:"var(--surface)"}
+    : lvBrush==="block" ? {type:"block", label:"🚫 통제", color:"var(--surface)"}
     : {type:lvBrush, label:lvBrush, color:leaveColor(lvBrush)};
   const short=t=>t.replace("휴가","");   // 동그라미가 작아서 "포상휴가" → "포상"
   const basic=[-90,-18,54,126].map((deg,i)=>({deg, type:LV_BASIC[i], label:short(LV_BASIC[i]), color:leaveColor(LV_BASIC[i])}));
@@ -325,14 +339,16 @@ function leaveOpenCal(ym){
 }
 
 // 달력 위 붓 줄 (book.js renderBookCal이 달력 위에 그려요). 입대일이 없으면 안 보여요
-//   연가·포상·위로·청원은 꾹 누르면 늘 나오니까 여기엔 ↖ 자리에 넣을 것만: 성과제 외박(공군)·공가·외출·외박·기타·지우개
+//   연가·포상·위로·청원은 꾹 누르면 늘 나오니까 여기엔 ↖ 자리에 넣을 것만: 성과제 외박(공군)·공가·외출·외박·기타·통제·훈련·지우개
+//   "통제·훈련"(block)은 휴가 종류가 아니라 빨간 빗금(S.leave.blocks)이에요. 휴가 위에 겹쳐 칠할 수 있어요
 function leaveBrushHtml(){
   const info=svcInfo(today()); if(!info) return "";
   const extra=leaveKindsFor(info, leaveState().days).filter(k=>!LV_BASIC.includes(k.type));
-  if(lvBrush!=="erase" && !extra.some(k=>k.type===lvBrush)) lvBrush="erase";
+  if(lvBrush!=="erase" && lvBrush!=="block" && !extra.some(k=>k.type===lvBrush)) lvBrush="erase";
   return `<div class="lvbrush swipe-no" role="radiogroup" aria-label="꾹 눌렀을 때 ↖ 자리에 넣을 것">
       <span class="lvhint">꾹 눌러 끌기 · ↖</span>
       ${extra.map(k=>`<button type="button" role="radio" aria-checked="${lvBrush===k.type}" class="${lvBrush===k.type?"on":""}" data-lvbrush="${k.type}"><i style="background:${k.color}"></i>${k.type}</button>`).join("")}
+      <button type="button" role="radio" aria-checked="${lvBrush==="block"}" class="${lvBrush==="block"?"on":""}" data-lvbrush="block"><i class="lvblk"></i>통제·훈련</button>
       <button type="button" role="radio" aria-checked="${lvBrush==="erase"}" class="${lvBrush==="erase"?"on":""}" data-lvbrush="erase">🧽 지우개</button></div>`;
 }
 
@@ -361,19 +377,24 @@ function bindLeavePaint(root, redraw){
   const s=iso(info.start), e=iso(info.end);
   // phase: null(누르는 중) → "pick"(5방향 고르는 중) → "paint"(고른 종류로 칠하는 중)
   //   base: 꾹 누르기 전 휴가 날들, from: 처음 누른 날, to: 지금 칠하는 끝 날, shift: 고르느라 움직인 만큼(뺄 값)
+  //   mode "block": 휴가통제·훈련 빗금. 처음 누른 날이 이미 빗금이면 빼기(unblock), 아니면 넣기 — 휴가 칠한 건 그대로 둬요
   let timer=null, start=null, phase=null, dirs=null, hot=null, mode=null, base=null, days=null, from=null, to=null, shift={x:0,y:0};
+  let bbase=null, blocks=null, unblock=false;
   const cellAt=(x,y)=>{ const el=document.elementFromPoint(x,y); return el && el.closest ? el.closest("[data-bday]") : null; };
   const apply=()=>{
-    days={...base};
+    days={...base}; blocks={...bbase};
+    if(mode==="block") unblock=!!bbase[from];
     const [lo,hi]=from<=to ? [from,to] : [to,from];
     for(let d=svcDate(lo); iso(d)<=hi; d.setDate(d.getDate()+1)){
       const day=iso(d); if(day<s || day>e) continue;          // 복무 기간 밖은 안 칠해요
-      if(mode==="erase") delete days[day]; else days[day]=mode;
+      if(mode==="block"){ if(unblock) delete blocks[day]; else blocks[day]=true; }
+      else if(mode==="erase") delete days[day]; else days[day]=mode;
     }
     // 저장은 손을 뗄 때 한 번만. 칠하는 동안엔 칸 색만 바로 바꿔요
     cal.querySelectorAll("[data-bday]").forEach(c=>{
       const ty=days[c.dataset.bday];
       c.classList.toggle("lv", !!ty);
+      c.classList.toggle("blk", !!blocks[c.dataset.bday]);
       if(ty) c.style.setProperty("--lv", leaveColor(ty)); else c.style.removeProperty("--lv");
     });
   };
@@ -383,7 +404,7 @@ function bindLeavePaint(root, redraw){
     const b=ev.target.closest("[data-bday]"); if(!b) return;
     start={x:ev.clientX, y:ev.clientY}; from=to=b.dataset.bday;
     timer=setTimeout(()=>{
-      timer=null; lvPainting=true; phase="pick"; base={...leaveState().days};
+      timer=null; lvPainting=true; phase="pick"; const st=leaveState(); base={...st.days}; bbase={...st.blocks};
       dirs=leaveDirs(); leaveRadial(start.x, start.y, dirs);
       cal.classList.add("painting");
       if(navigator.vibrate) navigator.vibrate(15);   // 안드로이드: 고르기 창이 뜬 걸 손끝으로 알려요
@@ -416,7 +437,7 @@ function bindLeavePaint(root, redraw){
     reset();
     if(!lvPainting) return;
     lvPainting=false; lvPaintEndAt=Date.now();
-    if(save){ saveLeave({...leaveState(), days}); svcChanged(); }   // 군 생활 탭(휴가 정리 표)과 이 달력을 같이 다시 그려요
+    if(save){ saveLeave({...leaveState(), days, blocks}); svcChanged(); }   // 군 생활 탭(휴가 정리 표)과 이 달력을 같이 다시 그려요
   };
   cal.addEventListener("pointerup", end);
   cal.addEventListener("pointercancel", end);

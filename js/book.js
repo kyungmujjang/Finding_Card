@@ -84,12 +84,14 @@ function renderBookCal(m, list){
     const cls=["cd", day===iso(d)?"today":"", day===bkDay?"sel":"", (es.length||spent)?"has":""].join(" ");
     // 휴가 날은 휴가 종류 색으로 칸을 칠해요 (leave.js leaveTypeOn). 칠하기는 이 달력에서 날짜를 꾹 눌러서 해요 (leave.js bindLeavePaint, 2026-11)
     const lv=typeof leaveTypeOn==="function" ? leaveTypeOn(day) : null;
-    cells+=`<button type="button" class="${cls}${lv?" lv":""}" data-bday="${day}"${lv?` style="--lv:${leaveColor(lv)}"`:""} aria-label="${mo}월 ${dd}일${lv?`, ${lv}`:""}${spent?`, ${won(spent)}원 씀`:""}${es.length?`, 일정 ${es.length}개`:""}">
-      <span>${dd}</span><em>${spent?shortWon(spent):""}</em><i>${[...new Set(es.map(e=>e.icon))].join("")}</i></button>`;
+    // 휴가통제·훈련 기간은 빨간 빗금 (휴가 색 위에 겹쳐요, leave.js leaveBlockOn)
+    const blk=typeof leaveBlockOn==="function" && leaveBlockOn(day);
+    cells+=`<button type="button" class="${cls}${lv?" lv":""}${blk?" blk":""}" data-bday="${day}"${lv?` style="--lv:${leaveColor(lv)}"`:""} aria-label="${mo}월 ${dd}일${lv?`, ${lv}`:""}${blk?", 휴가통제·훈련":""}${spent?`, ${won(spent)}원 씀`:""}${es.length?`, 일정 ${es.length}개`:""}">
+      <span>${dd}</span><em>${spent?shortWon(spent):""}</em><i>${[...new Set(es.filter(e=>e.cell!==false).map(e=>e.icon))].join("")}</i></button>`;
   }
   // 달력 위 휴가 붓 줄(입대일이 있을 때만) + 달력
   $("bk-cal").innerHTML=(typeof leaveBrushHtml==="function"?leaveBrushHtml():"")+`<div class="cal">${"일월화수목금토".split("").map(w=>`<span class="wd">${w}</span>`).join("")}${cells}</div>
-    <p class="legend">🎯 혜택 · 💰 입금 · ⏳ 끝남${typeof svcInfo==="function"&&svcInfo(today())?" · 💵 월급 · 🎖️ 진급 · 🎉 전역":""}</p>`;
+    <p class="legend">🎯 혜택 · 💰 입금 · ⏳ 끝남${typeof svcInfo==="function"&&svcInfo(today())?" · 💵 월급 · 🎖️ 진급 · 🎉 전역 · 빨간 빗금: 휴가통제·훈련":""}</p>`;
   $("bk-cal").querySelectorAll("[data-bday]").forEach(b=>b.onclick=()=>{ bkDay = bkDay===b.dataset.bday ? null : b.dataset.bday; renderBookCal(m, list); });
   if(typeof bindLeavePaint==="function") bindLeavePaint($("bk-cal"), ()=>renderBookCal(m, list));
   renderBookDay(ev);

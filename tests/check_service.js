@@ -129,7 +129,12 @@ eq("공가·외출·외박이 있어요", run(`["공가","외출","외박"].ever
 // 꾹 눌러 5방향 고르기: ↑연가 ↗포상 ↘위로 ↙청원 ↖붓 줄에서 고른 것(기본 지우개)
 eq("5방향 고르기", run(`(()=>{ lvBrush="erase"; const d=leaveDirs(); return [[0,-50],[50,-15],[30,40],[-30,40],[-50,-15]].map(([x,y])=>leaveDirAt(x,y,d).type); })()`),
   ["연가","포상휴가","위로휴가","청원휴가","erase"]);
-eq("↖ 자리는 붓 줄에서 고른 것", run(`(()=>{ lvBrush="공가"; const t=leaveDirAt(-50,-15,leaveDirs()).type; lvBrush="erase"; return t; })()`), "공가");
+// 외출·외박은 "한 번 나간 휴가"가 아니에요 → 다음 휴가 D-day·합계에서 빠져요. 휴가통제·훈련(blocks)은 휴가와 따로 저장
+eq("외출·외박은 휴가 D-day에서 빠져요", run(`(()=>{ const keep=S.leave;
+  S.leave={annual:{}, grants:[], days:{"2026-11-10":"외출","2026-11-12":"외박","2026-11-20":"연가"}, blocks:{"2026-11-20":true}};
+  const L=leaveSummary(svcDate("2026-11-05")), r=[L.next.plan.from, leaveTrips().length, L.left, leaveBlockOn("2026-11-20"), leaveTypeOn("2026-11-20")];
+  saveLeave(leaveState()); r.push(!!S.leave.blocks["2026-11-20"]); S.leave=keep; return r; })()`), ["2026-11-20", 1, -1, true, "연가", true]);
+eq("↖ 자리는 붓 줄에서 고른 것",run(`(()=>{ lvBrush="공가"; const t=leaveDirAt(-50,-15,leaveDirs()).type; lvBrush="erase"; return t; })()`), "공가");
 eq("휴가 중 쓴 돈 (가계부 기록)", run(`(()=>{ const keep=S.usage; S.usage=[{date:"2026-12-02",amount:30000},{date:"2026-12-05",amount:9000}]; const v=leaveSpent(leaveTrips()[0]); S.usage=keep; return v; })()`), 30000);
 
 // ---------- 전역 준비 ----------
