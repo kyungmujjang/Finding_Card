@@ -52,7 +52,7 @@ function missHtml(){
   return `<div class="ddh"><b>💸 놓치면 손해</b><span class="ddd sm">${M.length?`${M.length}개`:"없음"}</span></div>
     ${M.length?`<div class="misslist">${M.map(x=>`<${x.go?`button type="button" data-missgo="${x.go}"`:"div"} class="miss"><span class="mi">${x.icon}</span>
       <span class="mt"><b>${esc(x.text)}</b>${x.sub?`<small>${esc(x.sub)}</small>`:""}</span>${x.go?`<span class="mgo" aria-hidden="true">›</span>`:""}</${x.go?"button":"div"}>`).join("")}</div>`
-    :`<p class="ddsub">지금 챙길 게 없어요 👍 자기개발비 한도(🗺️ 퀘스트)나 휴가비 예산(🏖️ 휴가)을 넣어 두면 때맞춰 알려 드려요.</p>`}`;
+    :`<p class="ddsub">지금 챙길 게 없어요 👍</p>`}`;
 }
 function bindMiss(){
   document.querySelectorAll("[data-missgo]").forEach(b=>b.onclick=()=>{ showTab(b.dataset.missgo); window.scrollTo(0,0); });

@@ -127,7 +127,7 @@ function renderOnboard(){
       <h2>${esc(q.title)}</h2>
       ${q.help?`<p class="ob-sub">${esc(q.help)}</p>`:""}
       <div class="ob-opts">${q.options.map(o=>`<button type="button" class="ob-opt ${OB.ans[OB.q]===o.v?"on":""}" data-v="${o.v}">${esc(o.label)}</button>`).join("")}</div>
-      <p class="ob-sub">답에 따라 추천 기준이 조금씩 달라져요. 나중에 설정에서 다시 할 수 있어요.</p>`,
+`,
       `<button type="button" class="ob-skip" id="ob-skip">건너뛰기</button>`);
     el.querySelectorAll(".ob-opt").forEach(b=>b.onclick=()=>{
       OB.ans[OB.q]=b.dataset.v;
@@ -196,7 +196,7 @@ function renderCardsStep(el){
   if(P.view==="pick"){
     el.innerHTML = obFrame(`
       <h2>가진 나라사랑카드를 골라 주세요</h2>
-      <p class="ob-sub">여러 장 골라도 돼요. 고른 카드끼리만 비교해서 추천해요.</p>
+      <p class="ob-sub">여러 장 골라도 돼요.</p>
       <div class="ob-nara">${CARDS.map(c=>`<label class="ob-ncard ${has(c.name)?"on":""}"><input type="checkbox" data-card="${esc(c.name)}" ${has(c.name)?"checked":""}>
         ${issuerIcon(c.issuer)}<span><b>${esc(c.short)}</b><small>${esc(c.issuer)} · ${esc(c.kind||"")}</small></span></label>`).join("")}</div>`,
       `<button type="button" class="ob-main" id="ob-next" ${OB.mine.length?"":"disabled"}>${OB.mine.length?`${OB.mine.length}장 골랐어요 · 다음`:"카드를 골라 주세요"}</button>`, {back:!OB.only});
@@ -212,10 +212,10 @@ function renderCardsStep(el){
   // ② 지난달 실적 + 군 급여 계좌
   el.innerHTML = obFrame(`
     <h2>지난달에 카드별로 얼마 썼어요?</h2>
-    <p class="ob-sub">대부분의 혜택은 지난달 사용액(실적)으로 정해져요. 비슷한 구간 버튼만 눌러도 돼요. 정확한 금액은 카드사 앱의 "지난달 이용금액"에 있어요.</p>
+    <p class="ob-sub">비슷한 구간만 눌러도 돼요.</p>
     ${perfPickHtml(OB.mine)}
     <div class="ob-field"><b>군 급여 받는 계좌</b>
-      <small>급여를 받는 은행의 나라사랑카드는 실적 조건이 면제되거나 혜택이 더 커지는 게 있어요. 두 계좌로 나눠 받으면 "+ 급여 계좌 추가"를 눌러 주세요.</small>
+      <small>그 은행 카드는 급여이체 혜택이 있어요.</small>
       ${salaryFormHtml("ob")}</div>
     ${OB.mine.includes("IBK 나라사랑")?`<label class="ob-check"><input type="checkbox" id="ob-ibk" ${S.ibkSoldier!==false?"checked":""}> IBK 현역병 인정 (IBK 장병내일준비적금 보유 또는 복무확인서 제출)</label>`:""}`,
     `<button type="button" class="ob-main" id="ob-next">${OB.only?"저장":"다음"}</button>`);

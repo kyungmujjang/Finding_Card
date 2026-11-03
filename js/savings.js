@@ -113,7 +113,7 @@ function savingsHtml(){
     <button type="button" class="ddok" id="sgSave">계산하기</button></div>
     <p class="ddnote">한 달 한도: 계좌당 ${man(lim.perAcct)}, 합계 ${man(lim.total)} (서로 다른 은행 2계좌, 5만원 단위)</p>`;
   if(!s) return `<div class="ddh"><b>💰 장병내일준비적금</b></div>
-    <p class="ddsub">한 달 납입액을 넣으면 전역할 때 받을 돈(넣은 돈 + 이자 + 나라에서 더 주는 매칭지원금)을 계산해 드려요.</p>${form}`;
+    <p class="ddsub">한 달 납입액을 넣으면 전역 때 받을 돈을 계산해요.</p>${form}`;
   return `<div class="ddh"><b>💰 장병내일준비적금</b><span class="ddd sm">${man(s.total)}</span></div>
     <p class="ddsub">전역할 때 받을 돈 (예상)</p>
     <div class="ddlist">
@@ -122,11 +122,10 @@ function savingsHtml(){
       <div><span>매칭지원금 (나라에서 더 주는 돈)</span><span>${won(s.match)}원</span></div>
       <div><b>합계</b><b>${won(s.total)}원</b></div>
     </div>
-    <p class="ddnote">원금과 이자는 전역 후 해지할 때(${md(s.payDay)}~), 매칭지원금은 해지한 다음 달 25일(${md(s.matchDay)} 예정)에 들어와요.
-      가입한 첫 달과 전역하는 달은 급여에서 자동으로 안 빠져서 직접 넣어야 해요.</p>
+    <p class="ddnote">원금·이자 ${md(s.payDay)}~ 해지할 때 · 매칭지원금 ${md(s.matchDay)} 예정</p>
     ${[...s.warn.map(w=>`<p class="remind">⚠ ${esc(w)}</p>`), ...s.check.map(c=>`<p class="ddnote">확인 필요: ${esc(c)}</p>`)].join("")}
     <details class="fold" data-key="sg-form"><summary>납입액·금리 고치기</summary>${form}</details>
-    <p class="ddnote">출처: ${SAVINGS_SRC}. 실제 금액은 은행 금리와 납입 기록에 따라 달라요.</p>`;
+    <p class="ddnote">출처: ${SAVINGS_SRC}</p>`;
 }
 // 칸마다 바로 저장하면 화면이 다시 그려져서 다음 칸을 누르기 어려워요 → "계산하기" 버튼으로 한 번에 저장해요
 function bindSavings(){

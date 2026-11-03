@@ -59,7 +59,6 @@ function checklistHtml(){
   const n=items.filter(i=>done[i.id]).length;
   const when=i=>{ if(!i.when) return "전역 후"; const k=svcDays(today(), i.when); return `${i.when.getMonth()+1}/${i.when.getDate()} (${svcD(k)})`; };
   return `<div class="ddh"><b>✅ 전역 준비</b><span class="ddd sm">${n}/${items.length}</span></div>
-    <p class="ddsub">전역일을 기준으로 챙길 것을 순서대로 모았어요. 한 것은 체크해 두세요.</p>
     <div class="cklist">${items.map(i=>`<label class="ck${done[i.id]?" done":""}"><input type="checkbox" data-ck="${i.id}" ${done[i.id]?"checked":""}>
       <span><b>${esc(i.text)}</b> <small class="muted">${when(i)}</small><small>${esc(i.sub)}</small></span></label>`).join("")}</div>`;
 }

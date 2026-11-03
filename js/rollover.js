@@ -151,7 +151,6 @@ function perfTiersHtml(card, last, spend){
   const T=perfTiers(card); if(T.length<2) return "";
   const now=perfTierAt(T, last), next=spend!=null ? perfTierAt(T, spend) : null;
   return `<details class="fold ptiers" data-key="pt-${esc(card)}"><summary>📶 실적 구간별 혜택 보기</summary>
-    <p class="bnote">지난달 실적으로 이번 달 혜택이 정해지고, 이번 달 실적은 다음 달 혜택이 돼요.</p>
     <ol class="ptl">${T.map((t,i)=>`<li class="${i===now?"now":""}">
       <div class="pth"><b>${t.from?`${man(t.from)} 이상`:"실적 없이"}</b>
         ${i===now?`<span class="ptag">이번 달</span>`:""}${next!=null && i===next && i!==now?`<span class="ptag nx">다음 달 예상</span>`:""}
@@ -160,7 +159,7 @@ function perfTiersHtml(card, last, spend){
       ${t.removed.length?`<p class="ptr">→ 아래 구간의 ${esc(perfBenefitWords(t.removed,3))}는 더 큰 혜택으로 바뀌어요</p>`:""}
       ${!t.added.length && !t.removed.length && i?`<p class="ptr">${t.pool>0 && t.pool!==T[i-1].pool?"통합한도만 커져요":"같은 혜택"}</p>`:""}
     </li>`).join("")}</ol>
-    <p class="bnote">${next!=null?"다음 달 예상은 앱에 기록한 이번 달 결제로 계산해서 실제와 다를 수 있어요. ":""}어차피 쓸 돈을 어느 카드로 낼지 정할 때 참고하세요.</p></details>`;
+</details>`;
 }
 // 카드별 입력 칸 + 구간 버튼. names: 카드 이름 목록
 function perfPickHtml(names){
@@ -206,7 +205,7 @@ function renderPerfAsk(){
   // 접힌 한 줄로 시작해요 (카드 추천 탭이 스크롤 없이 한 화면에 들어오게). 누르면 구간 버튼이 펼쳐져요
   const open=box.querySelector("details")?.open || false;
   box.innerHTML=`<details class="svfold paf"${open?" open":""}><summary class="ddh"><b>📝 지난달 실적을 넣어 주세요</b><span class="ddd sm">${need.length}장</span></summary>
-    <p class="bs">대부분의 혜택은 지난달 카드 사용액으로 정해져요. 넣기 전에는 실적 조건이 걸린 혜택이 0원으로 보여요.</p>
+    <p class="bs">넣기 전엔 실적 조건이 있는 혜택이 0원으로 나와요.</p>
     ${perfPickHtml(need)}
     <div class="svbtns"><button type="button" class="ddok" id="paSave">저장</button><button type="button" class="ddx" id="paLater">오늘은 그만 보기</button></div></details>`;
   bindPerfPick(box);

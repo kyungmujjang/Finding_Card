@@ -157,7 +157,7 @@ function renderBookBenefits(ym){
   // 기본은 접어 둬요 (카드 추천 탭이 길어지지 않게). 펼친 상태는 앱이 켜져 있는 동안 기억해요 (planOpen)
   const cnt=soon.length+all.length;
   box.innerHTML=`<details class="bbfold"${planOpen?" open":""}>
-    <summary class="bbh"><b>📅 이번 달 챙길 혜택${cnt?` <em>${cnt}</em>`:""}</b><small>어차피 살 거라면 언제, 어떤 카드로 사면 좋은지예요.</small></summary>
+    <summary class="bbh"><b>📅 이번 달 챙길 혜택${cnt?` <em>${cnt}</em>`:""}</b></summary>
     ${soon.length?`<div class="bbsoon">${soon.map(e=>`<div>${e.icon} <b>${md(e.day)}</b> ${esc(e.text)}</div>`).join("")}</div>`:""}
     <div class="plist">${top.length?top.map(row).join(""):`<p class="empty">이번 달에 남은 횟수 제한 혜택이 없어요.</p>`}</div>
     ${more.length?`<details><summary>${more.length}개 더 보기</summary><div class="plist">${more.map(row).join("")}</div></details>`:""}

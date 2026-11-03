@@ -162,7 +162,7 @@ function leaveAllHtml(info, days){
     return `<button type="button" class="lvmini${ym===t.slice(0,7)?" now":""}" data-lvopen="${ym}" aria-label="${y}년 ${m}월 크게 보기${n?`, 휴가 ${n}일`:""}">
       <b>${label}${n?` <small>${n}일</small>`:""}${ym===e.slice(0,7)?" 🎉":""}</b><span class="lvmg">${c}</span></button>`;
   };
-  return `<p class="ddsub">군 생활 ${months.length}개월 한눈에 · 휴가 칠한 날 <b>${total}일</b> · 달을 누르면 크게 보고 칠할 수 있어요</p>
+  return `<p class="ddsub">군 생활 ${months.length}개월 · 칠한 날 <b>${total}일</b> </p>
     <div class="lvall swipe-no">${months.map(mini).join("")}</div>
     <p class="ddnote lvlegend"><i class="lvdot pr"></i>진급 · <i class="lvdot end"></i>전역 · <i class="lvdot t"></i>오늘 · 두 손가락으로 벌리면 한 달 보기로 돌아가요</p>`;
 }
@@ -191,7 +191,7 @@ function leaveCalHtml(info, days){
       <b>${y}년 ${m}월${n?` <small class="muted">${n}일</small>`:""}</b>
       <button type="button" id="lvNext" aria-label="다음 달" ${lvMonth>=last?"disabled":""}>›</button></div>
     <div class="lvcal swipe-no">${"일월화수목금토".split("").map(w=>`<span class="wd">${w}</span>`).join("")}${cells}</div>
-    <p class="ddnote">종류를 고르고 날짜를 누르면 칠해져요. 같은 색을 다시 누르면 지워져요. 달력은 입대한 달부터 전역하는 달까지예요. 두 손가락으로 오므리면 군 생활 전체가 보여요.</p></div>`;
+    <p class="ddnote">종류를 고르고 날짜를 눌러 칠해요 · 오므리면 전체 보기</p></div>`;
 }
 
 // ---------- 휴가 정리 표 ----------
@@ -209,7 +209,7 @@ function leaveTableHtml(L, info, days){
     <thead><tr><th>종류</th><th>받음</th><th>씀</th><th>계획</th><th>남음</th></tr></thead>
     <tbody>${rows.map(r=>`<tr><th><i class="lvdot" style="background:${leaveColor(r.type)}"></i>${esc(r.type.replace("휴가",""))}</th>${["granted","used","planned","left"].map(k=>cell(r,k)).join("")}</tr>`).join("")}</tbody>
     <tfoot><tr><th>합계</th><td>${sum("granted")}</td><td>${sum("used")}</td><td>${sum("planned")}</td>${sum("granted")?`<td class="${sum("left")<0?"over":""}">${sum("left")}</td>`:`<td class="muted">-</td>`}</tr></tfoot></table>
-    ${sum("granted")?"":`<p class="ddnote">아래 "받은 휴가 넣기"에 연가(계급별)와 포상·위로·청원 휴가를 넣으면 남은 날을 세어 드려요.</p>`}`;
+`;
 }
 
 // ---------- 받은 휴가 넣기·고치기 ----------
@@ -237,7 +237,7 @@ function leaveGrantsHtml(info, days){
         <label>일수<input type="number" inputmode="numeric" min="1" id="lgDays" placeholder="예: 2"></label>
         <label class="lvmemo">비고 <small id="lgMemoNeed">포상·위로·청원은 꼭 적어요</small><input id="lgMemo" placeholder="예: 사격 1등, 조부상, 구직 면접" maxlength="40"></label>
         <button type="button" class="ddok" id="lgAdd">넣기</button></div></div>
-    <p class="ddnote">휴가 일수는 군·부대·복무 기간마다 달라요. 부대에서 안내받은 일수를 넣어 주세요.</p></details>`;
+    <p class="ddnote">부대에서 안내받은 일수를 넣어요.</p></details>`;
 }
 
 // ---------- "군 생활" 탭의 휴가 칸 ----------
@@ -256,10 +256,9 @@ function leaveHtml(){
     <p class="ddsub">${sub}</p>
     ${info?leaveCalHtml(info, days):""}
     ${leaveTableHtml(L, info, days)}
-    ${past&&pastSpent?`<p class="ddsub">지난 휴가(${md(past.from)}~${md(past.to)})에 쓴 돈 <b>${won(pastSpent)}원</b> · 가계부 기록 기준</p>`:""}
+    ${past&&pastSpent?`<p class="ddsub">지난 휴가(${md(past.from)}~${md(past.to)})에 쓴 돈 <b>${won(pastSpent)}원</b></p>`:""}
     ${lvBudgetHtml(L, past, pastSpent)}
-    ${ben.length?`<div class="svben"><b>휴가 때 쓸 만한 내 카드 혜택</b>${ben.map(x=>`<div><span>${esc(x.cat)}</span><span>${esc(planName(x.b))}</span></div>`).join("")}
-      <p class="ddnote">어차피 쓸 일이 있으면 이 카드로 내세요. 실적·한도 조건은 결제할 때 카드 추천에서 다시 계산해요.</p></div>`:""}
+    ${ben.length?`<div class="svben"><b>휴가 때 쓸 만한 내 카드 혜택</b>${ben.map(x=>`<div><span>${esc(x.cat)}</span><span>${esc(planName(x.b))}</span></div>`).join("")}</div>`:""}
     ${leaveGrantsHtml(info, days)}`;
 }
 function bindLeave(){
@@ -318,8 +317,7 @@ function lvBudgetHtml(L, past, pastSpent){
                            : `다음 휴가 예산 ${won(B.budget)}원${past&&pastSpent?` · 지난 휴가엔 ${won(pastSpent)}원 썼어요`:""}`) : "";
   return `<div class="svben lvbud"><b>💸 휴가비 예산</b>${line?`<p class="ddsub">${line}</p>`:""}
     <div class="svform"><label>휴가 한 번에 쓸 돈 (원)<input type="number" inputmode="numeric" step="10000" min="0" id="lvBudget" value="${budget||""}" placeholder="예: 200000"></label>
-    <button type="button" class="ddok" id="lvBudgetSave">저장</button></div>
-    <p class="ddnote">휴가 날짜에 가계부에 기록한 돈을 더해서 예산과 비교해요. 예산을 넘기면 💸 놓치면 손해 칸에서 알려 드려요.</p></div>`;
+    <button type="button" class="ddok" id="lvBudgetSave">저장</button></div></div>`;
 }
 
 // ---------- 가계부 달력 일정 ----------

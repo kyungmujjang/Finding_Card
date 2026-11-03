@@ -84,10 +84,9 @@ function payHtml(){
       ${p.accts.map(a=>`<div><span>└ ${esc(salaryBankLabel(a.bank))}</span><span>${won(a.amount)}원</span></div>`).join("")}
     </div>
     <div class="svbtns"><button type="button" class="ddok" id="payBudget">${S.budget===p.left?"✓ 가계부 예산이 이 금액이에요":"이 금액을 가계부 예산으로"}</button></div>
-    ${p.edge?`<p class="ddnote">입대하거나 전역하는 달은 날짜만큼만 받아서 금액이 다를 수 있어요.</p>`:""}
-    ${p.confirmed?"":`<p class="ddnote">확인 필요: 봉급은 ${p.tableYear}년 병 봉급표(이병 75만·일병 90만·상병 120만·병장 150만원)로 계산했어요.${p.tableYear<today().getFullYear()?` ${today().getFullYear()}년 금액은 아직 확인 전이에요.`:""} 호봉에 따라 다를 수 있으니 실제 받은 금액으로 고쳐 주세요.</p>`}
-    ${p.accts.length?"":`<p class="ddnote">급여 받는 계좌(최대 2개)는 ⚙️ 설정 탭에서 넣을 수 있어요.</p>`}
-    <details class="fold" data-key="pay-form"><summary>계급별 봉급 고치기</summary>${form}<p class="ddnote">비우면 표의 금액을 써요. 월급날은 매달 ${PAY_DAY}일로 보고, 주말·공휴일이면 달라질 수 있어요.</p></details>`;
+    ${p.edge?`<p class="ddnote">입대·전역하는 달은 금액이 다를 수 있어요.</p>`:""}
+    ${p.confirmed?"":`<p class="ddnote">확인 필요: ${p.tableYear}년 봉급표로 계산했어요. 실제 받은 금액으로 고칠 수 있어요.</p>`}
+    <details class="fold" data-key="pay-form"><summary>계급별 봉급 고치기</summary>${form}<p class="ddnote">비우면 표 금액을 써요.</p></details>`;
 }
 function bindPay(){
   // 계급별 봉급: "저장"을 누르면 한 번에 (비운 칸은 표 금액으로 돌아가요)

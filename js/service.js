@@ -218,7 +218,7 @@ function renderSvcTab(){
   const info=svcInfo(today());
   if(!info){
     box.innerHTML=`<section class="svsec"><div class="ddh"><b>🎖️ 입대일부터 넣어 주세요</b></div>
-      <p class="ddsub">입대일과 군 종류를 넣으면 전역일·진급일, 휴가, 퀘스트, 전역 준비를 한곳에서 볼 수 있어요. 월급·적금은 가계부 탭에서 계산해요. 이 기기에만 저장돼요.</p>${svcFormHtml("sx")}</section>`;
+      <p class="ddsub">입대일을 넣으면 전역일·휴가·퀘스트를 챙겨 드려요.</p>${svcFormHtml("sx")}</section>`;
     bindSvcForm("sx"); return;
   }
   const endWord=info.br.end, st=svcStats(info, today()), sv=svcState();
@@ -241,15 +241,13 @@ function renderSvcTab(){
     ${info.promos.length?`<details class="fold ddmore" data-key="promo"><summary>진급 일정 보기</summary>
       <div class="ddlist">${[{rank:"이병 (입대)",date:info.start}, ...info.promos.map(p=>({...p, rank:p.rank+(p.fixed?" (직접 고침)":" 예정")})), {rank:endWord+(sv.end?" (직접 고침)":""), date:info.end}]
         .map(p=>`<div class="${p.date<=today()?"past":""}"><span>${esc(p.rank)}</span><span>${svcMd(p.date)}</span></div>`).join("")}</div>
-      <p class="ddnote">진급일은 흔히 쓰는 계산법으로 낸 예정일이에요. 진급 심사나 군마다 다를 수 있어서, 아래 "✏️ 날짜 고치기"에서 실제 날짜로 고칠 수 있어요.</p></details>`:""}
-    <p class="ddsub">💵 월급·💰 적금은 <button type="button" class="ddlink" id="svGoBook">가계부 탭</button>에 있어요.</p></section>`;
+      <p class="ddnote">예정일이에요. 다르면 맨 아래 ✏️에서 고쳐요.</p></details>`:""}
+</section>`;
   // 날짜 고치기는 자주 안 쓰니까 맨 아래에 (💸 놓치면 손해·퀘스트·휴가가 먼저 보이게)
   const tail=`<details class="svsec svfold" data-key="sec-svedit"><summary class="ddh"><b>✏️ ${endWord}일·입대일·진급일 고치기</b></summary>
-      <p class="ddsub">휴가 반납·조기 ${endWord}·진급 누락처럼 실제 날짜가 다르면 여기서 고쳐요. 고친 날은 이 기기에만 저장돼요.</p>
       <div class="set svedit">${svcSettingsHtml("se")}</div></details>`;
   renderParts(box, SVC_PARTS, head, tail);
   bindSvcSettings(box, "se");
-  $("svGoBook").onclick=()=>{ showTab("book"); const m=$("bk-money"); if(m) m.scrollIntoView({block:"start"}); };
   if($("svGoGoal")) $("svGoGoal").onclick=()=>{ showTab("book"); const m=document.querySelector('[data-key="sec-goal"]'); if(m){ m.open=true; m.scrollIntoView({block:"start"}); } };
   svcLiveTick();
 }
@@ -272,7 +270,7 @@ function renderMoneyParts(){
   const box=$("bk-money"); if(!box) return;
   const has=!!svcInfo(today());
   const parts=MONEY_PARTS.filter(([,,key])=>has || !NEED_SVC.has(key));
-  const head = has ? "" : `<p class="ddsub">군 생활 탭에서 입대일을 넣으면 💵 월급·💰 적금도 여기서 계산해요.</p>`;
+  const head = has ? "" : `<p class="ddsub">군 생활 탭에서 입대일을 넣으면 월급·적금도 계산해요.</p>`;
   renderParts(box, parts, head);
 }
 
@@ -301,7 +299,7 @@ function serviceEvents(ym){
 function svcSettingsHtml(p="sv"){
   const sv=svcState(), br=svcBranch(), info=svcInfo(today());
   // 제목("🎖️ 군 복무")은 설정 탭의 칸 머리줄(book.js renderSettings)이 달아요
-  return `${info?`<label class="full">${br.end}일 <small class="muted">${sv.end?`직접 고친 날 · 계산한 날은 ${svcCalcEnd()}`:"입대일로 계산한 날 · 다르면 눌러서 고쳐요"}</small><input type="date" id="${p}End" value="${esc(sv.end||iso(info.end))}"></label>
+  return `${info?`<label class="full">${br.end}일 <small class="muted">${sv.end?`직접 고친 날 · 계산한 날은 ${svcCalcEnd()}`:"계산한 날"}</small><input type="date" id="${p}End" value="${esc(sv.end||iso(info.end))}"></label>
   ${sv.end?`<div class="full"><button type="button" class="ddx sereset" id="${p}EndReset">↩ 계산한 날(${svcCalcEnd()})로 되돌리기</button></div>`:""}`:""}
   <label>입대일<input type="date" id="${p}Start" value="${esc(sv.start||"")}"></label>
   <label>군 종류<select id="${p}Branch">${SVC_BRANCHES.map(b=>`<option value="${b.id}" ${br.id===b.id?"selected":""}>${b.label} (${b.months}개월)</option>`).join("")}</select></label>
