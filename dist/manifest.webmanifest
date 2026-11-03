@@ -1,0 +1,16 @@
+{
+  "name": "맞후임 — 나라사랑카드 도우미",
+  "short_name": "맞후임",
+  "description": "군 장병을 위해, 가진 나라사랑카드 중 지금 결제에 가장 이득인 카드를 알려주는 앱",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F1F0E8",
+  "theme_color": "#34411F",
+  "lang": "ko",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

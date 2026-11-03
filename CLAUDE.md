@@ -44,7 +44,7 @@
 
 ```
 (카드 데이터: 서버 /api/data, 안 되면 js/data.js) → util → state → parse → calc → score → model → legal
-→ recommend → ui → explain → book → voice → rollover → plan → cards → alerts → backup → install → onboard → service → savings → pay → goal → leave → checklist → quests → miss → discounts → guide → datepick → tone → main(항상 마지막)
+→ recommend → ui → explain → book → voice → rollover → plan → cards → alerts → backup → onboard → service → savings → pay → goal → leave → checklist → quests → miss → discounts → guide → datepick → tone → main(항상 마지막)
 (js/discounts_data.js는 이 목록에 없어요. 할인업소 탭을 처음 열 때만 따로 불러요)
 ```
 
@@ -85,7 +85,7 @@
 | `js/quests.js` | 퀘스트: `QUESTS` 표(제목·받는 것·단계·`show`/`auto` 조건). 단계 체크·완료·숨김은 `S.quests`. 앱이 알 수 있는 건 자동 완료(적금 넣음, 급여 은행 = 가진 카드 은행). 퀘스트 이름 옆엔 단계 수("0/3")를 쓰지 않고 받을 수 있는 횟수(`badge`, `questBadge`)만, 머리줄은 "○개 남음". 2026-11에 IBK 현역병 퀘스트는 빼고(처음 화면 체크로 끝), e-book은 자기개발비에 합쳤어요. 현충시설 견학(휴가 주는 5곳 포상휴가 1회 + 나머지 외출 1회, 복무 중 한 번씩, 휴가 중 혼자 간 것만. 15곳 목록·견학 방법·공식 안내 링크는 `places`, 군돌이 글 문장은 옮기지 않아요)·구직 청원휴가(복무율 50% 이상, 2일까지)는 전군 공통. 자기개발비는 퀘스트 안에서 올해 한도·청구한 금액을 넣으면 남은 금액(`selfdevLeft`, `S.quests.selfdev={year,limit,claimed}`, 해가 바뀌면 다시 넣어요). 가계부 칸·기록 체크는 2026-11에 뺐어요 |
 | `js/discounts.js` | 장병 할인업소: 지역 → 분류 → 검색 목록, 가게마다 전화·지도·"낼 카드". 🗺️ 지도는 고른 지도 앱(`S.mapApp`, 기본 네이버 지도)으로 열어요: 네이버는 `nmap://` 앱 주소 → 1.5초 안에 앱이 안 열리면 네이버 지도 웹, 컴퓨터는 바로 웹 (`mapLinks`·`openMap`). 카카오맵은 링크만(카카오가 앱으로 넘겨줘요). 지도 SDK·위치 권한 안 써요. `discountsFilter`(순수 함수)가 전국 제휴의 시작·종료일을 화면에서 걸러요 |
 | `js/discounts_data.js` | **자동 생성 (직접 고치지 마세요).** 원본은 `data/discounts/raw/*.csv` + `data/discounts/sources.json` → `python3 tools/build_discounts.py` |
-| `js/onboard.js` | 처음 켤 때 화면(동의 → 부를 이름(닉네임) → 나라사랑카드 4장 중 고르기 → 군 급여 받는 은행·적금 → 끝, 설문은 2026-11에 없앴어요). 지난달 실적은 2026-11부터 처음 화면에서 안 물어봐요(카드 추천 탭 접힌 안내·👋 시작하기에서 넣어요) |
+| `js/onboard.js` | 처음 켤 때 화면(동의 → 부를 이름(닉네임) → 나라사랑카드 4장 중 고르기 → 카드마다 "지난달 대략 얼마 썼어요?" → 군 급여 받는 은행·적금 → 끝, 설문은 2026-11에 없앴어요). 지난달 실적은 구간 버튼(`OB_SPEND`: 10만원 안 됨·10~20·20~30·30~50·50~100·100만원 넘게) 한 번 누르면 바로 다음 카드로. 구간 아래 끝 금액을 `lastSrc="rough"`(화면 "대략")로 저장해요. 실적 없이 시작하면 거의 모든 결과가 "혜택 없음"이라 다시 물어보게 했어요(2026-11). "모르겠어요"는 "입력 전"으로 남아서 카드 추천 탭 접힌 안내·👋 시작하기에서 넣어요. "홈 화면에 추가" 안내(`install.js`)는 2026-11에 없앴어요(카드 추천 결과를 가려서). 다시 만들지 마세요 |
 | `data/cards/` | **카드 혜택 원본** (카드 1장 = JSON 1개). 형식은 `data/README.md` |
 | `tools/build_data.py` | 카드 파일 → `js/data.js` + 엑셀 |
 | `tools/check_data.py` | 카드 파일 검사 (PR마다 자동) |
@@ -121,7 +121,7 @@
   - D-day 상자 (2026-11 "군돌이처럼 자세하게"): 실시간 복무율(소수점 4자리, 탭이 보일 때만 1초마다, `svcLivePct`), 칸 6개(복무한 날·남은 기간 ○개월 ○일·전역일 요일·남은 주말·남은 월급날·남은 밥, `svcStats` 순수 함수), 다음 휴가, "이대로면 전역할 때 약 ○만원"(`goal.js`), 진급 일정
   - 진급일: 계급마다 [조기 −1달]·[누락 +1달] 버튼(`svcPromoRowsHtml`, `data-prshift`) → `S.service.promo[계급]`에 저장, 그 뒤 계급은 고친 날부터 다시 세서 같이 밀려요(누락·조기 진급으로 실제와 다를 때). ↩로 되돌리기
   - 전역일은 본인이 직접 고쳐요: ✏️ 칸과 설정 탭 둘 다 `svcSettingsHtml(p)`·`bindSvcSettings(root, p)`를 써요(p: 설정 "sv", 군 생활 "se" — 두 탭에 동시에 그려져서 id가 겹치지 않게). 계산한 날과 같은 날을 고르면 "직접 고침"으로 남기지 않아요, "↩ 계산한 날로 되돌리기"
-  - 지난달 실적 넣기: 카드마다 실적 구간 버튼(`rollover.js perfPickHtml`·`bindPerfPick`, 금액은 `perfThresholds`에서) + "이 실적이면 혜택 ○개"(`perfUnlocked`). 처음 화면에선 안 물어보고(2026-11), 카드 추천 탭에 "입력 전" 카드가 있으면 접힌 한 줄(`renderPerfAsk`, "오늘은 그만 보기")
+  - 지난달 실적 넣기: 카드마다 실적 구간 버튼(`rollover.js perfPickHtml`·`bindPerfPick`, 금액은 `perfThresholds`에서) + "이 실적이면 혜택 ○개"(`perfUnlocked`). 처음 화면에선 대략 구간만 한 번(`onboard.js OB_SPEND`), 카드 추천 탭에 "입력 전" 카드가 있으면 접힌 한 줄(`renderPerfAsk`, "오늘은 그만 보기")
   - 달력 위 두 손가락 핀치는 화면 전체 확대 대신 달력 확대·축소로 써요(`.lvcal,.lvall{touch-action:pan-y}` + `touchmove`에서 막기). 종류 고르는 줄(옆으로 밀림)에는 걸지 않아요
 - **설정** (`book.js renderSettings` → `#setform`, 2026-11에 화면 맨 아래 접힌 "내 정보 설정"에서 탭으로 뺐어요): **칸마다 한 줄로 접혀 있어요**(폰 설정 앱처럼 "제목 · 지금 값 ⌄", `details.stfold` + 오른쪽 값 `.stv`, 다시 그려도 펼친 칸은 그대로). 💳 내 카드(가진 카드·IBK 현역병) · 📊 지난달 실적("더 고치기" 안에 기록 전 금액·신한 입금 시기) · 🏦 군 급여 받는 은행(+ 이번 달 들어오는 돈) · 🎖️ 군 복무(`svcSettingsHtml`) · 🎯 추천 방식 · 🖥️ 화면·소리(화면 색 `S.theme` auto/light/dark → `applyTheme`, 지도 앱 `S.mapApp`, 소리로 읽기 `S.speak`, 기본 켜짐 · 폰 기본 한국어 목소리 · 계급 말투로 읽고 처음 한 번 "설정에서 끌 수 있어요" 안내 `S.speakSeen`) — 여기까진 JS가 그려요. 💾 기록 백업 · ℹ️ 앱 정보(약관, 기록 지우기, 개발·테스트용 날짜)는 `index.html`에 그대로 있어요. 화면 문구에서 위치를 말할 땐 "⚙️ 설정 탭"이라고 써요
 - **할인업소** (`service.js renderDcTab` → `discounts.js`): 지역 → 분류 → 검색 목록(지도 앱 고르기는 설정 탭에만). 데이터는 이 탭을 처음 열 때 불러와요. 입대일이 없어도 볼 수 있어요

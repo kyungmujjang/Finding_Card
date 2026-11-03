@@ -224,15 +224,15 @@ function renderSettings(){
   if(typeof bindSvcSettings==="function") bindSvcSettings(f, "sv");
   // 아래 "앱 정보" 칸(index.html에 그대로 있는 칸)의 값
   $("testDate").value=S.testDate||"";
-  // 홈 화면 앱이 아니고 폰이면 "홈 화면에 추가하는 법" 버튼 (누르면 카드 추천 탭의 안내 상자를 다시 띄워요)
-  if(typeof isStandalone==="function") $("st-install-wrap").hidden = isStandalone() || platformOf()==="desktop";
+  // "홈 화면에 추가" 안내(예전 install.js)는 2026-11에 없앴어요. 카드 추천 탭 맨 위를 크게 차지해서
+  // 추천 결과가 입력 칸 뒤로 가려졌거든요. 기록이 지워질 걱정은 💾 기록 백업 칸으로 챙겨요.
 }
 function changed(){ recalcAll(); save(); renderAll(); if(last) run(last.text,false); else if(lastSearch) renderSearch(lastSearch); }
 function renderAll(){
   renderBook();
   const d=today(); const sp=SPECIAL.includes(iso(d).slice(5));
   $("today").textContent=`${d.getMonth()+1}월 ${d.getDate()}일${S.testDate?" (테스트 날짜)":""}${sp?" · 기념일 혜택일":""}`;
-  applyTheme(); renderSettings(); renderMyCards(); renderBackup(); renderInstall(); renderRollover(); renderPerfAsk();
+  applyTheme(); renderSettings(); renderMyCards(); renderBackup(); renderRollover(); renderPerfAsk();
   if(typeof renderSvcTab==="function") renderSvcTab();     // 군 생활 탭 (service.js)
   if(typeof renderBookBenefits==="function") renderBookBenefits(ymOf(today()));   // 카드 추천 탭의 "이번 달 챙길 혜택" (plan.js)
   updateTipButton();
