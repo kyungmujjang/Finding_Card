@@ -27,7 +27,7 @@
 
 // 휴가 종류와 색 (사용자가 정한 색: 연가 연주황, 포상 연노랑, 위로 연두, 청원 보라)
 //   2026-11: 성과제 외박을 살구색 → 하늘색으로 (연가 연주황과 구분이 안 됐어요), 공가(분홍)·외출(민트)·외박(연한 빨강) 추가
-//   외출·외박은 휴가는 아니지만 달력에 같이 표시하고 싶어서 넣었어요 (사용자 요청). 받은 일수는 없어서 "남음"은 "-"로 나와요
+//   외출은 휴가는 아니지만 달력에 같이 표시하고 싶어서 넣었어요 (사용자 요청). 외박은 휴가로 쳐요
 //   글자는 어두운 색으로 고정해요 (어두운 화면에서도 연한 배경 위라 잘 보이게)
 //   air: true 인 종류는 공군일 때만 고를 수 있어요 (이미 칠해 둔 날이 있으면 다른 군이어도 보여줘요)
 const LEAVE_KINDS = [
@@ -42,9 +42,10 @@ const LEAVE_KINDS = [
   {type:"기타",        color:"#D7DDE6"},
 ];
 const LEAVE_TYPES = LEAVE_KINDS.map(k=>k.type);
-// 휴가가 아닌 외출·외박: 달력엔 칠하지만 "한 번 나간 휴가"(leaveTrips)로 안 세요
-//   → 다음 휴가 D-day·휴가 중·휴가비 예산·🏖️ 일정에서 빠져요 (2026-11 사용자 요청). 성과제 외박도 외박이라 같이 빼요
-const LEAVE_OUTING = new Set(["외출","외박","성과제 외박"]);
+// 휴가가 아닌 외출: 달력엔 칠하지만 "한 번 나간 휴가"(leaveTrips)로 안 세요
+//   → 다음 휴가 D-day·휴가 중·휴가비 예산·🏖️ 일정·받은/남은 휴가 합계에서 빠져요 (2026-11 사용자 요청)
+//   외박·성과제 외박은 휴가로 쳐요 (2026-11 사용자 결정) → 다음 휴가 D-day·휴가비 예산·합계에 들어가요
+const LEAVE_OUTING = new Set(["외출"]);
 const leaveColor = t => (LEAVE_KINDS.find(k=>k.type===t)||LEAVE_KINDS[LEAVE_KINDS.length-1]).color;
 // 휴가 때 자주 쓰는 분류 (내 카드 혜택 보여줄 때)
 const LEAVE_CATS = ["기차·버스", "대중교통", "택시", "영화", "놀이공원", "외식", "커피", "여행·레저"];
@@ -84,7 +85,7 @@ function leaveTypeOn(day){ return leaveState().days[day] || null; }
 function leaveBlockOn(day){ return !!leaveState().blocks[day]; }
 
 // 칠한 날을 하루도 안 끊기고 이어진 덩어리로 묶어요 = 한 번 나간 휴가 (종류가 섞여도 한 번으로 봐요. 예: 연가 3일 + 포상 2일)
-//   외출·외박(LEAVE_OUTING)은 휴가가 아니라서 빼요
+//   외출(LEAVE_OUTING)은 휴가가 아니라서 빼요
 // 돌려주는 값: [{from, to, days, type(가장 많은 종류), types:{연가:3, 포상휴가:2}}]
 function leaveTrips(){
   const days=leaveState().days, keys=Object.keys(days).filter(k=>!LEAVE_OUTING.has(days[k])).sort(), out=[];
@@ -115,7 +116,7 @@ function leaveSummary(d){
   const trips=leaveTrips();
   const now=trips.find(p=>p.from<=today_ && p.to>=today_) || null;
   const nx=trips.find(p=>p.from>today_);
-  // 합계(받은·남은 휴가)는 휴가만. 외출·외박은 줄은 있어도 합계에 안 넣어요 (받은 일수 없이 칠하면 남은 휴가가 줄어 보여서)
+  // 합계(받은·남은 휴가)는 휴가만. 외출은 줄은 있어도 합계에 안 넣어요 (받은 일수 없이 칠하면 남은 휴가가 줄어 보여서)
   const leaves=byType.filter(t=>!LEAVE_OUTING.has(t.type));
   return {byType, granted:leaves.reduce((s,t)=>s+t.granted,0), left:leaves.reduce((s,t)=>s+t.left,0),
     now, next: nx ? {plan:nx, inDays:svcDays(d, svcDate(nx.from))} : null, trips};
@@ -184,7 +185,7 @@ function leaveTableHtml(L, info, days){
   const shown=leaveKindsFor(info, days).map(k=>k.type).filter(t=>always.includes(t) || L.byType.some(x=>x.type===t));
   const row=t=>L.byType.find(x=>x.type===t) || {type:t, granted:0, used:0, planned:0, left:0};
   const rows=shown.map(row);
-  const sum=k=>rows.filter(r=>!LEAVE_OUTING.has(r.type)).reduce((s,r)=>s+r[k],0);   // 합계는 휴가만 (외출·외박 빼고)
+  const sum=k=>rows.filter(r=>!LEAVE_OUTING.has(r.type)).reduce((s,r)=>s+r[k],0);   // 합계는 휴가만 (외출 빼고)
   // 남음: 받은 일수를 아직 안 넣은 종류는 "-" (칠하기만 했는데 −2처럼 빨갛게 나오면 틀린 것처럼 보여서요)
   const cell=(r,k)=> k==="left" ? (r.granted ? `<td class="${r.left<0?"over":""}">${r.left}</td>` : `<td class="muted">-</td>`) : `<td${r[k]?"":` class="muted"`}>${r[k]||"-"}</td>`;
   return `<table class="lvsum"><caption>📋 휴가 정리 <small>단위: 일</small></caption>
@@ -281,8 +282,8 @@ function lvBudgetHtml(L, past, pastSpent){
 // 휴가 날마다 🏖️ 한 줄 ("연가 (2/5일째)"). 칸 배경색은 book.js가 leaveTypeOn으로 칠해요
 function leaveEvents(ym){
   const out=[], st=leaveState();
-  // 외출·외박: 휴가 줄(🏖️) 대신 한 줄씩. 휴가통제·훈련: 그날 보기에만 (칸엔 빗금이 있어서 아이콘은 안 그려요, cell:false)
-  for(const [k,t] of Object.entries(st.days)) if(LEAVE_OUTING.has(t) && k.startsWith(ym)) out.push({day:k, icon:t==="외출"?"🚶":"🌙", text:t});
+  // 외출: 휴가 줄(🏖️) 대신 한 줄씩. 휴가통제·훈련: 그날 보기에만 (칸엔 빗금이 있어서 아이콘은 안 그려요, cell:false)
+  for(const [k,t] of Object.entries(st.days)) if(LEAVE_OUTING.has(t) && k.startsWith(ym)) out.push({day:k, icon:"🚶", text:t});
   for(const k of Object.keys(st.blocks)) if(k.startsWith(ym)) out.push({day:k, icon:"🚫", text:"휴가통제·훈련", cell:false});
   for(const t of leaveTrips()){
     let i=0;
