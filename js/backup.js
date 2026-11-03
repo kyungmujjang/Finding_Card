@@ -87,6 +87,8 @@ function daysSince(dateStr){ return dateStr ? Math.floor((D(iso(today()))-D(date
 function renderBackup(){
   const n=S.usage.length, ago=daysSince(S.lastBackup);
   $("b-status").textContent = S.lastBackup ? `마지막 백업: ${md(S.lastBackup)} (${ago===0?"오늘":ago+"일 전"})` : "아직 백업한 적이 없어요.";
+  // 설정 탭 "💾 기록 백업" 접힌 줄 오른쪽에 보일 한 마디
+  if($("b-sum")) $("b-sum").innerHTML = S.lastBackup ? (ago===0?"오늘 백업":`${ago}일 전`) : `<em class="warnc">백업 전</em>`;
   const remind = n>=5 && ago>=BACKUP_REMIND_DAYS;
   $("b-remind").hidden=!remind;
   if(remind) $("b-remind").innerHTML = `기록 ${n}건이 이 기기에만 있어요. ${S.lastBackup?`마지막 백업이 ${ago}일 전이에요.`:"아직 백업하지 않았어요."} <button type="button" class="link" id="b-remind-go">지금 백업</button>`;

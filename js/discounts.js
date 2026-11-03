@@ -127,7 +127,7 @@ function discountsHtml(){
   const r = cat==="전체" ? all : discountsFilter(D, {src:src.id, cat, q:dcQuery, today:iso(today())});
   const cats=Object.entries(r.cats).sort((a,b)=>b[1]-a[1]);
   return head+`<div class="svform"><label>지역<select id="dcSrc">${D.sources.map(s=>`<option value="${s.id}" ${s.id===src.id?"selected":""}>${esc(s.label)} (${s.count}곳)</option>`).join("")}</select></label>
-      <label>검색 <small>가게 이름·메뉴·동네</small><input type="search" id="dcQ" value="${esc(dcQuery)}" placeholder="예: 짜장, 미용실, 문산" autocomplete="off"></label>
+      <label>검색<input type="search" id="dcQ" value="${esc(dcQuery)}" placeholder="예: 짜장, 미용실, 문산" autocomplete="off"></label>
       <label>지도 앱<select id="dcMapApp">${MAP_APPS.map(([v,l])=>`<option value="${v}" ${(S.mapApp||"naver")===v?"selected":""}>${l}</option>`).join("")}</select></label></div>
     <div class="dcchips swipe-no">${[["전체",r.total], ...cats].map(([c,n])=>`<button type="button" class="${c===cat?"on":""}" data-dccat="${esc(c)}">${esc(c)} ${n}</button>`).join("")}</div>
     <div id="dcList">${dcListHtml(r)}</div>

@@ -828,3 +828,15 @@ details.wtag.info>summary{background:var(--bg);color:var(--muted)}
 details.wtag.info .wtd{background:var(--bg);color:var(--muted)}
 .hero details.wtag>summary{background:rgba(255,255,255,.14);color:#FFE08A}
 .mcs details.wtag{margin-top:4px}
+
+/* ===== 설정 탭: 한 줄로 접힌 칸 (book.js renderSettings) =====
+   폰 설정 앱처럼 "제목 · 지금 값 ⌄" 한 줄씩. 누르면 입력 칸이 펼쳐져요 */
+details.stfold{margin:0 0 8px;padding:14px 16px}
+details.stfold>summary b{font-size:15.5px}
+.stv{margin-left:auto;font-size:13.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:55%}
+.stv em{font-style:normal}
+details.stfold[open]>summary{margin-bottom:10px}
+details.stfold .set{margin:0}
+details.stfold .fold.full{grid-column:1/-1;margin:4px 0 0}
+/* 값(.stv)이 있는 줄은 값을 오른쪽 끝(꺾쇠 바로 앞)에 붙여요 */
+details.stfold:has(.stv)>summary::after{margin-left:8px}
