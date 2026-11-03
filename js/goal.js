@@ -65,22 +65,20 @@ function goalHtml(){
   const G=goalInfo(today()), g=goalState();
   if(!G) return `<div class="ddh"><b>🎯 전역 때 목돈</b></div><p class="ddsub">복무 중일 때 계산해요.</p>`;
   const endWord=svcInfo(today()).br.end;
-  const srcWord={user:"직접 넣은 금액", record:"가계부 기록 평균", budget:"가계부 한 달 예산"}[G.spendFrom]||"";
   return `<div class="ddh"><b>🎯 ${endWord} 때 목돈</b><span class="ddd sm">${manRound(G.total)}</span></div>
-    <p class="ddsub">이대로면 ${svcMd(G.end)} ${endWord}할 때 약 <b>${won(G.total)}원</b>이 모여요 (예상).</p>
+    <p class="ddsub">${svcMd(G.end)} ${endWord} 때 예상</p>
     <div class="ddlist">
       <div><span>💰 적금 만기 (원금+이자+매칭)</span><span>${G.savingsInfo?`${won(G.savings)}원`:"적금 칸에 납입액을 넣어 주세요"}</span></div>
       <div><span>💵 남은 월급에서 남는 돈 <small class="muted">${G.months.length}달${G.spend!=null?` · 한 달 ${man(G.spend)} 쓴다고 보면`:""}</small></span><span>${G.spend!=null?`${won(G.fromPay)}원`:"-"}</span></div>
       <div><span>🏦 지금 모아 둔 돈</span><span>${won(G.now)}원</span></div>
     </div>
-    ${G.spend==null?`<p class="ddnote">한 달에 쓰는 돈을 아직 몰라서 월급에서 남는 돈은 빼고 계산했어요. 아래에 넣거나, 가계부 기록이 한 달 이상 쌓이면 평균으로 계산해요.</p>`
-      :`<p class="ddnote">한 달에 쓰는 돈: ${srcWord} ${won(G.spend)}원.</p>`}
-    ${G.unconfirmed?`<p class="ddnote">확인 필요: 봉급표나 적금 매칭 비율 중 아직 확인 전인 값으로 계산한 부분이 있어요. 실제와 다를 수 있어요.</p>`:""}
+    ${G.spend==null?`<p class="ddnote">한 달에 쓰는 돈을 넣으면 월급에서 남는 돈도 더해요.</p>`
+      :""}
+    ${G.unconfirmed?warnTag("확인 필요", "봉급표·적금 매칭 비율 일부가 확인 전 값이라 실제와 다를 수 있어요."):""}
     <details class="fold" data-key="goal-form"><summary>금액 넣기·고치기</summary><div class="svform">
       <label>지금 모아 둔 돈 (원)<input type="number" inputmode="numeric" step="10000" min="0" id="glNow" value="${+g.now||""}" placeholder="통장 잔액"></label>
       <label>한 달에 쓰는 돈 (원)<input type="number" inputmode="numeric" step="10000" min="0" id="glSpend" value="${+g.spend||""}" placeholder="${G.spendFrom&&G.spendFrom!=="user"?`비우면 ${won(G.spend)}`:"비우면 가계부 평균"}"></label>
-      <button type="button" class="ddok" id="glSave">계산하기</button></div>
-      <p class="ddnote">적금 해지·매칭지원금 받는 날은 💰 적금 칸에 있어요. 이 숫자는 예상이라 실제 받는 금액은 은행·나라사랑포털에서 확인해 주세요.</p></details>`;
+      <button type="button" class="ddok" id="glSave">계산하기</button></div></details>`;
 }
 function bindGoal(){
   if($("glSave")) $("glSave").onclick=()=>{

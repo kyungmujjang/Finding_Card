@@ -55,7 +55,7 @@ function renderWhy(u){
       const p=payoutOf(b,u.date);
       const how = p.k==="instant" ? "결제할 때 바로 할인" : p.k==="point" ? "포인트 적립" : `${p.how}${p.eta?` · ${md(p.eta)}`:""}`;
       h+=`<div class="it"><span class="nm">${esc(benefitName(b))}</span><span class="v">${won(it.value)}원 · ${esc(how)}</span>
-        <small>조건: ${esc(benefitConds(b,d).join(" · "))}</small>${b.check?`<small class="warn">확인 필요: ${esc(b.check)}</small>`:""}</div>`;
+        <small>조건: ${esc(benefitConds(b,d).join(" · "))}</small>${b.check?warnTag("확인 필요", esc(b.check)):""}</div>`;
     });
     if(u.manual) h+=`<small>받은 혜택 금액은 직접 고친 값이에요.</small>`;
   } else {

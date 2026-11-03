@@ -100,16 +100,14 @@ function questHtml(){
     return `<details class="fold qst${x.done?" done":""}" data-key="q-${x.q.id}"><summary>${x.q.icon} <b>${esc(x.q.title)}</b> <small class="muted">${x.done?"완료":`${n}/${x.q.steps.length}`}</small></summary>
       <p class="ddsub">🎁 ${esc(x.q.reward)}</p>
       <div class="cklist">${x.q.steps.map((t,i)=>`<label class="ck${x.steps[i]||x.done?" done":""}"><input type="checkbox" data-qstep="${x.q.id}:${i}" ${x.steps[i]||x.done?"checked":""} ${x.auto?"disabled":""}><span><b>${i+1}. ${esc(t)}</b></span></label>`).join("")}</div>
-      ${x.auto?`<p class="ddnote">✓ 앱에 넣은 내용으로 완료를 확인했어요.</p>`:""}
       ${x.q.form==="selfdev"?questSelfdevForm():""}
       ${x.q.ask?`<p class="ddnote">${esc(x.q.ask)}</p>`:""}
-      ${x.q.check?`<p class="ddnote">확인 필요: ${esc(x.q.check)}</p>`:""}
+      ${x.q.check?warnTag("확인 필요", esc(x.q.check)):""}
       <div class="svbtns">${x.done||x.auto?"":`<button type="button" class="ddx" data-qdone="${x.q.id}">다 했어요</button>`}
         ${x.done&&!x.auto?`<button type="button" class="ddx" data-qundo="${x.q.id}">다시 하기</button>`:""}
         <button type="button" class="ddx" data-qhide="${x.q.id}">관심 없어요</button></div></details>`;
   };
   return `<div class="ddh"><b>🗺️ 퀘스트</b><span class="ddd sm">${done.length}/${shown}</span></div>
-    <p class="ddsub">군 생활 중 챙기면 받을 수 있는 것들이에요. 단계를 하나씩 체크해 보세요.</p>
     ${shown?`<div class="bar ddbar"><i style="width:${shown?done.length/shown*100:0}%"></i></div>`:""}
     ${open.map(card).join("")}
     ${done.length?`<details class="fold" data-key="q-done"><summary>완료한 퀘스트 ${done.length}개</summary>${done.map(card).join("")}</details>`:""}

@@ -185,7 +185,7 @@ function renderMyCards(){
     const ps=perfStatus(c.name,d);
     const perfLine = (ps ? `<div class="pbar" aria-hidden="true"><i style="width:${Math.min(100,ps.spend/(ps.next||ps.max)*100)}%;background:${c.color}"></i></div>
       <span>${ps.done ? `이번 달 실적 ✓ 다 채웠어요 (약 ${man(ps.spend)})` : `이번 달 실적 약 ${man(ps.spend)} / ${man(ps.next)} · <b>${man(ps.gap)} 남음</b>`}</span>` : `<span>실적 조건 없는 카드예요 · 이번 달 기록 ${man(monthSpend(c.name,d))}</span>`)
-      + (perf && have<need ? `<span class="warnc">지난달 실적 부족 · 이번 달 일부 혜택 없음</span>` : "");
+      + (perf && have<need ? warnTag(lastBadge(c.name)==="입력 전"?"지난달 실적 입력 전":"지난달 실적 부족", "지난달 실적이 기준보다 낮아서 이번 달에 못 받는 혜택이 있어요. 실제 실적이 더 많다면 아래에서 고쳐 주세요.") : "");
     let poolLine="";
     if(c.pool){ const lim=poolLimit(c.pool,have), used=usedOf("pool",c.pool,"month",d)[0];
       poolLine = lim ? `<span>이번 달 남은 통합한도 <b>${won(Math.max(lim-used,0))}원</b> / ${won(lim)}원</span>` : ""; }
@@ -218,7 +218,7 @@ function renderMyCards(){
       ${lastRow}
       ${typeof perfTiersHtml==="function" ? perfTiersHtml(c.name, have, ps ? ps.spend : null) : ""}
       <button type="button" class="mcopen" data-mcopen="${esc(c.name)}" aria-expanded="${open}">${open?"혜택 접기":`혜택 모두 보기 (${groups.length})`}</button>
-      ${open?`<div class="bens">${groups.map(g=>benefitRow(g, perf)).join("")}${note}<p class="bnote">줄을 누르면 원래 조건을 볼 수 있어요. 혜택은 바뀔 수 있으니 결제 전 카드사 앱에서 최종 확인하세요.</p></div>`:""}
+      ${open?`<div class="bens">${groups.map(g=>benefitRow(g, perf)).join("")}${note}</div>`:""}
     </article></div>`;
   }).join("") || `<p class="empty">아직 고른 카드가 없어요. 설정에서 카드를 골라 주세요.</p>`;
   el.querySelectorAll("[data-mcopen]").forEach(b=>b.onclick=()=>{ const n=b.dataset.mcopen; MC.open.has(n)?MC.open.delete(n):MC.open.add(n); renderMyCards(); });
@@ -356,7 +356,7 @@ function renderSearch(q, el){
     el.innerHTML=`<p class="bshead">"${esc(q)}"에서 내 카드로 받는 전용 혜택은 없어요</p>${body.html}${amts}`;
   } else {
     el.innerHTML=`<p class="bshead"><b>${esc(r.label)}</b> 혜택 · 내 카드 ${body.n}장</p>${amts}${body.html}
-      <p class="bnote">혜택 금액은 카드사 기준(업종 분류)에 따라 달라질 수 있어요. 줄을 누르면 원래 조건을 볼 수 있어요.</p>`;
+`;
   }
   el.querySelectorAll("[data-amt]").forEach(b=>b.onclick=()=>{ const t=`${r.label} ${b.dataset.amt}원`; $("q").value=t; syncClr(); hint(""); run(t,false); });
   return r;

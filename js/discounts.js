@@ -117,8 +117,7 @@ function dcListHtml(r){
     + (r.list.length>dcShow ? `<button type="button" class="ddlink" id="dcMore">${r.list.length-dcShow}곳 더 보기</button>` : "");
 }
 function discountsHtml(){
-  const head=`<div class="ddh"><b>🏷️ 장병 할인업소</b></div>
-    <p class="ddsub">외출·외박·휴가 때 갈 수 있는 군장병 할인 가게예요. 위치 권한 없이 지역으로 찾아요.</p>`;
+  const head=`<div class="ddh"><b>🏷️ 장병 할인업소</b></div>`;
   if(!window.DISCOUNTS){ loadDiscounts(); return head+`<div id="dcList"><p class="ddsub">목록을 불러오는 중이에요…</p></div>`; }
   const D=window.DISCOUNTS, st=discountState();
   const src=D.sources.find(s=>s.id===st.src) || D.sources[0];
@@ -132,7 +131,7 @@ function discountsHtml(){
       <label>지도 앱<select id="dcMapApp">${MAP_APPS.map(([v,l])=>`<option value="${v}" ${(S.mapApp||"naver")===v?"selected":""}>${l}</option>`).join("")}</select></label></div>
     <div class="dcchips swipe-no">${[["전체",r.total], ...cats].map(([c,n])=>`<button type="button" class="${c===cat?"on":""}" data-dccat="${esc(c)}">${esc(c)} ${n}</button>`).join("")}</div>
     <div id="dcList">${dcListHtml(r)}</div>
-    <p class="ddnote">출처: ${esc(src.publisher)} 공개 데이터 (${esc(src.updated||"기준일 모름")} 기준). 할인 내용은 가게 사정에 따라 바뀔 수 있어요. 가기 전에 가게에 확인해 주세요.</p>`;
+    <p class="ddnote">출처: ${esc(src.publisher)} (${esc(src.updated||"기준일 모름")} 기준) · 가기 전에 가게에 확인해 주세요</p>`;
 }
 function bindDiscounts(){
   if(!window.DISCOUNTS) return;

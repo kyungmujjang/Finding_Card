@@ -50,18 +50,19 @@ function resultAlerts(res){
   // 1) 결제 방법 조건 ("자동이체만", "오프라인 매장만" 등)
   for(const x of w.combo){
     const p=String(x.b.pay||"");
-    if(/만$/.test(p) && p.length<=16){ warns.push(p.replace(/만$/,"")+"만 혜택이 돼요"); break; }
+    if(/만$/.test(p) && p.length<=16){ warns.push({tag:"결제 조건", t:p.replace(/만$/,"")+"만 혜택이 돼요"}); break; }
   }
   // 2) 실적 제외
-  if(!w.counts) warns.push(`${josa(res.label,"은","는")} ${c.short} 실적에 안 들어가요`);
+  if(!w.counts) warns.push({tag:"실적 제외", t:`${josa(res.label,"은","는")} ${c.short} 실적에 안 들어가요`});
   // 3) 이번 결제로 한도가 끝남
   if(res.limitEnd){ const L=res.limitEnd;
     warns.push(L.left>0
-      ? `이번 결제 후 ${c.short} ${L.what} 혜택은 ${L.when} ${won(L.left)}원어치만 남아요${L.next?` · 다음엔 ${josa(L.next.short,"이","가")} 나아요`:""}`
-      : `이번 결제로 ${c.short} ${L.what} 혜택이 ${L.when} 끝나요 (${md(iso(L.reset))} 다시)${L.next?` · 다음엔 ${L.next.short}`:""}`); }
+      ? {tag:"한도 거의 다 씀", t:`이번 결제 후 ${c.short} ${L.what} 혜택은 ${L.when} ${won(L.left)}원어치만 남아요${L.next?` · 다음엔 ${josa(L.next.short,"이","가")} 나아요`:""}`}
+      : {tag:"이번 결제로 한도 끝", t:`이번 결제로 ${c.short} ${L.what} 혜택이 ${L.when} 끝나요 (${md(iso(L.reset))} 다시)${L.next?` · 다음엔 ${L.next.short}`:""}`}); }
   // 4) 조건 확인 필요
-  const chk=w.combo.find(x=>x.b.check); if(chk) warns.push(`확인 필요: ${chk.b.check}`);
-  out.warn=warns[0]||null;
+  const chk=w.combo.find(x=>x.b.check); if(chk) warns.push({tag:"확인 필요", t:chk.b.check});
+  // warn: 첫 번째 경고 글, warnTag: 스티커에 쓸 짧은 이름 (ui.js가 스티커로 보여주고 누르면 글이 펼쳐져요)
+  out.warn=warns[0] ? warns[0].t : null; out.warnTag=warns[0] ? warns[0].tag : null;
 
   // ✓ 1) 이번 결제로 실적 기준을 넘음
   if(w.counts){

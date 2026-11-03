@@ -84,7 +84,7 @@ function renderBookCal(m, list){
       <span>${dd}</span><em>${spent?shortWon(spent):""}</em><i>${[...new Set(es.map(e=>e.icon))].join("")}</i></button>`;
   }
   $("bk-cal").innerHTML=`<div class="cal">${"일월화수목금토".split("").map(w=>`<span class="wd">${w}</span>`).join("")}${cells}</div>
-    <p class="legend">숫자: 그날 쓴 돈 · 🎯 혜택 있는 날 · 💰 캐시백·적금 · ⏳ 혜택 끝남${typeof svcInfo==="function"&&svcInfo(today())?" · 💵 월급 · 🎖️ 진급 · 🎉 전역 · 색칠한 날: 휴가(군 생활 탭에서 칠해요)":""}</p>`;
+    <p class="legend">🎯 혜택 · 💰 입금 · ⏳ 끝남${typeof svcInfo==="function"&&svcInfo(today())?" · 💵 월급 · 🎖️ 진급 · 🎉 전역 · 색칠: 휴가":""}</p>`;
   $("bk-cal").querySelectorAll("[data-bday]").forEach(b=>b.onclick=()=>{ bkDay = bkDay===b.dataset.bday ? null : b.dataset.bday; renderBookCal(m, list); });
   renderBookDay(ev);
 }
@@ -166,17 +166,17 @@ function renderSettings(){
   sec("💳 내 카드", `
     <div class="full mycards">${myCards().map(c=>`<span>${esc(c.short)}</span>`).join("")}<button type="button" id="pickCards">카드 고르기</button></div>
     ${hasIBK?`<label class="full chk"><span><input type="checkbox" id="ibkSoldier" ${S.ibkSoldier!==false?"checked":""}> IBK 현역병 인정 (IBK 장병내일준비적금 보유, 또는 복무확인서 제출)</span></label>`:""}
-    <div class="head">지난달 실적 <small class="muted">이번 달 한도를 정해요 · 매달 1일 기록으로 자동으로 넘어가요</small></div>
+    <div class="head">지난달 실적</div>
     ${myCards().map(c=>`<label>${c.short}<input type="number" inputmode="numeric" step="10000" data-last="${c.name}" value="${S.last[c.name]||0}"></label>`).join("")}
-    <div class="head">이번 달 지금까지 쓴 금액 <small class="muted">앱에 기록하기 전에 쓴 돈</small></div>
+    <div class="head">이번 달 기록 전에 쓴 금액</div>
     ${myCards().map(c=>`<label>${c.short}<input type="number" inputmode="numeric" step="10000" data-base="${c.name}" value="${S.base[c.name]||0}"></label>`).join("")}
     ${mine.includes("신한 나라사랑")?`<label class="full">신한 캐시백 입금 시기<select id="shPay">
       <option value="unknown" ${S.shinhanPay==="unknown"?"selected":""}>모름</option>
       <option value="3biz" ${S.shinhanPay==="3biz"?"selected":""}>결제 후 3영업일 안</option>
       <option value="next20" ${S.shinhanPay==="next20"?"selected":""}>다음 달 20일 (주말이면 다음 영업일)</option></select></label>`:""}`) +
   sec("🏦 군 급여 계좌", `<div class="full">${salaryFormHtml("st")}<button type="button" class="ddok stsave" id="salSave">급여 계좌 저장</button></div>`,
-      "최대 2개 · 그 은행의 나라사랑카드는 급여이체 혜택이 있어요") +
-  (typeof svcSettingsHtml==="function" ? sec("🎖️ 군 복무", svcSettingsHtml("sv"), "입대일은 이 기기에만 저장돼요") : "") +
+      "최대 2개") +
+  (typeof svcSettingsHtml==="function" ? sec("🎖️ 군 복무", svcSettingsHtml("sv")) : "") +
   sec("🎯 추천 방식", `
     <div class="full prof"><span>소비 유형: <b>${esc(profileLabel())}</b></span><button type="button" id="redoSurvey">${S.profile?"설문 다시 하기":"설문 하기"}</button></div>
     <label class="full">추천 기준<select id="scoreMode"><option value="value" ${S.scoreMode!=="amount"?"selected":""}>체감 가치 (받는 형태·횟수 아끼기·다음 달 한도까지)</option><option value="amount" ${S.scoreMode==="amount"?"selected":""}>금액만</option></select></label>
