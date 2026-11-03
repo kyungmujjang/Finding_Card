@@ -40,7 +40,7 @@ function guideSteps(){
 
 // 숨겼는데 아직 다 안 했으면 true → 💡 TIP 카드에 "👋 시작하기 다시 보기" 버튼 (alerts.js showTip)
 function guideCanReopen(){ return !!S.guideHide && guideSteps().some(s=>!s.done); }
-function guideReopen(){ S.guideHide=false; save(); showTab("svc"); renderSvcTab(); window.scrollTo(0,0); }
+function guideReopen(){ S.guideHide=false; save(); showTab("svc"); renderSvcTab(); window.scrollTo(0,0); if(typeof updateTipButton==="function") updateTipButton(); }
 
 function guideHtml(){
   if(S.guideHide) return "";
@@ -56,5 +56,5 @@ function guideHtml(){
 function bindGuide(){
   const st=guideSteps();
   document.querySelectorAll("[data-guide]").forEach(b=>b.onclick=()=>{ const s=st.find(x=>x.id===b.dataset.guide); if(s) s.go(); });
-  if($("guideHide")) $("guideHide").onclick=()=>{ S.guideHide=true; save(); renderSvcTab(); };
+  if($("guideHide")) $("guideHide").onclick=()=>{ S.guideHide=true; save(); renderSvcTab(); if(typeof updateTipButton==="function") updateTipButton(); };   // 숨기면 💡 TIP 버튼에서 다시 볼 수 있게
 }
