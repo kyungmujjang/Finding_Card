@@ -6,7 +6,8 @@
  *   - 일병부터   → 앱이 "후임"이에요. 다나까로 보고해요      ("민수 일병님, 이 카드가 가장 이득입니다")
  *     (처음엔 상병부터였는데, 2026-11 사용자 의견으로 "이병 → 일병 될 때"로 바꿨어요)
  *   - 전역 후    → 예비역님께 다나까 (후임처럼)
- *   - 입대일이 없거나 입대 전·사회복무요원, 또는 설정에서 "해요체"를 고르면 → 원래 해요체 그대로
+ *   - 입대일이 없거나 입대 전·사회복무요원(계급을 모를 때)  → 다나까 ("민수님")
+ *   - 설정에서 "해요체"를 고르면 → 원래 해요체 그대로
  *
  * 어떻게 바꾸나요?
  *   화면 문구는 모두 해요체로 적어 둬요 (코드 곳곳에 있는 문구를 두 벌씩 쓰지 않으려고).
@@ -100,15 +101,19 @@ function toneDown(w, q){
 // ---------- 지금 말투 ----------
 // 돌려주는 값: "up"(다나까) | "down"(반말) | "plain"(해요체 그대로)
 function toneMode(){
-  if(S.toneMode==="plain" || typeof svcInfo!=="function") return "plain";
-  const i=svcInfo(today()); if(!i || i.before || !i.br.ranks) return "plain";
+  if(S.toneMode==="plain") return "plain";
+  // 계급을 모를 때(처음 화면·입대일 넣기 전·입대 전·사회복무요원)도 다나까로 (2026-11 "말투 다나까로")
+  const i=typeof svcInfo==="function" ? svcInfo(today()) : null;
+  if(!i || i.before || !i.br.ranks) return "up";
   if(i.done) return "up";
   return i.rank==="이병" ? "down" : "up";   // 이병만 앱이 선임, 일병 진급부터 앱이 후임 (2026-11)
 }
 // 부르는 말: "민수 상병님" (다나까) / "민수 일병" (반말) / "" (해요체)
 function toneAddr(){
   const mode=toneMode(); if(mode==="plain") return "";
-  const i=svcInfo(today()), rank=i.done ? "예비역" : i.rank, nick=String(S.nick||"").trim();
+  const i=typeof svcInfo==="function" ? svcInfo(today()) : null, nick=String(S.nick||"").trim();
+  if(!i || i.before || !i.br.ranks) return nick ? `${nick}님` : "";     // 계급을 모르면 "민수님"
+  const rank=i.done ? "예비역" : i.rank;
   return mode==="up" ? `${nick?nick+" ":""}${rank}님` : `${nick?nick+" ":""}${rank}`;
 }
 
