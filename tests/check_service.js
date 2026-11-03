@@ -181,6 +181,8 @@ eq("상병이면 앱이 후임 (다나까) · \"민수 상병님\"", run(`(()=>{
 eq("입대일이 없어도 다나까 · \"민수님\"", run(`(()=>{ const k=S.service; S.service={}; const r=[toneMode(), toneAddr()]; S.service=k; return r; })()`), ["up", "민수님"]);
 eq("사용자 말(버튼)은 앱과 반대 말투 · 계급을 모르면 둘 다 다나까", run(`[toneUserMode("up"), toneUserMode("down"), toneUserMode("plain"), toneUserMode("up", true)]`), ["down","up","plain","up"]);
 eq("버튼 예: 결제했어요 → 결제했습니다(이병) / 결제했어(일병부터)", ["up","down"].map(m=>tw("결제했어요",m)), ["결제했습니다","결제했어"]);
+eq("앱 이름: 이병 \"맞선임\" / 일병부터 \"맞후임\"", run(`(()=>{ const k=S.service; S.service={start:"2026-10-05",branch:"army"}; const a=toneAppName(); S.service={start:"2026-08-03",branch:"army"}; const b=toneAppName(); S.service=k; return [a,b]; })()`), ["맞선임","맞후임"]);
+eq("이병 → 일병 진급 뒤 처음 열면 알림 한 번", run(`(()=>{ const k=S.service; S.service={start:"2026-08-03",branch:"army"}; S.toneSeen="down"; const a=tonePromoNote(); S.toneSeen="up"; const b=tonePromoNote(); S.service=k; delete S.toneSeen; return [a,b]; })()`), ["promo", null]);
 eq("말투 고르기: 해요체로 두면 안 바꿔요", run(`(()=>{ S.toneMode="plain"; const m=toneMode(); S.toneMode="rank"; return m; })()`), "plain");
 run(`S.service={start:"2026-01-15",branch:"army"}; S.nick=""; S.toneMode=undefined;`);
 

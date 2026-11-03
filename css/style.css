@@ -924,3 +924,9 @@ h1{letter-spacing:0}
 .ob-field input{font:inherit;font-size:16px;font-weight:400;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
 .ddtiles b.lg{font-size:14px}
 @media (max-width:360px){ .ddtiles b.lg{font-size:12.5px} }
+
+/* 위쪽 줄: 앱 이름(이병 "맞선임" / 일병부터 "맞후임", tone.js toneAppName) + 날짜 */
+.topl{display:flex;align-items:baseline;gap:8px;min-width:0}
+.appname{font-family:var(--display);font-weight:400;font-size:19px;color:var(--mil);letter-spacing:.3px;white-space:nowrap}
+#today{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}
+.tonenote{border-left:4px solid var(--mil)}

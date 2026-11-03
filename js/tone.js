@@ -1,5 +1,5 @@
 /* =====================================================================
- * 어떤 카드 낼까 — 계급 따라 바뀌는 말투 (tone.js)
+ * 맞후임 — 계급 따라 바뀌는 말투 (tone.js)
  * ---------------------------------------------------------------------
  * 2026-11 아이디어: 앱이 군대 말투로 말해요.
  *   - 이병       → 앱이 "선임"이에요. 반말로 말해요        ("민수 이병, 전역까지 D-500이야", "카드 골라 줄게")
@@ -115,6 +115,21 @@ function toneAddr(){
   if(!i || i.before || !i.br.ranks) return nick ? `${nick}님` : "";     // 계급을 모르면 "민수님"
   const rank=i.done ? "예비역" : i.rank;
   return mode==="up" ? `${nick?nick+" ":""}${rank}님` : `${nick?nick+" ":""}${rank}`;
+}
+
+// ---------- 앱 이름: 이병일 땐 "맞선임", 일병부터 "맞후임" (2026-11) ----------
+// 앱 이름은 "맞후임"(바로 아래 후임)이에요. 그런데 이병일 땐 앱이 선임처럼 말하니까 스스로를 "맞선임"이라고 불러요.
+// 홈 화면 이름(manifest)은 바꿀 수 없어서 "맞후임" 그대로고, 앱 안 위쪽 이름·탭 제목만 바뀌어요.
+function toneAppName(){ return toneMode()==="down" ? "맞선임" : "맞후임"; }
+// 이병 → 일병 진급 뒤 처음 열면 한 번만: "오늘부터 맞후임입니다" (S.toneSeen에 마지막으로 본 말투를 기억)
+function tonePromoNote(){
+  const m=toneMode(); if(m==="plain" || toneRankUnknown()) return null;
+  const was=S.toneSeen; if(was===m) return null;
+  return was==="down" && m==="up" ? "promo" : "first";      // first: 처음 보는 거라 알림 없이 기억만
+}
+function toneNameRefresh(){
+  const n=toneAppName();
+  if(typeof document!=="undefined"){ document.title=n; const el=document.getElementById("appname"); if(el) el.textContent=n; }
 }
 
 // ---------- 화면 글자 바꾸기 ----------

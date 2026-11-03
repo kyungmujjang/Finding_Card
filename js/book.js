@@ -1,5 +1,5 @@
 /* =====================================================================
- * 어떤 카드 낼까 — 가계부 (book.js)
+ * 맞후임 — 가계부 (book.js)
  * ---------------------------------------------------------------------
  * 화면 순서 (위 → 아래)
  *   1. 가계부 달력                renderBookCal   날짜마다 쓴 금액과 🎯💰⏳ 표시
@@ -237,6 +237,7 @@ function renderAll(){
   // 놓치지 않게 탭 이름 옆에 작은 점을 찍어요 (css .tabs button.dot)
   $("t-reco").classList.toggle("dot", !$("rollover").hidden);
   if(typeof toneRefresh==="function") toneRefresh();   // 날짜·계급이 바뀌면 말투도 (tone.js)
+  if(typeof toneNameRefresh==="function") toneNameRefresh();   // 앱 이름: 이병 "맞선임" / 일병부터 "맞후임"
 }
 
 // 입력 하나로 두 가지를 해요 (예전 "카드 추천" + "내 카드 혜택 찾기"를 합쳤어요)

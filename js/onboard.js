@@ -1,5 +1,5 @@
 /* =====================================================================
- * 어떤 카드 낼까 — 처음 켤 때 보이는 화면 (onboard.js)
+ * 맞후임 — 처음 켤 때 보이는 화면 (onboard.js)
  * ---------------------------------------------------------------------
  * 처음 쓰는 사람(또는 약관이 바뀐 뒤 처음 여는 사람)에게 아래 순서로 보여줘요.
  *
@@ -73,7 +73,7 @@ function renderOnboard(){
   // 1. 시작 화면
   if(s==="welcome"){
     el.innerHTML = obFrame(`
-      <div class="ob-hero"><img src="icons/icon-192.png" alt="" width="72" height="72" onerror="this.remove()"><h2>어떤 카드 낼까</h2>
+      <div class="ob-hero"><img src="icons/icon-192.png" alt="" width="72" height="72" onerror="this.remove()"><h2>맞후임</h2>
       <p>군 장병을 위한 나라사랑카드 도우미</p></div>
       <div class="ob-safe"><b>🔒 로그인 없이, 이 폰에만 저장돼요</b>
         <span>기록은 서버로 보내지 않아요. 카드사·은행 계정도 연결하지 않아요.</span></div>
