@@ -98,7 +98,7 @@ def format_card(c):
 
 
 # ---------- js/data.js 만들기 ----------
-HEADER = """// 어떤 카드 낼까 — 데이터
+HEADER = """// 맞후임 — 데이터
 // ⚠️ 이 파일은 tools/build_data.py가 자동으로 만들어요. 직접 고치지 마세요.
 //    혜택을 고치려면 data/cards/<카드사>/<카드>.json 을 고친 뒤
 //    python3 tools/build_data.py 를 실행하세요. (형식 설명: data/README.md)

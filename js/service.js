@@ -1,5 +1,5 @@
 /* =====================================================================
- * 어떤 카드 낼까 — 군 복무 D-day (service.js)
+ * 맞후임 — 군 복무 D-day (service.js)
  * ---------------------------------------------------------------------
  * 입대일과 군 종류를 넣으면 전역일(사회복무요원은 소집해제일), 복무한 비율,
  * 다음 진급 예정일을 보여줘요. 군 장병 전용 앱이 되면서 처음 넣은 "군 생활" 기능이에요.
@@ -227,7 +227,12 @@ function renderSvcTab(){
   const L=typeof leaveSummary==="function" ? leaveSummary(today()) : null;
   const goal=typeof goalInfo==="function" ? goalInfo(today()) : null;
   const tile=(k,v)=>`<div><span>${k}</span><b class="${String(v).replace(/<[^>]+>/g,"").length>7?"lg":""}">${v}</b></div>`;   // 긴 값("14개월 2일")은 글자를 줄여요   // 작은 설명 줄은 뺐어요 (2026-11)
-  const head=(typeof guideHtml==="function"?guideHtml():"")+`<section class="svsec hero">${svcHeadHtml(info)}
+  // 이병 → 일병 진급 뒤 처음: "오늘부터 맞후임입니다" (tone.js tonePromoNote, 한 번만)
+  const pn = typeof tonePromoNote==="function" ? tonePromoNote() : null;
+  if(pn==="first"){ S.toneSeen=toneMode(); save(); }
+  const promoNote = pn==="promo" ? `<section class="svsec tonenote"><div class="ddh"><b>🎉 일병 진급을 축하드려요!</b></div>
+      <p class="ddsub">오늘부터 맞후임이 보고드려요. 충성!</p><div class="svbtns"><button type="button" class="ddok" id="toneOk">확인</button></div></section>` : "";
+  const head=promoNote+(typeof guideHtml==="function"?guideHtml():"")+`<section class="svsec hero">${svcHeadHtml(info)}
     ${st?`<div class="ddtiles">
       ${tile("복무한 날", `${won(info.served)}일`, `전체 ${won(info.total)}일`)}
       ${tile("남은 기간", `${st.leftMonths?`${st.leftMonths}개월 `:""}${st.leftDaysPart}일`, `${won(st.weeks)}주`)}
@@ -249,6 +254,7 @@ function renderSvcTab(){
   renderParts(box, SVC_PARTS, head, tail);
   bindSvcSettings(box, "se");
   if(typeof bindGuide==="function") bindGuide();
+  if($("toneOk")) $("toneOk").onclick=()=>{ S.toneSeen=toneMode(); save(); renderSvcTab(); };
   if($("svGoGoal")) $("svGoGoal").onclick=()=>{ showTab("book"); const m=document.querySelector('[data-key="sec-goal"]'); if(m){ m.open=true; m.scrollIntoView({block:"start"}); } };
   svcLiveTick();
 }

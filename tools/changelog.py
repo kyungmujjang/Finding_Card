@@ -150,7 +150,7 @@ def write_xlsx(cfg, prs, commits):
     wb = Workbook()
     # 1) 변경 이력
     ws = wb.active; ws.title = "변경 이력"
-    ws["A1"] = "어떤 카드 낼까 · 변경 이력"; ws["A1"].font = Font(name=F, bold=True, size=14)
+    ws["A1"] = "맞후임 · 변경 이력"; ws["A1"].font = Font(name=F, bold=True, size=14)
     ws["A2"] = f"레포: {REPO} · 시각은 한국 시간 · tools/changelog.py 로 만들어요"; ws["A2"].font = muted
     if cfg.get("scope_note"):
         ws["A3"] = cfg["scope_note"]; ws["A3"].font = muted

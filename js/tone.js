@@ -1,12 +1,13 @@
 /* =====================================================================
- * 어떤 카드 낼까 — 계급 따라 바뀌는 말투 (tone.js)
+ * 맞후임 — 계급 따라 바뀌는 말투 (tone.js)
  * ---------------------------------------------------------------------
  * 2026-11 아이디어: 앱이 군대 말투로 말해요.
  *   - 이병       → 앱이 "선임"이에요. 반말로 말해요        ("민수 이병, 전역까지 D-500이야", "카드 골라 줄게")
  *   - 일병부터   → 앱이 "후임"이에요. 다나까로 보고해요      ("민수 일병님, 이 카드가 가장 이득입니다")
  *     (처음엔 상병부터였는데, 2026-11 사용자 의견으로 "이병 → 일병 될 때"로 바꿨어요)
  *   - 전역 후    → 예비역님께 다나까 (후임처럼)
- *   - 입대일이 없거나 입대 전·사회복무요원, 또는 설정에서 "해요체"를 고르면 → 원래 해요체 그대로
+ *   - 입대일이 없거나 입대 전·사회복무요원(계급을 모를 때)  → 다나까 ("민수님")
+ *   - 설정에서 "해요체"를 고르면 → 원래 해요체 그대로
  *
  * 어떻게 바꾸나요?
  *   화면 문구는 모두 해요체로 적어 둬요 (코드 곳곳에 있는 문구를 두 벌씩 쓰지 않으려고).
@@ -100,28 +101,53 @@ function toneDown(w, q){
 // ---------- 지금 말투 ----------
 // 돌려주는 값: "up"(다나까) | "down"(반말) | "plain"(해요체 그대로)
 function toneMode(){
-  if(S.toneMode==="plain" || typeof svcInfo!=="function") return "plain";
-  const i=svcInfo(today()); if(!i || i.before || !i.br.ranks) return "plain";
+  if(S.toneMode==="plain") return "plain";
+  // 계급을 모를 때(처음 화면·입대일 넣기 전·입대 전·사회복무요원)도 다나까로 (2026-11 "말투 다나까로")
+  const i=typeof svcInfo==="function" ? svcInfo(today()) : null;
+  if(!i || i.before || !i.br.ranks) return "up";
   if(i.done) return "up";
   return i.rank==="이병" ? "down" : "up";   // 이병만 앱이 선임, 일병 진급부터 앱이 후임 (2026-11)
 }
 // 부르는 말: "민수 상병님" (다나까) / "민수 일병" (반말) / "" (해요체)
 function toneAddr(){
   const mode=toneMode(); if(mode==="plain") return "";
-  const i=svcInfo(today()), rank=i.done ? "예비역" : i.rank, nick=String(S.nick||"").trim();
+  const i=typeof svcInfo==="function" ? svcInfo(today()) : null, nick=String(S.nick||"").trim();
+  if(!i || i.before || !i.br.ranks) return nick ? `${nick}님` : "";     // 계급을 모르면 "민수님"
+  const rank=i.done ? "예비역" : i.rank;
   return mode==="up" ? `${nick?nick+" ":""}${rank}님` : `${nick?nick+" ":""}${rank}`;
+}
+
+// ---------- 앱 이름: 이병일 땐 "맞선임", 일병부터 "맞후임" (2026-11) ----------
+// 앱 이름은 "맞후임"(바로 아래 후임)이에요. 그런데 이병일 땐 앱이 선임처럼 말하니까 스스로를 "맞선임"이라고 불러요.
+// 홈 화면 이름(manifest)은 바꿀 수 없어서 "맞후임" 그대로고, 앱 안 위쪽 이름·탭 제목만 바뀌어요.
+function toneAppName(){ return toneMode()==="down" ? "맞선임" : "맞후임"; }
+// 이병 → 일병 진급 뒤 처음 열면 한 번만: "오늘부터 맞후임입니다" (S.toneSeen에 마지막으로 본 말투를 기억)
+function tonePromoNote(){
+  const m=toneMode(); if(m==="plain" || toneRankUnknown()) return null;
+  const was=S.toneSeen; if(was===m) return null;
+  return was==="down" && m==="up" ? "promo" : "first";      // first: 처음 보는 거라 알림 없이 기억만
+}
+function toneNameRefresh(){
+  const n=toneAppName();
+  if(typeof document!=="undefined"){ document.title=n; const el=document.getElementById("appname"); if(el) el.textContent=n; }
 }
 
 // ---------- 화면 글자 바꾸기 ----------
 // 사용자가 넣은 글(가게 이름·기록·메모), 약관, 입력 칸은 안 바꿔요.
-// 버튼 글자("결제했어요", "다 했어요", "관심 없어요")는 사용자가 하는 말이라 그대로 둬요.
-//   (앱이 알려주는 줄을 버튼으로 만든 💸 놓치면 손해(.miss)·👋 시작하기(.gstep)만 바꿔요)
-const TONE_SKIP = ".ob-doc, .dcrow, .entry, #list, .lvgl, .why, [data-notone], script, style, textarea, input, select, option, button:not(.miss):not(.gstep), summary.wtag-no";
+const TONE_SKIP = ".ob-doc, .dcrow, .entry, #list, .lvgl, .why, [data-notone], script, style, textarea, input, select, option";
+// 버튼 글자("결제했어요", "다 했어요", 설문 답 "포인트로 모아도 괜찮아요")는 **사용자가 하는 말**이에요 (2026-11).
+//   그래서 앱과 반대 말투: 앱이 선임(반말)이면 사용자는 다나까("결제했습니다"),
+//                        앱이 후임(다나까)이면 사용자는 반말("결제했어"). 해요체면 그대로.
+//   (앱이 알려주는 줄을 버튼으로 만든 💸 놓치면 손해(.miss)·👋 시작하기(.gstep)는 앱 말이라 앱 말투)
+const TONE_USER = "button:not(.miss):not(.gstep)";
+//   계급을 모를 때(처음 화면 등)는 앱도 사용자도 다나까예요 (처음 만난 사이라 서로 존대, 2026-11)
+const toneUserMode = (m, unknown) => unknown && m!=="plain" ? "up" : m==="up" ? "down" : m==="down" ? "up" : "plain";
+function toneRankUnknown(){ const i=typeof svcInfo==="function" ? svcInfo(today()) : null; return !i || i.before || !i.br.ranks; }
 const TONE_WORD_RE = /[가-힣]+요[?!.]*(?=[\s,·)\]"'’”…]|$)/g;
 let toneNow = null;   // 지금 화면에 쓴 말투 (바뀌면 원래 글에서 다시 바꿔요)
 function toneText(t, mode){ return mode==="plain" ? t : t.replace(TONE_WORD_RE, w=>toneWord(w, mode)); }
 function toneApply(root, force){
-  const mode=toneMode();
+  const mode=toneMode(), userMode=toneUserMode(mode, toneRankUnknown());
   if(!root) return;
   const host = root.nodeType===3 ? root.parentElement : root;
   if(!host || (host.closest && host.closest(TONE_SKIP))) return;
@@ -133,15 +159,15 @@ function toneApply(root, force){
   for(const n of list){
     // 이 앱이 바꾼 뒤의 글이면(같은 글) 원래 글에서 다시, 새로 들어온 글이면 그게 원래 글
     if(n.__tone0==null || (n.nodeValue!==n.__toneV)) n.__tone0=n.nodeValue;
-    const v=toneText(n.__tone0, mode);
+    const v=toneText(n.__tone0, n.parentElement.closest(TONE_USER) ? userMode : mode);
     if(v!==n.nodeValue || force){ n.__toneV=v; if(v!==n.nodeValue) n.nodeValue=v; } else n.__toneV=v;
   }
 }
 // 말투가 바뀌었을 수 있을 때(계급·설정이 바뀜) 화면 전체 다시
-function toneRefresh(){ const m=toneMode(); if(m!==toneNow){ toneNow=m; toneApply(document.body, true); } }
+function toneRefresh(){ const m=toneMode()+(toneRankUnknown()?"?":""); if(m!==toneNow){ toneNow=m; toneApply(document.body, true); } }
 
 if(typeof document!=="undefined" && document.body && typeof MutationObserver!=="undefined"){
-  toneNow=toneMode(); toneApply(document.body);
+  toneNow=toneMode()+(toneRankUnknown()?"?":""); toneApply(document.body);
   new MutationObserver(ms=>{
     for(const m of ms){
       if(m.type==="characterData"){ if(m.target.nodeValue!==m.target.__toneV) toneApply(m.target); }

@@ -1,12 +1,12 @@
 /* =====================================================================
- * 어떤 카드 낼까 — 처음 켤 때 보이는 화면 (onboard.js)
+ * 맞후임 — 처음 켤 때 보이는 화면 (onboard.js)
  * ---------------------------------------------------------------------
  * 처음 쓰는 사람(또는 약관이 바뀐 뒤 처음 여는 사람)에게 아래 순서로 보여줘요.
  *
  *   1. 시작 화면      앱 소개
  *   2. 동의           필수 동의 4개 (legal.js)
  *   3. 내 카드        가진 나라사랑카드 고르기(4장을 한 화면에) → 지난달 실적 + 군 급여 받는 계좌(최대 2개)·IBK 현역병
- *   4. 소비 유형 설문  4문항, 건너뛰기 가능 (survey.js)
+ *   4. 소비 유형 설문  1문항, 건너뛰기 가능 (survey.js, 2026-11에 4문항에서 줄임)
  *   5. 완료           유형 결과 보여주고 시작
  *
  * 화면은 index.html 의 <div id="onboard"> 하나에 단계별로 다시 그려요.
@@ -73,7 +73,7 @@ function renderOnboard(){
   // 1. 시작 화면
   if(s==="welcome"){
     el.innerHTML = obFrame(`
-      <div class="ob-hero"><img src="icons/icon-192.png" alt="" width="72" height="72" onerror="this.remove()"><h2>어떤 카드 낼까</h2>
+      <div class="ob-hero"><img src="icons/icon-192.png" alt="" width="72" height="72" onerror="this.remove()"><h2>맞후임</h2>
       <p>군 장병을 위한 나라사랑카드 도우미</p></div>
       <div class="ob-safe"><b>🔒 로그인 없이, 이 폰에만 저장돼요</b>
         <span>기록은 서버로 보내지 않아요. 카드사·은행 계정도 연결하지 않아요.</span></div>
@@ -135,7 +135,6 @@ function renderOnboard(){
   if(s==="survey"){
     const q=SURVEY[OB.q], n=OB.qPath.length+1;
     el.innerHTML = obFrame(`
-      <p class="ob-qn">소비 유형 ${n}/4</p>
       <h2>${esc(q.title)}</h2>
       ${q.help?`<p class="ob-sub">${esc(q.help)}</p>`:""}
       <div class="ob-opts">${q.options.map(o=>`<button type="button" class="ob-opt ${OB.ans[OB.q]===o.v?"on":""}" data-v="${o.v}">${esc(o.label)}</button>`).join("")}</div>
@@ -223,16 +222,12 @@ function renderCardsStep(el){
 
   // ② 지난달 실적 + 군 급여 계좌
   el.innerHTML = obFrame(`
-    <h2>지난달에 카드별로 얼마 썼어요?</h2>
-    <p class="ob-sub">비슷한 구간만 눌러도 돼요.</p>
-    ${perfPickHtml(OB.mine)}
-    <div class="ob-field"><b>군 급여 받는 계좌</b>
-      <small>그 은행 카드는 급여이체 혜택이 있어요.</small>
+    <h2>군 급여는 어디로 받아요?</h2>
+    <div class="ob-field"><small>그 은행 카드는 급여이체 혜택이 있어요.</small>
       ${salaryFormHtml("ob")}</div>
-    ${OB.mine.includes("IBK 나라사랑")?`<label class="ob-check"><input type="checkbox" id="ob-ibk" ${S.ibkSoldier!==false?"checked":""}> IBK 현역병 인정 (IBK 장병내일준비적금 보유 또는 복무확인서 제출)</label>`:""}`,
+    ${OB.mine.includes("IBK 나라사랑")?`<label class="ob-check"><input type="checkbox" id="ob-ibk" ${S.ibkSoldier!==false?"checked":""}> IBK 현역병 인정</label>`:""}`,
     `<button type="button" class="ob-main" id="ob-next">${OB.only?"저장":"다음"}</button>`);
   bindSalaryForm("ob");
-  bindPerfPick(el);   // 실적 구간 버튼 (rollover.js)
   $("ob-back").onclick=()=>{ P.view="pick"; renderOnboard(); };
   $("ob-next").onclick=()=>{
     // 고른 카드·실적·급여 계좌를 실제 설정(S)에 반영
@@ -240,8 +235,8 @@ function renderCardsStep(el){
     setSalaryAccts(readSalaryForm("ob"));
     if($("ob-ibk")) S.ibkSoldier=$("ob-ibk").checked;
     if(!S.perfMonth) S.perfMonth=iso(today()).slice(0,7);   // 이번 달 실적으로 인정 (rollover.js)
-    // 입력한 카드만 "직접 입력(확정)", 비워 둔 카드는 "입력 전"으로 남겨서 나중에 알려줘요
-    el.querySelectorAll("[data-last]").forEach(i=>{ if(i.value!=="") setLast(i.dataset.last, i.value, "user"); });
+    // 지난달 실적은 처음 화면에서 안 물어봐요 (2026-11 "처음에 너무 많이 물어봐요").
+    //   "입력 전"으로 남겨 두면 카드 추천 탭의 접힌 안내(rollover.js renderPerfAsk)와 👋 처음 시작하기에서 넣을 수 있어요
     recalcAll(); save();
     if(OB.only){ closeOnboard(); return; }
     OB.step="survey"; OB.q=SURVEY_FIRST; OB.qPath=[]; renderOnboard();

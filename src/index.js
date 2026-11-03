@@ -1,4 +1,4 @@
-// 어떤 카드 낼까 — 서버 코드 (Cloudflare Worker)
+// 맞후임 — 서버 코드 (Cloudflare Worker)
 //
 // 요청이 들어오면 Cloudflare가 먼저 dist/ 폴더에서 같은 이름의 파일을 찾아요.
 //   - 파일이 있으면(index.html, js/util.js 등) 이 코드를 거치지 않고 바로 보내요. (무료·빠름)
