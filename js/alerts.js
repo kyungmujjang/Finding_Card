@@ -182,6 +182,10 @@ let tipIdx=-1;
 function updateTipButton(){
   const b=$("tipBtn"); if(!b) return;
   const T=tipsList(), hi=T.some(x=>x.level[2]==="hi");
+  // 띄울 팁도 없고 다시 볼 "처음 시작하기"도 없으면 TIP 버튼을 숨겨요 (눌러도 "없어요"만 나와서, 2026-11)
+  const guide = typeof guideCanReopen==="function" && guideCanReopen();
+  b.hidden = !T.length && !guide;
+  if(b.hidden){ $("tip").hidden=true; return; }
   b.innerHTML=`💡 TIP${T.length?` <b>${T.length}</b>`:""}`;
   b.classList.toggle("hi", hi);
   b.setAttribute("aria-label", T.length ? `팁 ${T.length}개 보기` : "팁 없음");
@@ -193,7 +197,13 @@ function updateTipButton(){
 const tipGuideBtn = () => typeof guideCanReopen==="function" && guideCanReopen() ? `<button type="button" class="tipb tipguide" id="tipGuide">👋 시작하기</button>` : "";
 function showTip(i){
   const el=$("tip"), T=tipsList();
-  if(!T.length){ el.hidden=false; el.innerHTML=`<span class="tipt">지금은 알려드릴 팁이 없어요 👍</span>${tipGuideBtn()}<button type="button" class="tipb" id="tipAll">전체 보기</button><button type="button" class="tipb" id="tipClose" aria-label="닫기">×</button>`; bindTip(); return; }
+  // 팁이 없으면 "처음 시작하기" 한 줄만 (팁이 없다는 말과 시작하기 버튼이 같이 있으면 헷갈려서)
+  if(!T.length){
+    if(!(typeof guideCanReopen==="function" && guideCanReopen())){ el.hidden=true; return; }
+    const st=guideSteps(), n=st.filter(x=>x.done).length;
+    el.hidden=false;
+    el.innerHTML=`<span class="tipt">👋 처음 시작하기 ${n}/${st.length}</span><button type="button" class="tipb tipguide" id="tipGuide">다시 보기</button><button type="button" class="tipb" id="tipClose" aria-label="닫기">×</button>`;
+    bindTip(); return; }
   tipIdx=((i%T.length)+T.length)%T.length; const x=T[tipIdx];
   el.hidden=false;
   el.innerHTML=`<span class="lv ${x.level[2]}">${x.level[1]}</span>
@@ -205,7 +215,7 @@ function showTip(i){
 }
 function bindTip(){
   if($("tipNext")) $("tipNext").onclick=()=>showTip(tipIdx+1);
-  $("tipAll").onclick=openTipList;
+  if($("tipAll")) $("tipAll").onclick=openTipList;
   $("tipClose").onclick=()=>{ $("tip").hidden=true; };
   if($("tipGuide")) $("tipGuide").onclick=()=>{ $("tip").hidden=true; guideReopen(); };
 }
