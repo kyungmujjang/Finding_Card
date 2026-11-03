@@ -5,15 +5,18 @@
 ["PX 2만원","CU 5천원","스벅 1만5천원","넷플릭스 13500원","택시 1만원","어제 편의점 4천원 현금으로 썼어"].forEach(t=>{
   const b=document.createElement("button"); b.type="button"; b.textContent=t; b.onclick=()=>{ $("q").value=t; syncClr(); hint(""); run(t,false); }; $("chips").appendChild(b);
 });
-$("speakToggle").onclick=()=>{ S.speak=!S.speak; save(); renderSettings(); };
-// 탭 4개 (2026-11): reco(카드 추천 + 이번 달 챙길 혜택) · book(가계부 + 월급·적금)
-//                   · svc(군 생활: D-day·퀘스트·휴가·전역 준비) · dc(장병 할인업소)
+// 탭 5개 (2026-11, 이 순서대로 화면에 놓이고 스와이프도 이 순서예요):
+//   svc(군 생활: D-day·퀘스트·휴가·전역 준비 — 맨 앞, 앱을 켜면 이 탭부터) · reco(카드 추천 + 이번 달 챙길 혜택)
+//   · book(가계부 + 월급·적금) · dc(장병 할인업소) · set(설정·백업·앱 정보)
+// 켤 때 보이는 탭은 index.html에서 정해요 (tab-svc만 hidden이 없고, t-svc가 aria-selected="true")
+// 설정은 예전에 화면 맨 아래 접힌 칸이었는데, 탭마다 밑에 길게 붙어서 따로 뺐어요.
 // 예전 "근처 가게" 탭(지도·위치)은 없앴어요. 할인업소 탭이 "외출 때 어디 갈까"를 맡아요.
 // 예전 "이번 달 혜택" 탭은 카드 추천 탭의 상자로, "내 카드" 탭도 카드 추천 탭에 합쳤어요.
-const TABS = ["reco","book","svc","dc"];
+const TABS = ["svc","reco","book","dc","set"];
 function showTab(n){
   if(n==="cards" || n==="plan") n="reco";   // 예전 탭 이름으로 불러도 카드 추천 탭으로
   if(n==="near") n="dc";                     // 예전 근처 가게 → 할인업소
+  if(n==="settings") n="set";                // 설정 탭
   TABS.forEach(k=>{ $("tab-"+k).hidden = k!==n; $("t-"+k).setAttribute("aria-selected", String(k===n)); });
   if(n==="book") renderBook();
   if(n==="svc") renderSvcTab();
@@ -53,6 +56,8 @@ $("mprev").onclick=()=>shiftMonth(-1);
 $("mnext").onclick=()=>shiftMonth(1);
 $("addEntry").onclick=()=>openEntry(null);
 $("legalBtn").onclick=()=>openOnboard("docs");   // 설정의 약관 보기
+$("testDate").onchange=e=>{ S.testDate=e.target.value; changed(); };   // 설정 탭 "개발·테스트용"
+$("st-install").onclick=()=>{ S.installSnooze=null; save(); renderInstall(); showTab("reco"); window.scrollTo(0,0); };
 $("reset").onclick=()=>{ if(confirm("결제 기록을 모두 지울까요? 한도와 실적 계산이 처음으로 돌아가요.")){ S.usage=[]; S.baseMonth=null; save(); renderAll(); renderResult(null);} };
 
 // ---------- 바깥 링크 (전화·지도·안내 페이지) ----------

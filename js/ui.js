@@ -153,9 +153,4 @@ function entryStatus(u){
   return "";
 }
 function bindEdit(root){ root.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>openEntry(b.dataset.edit)); }
-function renderHist(){
-  const rows=S.usage.slice(-3).reverse();
-  $("hist").innerHTML = rows.length ? rows.map(entryRow).join("")
-    : `<p class="empty">추천받은 카드로 결제한 뒤 "결제했어요"를 누르면 가계부에 기록되고, 한도와 실적에 반영돼요.</p>`;
-  bindEdit($("hist"));
-}
+// (예전 renderHist: 카드 추천 탭의 "최근 기록" 3줄. 2026-11에 카드 추천 탭을 한 화면에 맞추려고 뺐어요. 기록은 가계부 탭에서 봐요)

@@ -34,7 +34,7 @@ const QUESTS = [
    show:c=>!!c.sv && c.sv.from===iso(c.d).slice(0,7)},
   {id:"sal-bank", icon:"🏦", title:"급여 받는 은행 넣고 급여이체 혜택 챙기기",
    reward:"급여를 받는 은행의 나라사랑카드는 실적 조건이 면제되거나 혜택 횟수가 늘어나요",
-   steps:["맨 아래 '내 정보 설정'의 '군 급여 받는 계좌'에 은행 넣기 (2개까지)"],
+   steps:["⚙️ 설정 탭의 '군 급여 받는 계좌'에 은행 넣기 (2개까지)"],
    show:c=>c.mineBanks.length>0, auto:c=>c.banks.some(b=>c.mineBanks.includes(b))},
   {id:"ibk-soldier", icon:"🪖", title:"IBK 현역병 인정 받기",
    reward:"IBK 나라사랑카드의 현역병 혜택 (PX 할인 등)",
@@ -43,7 +43,8 @@ const QUESTS = [
   {id:"selfdev", icon:"📚", title:"자기개발비 지원 받기",
    reward:"책·강의·자격증 비용 일부를 지원받아요",
    steps:["부대 공지로 올해 한도·대상 확인", "결제하고 영수증 보관 (가계부 기록 메모에 '자기개발비'라고 적어 두면 찾기 쉬워요)", "청구하기"],
-   ask:"한도·지원 비율은 해마다 달라요. 부대 공지나 인사담당에게 확인해요"},
+   ask:"한도·지원 비율은 해마다 달라요. 부대 공지나 인사담당에게 확인해요",
+   form:"selfdev"},   // 올해 한도·청구한 금액을 넣으면 남은 금액을 보여줘요 (아래 selfdevLeft, 💸 놓치면 손해 칸에도 나와요)
   {id:"ebook", icon:"📖", title:"e-book 지원 받기",
    reward:"전자책을 지원받아 읽을 수 있어요",
    steps:["부대·국방부 공지에서 신청 방법 확인", "신청하기", "받으면 완료 체크"],
@@ -60,6 +61,16 @@ const QUESTS = [
 ];
 
 function questState(){ return S.quests || {}; }
+// 자기개발비 남은 금액 (2026-11): 퀘스트 칸에 사용자가 넣은 올해 한도 − 청구한 금액
+//   S.quests.selfdev = {..., year, limit, claimed}. 해가 바뀌면(year가 올해가 아니면) 없는 것으로 봐요 (새로 넣어야 해요)
+//   한도는 해마다·부대마다 달라서 앱이 정하지 않아요 (지어내지 않으려고)
+//   돌려주는 값: null(올해 한도를 안 넣음) 또는 {year, limit, claimed, left}
+function selfdevLeft(d){
+  const s=questState().selfdev||{}, y=d.getFullYear();
+  if(s.year!==y || !(+s.limit>0)) return null;
+  const claimed=Math.max(0,+s.claimed||0);
+  return {year:y, limit:+s.limit, claimed, left:Math.max(0, +s.limit-claimed)};
+}
 function questCtx(d){
   const info=svcInfo(d);
   const mine=new Set(myCards().map(c=>c.name));
@@ -90,6 +101,7 @@ function questHtml(){
       <p class="ddsub">🎁 ${esc(x.q.reward)}</p>
       <div class="cklist">${x.q.steps.map((t,i)=>`<label class="ck${x.steps[i]||x.done?" done":""}"><input type="checkbox" data-qstep="${x.q.id}:${i}" ${x.steps[i]||x.done?"checked":""} ${x.auto?"disabled":""}><span><b>${i+1}. ${esc(t)}</b></span></label>`).join("")}</div>
       ${x.auto?`<p class="ddnote">✓ 앱에 넣은 내용으로 완료를 확인했어요.</p>`:""}
+      ${x.q.form==="selfdev"?questSelfdevForm():""}
       ${x.q.ask?`<p class="ddnote">${esc(x.q.ask)}</p>`:""}
       ${x.q.check?`<p class="ddnote">확인 필요: ${esc(x.q.check)}</p>`:""}
       <div class="svbtns">${x.done||x.auto?"":`<button type="button" class="ddx" data-qdone="${x.q.id}">다 했어요</button>`}
@@ -103,7 +115,19 @@ function questHtml(){
     ${done.length?`<details class="fold" data-key="q-done"><summary>완료한 퀘스트 ${done.length}개</summary>${done.map(card).join("")}</details>`:""}
     ${hid.length?`<details class="fold" data-key="q-hid"><summary>숨긴 퀘스트 ${hid.length}개</summary><div class="ddlist">${hid.map(x=>`<div><span>${x.q.icon} ${esc(x.q.title)}</span><button type="button" class="ddx" data-qshow="${x.q.id}">다시 보기</button></div>`).join("")}</div></details>`:""}`;
 }
+function questSelfdevForm(){
+  const y=today().getFullYear(), R=selfdevLeft(today()), s=questState().selfdev||{}, cur=s.year===y;
+  return `<div class="svben"><b>💰 올해(${y}년) 자기개발비</b>
+    ${R?`<p class="ddsub">한도 ${won(R.limit)}원 중 청구 ${won(R.claimed)}원 · <b>${won(R.left)}원 남음</b> (12월 31일까지)</p>`:""}
+    <div class="svform"><label>올해 한도 (원)<input type="number" inputmode="numeric" step="10000" min="0" id="qsdLimit" value="${cur&&+s.limit||""}" placeholder="부대 공지 금액"></label>
+    <label>청구한 금액 (원)<input type="number" inputmode="numeric" step="1000" min="0" id="qsdClaimed" value="${cur&&+s.claimed||""}" placeholder="0"></label>
+    <button type="button" class="ddok" id="qsdSave">저장</button></div></div>`;
+}
 function bindQuest(){
+  if($("qsdSave")) $("qsdSave").onclick=()=>{
+    const st={...questState()}; st.selfdev={...(st.selfdev||{}), year:today().getFullYear(), limit:Math.max(0,+$("qsdLimit").value||0), claimed:Math.max(0,+$("qsdClaimed").value||0)};
+    S.quests=st; svcChanged();
+  };
   const upd=(id,f)=>{ const st={...questState()}; st[id]=f({...(st[id]||{})}); S.quests=st; svcChanged(); };
   document.querySelectorAll("[data-qstep]").forEach(c=>c.onchange=()=>{
     const [id,i]=c.dataset.qstep.split(":");

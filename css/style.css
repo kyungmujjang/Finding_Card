@@ -441,7 +441,6 @@ details.fold>summary{font-family:inherit;font-size:14px;color:var(--muted);paddi
 
 
 /* 전역일 D-day 상자 (js/service.js) — 카드 추천 탭 맨 위 */
-.dday{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0 14px}
 .ddh{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
 .ddh b{font-size:15px}
 .ddd{font-family:var(--display);font-size:30px;font-weight:400;line-height:1;font-variant-numeric:tabular-nums}
@@ -615,9 +614,9 @@ h2{font-size:21px;margin:30px 2px 10px}
 .tabs button[aria-selected="true"]::after{bottom:-1px;height:3px}
 
 /* 흰 카드: 같은 모양으로 맞춘 칸들 */
-.dday,.svsec,details.svfold,.bkben,.bkday,.mc,.bscard,.install,.tipcard,.calnote,.alert.ok,.payout{
+.svsec,details.svfold,.bkben,.bkday,.mc,.bscard,.install,.tipcard,.calnote,.alert.ok,.payout{
   background:var(--surface);border:none;border-radius:var(--radius);box-shadow:var(--shadow)}
-.dday,.svsec,details.svfold,.bkben,.bkday{padding:14px 16px}
+.svsec,details.svfold,.bkben,.bkday{padding:14px 16px}
 .svsec,details.svfold{margin:0 0 12px}
 .payout{padding:4px 16px}
 .mcwrap{border-radius:var(--radius);box-shadow:var(--shadow)}
@@ -651,8 +650,8 @@ summary{font-size:21px}
 .bbfold>summary::after{grid-column:2;grid-row:1/3}
 .bbh b{font-size:16px}
 
-/* 전역일 D-day: 진한 남색 카드. 안쪽 글자·선·막대 색은 변수만 바꿔서 흰색 계열로 */
-.dday.hero,.svsec.hero{--ink:#FFFFFF;--muted:rgba(255,255,255,.72);--line:rgba(255,255,255,.18);--bg:#17213A;
+/* 전역일 D-day (군 생활 탭 맨 위): 진한 남색 카드. 안쪽 글자·선·막대 색은 변수만 바꿔서 흰색 계열로 */
+.svsec.hero{--ink:#FFFFFF;--muted:rgba(255,255,255,.72);--line:rgba(255,255,255,.18);--bg:#17213A;
   color:#fff;background:linear-gradient(140deg,#2A3C68 0%,#17213A 75%);box-shadow:0 8px 24px rgba(23,33,58,.22)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .hero{box-shadow:0 0 0 1px #2E3A56}}
 :root[data-theme="dark"] .hero{box-shadow:0 0 0 1px #2E3A56}
@@ -687,3 +686,116 @@ body{word-break:keep-all;overflow-wrap:break-word}
 /* 접히는 칸 제목은 한 줄로 (좁은 폰에서 "💰" 아이콘만 윗줄에 남지 않게, 넘치면 …) */
 .svfold>summary b{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .svfold>summary .ddd{flex:none}
+
+/* =====================================================================
+   설정 탭 · 한 화면 카드 추천 (2026-11)
+   ===================================================================== */
+/* 탭 5개: 사이 간격 대신 줄 너비에 고르게 퍼지게 (320px 폰에서도 한 줄) */
+.tabs{gap:0;justify-content:space-between}
+@media (max-width:360px){ .tabs button{font-size:17px} }
+
+/* 설정 탭: 군 생활 탭과 같은 흰 카드. 머리줄은 .sth */
+.stsec .sth{font-weight:600;font-size:16px}
+.stsec .sth small{display:block;font-weight:400;font-size:12.5px;margin-top:2px}
+.stsec .set{margin:10px 0 0}
+.stsec .set .head:first-child{margin-top:0}
+.stsec .btns{margin-top:10px}
+.stsec .bs{margin:8px 0 0}
+.btns button.danger{color:#C0392B;border-color:#E8B4AE;background:transparent}
+.stsec details.fold{margin-top:12px}
+
+/* 카드 추천 탭: 스크롤 없이 한 화면에 (카드가 많아야 4장이라 다 들어가요)
+   - 탭 내용을 화면 높이만큼 늘이고, 아래 입력 칸(dock)은 margin-top:auto로 맨 아래에 붙여요
+     (내용이 짧아도 입력 칸이 화면 가운데에 떠 있지 않게)
+   - 100dvh: 폰 주소창이 줄었다 늘었다 해도 맞는 화면 높이. 118px ≈ 위쪽 날짜 줄 + 탭 줄 */
+#tab-reco:not([hidden]){display:flex;flex-direction:column;min-height:calc(100vh - 118px);min-height:calc(100dvh - 118px)}
+#tab-reco .dock{margin-top:auto}
+#tab-reco h1{font-size:27px;margin:2px 0 8px}
+#tab-reco h2{font-size:18px;margin:16px 2px 6px}
+#tab-reco #bschips{padding:4px 0 2px}
+#tab-reco #bk-benefits{margin:10px 0 0}
+#tab-reco #result:empty{display:none}
+.bbfold:not([open]) .bbh small{display:none}   /* 접혀 있을 땐 제목 한 줄만 */
+.bkben{padding:12px 16px}
+#tab-reco .mc.fold{padding:10px 14px}
+#tab-reco .mcwrap{margin:6px 0}
+/* 한 화면에 4장이 다 들어가게 조금 더 촘촘히 (390×844 폰 기준으로 맞췄어요) */
+#tab-reco h1{font-size:25px;margin:0 0 6px}
+#tab-reco h2{margin:12px 2px 4px}
+#tab-reco .mc.fold{padding:9px 14px}
+#tab-reco .mcwrap{margin:5px 0}
+#tab-reco .mch{gap:6px 8px}
+.stsave{display:block;margin-top:10px}
+/* 높이 맞추기: 탭 내용 위쪽(날짜 줄·탭 줄)이 약 122px. 카드 추천 탭에선 main 아래 여백(48px)도 빼서
+   입력 칸이 화면 맨 아래에 딱 붙고, 내용이 짧으면 스크롤이 안 생기게 해요 */
+#tab-reco:not([hidden]){min-height:calc(100vh - 122px);min-height:calc(100dvh - 122px)}
+main:has(> #tab-reco:not([hidden])){padding-bottom:0}
+/* 키가 작은 폰(아이폰 SE 크기): 입력 칸 위 예시 버튼 줄만 숨겨요 (입력창 안의 예시 글씨로 충분해요)
+   (2026-11 카드 추천 탭에서 D-day 상자를 빼서 자리가 남아, 제목·분야 칩은 다시 보여요) */
+@media (max-height:700px){ #tab-reco .dock .chips.ex{display:none} #tab-reco h1{font-size:23px;margin:0 0 2px} #tab-reco h2{margin:10px 2px 2px} }
+/* 탭 이름 옆 작은 점: 그 탭에 확인할 게 있어요 (카드 추천 탭의 "새 달 실적 확인" 등, book.js renderAll) */
+.tabs button.dot::before{content:"";position:absolute;top:8px;right:-7px;width:7px;height:7px;border-radius:50%;background:#D93025}
+
+/* ===== 앱 안 날짜 고르기 (js/datepick.js) =====
+   폰 기본 날짜 창 대신 써요. 년·월 줄과 날짜 칸이 항상 같이 보여요 */
+input.dpin{cursor:pointer;caret-color:transparent}
+.dpdlg{width:min(360px,94vw);padding:16px}
+.dpt{margin:0 0 8px;font-weight:600;font-size:15px}
+.dph{display:flex;align-items:center;gap:6px;margin-bottom:10px}
+.dph select{flex:1;min-width:0;font:inherit;font-size:16px;font-weight:600;padding:8px 6px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.dpnav{flex:none;width:40px;height:40px;border:none;border-radius:10px;background:var(--bg);color:var(--ink);font-size:22px;line-height:1}
+.dpg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.dpg-m{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.dpw{text-align:center;font-size:12px;color:var(--muted);padding:2px 0}
+.dpw.sun,.dpc.sun{color:#C0392B} .dpw.sat,.dpc.sat{color:#2F6FD6}
+.dpc{aspect-ratio:1/1;border:none;border-radius:12px;background:var(--bg);color:var(--ink);font-size:15px;padding:0;min-width:0}
+.dpg-m .dpc{aspect-ratio:auto;padding:14px 0}
+.dpc.t{box-shadow:inset 0 0 0 2px var(--ink)}
+.dpc.on{background:var(--ink);color:var(--surface);font-weight:700}
+.dpc:disabled{opacity:.25}
+.dpf{display:flex;gap:8px;margin-top:12px}
+.dpf button{flex:1;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:10px;font-size:14px}
+.dpf .ok{background:var(--ink);color:var(--surface);border-color:var(--ink);font-weight:600}
+
+/* ===== 군 생활 탭 맨 위: 자세한 전역 숫자 (service.js svcStats) ===== */
+.ddlive{margin:6px 0 0;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.ddlive b{color:var(--ink);font-size:15px}
+.ddtiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0 8px}
+.ddtiles div{background:rgba(255,255,255,.09);border-radius:12px;padding:8px 10px;min-width:0}
+.ddtiles span{display:block;font-size:11.5px;color:var(--muted)}
+.ddtiles b{display:block;font-family:var(--display);font-weight:400;font-size:19px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.ddtiles small{display:block;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:360px){ .ddtiles b{font-size:17px} }
+.svedit{margin-top:8px}
+.sereset{border:1px solid var(--line)!important;border-radius:8px;padding:6px 10px!important;color:var(--ink)!important}
+
+/* ===== 지난달 실적 빠르게 넣기 (rollover.js perfPickHtml) — 처음 화면·카드 추천 탭 ===== */
+.ppks{display:flex;flex-direction:column;gap:12px;margin:10px 0 4px}
+.ppk{border-top:1px solid var(--line);padding-top:10px}
+.ppk:first-child{border-top:none;padding-top:0}
+.ppkh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.ppkn{color:var(--hana);font-weight:600;font-size:12.5px}
+.ppkc{padding:6px 0 4px}
+.ppkc button{font-size:13px;padding:6px 11px}
+.ppkc button.on{background:var(--ink);color:var(--surface);border-color:var(--ink);font-weight:600}
+.ppki{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted)}
+.ppki input{font:inherit;font-size:15px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+#tab-reco #perfask{margin:10px 0 0}
+
+/* ===== 💸 놓치면 손해 (js/miss.js) ===== */
+.misslist{display:flex;flex-direction:column;margin-top:4px}
+.miss{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:none;border-top:1px solid var(--line);background:none;color:var(--ink);padding:10px 0;font:inherit}
+.miss:first-child{border-top:none}
+.miss .mi{font-size:20px;flex:none;width:26px;text-align:center}
+.miss .mt{flex:1;min-width:0}
+.miss .mt b{display:block;font-size:14.5px}
+.miss .mt small{display:block;font-size:12.5px;color:var(--muted);margin-top:1px}
+.miss .mgo{flex:none;color:var(--muted);font-size:20px}
+.lvbud .ddsub{margin:2px 0 0}
+b.over{color:#C0392B}
+/* 처음 화면: 개인정보 안내를 맨 앞에 크게 (js/onboard.js) */
+.ob-safe{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px 16px;margin:16px 0 4px;border-left:4px solid var(--hana)}
+.ob-safe b{display:block;font-size:16px;margin-bottom:4px}
+.ob-safe span{font-size:14px;color:var(--muted);line-height:1.5}
+#perfask .paf{margin:0}
+#perfask .paf>summary b{font-size:15px}
