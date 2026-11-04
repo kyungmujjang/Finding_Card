@@ -19,15 +19,17 @@ function renderResult(res){
   const w=res.rank[0], c=w.card;
   let slab, notes=[], tie="";
   if(res.top>0){
-    const names=w.combo.map(x=>`${String(x.b.merch).replace(/\(.*?\)/g,"").trim()} ${x.b.rate?pct(x.b.rate):""} ${x.b.typ}`).join(" + ");
+    // 1회 최대 금액에 걸리면 같이 적어요: "군마트 50% (최대 1,000원)" — 예전엔 "50%"만 보여서 1만원이면 5천원 받는 줄 알았어요 (2026-11)
+    const names=w.combo.map(x=>`${String(x.b.merch).replace(/\(.*?\)/g,"").trim()} ${x.b.rate?pct(x.b.rate):""}${x.b.rate&&x.b.per_max&&x.value>=x.b.per_max?` (최대 ${won(x.b.per_max)}원)`:""} ${x.b.typ}`).join(" + ");
     // 카드 위에: 카드사·체크/신용 → 카드 이름 → (한도가 걸렸으면) 한도 상태 → 금액 → 혜택 이름
     const lim=limitedBy(w), isNew=lastSlabCard!==c.name; lastSlabCard=c.name;
-    slab=`<div class="pick">지갑에서 이 카드를 꺼내세요</div><div class="slab${isNew?" new":""}" style="background:${c.color};color:${c.ink}"><div class="meta">${esc(c.issuer||"")}${c.kind?` · ${esc(c.kind)}`:""}</div><div class="name">${c.name}</div>${lim?`<div class="lim">${esc(limitText(lim,res.d))}</div>`:""}<div class="amt">${won(res.top)}<small>원 아껴요</small></div><div class="what">${esc(names)}</div></div>`;
+    slab=`<div class="pick">지갑에서 이 카드를 꺼내세요</div><div class="slab${isNew?" new":""}" style="background:${c.color};color:${c.ink}"><div class="meta">${esc(c.issuer||"")}${c.kind?` · ${esc(c.kind)}`:""}</div><div class="name">${esc(c.short)}</div>${lim?`<div class="lim">${esc(limitText(lim,res.d))}</div>`:""}<div class="amt">${won(res.top)}<small>원 아껴요</small></div><div class="what">${esc(names)}</div></div>`;
     w.combo.forEach(x=>x.notes.forEach(n=>notes.push(n)));
     w.combo.forEach(x=>{ if(x.poolLeft!=null) notes.push({t:`혜택 한도 남은 금액 ${won(x.poolLeft)}원 (이번 결제 전)`}); });
   } else {
     lastSlabCard=null;
-    slab=`<div class="slab none"><div class="name">어느 카드도 받을 혜택이 없어요</div><div class="amt">${c.short} 카드로 실적 채우기</div><div class="what">혜택이 같으니 다음 달 혜택에 도움 되는 카드를 골랐어요</div></div>`;
+    // 혜택이 없을 땐 한 줄로 짧게 (2026-11: 2주에 9번 큰 회색 상자를 보니 맥이 빠졌어요). 다른 카드 줄·이유는 "자세히" 안에
+    slab=`<div class="slab none compact"><div class="name">혜택 없음 · 실적은 ${esc(c.short)}에 쌓기</div></div>`;
   }
   let payout="";
   if(res.top>0){
@@ -67,7 +69,7 @@ function renderResult(res){
     }
     // 받는 금액이 있으면 카드사 색 띠, 0원이면 회색으로 낮춰요 (혜택 없는 카드가 눈에 띄지 않게)
     const has=r.total>0, kind=r.card.kind?`<span class="k">${esc(r.card.kind)}</span>`:"";
-    return `<div class="row ${has?"strip":"zero"}"${has?` style="background:${r.card.color};color:${r.card.ink}"`:""}><span class="sw" style="background:${has?r.card.color:"var(--line)"}"></span><div><div class="n">${r.card.name}${kind}</div><div class="r">${esc(sub)}</div></div><div><div class="v">${has?`${won(r.total)}원`:"혜택 없음"}</div><button class="p" data-pay="${r.card.name}">이 카드로 결제</button></div></div>`;
+    return `<div class="row ${has?"strip":"zero"}"${has?` style="background:${r.card.color};color:${r.card.ink}"`:""}><span class="sw" style="background:${has?r.card.color:"var(--line)"}"></span><div><div class="n">${esc(r.card.short)}${kind}</div><div class="r">${esc(sub)}</div></div><div><div class="v">${has?`${won(r.total)}원`:"혜택 없음"}</div><button class="p" data-pay="${r.card.name}">이 카드로 결제</button></div></div>`;
   };
   // 2·3순위만 보이고, 나머지 카드는 접어 둬요
   const rest=res.rank.slice(3);
@@ -98,8 +100,10 @@ function renderResult(res){
   // 이 사용처에서 내 카드들이 주는 혜택 조건 전체 (예전 "내 카드" 탭의 혜택 찾기)
   const sr=searchBenefits(res.label), sh=sr?searchHTML(sr):{n:0};
   const all = sh.n ? `<details class="fold"><summary>${esc(sr.label)} 혜택 조건 모두 보기 (내 카드 ${sh.n}장)</summary>${sh.html}</details>` : "";
-  el.innerHTML = q+slab+switchWhy(res)+alerts+payout+
+  if(res.top>0) el.innerHTML = q+slab+switchWhy(res)+alerts+payout+
     `<button class="pay" data-pay="${c.name}">${c.short} 카드로 결제했어요</button>${more}<div class="others">${others}</div>${all}<div class="rec"><button data-pay="현금">현금·다른 카드로 냈어요</button></div>`;
+  else el.innerHTML = q+slab+switchWhy(res)+
+    `<button class="pay" data-pay="${c.name}">${c.short} 카드로 결제했어요</button><details class="fold"><summary>자세히</summary>${tie}<div class="others">${others}</div></details>${all}<div class="rec"><button data-pay="현금">현금·다른 카드로 냈어요</button></div>`;
   el.querySelectorAll("[data-pay]").forEach(b=>b.onclick=()=>pay(b.dataset.pay));
 }
 // 한도 사정을 짧게 (다른 카드 줄): "이번 달 한도 4,500/5,000원 받음 · 11/1 다시" / "오늘 1회 다 씀 · 10/22 다시"
@@ -142,6 +146,11 @@ function pay(cardName, quiet){
   hint(msg);
   if(quiet && S.speak) say(msg.replace(/\.$/,""));
   last=null; renderResult(null); renderAll();
+  // 결과 자리에 "✓ 기록했어요" + 되돌리기 (2026-11). 예전엔 결과가 사라지고 입력 칸 밑 작은 줄에만 나와서,
+  //   "카페 4500원 현금으로 썼어"처럼 바로 기록되면 기록됐는지 알기 어려웠어요
+  const id=rec && rec.id;
+  $("result").innerHTML=`<div class="alert ok recdone"><span aria-hidden="true">✓</span> <span>${esc(msg)}</span>${id?`<button type="button" class="ddlink" id="recUndo">되돌리기</button>`:""}</div>`;
+  if(id) $("recUndo").onclick=()=>{ S.usage=S.usage.filter(u=>u.id!==id); recalcAll(); save(); renderAll(); $("result").innerHTML=""; hint("기록을 되돌렸어요."); };
   $("q").value=""; syncClr();
 }
 

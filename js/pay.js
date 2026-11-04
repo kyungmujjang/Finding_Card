@@ -86,7 +86,7 @@ function payHtml(){
       <div><b>한 달에 쓸 수 있는 돈${p.byAccts?" (급여 계좌에 들어오는 돈)":""}</b><b>${won(p.left)}원</b></div>
       ${p.accts.map(a=>`<div><span>└ ${esc(salaryBankLabel(a.bank))}</span><span>${won(a.amount)}원</span></div>`).join("")}
     </div>
-    <div class="svbtns"><button type="button" class="ddok" id="payBudget">${S.budget===p.left?"✓ 가계부 예산이 이 금액이에요":"이 금액을 가계부 예산으로"}</button></div>
+    <div class="svbtns"><button type="button" class="ddok" id="payBudget">${budgetFor(today())&&budgetFor(today()).auto?"✓ 가계부 예산이 월급을 따라가요":"가계부 예산을 월급에 맞추기"}</button></div>
     ${p.edge?warnTag("금액 다를 수 있음", "입대·전역하는 달은 날짜만큼만 받아서 금액이 다를 수 있어요.", "info"):""}
     ${p.confirmed?"":warnTag("확인 필요", `${p.tableYear}년 봉급표로 계산했어요. 실제 받은 금액으로 고칠 수 있어요.`)}
     <details class="fold" data-key="pay-form"><summary>계급별 봉급 고치기</summary>${form}<p class="ddnote">비우면 표 금액을 써요.</p></details>`;
@@ -98,7 +98,8 @@ function bindPay(){
     document.querySelectorAll("[data-payrank]").forEach(i=>{ const v=Math.max(0,+i.value||0); if(v) a[i.dataset.payrank]=v; });
     S.pay={...payState(), amounts:a}; svcChanged();
   };
-  if($("payBudget")) $("payBudget").onclick=()=>{ const p=payInfo(today()); if(!p) return; S.budget=p.left; svcChanged(); };   // svcChanged가 가계부(예산)까지 다시 그려요
+  // 예산을 월급에 맞추기: 직접 넣은 값을 지워서 그달 월급을 따라가게 해요 (book.js budgetFor). svcChanged가 가계부(예산)까지 다시 그려요
+  if($("payBudget")) $("payBudget").onclick=()=>{ S.budget=0; S.budgetAuto=true; svcChanged(); };
 }
 
 // ---------- 달력 ----------

@@ -247,7 +247,7 @@ function renderSvcTab(){
       ${tile("남은 밥", `${won(st.meals)}끼`, "하루 3끼")}
     </div>`:""}
     ${L && (L.now||L.next) ? `<p class="ddsub">🏖️ ${L.now?"지금 휴가 중이에요":`다음 휴가까지 <b>${svcD(L.next.inDays)}</b> (${esc(L.next.plan.type)} ${L.next.plan.days}일)`}</p>`:""}
-    ${goal && goal.total>0 ? `<p class="ddsub">💰 이대로면 ${endWord}할 때 약 <b>${manRound(goal.total)}</b> <button type="button" class="ddlink" id="svGoGoal">자세히</button></p>`:""}
+    ${goal && goal.total>0 ? `<p class="ddsub">💰 이대로면 ${endWord}할 때 약 <b>${manRound(goal.total)}</b>${goal.spend!=null?` <small>(한 달 ${man(goal.spend)} 쓰면)</small>`:` <small>(적금만)</small>`} <button type="button" class="ddlink" id="svGoGoal">자세히</button></p>`:""}
     ${info.promos.length?`<details class="fold ddmore" data-key="promo"><summary>진급 일정 보기</summary>
       <div class="ddlist">${[{rank:"이병 (입대)",date:info.start}, ...info.promos.map(p=>({...p, rank:p.rank+(p.fixed?" (직접 고침)":"")})), {rank:endWord+(sv.end?" (직접 고침)":""), date:info.end}]
         .map(p=>`<div class="${p.date<=today()?"past":""}"><span>${esc(p.rank)}</span><span>${svcMd(p.date)}</span></div>`).join("")}</div>

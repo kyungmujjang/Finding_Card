@@ -80,5 +80,15 @@ const ib = vm.runInContext(`perfTiers("IBK 나라사랑").find(t=>t.from===25000
 const ibok = ib==="IB-10,IB-17"; if(!ibok) fail++;
 console.log(`${ibok?"✓":"✗"} IBK 25만원 이상이면 8만·20만 구간 편의점·대중교통이 All in One으로 바뀜 (빠지는 줄: ${ib})`);
 
+// 통신사를 말하지 않은 "통신비"엔 KT 전용 혜택(KB-05)을 안 써요. "KT"라고 말하면 써요 (2026-11)
+const tel = vm.runInContext(`(()=>{ const ids=q=>{ const f=findBenefits(q); return (f.list||[]).map(b=>b.id); };
+  return [ids("통신비").includes("KB-05"), ids("KT").includes("KB-05")]; })()`, ctx);
+const telok = JSON.stringify(tel)==="[false,true]"; if(!telok) fail++;
+console.log(`${telok?"✓":"✗"} "통신비"엔 KT 전용 혜택 빼기, "KT"엔 넣기 (${JSON.stringify(tel)})`);
+// 기록 분류는 사전이 먼저: 다이소 → 생활 (예전엔 IBK 쿠폰 혜택 때문에 "쿠폰") (2026-11)
+const dcat = vm.runInContext(`inferCat("다이소")`, ctx);
+if(dcat!=="생활") fail++;
+console.log(`${dcat==="생활"?"✓":"✗"} 다이소 기록 분류 → ${dcat}`);
+
 console.log(`\n정답 테스트 ${cases.length}개 + 입력 해석 ${PARSE_CASES.length}개 중 실패 ${fail}개${skip?` · 공개 전 카드라 건너뜀 ${skip}개`:""}`);
 process.exit(fail?1:0);

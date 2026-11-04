@@ -246,8 +246,8 @@ function scoreReason(rank){
     why.push(`${lead.card.short} 혜택은 ${per} ${o.lim}회뿐이라, 평소 결제(혜택 약 ${won(o.typical)}원)를 위해 아껴두는 게 나아요`);
   }
   if(top.sc.fill && top.sc.fill.trusted) why.push(`${josa(top.card.short,"은","는")} 이번 결제로 이번 달 실적이 ${man(top.sc.fill.level)}을 넘어서, 다음 달 혜택이 살아나요 (최근 기록으로 보면 한 달 약 ${won(top.sc.fill.raw)}원 더)`);
-  if(top.sc.fut>top.sc.futFill && top.nm && top.nm.gain>0) why.push(`${josa(top.card.short,"으로","로")} 내면 다음 달 통합한도가 ${won(top.nm.gain)}원 올라가요`);
-  else if(top.sc.fut>top.sc.futFill) why.push(`최근 기록을 보면 ${josa(top.card.short,"은","는")} 이번 달 실적 구간에 가까워서, 이 결제가 다음 달 통합한도에 도움이 될 수 있어요 (내 기록 기준 예측)`);
+  if(top.sc.fut>top.sc.futFill && top.nm && top.nm.gain>0) why.push(`${josa(top.card.short,"으로","로")} 내면 다음 달 혜택 한도가 ${won(top.nm.gain)}원 올라가요`);
+  else if(top.sc.fut>top.sc.futFill) why.push(`최근 기록을 보면 ${josa(top.card.short,"은","는")} 이번 달 실적 구간에 가까워서, 이 결제가 다음 달 혜택 한도에 도움이 될 수 있어요 (내 기록 기준 예측)`);
   if(!why.length) return "";
   return `금액은 ${josa(lead.card.short,"이","가")} ${won(lead.total-top.total)}원 더 많지만, ${why.join(". ")}. 그래서 ${top.card.short} 카드를 추천해요.`;
 }

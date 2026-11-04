@@ -134,9 +134,15 @@ function tipsList(withHidden){
   }
   const st=mine.map(c=>({c, s:perfStatus(c.name,d)})).filter(x=>x.s);
   const data=hasMonthData(d);
+  // 이번 달 예산에서 남은 돈 (book.js budgetFor: 직접 넣은 예산, 없으면 월급). 모르면 null
+  //   "쓸 일이 있으면 ○○로" 팁도, 예산을 다 썼거나 남은 돈보다 많이 써야 하는 거면 안 띄워요 (2026-11)
+  //   → 월급을 거의 다 쓴 사람에게 "18만원 더 쓰면 6천원"처럼 읽혀서 소비를 부추겼어요
+  const bg=typeof budgetFor==="function" ? budgetFor(d) : null;
+  const budLeft = bg ? bg.amount-monthSpent(d) : null;
+  const affordable = need => budLeft==null || budLeft >= need;
   if(data){
     // ② 실적이 조금 모자람 (다음 기준의 60% 이상) — 카드마다
-    for(const x of st.filter(x=>!x.s.done && x.s.spend>=x.s.next*0.6)){
+    for(const x of st.filter(x=>!x.s.done && x.s.spend>=x.s.next*0.6 && affordable(x.s.gap))){
       const v=thresholdValue(x.c.name,x.s.next,d), p=x.s.spend/x.s.next;
       add("near:"+x.c.name+":"+x.s.next, `${x.c.short} 실적 ${man(x.s.next)}까지 약 ${man(x.s.gap)} · 쓸 일이 있으면 ${josa(x.c.short,"으로","로")}`,
         v, mu, 0.5+0.5*p, `다음 달 혜택 약 ${won(v)}원 · 이번 달 ${left}일 남음`);
@@ -153,7 +159,7 @@ function tipsList(withHidden){
     // ⑤ 이번 달 통합한도가 남은 채 월말 (마지막 10일, 이번 달에 그 카드를 쓴 경우만)
     if(left<=10) for(const c of mine.filter(c=>c.pool)){
       const lim=poolLimit(c.pool, S.last[c.name]||0), used=usedOf("pool",c.pool,"month",d)[0], rest=lim-used;
-      if(used>0 && rest>0) add("pool:"+c.name+":"+ym, `${c.short} 이번 달 한도 ${won(rest)}원 남음 · 쓸 일이 있으면 ${josa(c.short,"으로","로")}`, rest*0.5, mu, 0.7, `말일이 지나면 사라져요 · ${left}일 남음`);
+      if(used>0 && rest>0 && affordable(1)) add("pool:"+c.name+":"+ym, `${c.short} 이번 달 한도 ${won(rest)}원 남음 · 쓸 일이 있으면 ${josa(c.short,"으로","로")}`, rest*0.5, mu, 0.7, `말일이 지나면 사라져요 · ${left}일 남음`);
     }
   }
   // ⑥ 혜택 종료 예정 (30일 안)

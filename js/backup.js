@@ -3,7 +3,10 @@
 
 const BACKUP_REMIND_DAYS = 14;
 
-function backupName(ext){ return `card-for-me-${iso(today()).replace(/-/g,"")}.${ext}`; }
+// 파일 이름은 앱 이름으로 (2026-11, 예전 "card-for-me"는 옛 앱 이름이라 폰 다운로드 폴더에서 찾기 어려웠어요)
+//   "matuim"은 맞후임의 소리(마투임)를 영문으로 적은 거예요. 한글 파일 이름은 브라우저에 따라 "download"로 바뀌어서(크롬에서 확인) 영문으로 둬요
+//   파일 안의 app:"card-for-me" 표시는 예전 백업을 그대로 불러오려고 바꾸지 않아요
+function backupName(ext){ return `matuim-${iso(today()).replace(/-/g,"")}.${ext}`; }
 function backupText(){ return JSON.stringify({app:"card-for-me", v:1, at:new Date().toISOString(), data:S}); }
 
 // 공유 시트(파일에 저장·카톡 등) → 안 되면 바로 다운로드

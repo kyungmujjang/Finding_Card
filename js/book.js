@@ -13,6 +13,21 @@
 
 // ---------- 가계부 ----------
 let viewMonth=null;
+
+// ---------- 한 달 예산 (2026-11) ----------
+// 예전엔 예산을 직접 넣거나 월급 칸의 버튼을 눌러야만 생겨서, 처음 쓰는 사람은 월급을 다 써도 아무 경고를 못 받았어요.
+// 그래서 직접 넣은 값이 없으면 그달 월급(봉급 − 적금, pay.js payInfo)을 예산으로 봐요.
+//   - S.budget > 0 이고 S.budgetAuto가 아니면: 직접 넣은 값 그대로
+//   - 아니면: 그달 월급 → 진급해서 월급이 오르면 예산도 같이 올라가요 (예전엔 50만원에 멈춰 있었어요)
+// 돌려주는 값: {amount, auto} 또는 null(월급도 예산도 모를 때)
+function budgetFor(d){
+  if(S.budget>0 && !S.budgetAuto) return {amount:+S.budget, auto:false};
+  const p=typeof payInfo==="function" ? payInfo(d) : null;
+  if(p && p.left>0) return {amount:p.left, auto:true};
+  return S.budget>0 ? {amount:+S.budget, auto:false} : null;
+}
+// 그달 쓴 돈 (현금 포함 모든 기록)
+function monthSpent(d){ const m=iso(d).slice(0,7); return S.usage.filter(u=>u.date.startsWith(m)).reduce((t,u)=>t+(+u.amount||0),0); }
 const DOW="일월화수목금토";
 function renderBook(){
   const cur=iso(today()).slice(0,7); const m=viewMonth||cur;
@@ -27,16 +42,21 @@ function renderBook(){
   const spent=list.reduce((t,u)=>t+u.amount,0), saved=list.reduce((t,u)=>t+(u.value||0),0);
   $("spent").innerHTML=`${won(spent)}<small>원 썼어요</small>`;
   $("saved").innerHTML = list.length ? `카드 혜택으로 <b>${won(saved)}원</b> 아꼈어요 · ${list.length}건` : "이 달에는 기록이 없어요.";
-  // 예산
-  let b=`<label>한 달 예산 <input type="number" inputmode="numeric" step="10000" id="budgetIn" value="${S.budget||""}" placeholder="예: 400000">원</label>`;
-  if(S.budget>0){
-    const left=S.budget-spent, pct=Math.min(100,spent/S.budget*100);
+  // 예산: 직접 넣은 값, 없으면 그달 월급(budgetFor). 칸을 비우면 다시 월급을 따라가요
+  const BG=budgetFor(m===cur ? today() : new Date(y,mo-1,15,12));
+  let b=`<label>한 달 예산 <input type="number" inputmode="numeric" step="10000" id="budgetIn" value="${BG&&!BG.auto?BG.amount:""}" placeholder="${BG&&BG.auto?"비우면 월급":"예: 400000"}">원</label>`;
+  if(BG){
+    const bud=BG.amount, left=bud-spent, pct=Math.min(100,spent/bud*100);
     let extra="";
     if(m===cur){ const d=today(); const days=new Date(y,mo,0).getDate()-d.getDate()+1; if(left>0) extra=` · 남은 ${days}일 동안 하루 ${won(Math.floor(left/days))}원`; }
-    b=`<div class="bar"><i class="${left<0?"over":""}" style="width:${pct}%"></i></div><div>${left>=0?`예산 ${won(S.budget)}원 중 ${won(left)}원 남았어요${extra}`:`예산보다 ${won(-left)}원 더 썼어요`}</div>`+b;
+    const name=BG.auto?"월급":"예산";
+    // 80% 넘게 쓰면 노란 스티커, 넘으면 빨간 막대 + 스티커 (경고는 스티커로, CLAUDE.md 작업 규칙)
+    const tag = left<0 ? warnTag(`${name}보다 더 씀`, `이번 달 ${name} ${won(bud)}원보다 ${won(-left)}원 더 썼어요.`)
+      : pct>=80 && m===cur ? warnTag(`${name} ${Math.round(pct)}% 씀`, `남은 돈 ${won(left)}원으로 이번 달을 보내야 해요.`) : "";
+    b=`<div class="bar"><i class="${left<0?"over":""}" style="width:${pct}%"></i></div><div>${left>=0?`${name} ${won(bud)}원 중 ${won(left)}원 남았어요${extra}`:`${name}보다 ${won(-left)}원 더 썼어요`}</div>${tag}`+b;
   }
   $("budget").innerHTML=b;
-  $("budgetIn").onchange=e=>{ S.budget=+e.target.value||0; save(); renderBook(); };
+  $("budgetIn").onchange=e=>{ S.budget=+e.target.value||0; S.budgetAuto=false; save(); renderBook(); };
   // 받는 방식별
   const now=iso(today()); let inst=0, done=0, pend=0, pt=0, other=0;
   list.forEach(u=>{ const o=breakdown(entryParts(u),u.date); inst+=o.instant; pt+=o.point; other+=o.other;
@@ -120,10 +140,13 @@ let editing=null;
 // id가 있으면 그 기록 고치기, 없으면 새로 기록 (date를 주면 그 날짜로 시작)
 function openEntry(id, date){
   editing = id ? S.usage.find(u=>u.id===id) : null;
-  const u = editing || {date:date||iso(today()), place:"", amount:"", cat:"기타", card:"현금", value:0, memo:""};
+  // 새로 직접 기록할 때 결제 수단은 마지막으로 기록한 수단 (2026-11, 예전엔 늘 "현금"이라 카드로 낸 걸 적을 때 매번 바꿔야 했어요)
+  const lastCard=(S.usage[S.usage.length-1]||{}).card || "현금";
+  const u = editing || {date:date||iso(today()), place:"", amount:"", cat:"기타", card:lastCard, value:0, memo:""};
   $("dtitle").textContent = editing ? "기록 고치기" : "직접 기록하기";
   $("f-date").value=u.date; $("f-amount").value=u.amount; $("f-place").value=u.place;
-  $("f-cat").innerHTML=CAT_LIST.map(c=>`<option ${c===(u.cat||inferCat(u.place))?"selected":""}>${esc(c)}</option>`).join("");
+  const curCat=u.cat||inferCat(u.place), cats=CAT_LIST.includes(curCat) ? CAT_LIST : [curCat, ...CAT_LIST];   // 목록에 없는 예전 분류도 지워지지 않게
+  $("f-cat").innerHTML=cats.map(c=>`<option ${c===curCat?"selected":""}>${esc(c)}</option>`).join("");
   $("f-card").innerHTML=[...new Set([...myCards().map(c=>c.name),u.card].filter(n=>n && n!=="현금")),"현금"].map(n=>`<option value="${n}" ${n===u.card?"selected":""}>${esc(payName(n))}</option>`).join("");
   $("f-value").value=u.value||0; $("f-memo").value=u.memo||"";
   $("f-ev").checked=!!u.cuEvent; syncEv();

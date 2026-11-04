@@ -32,6 +32,16 @@ function goalAvgSpend(d){
   return ms.length ? {value:Math.round(ms.reduce((t,m)=>t+by[m],0)/ms.length), months:ms.length} : null;
 }
 
+// 이번 달 쓰는 속도로 본 한 달 지출: 이번 달 7일 넘게 지났고 기록이 있을 때만 (쓴 돈 ÷ 지난 날 × 그달 날 수)
+function goalPaceSpend(d){
+  const day=d.getDate(); if(day<8) return null;
+  const spent=typeof monthSpent==="function" ? monthSpent(d) : 0; if(!spent) return null;
+  const dim=new Date(d.getFullYear(), d.getMonth()+1, 0).getDate();
+  return Math.round(spent/day*dim);
+}
+// 계산 기준을 사람 말로 (군 생활 맨 위·목돈 칸에 같이 보여줘요)
+const GOAL_FROM = {user:"직접 넣은 값", record:"지난 달 평균", pace:"이번 달 쓰는 속도", budget:"예산"};
+
 // 돌려주는 값: null(입대일 없음·전역함) 또는
 //   {total, savings:적금 만기(원), savingsInfo, fromPay:월급에서 남는 돈 합계, months:[{ym, left, keep}], spend, spendFrom:"user"|"record"|"budget"|null,
 //    now, unconfirmed:bool(봉급표·매칭이 확인 전), end}
@@ -41,9 +51,15 @@ function goalInfo(d){
   const g=goalState();
   const sv=typeof savingsInfo==="function" ? savingsInfo(d) : null;
   // 한 달에 쓰는 돈
+  //   직접 넣은 값 → 지난 달 기록 평균 → 이번 달 쓰는 속도(7일 넘게 기록했을 때) → 직접 넣은 예산
+  //   "이번 달 쓰는 속도"는 2026-11에 넣었어요: 처음 쓰는 달엔 지난 달 기록이 없어서, 2주에 47만원을 써도
+  //   목돈이 적금만으로 계산돼 실제보다 커 보였어요
   let spend=null, spendFrom=null;
   if(+g.spend>0){ spend=+g.spend; spendFrom="user"; }
-  else { const a=goalAvgSpend(d); if(a){ spend=a.value; spendFrom="record"; } else if(+S.budget>0){ spend=+S.budget; spendFrom="budget"; } }
+  else { const a=goalAvgSpend(d), pace=goalPaceSpend(d);
+    if(a){ spend=a.value; spendFrom="record"; }
+    else if(pace){ spend=pace; spendFrom="pace"; }
+    else if(+S.budget>0 && !S.budgetAuto){ spend=+S.budget; spendFrom="budget"; } }
   // 남은 달: 이번 달(월급날 전이면) ~ 전역하는 달
   const months=[]; let unconfirmed=!!(sv && sv.check && sv.check.length);
   const endYm=iso(info.end).slice(0,7);
@@ -69,7 +85,7 @@ function goalHtml(){
     <p class="ddsub">${svcMd(G.end)} ${endWord} 때 예상</p>
     <div class="ddlist">
       <div><span>💰 적금 만기 (원금+이자+매칭)</span><span>${G.savingsInfo?`${won(G.savings)}원`:"적금 칸에 납입액을 넣어 주세요"}</span></div>
-      <div><span>💵 남은 월급에서 남는 돈 <small class="muted">${G.months.length}달${G.spend!=null?` · 한 달 ${man(G.spend)} 쓴다고 보면`:""}</small></span><span>${G.spend!=null?`${won(G.fromPay)}원`:"-"}</span></div>
+      <div><span>💵 남은 월급에서 남는 돈 <small class="muted">${G.months.length}달${G.spend!=null?` · 한 달 ${man(G.spend)} 쓴다고 보면 (${GOAL_FROM[G.spendFrom]})`:""}</small></span><span>${G.spend!=null?`${won(G.fromPay)}원`:"-"}</span></div>
       <div><span>🏦 지금 모아 둔 돈</span><span>${won(G.now)}원</span></div>
     </div>
     ${G.spend==null?`<p class="ddnote">한 달에 쓰는 돈을 넣으면 월급에서 남는 돈도 더해요.</p>`
