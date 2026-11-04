@@ -70,11 +70,13 @@ function svcBranch(){ return SVC_BRANCHES.find(b=>b.id===svcState().branch) || S
 //   아침 9시에 앱을 열면 "진급일 12시 > 지금 9시"가 돼서 진급 당일 오전엔 아직 이병, 입대 당일 오전엔 "입대 전"으로 나왔어요
 //   (2026-11 1년 써 보기 테스트에서 발견). 날짜끼리만 비교하게 그날 12시로 바꿔서 써요
 const svcNoon = d => new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12);
-function svcInfo(d, opt){
+function svcInfo(d, opt){ return svcInfoOf(svcState(), d, opt); }
+// 아무 사람(sv: {start, branch, end?, promo?})의 복무 계산. 내 것은 svcInfo, 👥 다른 사람 D-day(others.js)도 이걸 써요
+function svcInfoOf(sv, d, opt){
   d=svcNoon(d);
-  const sv=svcState();
+  sv=sv||{};
   if(!sv.start || !/^\d{4}-\d{2}-\d{2}$/.test(sv.start)) return null;
-  const br=svcBranch(), start=svcDate(sv.start);
+  const br=SVC_BRANCHES.find(b=>b.id===sv.branch) || SVC_BRANCHES[0], start=svcDate(sv.start);
   const calcEnd=svcEndOf(start, br.months);
   const end = sv.end && !(opt&&opt.calcEnd) ? svcDate(sv.end) : calcEnd;
   // 진급일: 일병은 만 2개월 채운 뒤 1일, 그다음은 개월 수를 더해 가요. 직접 고친 날이 있으면 그 날부터 다시 세요.
@@ -246,6 +248,7 @@ const SVC_PARTS = [
   ["questHtml","bindQuest","quest"],       // 퀘스트 (quests.js): 챙기면 받을 수 있는 것
   ["leaveHtml","bindLeave","leave"],       // 휴가 (leave.js)
   ["checklistHtml","bindChecklist","ck"],  // 전역 준비 (checklist.js)
+  ["othersHtml","bindOthers","others"],    // 👥 다른 사람 D-day (others.js): 동기·친구·가족 전역일, 최대 12명
 ];
 const MONEY_PARTS = [
   ["payHtml","bindPay","pay"],             // 월급 (pay.js) — 입대일이 있어야 계산돼요
@@ -281,8 +284,9 @@ function renderSvcTab(){
   const box=$("svc"); if(!box) return;
   const info=svcInfo(today());
   if(!info){
-    box.innerHTML=(typeof guideHtml==="function"?guideHtml():"")+`<section class="svsec"><div class="ddh"><b>🎖️ 입대일부터 넣어 주세요</b></div>
-      <p class="ddsub">입대일을 넣으면 전역일·휴가·퀘스트를 챙겨 드려요.</p>${svcFormHtml("sx")}</section>`;
+    // 입대일이 없어도(기다리는 가족 등) 👥 다른 사람 D-day는 쓸 수 있게 아래에 같이 그려요 (others.js)
+    renderParts(box, [["othersHtml","bindOthers","others"]], (typeof guideHtml==="function"?guideHtml():"")+`<section class="svsec"><div class="ddh"><b>🎖️ 입대일부터 넣어 주세요</b></div>
+      <p class="ddsub">입대일을 넣으면 전역일·휴가·퀘스트를 챙겨 드려요.</p>${svcFormHtml("sx")}</section>`);
     bindSvcForm("sx"); if(typeof bindGuide==="function") bindGuide(); return;
   }
   const endWord=info.br.end, st=svcStats(info, today()), sv=svcState();

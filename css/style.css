@@ -978,3 +978,14 @@ h1{letter-spacing:0}
 @keyframes pfIn{from{opacity:0}to{opacity:1}}
 @keyframes pfPop{0%{transform:scale(.4)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.promofull,.promofull .pf-emoji{animation:none}}
+
+/* ---------- 👥 다른 사람 D-day (2026-11, js/others.js) ---------- */
+.otlist{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.otrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:10px 12px;border-radius:12px;background:var(--bg)}
+.otmain{display:flex;flex-direction:column;gap:3px;min-width:0}
+.otmain b{font-size:15px}
+.otmain small{font-size:12px}
+.otmain .bar{height:6px;margin:3px 0}
+.otside{display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;gap:6px}
+.otd{font-family:var(--display);font-size:24px;line-height:1;color:var(--mil,#4B5D2A)}
+.otbtn{display:flex;gap:6px}

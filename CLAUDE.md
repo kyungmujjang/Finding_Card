@@ -46,7 +46,7 @@
 
 ```
 (카드 데이터: 서버 /api/data, 안 되면 js/data.js) → util → state → parse → calc → score → model → legal
-→ recommend → ui → explain → book → voice → rollover → plan → cards → alerts → backup → onboard → service → savings → pay → goal → leave → checklist → quests → miss → discounts → guide → datepick → tone → contact → main(항상 마지막)
+→ recommend → ui → explain → book → voice → rollover → plan → cards → alerts → backup → onboard → service → savings → pay → goal → leave → checklist → quests → miss → discounts → guide → datepick → tone → contact → others → main(항상 마지막)
 (js/discounts_data.js는 이 목록에 없어요. 할인업소 탭을 처음 열 때만 따로 불러요)
 ```
 
@@ -88,6 +88,7 @@
 | `js/quests.js` | 퀘스트: `QUESTS` 표(제목·받는 것·단계·`show`/`auto` 조건). 단계 체크·완료·숨김은 `S.quests`. 앱이 알 수 있는 건 자동 완료(적금 넣음, 급여 은행 = 가진 카드 은행). 퀘스트 이름 옆엔 단계 수("0/3")를 쓰지 않고 받을 수 있는 횟수(`badge`, `questBadge`)만, 머리줄은 "○개 남음". 2026-11에 IBK 현역병 퀘스트는 빼고(체크칸도 없앴어요. 현역병 조건 혜택은 입대일·전역일로 판단, `calc.js soldierAt`. 입대일을 모르면 현역병으로 봐요), e-book은 자기개발비에 합쳤어요. 현충시설 견학(휴가 주는 5곳 포상휴가 1회 + 나머지 외출 1회, 복무 중 한 번씩, 휴가 중 혼자 간 것만. 15곳 목록·견학 방법·공식 안내 링크는 `places`, 군돌이 글 문장은 옮기지 않아요)·구직 청원휴가(복무율 50% 이상, 2일까지)는 전군 공통. 자기개발비는 퀘스트 안에서 올해 한도·청구한 금액을 넣으면 남은 금액(`selfdevLeft`, `S.quests.selfdev={year,limit,claimed}`, 해가 바뀌면 다시 넣어요). 가계부 칸·기록 체크는 2026-11에 뺐어요 |
 | `js/discounts.js` | 장병 할인업소: 지역 → 분류 → 검색 목록, 가게마다 전화·지도·"낼 카드". 🗺️ 지도는 고른 지도 앱(`S.mapApp`, 기본 네이버 지도)으로 열어요: 네이버는 `nmap://` 앱 주소 → 1.5초 안에 앱이 안 열리면 네이버 지도 웹, 컴퓨터는 바로 웹 (`mapLinks`·`openMap`). 카카오맵은 링크만(카카오가 앱으로 넘겨줘요). 지도 SDK·위치 권한 안 써요. `discountsFilter`(순수 함수)가 전국 제휴의 시작·종료일을 화면에서 걸러요 |
 | `js/discounts_data.js` | **자동 생성 (직접 고치지 마세요).** 원본은 `data/discounts/raw/*.csv` + `data/discounts/sources.json` → `python3 tools/build_discounts.py` |
+| `js/others.js` | 👥 다른 사람 D-day (2026-11, 군돌이 "여러 명 등록"): 동기·친구·가족의 이름·입대일·군 종류(+직접 아는 전역일)를 넣고 계급·전역까지 D-○·복무율만 봐요. 최대 `OTHERS_MAX`(12)명, `S.others=[{id,name,start,branch,end}]`(기기에만, 약관에 적음). 계산은 내 것과 같은 `service.js svcInfoOf(sv, d)`(`svcInfo`는 `svcInfoOf(S.service)`). 순서 `othersSorted`: 복무 중(전역 가까운 순) → 입대 전 → 전역한 사람. 카드·가계부·월급·휴가는 나만 해요. 군 생활 탭 맨 아래 칸(`SVC_PARTS`), 내 입대일이 없어도 입대일 넣기 상자 아래에 나와요(기다리는 가족도 쓰게) |
 | `js/onboard.js` | 처음 켤 때 화면(동의 → 부를 이름(닉네임) → 입대일·군 종류("나중에 넣을게요"로 건너뛰기 가능, 2026-11) → 나라사랑카드 4장 중 고르기 → 카드마다 "지난달 대략 얼마 썼어요?" → 군 급여 받는 은행·적금 → 끝, 설문은 2026-11에 없앴어요). 지난달 실적은 구간 버튼(`OB_SPEND`: 10만원 안 됨·10~20·20~30·30~50·50~100·100만원 넘게) 한 번 누르면 바로 다음 카드로. 구간 아래 끝 금액을 `lastSrc="rough"`(화면 "대략")로 저장해요. 실적 없이 시작하면 거의 모든 결과가 "혜택 없음"이라 다시 물어보게 했어요(2026-11). "모르겠어요"는 "입력 전"으로 남아서 카드 추천 탭 접힌 안내·👋 시작하기에서 넣어요. "홈 화면에 추가" 안내(`install.js`)는 2026-11에 없앴어요(카드 추천 결과를 가려서). 다시 만들지 마세요 |
 | `data/cards/` | **카드 혜택 원본** (카드 1장 = JSON 1개). 형식은 `data/README.md` |
 | `tools/build_data.py` | 카드 파일 → `js/data.js` + 엑셀 |
@@ -123,7 +124,7 @@
   - **스크롤 없이 한 화면** (2026-11): "최근 기록"은 뺐어요(가계부 탭에서 봐요). 탭 내용을 화면 높이로 늘이고 입력 칸(dock)을 `margin-top:auto`로 맨 아래에. 키 작은 폰(높이 700px 이하)은 예시 버튼 줄을 숨겨요. 새 줄을 넣으면 390×844·375×667에서 4장이 입력 칸 위에 다 보이는지 확인해요
 - **날짜 칸**: 앱 전체가 `datepick.js`의 앱 날짜 창을 써요. 새 날짜 칸도 그냥 `<input type="date">`로 적으면 자동으로 바뀌어요 (readonly 글자 칸이라 `required` 검사는 안 돼요, 기본값을 넣어 두세요)
 - **달력·가계부** (예전 "가계부"): 맨 위 휴가 종류 버튼(입대일이 있을 때만, 고르고 날짜를 누르면 칠하기) + 달력(쓴 돈 + 혜택 날 + 입금일 + 끝나는 날 + 💵·🎖️·🎉, **휴가 날은 종류 색으로 칸 배경**(`leaveTypeOn`) — **종류 버튼을 고르고 날짜를 누르면 휴가 칠하기**, 빈 곳을 누르면 풀림(`leave.js bindLeavePaint`), 다음 달은 전역하는 달까지 넘겨 볼 수 있어요) → 고른 날 상세 → 쓴 돈·예산(예산은 **직접 넣은 사람만**, `book.js budgetFor`. 월급을 예산으로 자동으로 잡거나 "월급 ○% 씀" 경고는 안 해요 — 2026-11 사용자 결정, 아래 "지켜야 할 방향") → **💵 월급 · 💰 적금 · 🎯 전역 때 목돈** (`service.js renderMoneyParts`, 입대일이 없으면 안내 한 줄만) → 들어올 돈 → 분류·카드별 합계
-- **군 생활** (`service.js renderSvcTab`): (진급 축하 상자) → 남색 D-day 상자(항상 펼침, **입대 전엔 "입대까지 D-○"을 크게** + 아래 "전역까지 D-○"(`svcHeadPreHtml`), 전역일 칸은 연도까지 "28.5.10 (수)") → 💸 놓치면 손해(`miss.js`) → 🗺️ 퀘스트(`quests.js`) → 🏖️ 휴가(`leave.js`, 다음 휴가·휴가 정리 표·받은 휴가·💸 휴가비 예산 `S.leave.budget`, 칠하기는 달력·가계부 탭으로 보내요) → ✅ 전역 준비(`checklist.js`) → ✏️ 전역일·입대일·진급일 고치기(맨 아래)
+- **군 생활** (`service.js renderSvcTab`): (진급 축하 상자) → 남색 D-day 상자(항상 펼침, **입대 전엔 "입대까지 D-○"을 크게** + 아래 "전역까지 D-○"(`svcHeadPreHtml`), 전역일 칸은 연도까지 "28.5.10 (수)") → 💸 놓치면 손해(`miss.js`) → 🗺️ 퀘스트(`quests.js`) → 🏖️ 휴가(`leave.js`, 다음 휴가·휴가 정리 표·받은 휴가·💸 휴가비 예산 `S.leave.budget`, 칠하기는 달력·가계부 탭으로 보내요) → ✅ 전역 준비(`checklist.js`) → 👥 다른 사람 D-day(`others.js`) → ✏️ 전역일·입대일·진급일 고치기(맨 아래)
   - D-day 상자 (2026-11 "군돌이처럼 자세하게"): 실시간 복무율(소수점 4자리, 탭이 보일 때만 1초마다, `svcLivePct`), 칸 6개(복무한 날·남은 기간 ○개월 ○일·전역일 요일·남은 주말·남은 월급날·남은 밥, `svcStats` 순수 함수), 다음 휴가, "이대로면 전역할 때 약 ○만원"(`goal.js`), 진급 일정
   - 진급일: 계급마다 [조기 −1달]·[누락 +1달] 버튼(`svcPromoRowsHtml`, `data-prshift`) → `S.service.promo[계급]`에 저장, 그 뒤 계급은 고친 날부터 다시 세서 같이 밀려요(누락·조기 진급으로 실제와 다를 때). ↩로 되돌리기
   - 전역일은 본인이 직접 고쳐요: ✏️ 칸과 설정 탭 둘 다 `svcSettingsHtml(p)`·`bindSvcSettings(root, p)`를 써요(p: 설정 "sv", 군 생활 "se" — 두 탭에 동시에 그려져서 id가 겹치지 않게). 계산한 날과 같은 날을 고르면 "직접 고침"으로 남기지 않아요, "↩ 계산한 날로 되돌리기"
@@ -138,7 +139,7 @@
 
 탭 이름은 `main.js`의 `TABS`(`svc`·`reco`·`book`·`dc`·`set`, 화면·스와이프 순서)와 `index.html`의 `t-○○`·`tab-○○`가 같아야 해요.
 예전 탭 이름으로 `showTab()`을 불러도 돼요: `"cards"`·`"plan"` → 카드 추천, `"near"` → 할인업소, `"settings"` → 설정.
-약관을 고치면 `LEGAL_VERSION`을 올려요 (지금 2026-11-04: 설문 답 항목 빼기. 사용자에게 동의 화면이 한 번 다시 떠요).
+약관을 고치면 `LEGAL_VERSION`을 올려요 (지금 2026-11-05: 다른 사람 D-day의 이름·입대일 저장 항목 추가. 사용자에게 동의 화면이 한 번 다시 떠요).
 
 ## 5. 혜택 데이터 규칙 (가장 중요)
 
