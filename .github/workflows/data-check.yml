@@ -39,10 +39,6 @@ jobs:
       - name: 할인업소 데이터가 최신인지
         run: python3 tools/build_discounts.py --check
 
-      # 3-3) 🍚 식단: js/meals/가 원본(data/meals/raw)으로 새로 만든 것과 같은지 + 줄 → 날짜별 식단 바꾸기 검사
-      - name: 식단 데이터가 최신인지
-        run: python3 tools/build_meals.py --check
-
       # 4) SQL 표로 옮겨지는지 (나중에 서버 DB로 옮길 때를 위해)
       - name: SQL로 옮기기 확인
         run: python3 tools/export_sql.py

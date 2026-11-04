@@ -242,7 +242,6 @@ function svcPromoShow(info){
 //   할인업소 탭: 🏷️ 장병 할인업소 (discounts.js)                                   (외출·외박·휴가 때 갈 곳)
 // 각 파일은 ○○Html()로 칸을 그리고 bind○○()로 버튼을 연결해요. 파일이 없으면(정답 테스트 등) 건너뛰어요.
 const SVC_PARTS = [
-  ["mealHtml","bindMeal","meal"],          // 🍚 식단 (meals.js): 다음 끼니 대표 음식 · 그날 아침·점심·저녁. 입대 전·전역 뒤엔 없음
   ["missHtml","bindMiss","miss"],          // 💸 놓치면 손해 (miss.js): 자기개발비·휴가비·적금 직접 넣는 달·카드 TIP
   ["questHtml","bindQuest","quest"],       // 퀘스트 (quests.js): 챙기면 받을 수 있는 것
   ["leaveHtml","bindLeave","leave"],       // 휴가 (leave.js)
@@ -266,7 +265,7 @@ function foldPart(html, key){
 // 여러 칸을 box에 그리기. 다시 그려도 사용자가 펼쳐 둔 칸(data-key가 있는 details)은 펼친 채로, 접어 둔 칸은 접은 채로 둬요
 //   (svFoldMemo: 탭을 오가도 기억하도록 앱이 켜져 있는 동안 펼침 상태를 모아 둬요. 저장은 안 해요)
 const svFoldMemo={};
-const FOLD_OPEN_DEFAULT = new Set(["sec-miss", "sec-meal"]);   // 💸 놓치면 손해·🍚 식단은 처음부터 펼쳐 둬요
+const FOLD_OPEN_DEFAULT = new Set(["sec-miss"]);   // 💸 놓치면 손해는 처음부터 펼쳐 둬요
 function renderParts(box, parts, head, tail){
   box.querySelectorAll("details[data-key]").forEach(d=>{ svFoldMemo[d.dataset.key]=d.open; });
   const ok=parts.filter(([h])=>typeof window[h]==="function");
