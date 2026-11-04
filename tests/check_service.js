@@ -13,7 +13,7 @@ ctx.newId = () => Math.random().toString(36).slice(2);
 ctx.myCards = () => ctx.S.__mine || [];
 ctx.salaryAcctsOf = () => ctx.S.salaryAccts || [];
 ctx.salaryBanks = () => ctx.salaryAcctsOf().map(a => a.bank);
-for (const f of ["util", "service", "savings", "pay", "goal", "leave", "checklist", "quests", "miss", "discounts", "discounts_data", "tone"]) {
+for (const f of ["util", "service", "savings", "pay", "goal", "leave", "checklist", "quests", "miss", "discounts", "discounts_data", "tone", "contact"]) {
   // const/let은 vm 전역에 안 남아서 var로 바꿔 읽어요 (테스트에서만)
   const src = fs.readFileSync(path.join(ROOT, "js", f + ".js"), "utf8").replace(/^(const|let) /gm, "var ");
   vm.runInContext(src, ctx, { filename: f + ".js" });
@@ -238,6 +238,12 @@ eq("네이버: 좌표가 있으면 그 자리에 핀 (nmap://place)", ml(withXY,
 eq("네이버: 좌표가 없으면 이름+주소로 검색 (nmap://search, 주소의 ', 1층'은 빼요)", ml(noXY, "naver").app, "nmap://search?query=" + encodeURIComponent("카페베네(포천 일동점) 경기도 포천시 일동면 화동로 1054") + "&appname=card-for-me.sam030216.workers.dev");
 eq("네이버: 앱이 없을 때 웹 주소", ml(noXY, "naver").web, "https://map.naver.com/p/search/" + encodeURIComponent("카페베네(포천 일동점) 경기도 포천시 일동면 화동로 1054"));
 eq("카카오: 앱 주소 없이 링크만 (카카오가 앱으로 넘겨줘요)", ml(withXY, "kakao"), { app: null, web: "https://map.kakao.com/link/map/" + encodeURIComponent("게이트호텔") + ",37.7536402,126.9107623" });
+
+// ---------- 문의하기 메일 주소 (contact.js) ----------
+eq("문의: 받는 주소가 없으면 메일 주소를 안 만들어요", run(`contactMailto("", "bug", "안녕", [])`), null);
+eq("문의: 제목에 종류, 내용·앱 정보는 줄바꿈까지 그대로", run(`contactMailto("a@b.kr", "data", " 혜택이 달라요 ", ["화면: 390×844"])`),
+  "mailto:a@b.kr?subject=" + encodeURIComponent("[맞후임] 카드 혜택이 달라요") + "&body=" + encodeURIComponent("혜택이 달라요\n\n---- 앱 정보 ----\n화면: 390×844"));
+eq("문의: 모르는 종류는 '기타 문의'", run(`contactMailto("a@b.kr", "zzz", "x", [])`).includes(encodeURIComponent("기타 문의")), true);
 
 console.log(`\n군 생활 계산 테스트 실패 ${fail}개`);
 process.exit(fail ? 1 : 0);
