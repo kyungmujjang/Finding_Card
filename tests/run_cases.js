@@ -96,6 +96,14 @@ const tt = vm.runInContext(`(()=>{ S.carrier=""; S.autopay=null; const t=telecom
 const ttok = /신한 나라사랑 통신비: .*5%/.test(tt) && /자동납부/.test(tt) && /지난달 10만원 이상/.test(tt);
 if(!ttok) fail++;
 console.log(`${ttok?"✓":"✗"} 통신비 안내 팁: ${tt.slice(0,90)}…`);
+// 이미 받고 있는 통신 혜택은 안내 팁에서 저절로 빠져요 (최근 두 달 안에 그 혜택을 받은 통신 기록) (2026-11)
+const tu = vm.runInContext(`(()=>{ const keep=S.usage, kt=S.testDate; S.testDate="2026-11-16";
+  const sh=CARDS.filter(c=>c.name==="신한 나라사랑"), before=telecomTips(sh).length;
+  S.usage=[{date:"2026-11-12", cat:"통신", card:"신한 나라사랑", amount:30000, value:1500, items:[{id:"SH-11", value:1500}]}];
+  const after=telecomTips(sh); S.usage=keep; S.testDate=kt; return [before, after.length, after.some(x=>x.k==="tel:SH-11")]; })()`, ctx);
+// 신한 통신 혜택을 이미 받고 있으면 그 안내가 빠지고, 남은 통신 안내가 없으니 "자동납부일 넣기" 안내도 같이 빠져요
+const tuok = tu[0]>0 && tu[1]<tu[0] && tu[2]===false; if(!tuok) fail++;
+console.log(`${tuok?"✓":"✗"} 이미 받는 통신 혜택은 팁에서 빠짐 (${tu[0]}개 → ${tu[1]}개)`);
 // 기록 분류는 사전이 먼저: 다이소 → 생활 (예전엔 IBK 쿠폰 혜택 때문에 "쿠폰") (2026-11)
 const dcat = vm.runInContext(`inferCat("다이소")`, ctx);
 if(dcat!=="생활") fail++;

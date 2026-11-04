@@ -177,19 +177,25 @@ function tipsList(withHidden){
   //    중요도는 "참고"(점수 0)라 위 팁들 뒤에 와요. 💸 놓치면 손해(miss.js)엔 "참고"가 안 들어가요
   telecomTips(mine).forEach(x=>add(x.k, x.t, 0, 1, 1, x.why));
 
-  const off=(S.tipOff||{})[ym]||[];
-  T.forEach(x=>x.off=off.includes(x.k));
+  // 사용자가 팁을 직접 빼는 "그만 보기"는 2026-11에 없앴어요 (사용자 결정). 예전에 저장된 S.tipOff는 그냥 안 써요.
+  //   대신 필요 없어진 팁은 저절로 빠져요: 위 팁들은 조건이 사라지면 안 만들어지고(날짜 지남·실적 채움·실적 확인함…),
+  //   통신비 안내는 그 혜택을 이미 받고 있으면·자동납부일을 넣었으면 빠져요 (telecomTips)
   T.sort((a,b)=>b.score-a.score || b.impact-a.impact);
-  return withHidden ? T : T.filter(x=>!x.off);
+  return T;
 }
 
 // 통신비 혜택 안내 팁: 가진 카드의 통신 혜택마다 한 줄 (쓰는 통신사를 골랐으면 그 통신사에 맞는 것만, parse.js carrierOK)
 //   t: "신한 통신비: SKT, KT, LG U+, 알뜰폰 5% (월 5,000원까지)"
 //   why: "카드로 자동납부할 때만 · 지난달 10만원 이상 · 월 1회 · 매월 첫 거래 1건만 · 다음 달 20일쯤 입금"
+// 이미 쓰고 있는 혜택이면 안내가 필요 없어요: 최근 두 달 안 기록 중에 이 혜택을 받은 통신 결제가 있으면 빼요
+function telecomUsing(b){
+  const since=new Date(today()); since.setMonth(since.getMonth()-2); const s=iso(since);
+  return S.usage.some(u=>u.date>=s && u.cat==="통신" && (u.items||[]).some(x=>x.id===b.id && x.value>0));
+}
 function telecomTips(mine){
   const out=[];
   for(const c of mine){
-    for(const b of DATA.benefits.filter(b=>b.card===c.name && b.cat==="통신" && (typeof carrierOK!=="function" || !S.carrier || carrierOK(b)))){
+    for(const b of DATA.benefits.filter(b=>b.card===c.name && b.cat==="통신" && (typeof carrierOK!=="function" || !S.carrier || carrierOK(b)) && !telecomUsing(b))){
       const amt = b.rate ? `${pct(b.rate)}` : `${won(b.fixed||0)}원`;
       const cap = b.per_max ? ` (1회 ${won(b.per_max)}원까지)` : b.mon_lim ? ` (월 ${won(b.mon_lim)}원까지)` : "";
       const perf = /만원 이상/.test(String(b.perf||"")) ? `지난달 ${b.perf}${b.perf_sal_free?"(급여이체면 면제)":""}` : "";
@@ -253,15 +259,10 @@ function bindTip(){
   if($("tipGuide")) $("tipGuide").onclick=()=>{ $("tip").hidden=true; guideReopen(); };
 }
 function openTipList(){
-  const all=tipsList(true), on=all.filter(x=>!x.off), off=all.filter(x=>x.off);
-  const item=(x,i)=>`<li class="tli${x.off?" off":""}"><span class="lv ${x.level[2]}">${x.level[1]}</span>
-    <div><p>${esc(x.t)}</p><small>${esc(x.why)} · 중요도 ${x.score}</small></div>
-    <button type="button" class="tipb" data-tipk="${esc(x.k)}">${x.off?"다시 보기":"그만 보기"}</button></li>`;
-  $("tiplist").innerHTML = (on.length ? `<ol class="tl">${on.map(item).join("")}</ol>` : `<p class="bs">지금은 알려드릴 팁이 없어요.</p>`)+
-    (off.length ? `<details class="fold"><summary>이번 달 그만 본 팁 ${off.length}개</summary><ol class="tl">${off.map(item).join("")}</ol></details>` : "");
-  $("tiplist").querySelectorAll("[data-tipk]").forEach(b=>b.onclick=()=>{
-    const ym=iso(today()).slice(0,7), k=b.dataset.tipk, cur=((S.tipOff||{})[ym])||[];
-    S.tipOff={[ym]: cur.includes(k) ? cur.filter(x=>x!==k) : [...cur,k]}; save(); openTipList(); updateTipButton(); });
+  const all=tipsList();
+  const item=x=>`<li class="tli"><span class="lv ${x.level[2]}">${x.level[1]}</span>
+    <div><p>${esc(x.t)}</p><small>${esc(x.why)}</small></div></li>`;
+  $("tiplist").innerHTML = all.length ? `<ol class="tl">${all.map(item).join("")}</ol>` : `<p class="bs">지금은 알려드릴 팁이 없어요.</p>`;
   if(!$("tipdlg").open) $("tipdlg").showModal();
 }
 $("tipBtn").onclick=()=>showTip(tipAdvance());   // 누를 때마다 다음 팁 (닫혀 있었어도 이어서)
