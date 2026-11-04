@@ -5,7 +5,9 @@
  * 이 앱은 "돈"을 세요 (월급 → 적금 → 가계부 → 전역 때 목돈).
  *
  *   목돈 = ① 장병내일준비적금 만기 받는 돈 (원금 + 이자 + 매칭지원금, savings.js savingsInfo)
- *        + ② 남은 월급에서 남는 돈: 남은 달마다 (그달 쓸 수 있는 돈 − 한 달에 쓰는 돈), 0보다 작으면 0
+ *        + ② 남은 월급에서 남는 돈: 남은 달마다 (그달 쓸 수 있는 돈 − 한 달에 쓰는 돈)을 더해요.
+ *          모자라는 달(−)도 같이 더하고, 합계만 0보다 작으면 0이에요. 예전엔 달마다 0으로 잘라서
+ *          "상병 때 매달 10만원 모자라고 병장 때 20만원 남는" 사람의 목돈이 실제보다 크게 나왔어요 (2026-11 테스트에서 발견)
  *            · 그달 쓸 수 있는 돈 = 봉급 − 적금 (pay.js payInfo, 진급하면 봉급도 바뀌어요)
  *            · 한 달에 쓰는 돈 = 직접 넣은 값 → 없으면 가계부 기록의 지난 달들 평균(최근 3달) → 없으면 가계부 예산
  *            · 이번 달 월급날이 지났으면 이번 달은 빼요 (이미 받은 돈은 ③에 넣어 주세요)
@@ -69,9 +71,9 @@ function goalInfo(d){
     if(!p || !p.amount) continue;
     if(p.day<d && iso(p.day)!==iso(d)) continue;                 // 이번 달 월급날이 이미 지났어요
     if(!p.confirmed) unconfirmed=true;
-    months.push({ym, left:p.left, keep: spend==null ? null : Math.max(0, p.left-spend)});
+    months.push({ym, left:p.left, keep: spend==null ? null : p.left-spend});   // 모자라는 달은 − (위 ② 설명)
   }
-  const fromPay = spend==null ? 0 : months.reduce((t,x)=>t+x.keep,0);
+  const fromPay = spend==null ? 0 : Math.max(0, months.reduce((t,x)=>t+x.keep,0));
   const savings = sv ? sv.total : 0, now=Math.max(0,+g.now||0);
   return {total:savings+fromPay+now, savings, savingsInfo:sv, fromPay, months, spend, spendFrom, now, unconfirmed, end:info.end};
 }

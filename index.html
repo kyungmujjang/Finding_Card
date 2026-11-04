@@ -116,6 +116,19 @@
       </div>
       <input type="file" id="b-file" accept=".json,application/json,text/plain" hidden>
     </details>
+    <!-- ✉️ 문의하기 (contact.js): 폰 메일 앱을 받는 사람·제목·내용이 채워진 채로 열어요. 서버로 보내지 않아요 -->
+    <details class="svsec svfold stfold" data-key="st-contact"><summary class="ddh"><b>✉️ 문의하기</b></summary>
+      <div class="set">
+        <label class="full">종류<select id="ct-kind"></select></label>
+        <label class="full">내용<textarea id="ct-text" rows="4" placeholder="어떤 화면에서 무엇이 이상했는지 적어 주세요"></textarea></label>
+        <label class="full chk"><span><input type="checkbox" id="ct-info" checked> 앱 정보 같이 보내기 (기기·화면 정보만, 기록 제외)</span></label>
+      </div>
+      <p class="bs" id="ct-status" aria-live="polite"></p>
+      <div class="btns">
+        <button type="button" id="ct-send">메일로 보내기</button>
+        <button type="button" id="ct-copy">내용 복사</button>
+      </div>
+    </details>
     <details class="svsec svfold stfold" data-key="st-info"><summary class="ddh"><b>ℹ️ 앱 정보</b></summary>
       <p class="bs"><b>🔒 로그인 없이 이 기기에만 저장돼요.</b> 폰을 바꾸기 전엔 백업해 주세요.</p>
       <p class="bs">혜택 데이터: 카드사 상품설명서 기준 (2026년 10월). 추천은 참고용이에요.</p>

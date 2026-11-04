@@ -70,7 +70,12 @@ function intentOf(text){
   else if(/kb|케이비|국민/i.test(text)) card=cardOfIssuer("KB국민카드");
   else if(/ibk|아이비케이|기업/i.test(text)) card=cardOfIssuer("IBK기업은행");
   else if(/현금/.test(text)) card="현금";
-  return {record, card};
+  // 카드사를 말했는데 그 카드가 내 카드에 없으면 (예: 하나 카드가 없는데 "하나로 편의점 5천원 썼어")
+  //   어느 카드사였는지 남겨서 "내 카드에 없어요"라고 알려 줘요 (book.js run). 예전엔 그냥 "어떤 카드로 냈는지 골라 주세요"만 떠서
+  //   말을 못 알아들은 것처럼 보였어요 (2026-11)
+  const said = /신한/.test(text) ? "신한" : /하나카드|(^|\s)하나(으로|로)?(\s|$)/.test(text) ? "하나"
+    : /kb|케이비|국민/i.test(text) ? "KB" : /ibk|아이비케이|기업/i.test(text) ? "IBK" : null;
+  return {record, card, missing: said && !card ? said : null};
 }
 // 기록의 분류(가계부 "어디에 썼나"): 사전(data/dictionary.json categories)에 그 낱말이 있으면 사전이 먼저예요.
 //   예전엔 가게 이름이 혜택 줄에 걸리면 그 혜택 줄의 분류를 썼어요 → "다이소"가 IBK "쿠팡, 다이소, 올리브영 1천원"

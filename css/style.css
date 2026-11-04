@@ -124,6 +124,7 @@ details[open]>summary::after{transform:translateY(0) rotate(-135deg)}
 .set{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:10px 8px;font-size:13px;margin:10px 0}
 .set label{display:flex;flex-direction:column;gap:4px;color:var(--muted)}
 .set input,.set select{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px;font-size:15px;width:100%;min-width:0}
+.set textarea{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:8px;font-size:15px;width:100%;min-width:0;box-sizing:border-box;resize:vertical;font-family:inherit}   /* ✉️ 문의하기 내용 칸 (contact.js) */
 .set .full{grid-column:1/-1}
 .set .chk{flex-direction:row;align-items:center;color:var(--ink)}
 .set .chk input{width:auto;margin-right:6px}

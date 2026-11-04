@@ -40,8 +40,10 @@ function renderResult(res){
     const o=breakdown(w.combo.map(x=>({b:x.b,value:x.value})), iso(res.d));
     const rows=[];
     if(o.instant) rows.push(`<div><span>결제할 때 바로 할인</span><span>${won(o.instant)}원<small>실제 결제 금액 ${won(res.amount-o.instant)}원</small></span></div>`);
-    // 입금일: 신용카드는 대금 청구 때 빠지고, 신한 체크만 설정에서 고를 수 있어요
-    o.cash.forEach(c=>rows.push(`<div><span>${c.how}</span><span>${won(c.value)}원<small>${c.eta?md(c.eta)+"쯤 입금 예정":/대금/.test(c.how)?"카드 대금 청구 때 반영":"입금일 미확인 · 설정에서 선택"}</small></span></div>`));
+    // 입금일: 신용카드는 대금 청구 때 빠지고, 신한 체크만 설정에서 고를 수 있어요.
+    //   "설정에서 선택"은 신한 캐시백(how "연결계좌로 캐시백", parse.js payoutOf)일 때만 붙여요.
+    //   예전엔 IBK 청구할인에도 붙었는데 IBK는 고르는 칸이 없어서 설정에 가도 찾을 수 없었어요 (2026-11)
+    o.cash.forEach(c=>rows.push(`<div><span>${c.how}</span><span>${won(c.value)}원<small>${c.eta?md(c.eta)+"쯤 입금 예정":/대금/.test(c.how)?"카드 대금 청구 때 반영":/연결계좌/.test(c.how)?"입금일 미확인 · ⚙️ 설정 탭에서 선택":"입금일 미확인"}</small></span></div>`));
     if(o.point) rows.push(`<div><span>포인트 적립</span><span>${won(o.point)}P<small>${esc(o.pointNames.join("·"))}</small></span></div>`);
     payout=`<div class="payout">${rows.join("")}</div>`;
   }
