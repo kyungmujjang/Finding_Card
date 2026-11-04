@@ -972,7 +972,6 @@ h1{letter-spacing:0}
 .promofull .pf-emoji{font-size:72px;line-height:1;animation:pfPop .6s ease-out}
 .promofull .pf-small{margin:8px 0 0;font-size:18px;font-weight:600;opacity:.9}
 .promofull .pf-rank{margin:0;font-family:var(--display);font-weight:400;font-size:96px;line-height:1.05;letter-spacing:2px;color:#fff}
-.promofull .pf-msg{margin:6px 0 0;max-width:320px;font-size:16px;line-height:1.6;opacity:.92}
 .promofull .pf-dday{margin:14px 0 0;padding:6px 14px;border-radius:999px;background:rgba(0,0,0,.22);font-family:var(--display);font-size:20px}
 .promofull .pf-ok{width:100%;max-width:480px;margin:0 auto;padding:16px;border:0;border-radius:var(--radius,16px);
   background:var(--sand,#E9DFC0);color:var(--mil2,#34411F);font-size:18px;font-weight:700}

@@ -193,11 +193,8 @@ function svcHeadPreHtml(info){
 //   (상병 때 설치했는데 "상병 진급 축하"가 뜨면 이상해서요). 예전 말투 알림(S.toneSeen="down")을 본 이병이었으면 이병부터 세요
 //   입대일·진급일을 고쳐서 계급이 내려가면 알림 없이 그 계급으로 맞춰요
 const SVC_PROMO_ORDER = ["이병","일병","상병","병장"];
-const SVC_PROMO_MSG = {
-  일병: "이병 생활 고생 많으셨어요. 월급도 이번 달부터 올라요. 충성!",
-  상병: "군 생활 절반을 향해 가고 있어요. 휴가·퀘스트도 계속 챙겨 드릴게요. 충성!",
-  병장: "마지막 계급이에요. 전역까지 남은 것들 놓치지 않게 챙겨 드릴게요. 충성!",
-};
+// 축하 창을 띄우는 계급 (계급 아래 한마디는 2026-11 사용자 결정으로 뺐어요: 계급 글자와 남은 날만)
+const SVC_PROMO_RANKS = ["일병","상병","병장"];
 // 돌려주는 값: null(띄울 것 없음) | {rank, kind:"show"} | {rank, kind:"remember"}(조용히 기억)
 function svcPromoNote(info){
   if(!info || info.before || info.done || !info.br.ranks) return null;
@@ -206,7 +203,7 @@ function svcPromoNote(info){
   if(!seen) return {rank:info.rank, kind:"remember"};
   const was=SVC_PROMO_ORDER.indexOf(seen);
   if(was===now) return null;
-  return now>was && SVC_PROMO_MSG[info.rank] ? {rank:info.rank, kind:"show"} : {rank:info.rank, kind:"remember"};
+  return now>was && SVC_PROMO_RANKS.includes(info.rank) ? {rank:info.rank, kind:"show"} : {rank:info.rank, kind:"remember"};
 }
 // 화면 가득 채우는 축하 창 (2026-11 사용자 요청 "확인 누르면 닫히는 창처럼").
 //   군 생활 탭 안이 아니라 body에 붙여서, 어느 탭에서 앱을 열어도 맨 위에 떠요. 처음 화면(동의·입대일)이 떠 있으면 그 뒤에 띄워요.
@@ -227,7 +224,6 @@ function svcPromoShow(info){
       <div class="pf-emoji" aria-hidden="true">🎉</div>
       <p class="pf-small">${addr?esc(addr)+", ":""}진급을 축하드려요!</p>
       <h2 id="promoT" class="pf-rank">${esc(n.rank)}</h2>
-      <p class="pf-msg">${SVC_PROMO_MSG[n.rank]}</p>
       ${sub?`<p class="pf-dday">${sub}</p>`:""}
     </div>
     <button type="button" class="pf-ok" id="promoOk">확인</button>`;
