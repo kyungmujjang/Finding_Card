@@ -72,6 +72,33 @@ function renderBook(){
   bindEdit($("list"));
   if(typeof renderMoneyParts==="function") renderMoneyParts();   // 💵 월급 · 💰 적금 (service.js)
 }
+// ---------- 📱 통신비 자동납부 (2026-11) ----------
+// 통신비는 통신사가 매달 정한 날에 카드에서 빠져나가요. 그날로 기록해야 "월 1회"·"매월 첫 건" 혜택과 입금 예정일이 맞아요.
+// 그래서 ⚙️ 설정 탭 💳 내 카드에 "매달 ○일 · ○원 · 카드"를 한 번 넣어 두면
+//   - 달력의 그날마다 📱 일정이 뜨고 (plan.js planEvents)
+//   - 그날이 지났는데 아직 기록이 없으면 그날 보기에 "📱 통신비 ○원 기록하기" 버튼이 나와요
+// 몰래 저절로 기록하지는 않아요: 요금이 달마다 조금씩 다르고, 잘못 쌓이면 실적·혜택 계산이 틀려져서 한 번 눌러서 확인하게 했어요.
+// 저장: S.autopay = {day:25, amount:30000, card:"신한 나라사랑"} (없으면 null)
+function autopayDay(ym){   // 그달 자동납부 날 "YYYY-MM-DD" (31일로 넣었는데 30일까지인 달은 마지막 날)
+  const a=S.autopay; if(!a || !(+a.day>0)) return null;
+  const [y,m]=ym.split("-").map(Number), dim=new Date(y,m,0).getDate();
+  return `${ym}-${String(Math.min(+a.day,dim)).padStart(2,"0")}`;
+}
+function autopayDone(day){ return S.usage.some(u=>u.date===day && u.cat==="통신"); }   // 그날 통신 기록이 있으면 기록한 걸로 봐요
+function autopayEvents(ym){
+  const day=autopayDay(ym); if(!day) return [];
+  const a=S.autopay;
+  return [{day, icon:"📱", text:`통신비 자동납부${+a.amount>0?` ${won(a.amount)}원`:""} · ${payName(a.card||"현금")}${autopayDone(day)?" ✓ 기록함":""}`}];
+}
+// 그날 버튼으로 기록: 입력창에 말한 것처럼 run()에 넘겨서, 혜택 계산·기록을 평소와 똑같이 해요
+//   예: "11월 25일 통신비 30000원 신한으로 썼어" (카드는 카드사 이름으로만 알아요, parse.js intentOf)
+function autopayRecord(day){
+  const a=S.autopay; if(!a) return;
+  const d=new Date(day+"T12:00:00"), c=CARDS.find(x=>x.name===a.card);
+  const by = !c ? "현금으로" : `${({"신한카드":"신한","KB국민카드":"KB","IBK기업은행":"IBK","하나카드":"하나"})[c.issuer]||c.short}으로`;
+  run(`${d.getMonth()+1}월 ${d.getDate()}일 통신비 ${+a.amount||10000}원 ${by} 썼어`);
+}
+
 // ---------- 가계부 달력 ----------
 let bkDay=null;   // 달력에서 고른 날 "YYYY-MM-DD"
 // 달력 칸에 짧게 쓰는 금액: 12,500 → "1.3만", 8,000 → "8천"
@@ -115,9 +142,11 @@ function renderBookDay(ev){
   box.innerHTML=`<div class="bdh"><b>${dt.getMonth()+1}월 ${dt.getDate()}일 (${DOW[dt.getDay()]})</b>${recs.length?`<span>${won(sum)}원 · 혜택 ${won(saved)}원</span>`:""}</div>
     ${es.length?`<div class="bdev">${es.map(e=>`<div>${e.icon} ${esc(e.text)}</div>`).join("")}</div>`:""}
     <div class="bdlist">${recs.length?recs.map(entryRow).join(""):`<p class="empty">이 날은 기록이 없어요.</p>`}</div>
+    ${autopayDay(bkDay.slice(0,7))===bkDay && bkDay<=iso(today()) && !autopayDone(bkDay) ? `<button type="button" class="add" id="bk-autopay">📱 통신비 ${won(+S.autopay.amount||10000)}원 기록하기</button>` : ""}
     <button type="button" class="add" id="bk-add">+ 이 날 기록 추가</button>`;
   bindEdit(box);
   $("bk-add").onclick=()=>openEntry(null, bkDay);
+  if($("bk-autopay")) $("bk-autopay").onclick=()=>autopayRecord(bkDay);
 }
 function shiftMonth(n){
   const cur=iso(today()).slice(0,7); const [y,m]=(viewMonth||cur).split("-").map(Number);
@@ -199,6 +228,11 @@ function renderSettings(){
   f.innerHTML =
   sec("st-cards","💳 내 카드", `${mine.length}장`, `
     <div class="full mycards">${myCards().map(c=>`<span>${esc(c.short)}</span>`).join("")}<button type="button" id="pickCards">카드 고르기</button></div>
+    <div class="full apay"><b>📱 통신비 자동납부</b>
+      <label>매달<select id="apDay"><option value="">안 함</option>${Array.from({length:31},(_,i)=>`<option value="${i+1}" ${+(S.autopay||{}).day===i+1?"selected":""}>${i+1}일</option>`).join("")}</select></label>
+      <label>금액 (원)<input type="number" inputmode="numeric" step="1000" min="0" id="apAmt" value="${(S.autopay||{}).amount||""}" placeholder="예: 30000"></label>
+      <label>카드<select id="apCard">${[...myCards().map(c=>c.name),"현금"].map(n=>`<option value="${esc(n)}" ${(S.autopay||{}).card===n?"selected":""}>${esc(payName(n))}</option>`).join("")}</select></label>
+      <button type="button" class="ddok" id="apSave">저장</button></div>
     <label>쓰는 통신사<select id="stCarrier">${[["","잘 모름"],...CARRIERS.map(([n])=>[n,n])].map(([v,l])=>`<option value="${v}" ${(S.carrier||"")===v?"selected":""}>${l}</option>`).join("")}</select></label>
 `) +
   sec("st-perf","📊 지난달 실적", lastIn?`<em class="warnc">입력 전 ${lastIn}장</em>`:"", `
@@ -229,6 +263,9 @@ function renderSettings(){
   $("pickCards").onclick=()=>openOnboard("cardsOnly");
   // 쓰는 통신사: "통신비"라고만 해도 그 통신사 혜택으로 계산해요 (parse.js carrierOK, 2026-11)
   $("stCarrier").onchange=e=>{ S.carrier=e.target.value; changed(); };
+  // 통신비 자동납부: "저장"을 눌러야 저장해요 (칸마다 저장하면 다시 그려져서 다음 칸을 못 눌러요)
+  $("apSave").onclick=()=>{ const day=+$("apDay").value;
+    S.autopay = day ? {day, amount:Math.max(0,+$("apAmt").value||0), card:$("apCard").value} : null; save(); renderAll(); hint(day?`매달 ${day}일 통신비 자동납부를 달력에 넣었어요.`:"통신비 자동납부를 뺐어요."); };
   $("scoreMode").onchange=e=>{S.scoreMode=e.target.value;changed();};
   $("noPoints").onchange=e=>{S.noPoints=e.target.checked;changed();};
   $("useModel").onchange=e=>{S.useModel=e.target.checked;changed();};

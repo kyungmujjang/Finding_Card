@@ -173,16 +173,45 @@ function tipsList(withHidden){
   if(est.length) add("last:"+ym, `${est.length===1?est[0].short:`${est[0].short} 외 ${est.length-1}장`} 지난달 실적을 카드사 앱 숫자로 넣으면 추천이 정확해져요`,
     1000, 1, 0.8, `지금은 ${lastBadge(est[0].name)} 값으로 계산 중`);
 
+  // ⑧ 늘 알아 두면 좋은 안내 (2026-11): 통신비 혜택 조건·받는 때. 숫자는 카드 데이터에서 만들어요(지어내지 않으려고)
+  //    중요도는 "참고"(점수 0)라 위 팁들 뒤에 와요. 💸 놓치면 손해(miss.js)엔 "참고"가 안 들어가요
+  telecomTips(mine).forEach(x=>add(x.k, x.t, 0, 1, 1, x.why));
+
   const off=(S.tipOff||{})[ym]||[];
   T.forEach(x=>x.off=off.includes(x.k));
   T.sort((a,b)=>b.score-a.score || b.impact-a.impact);
   return withHidden ? T : T.filter(x=>!x.off);
 }
 
+// 통신비 혜택 안내 팁: 가진 카드의 통신 혜택마다 한 줄 (쓰는 통신사를 골랐으면 그 통신사에 맞는 것만, parse.js carrierOK)
+//   t: "신한 통신비: SKT, KT, LG U+, 알뜰폰 5% (월 5,000원까지)"
+//   why: "카드로 자동납부할 때만 · 지난달 10만원 이상 · 월 1회 · 매월 첫 거래 1건만 · 다음 달 20일쯤 입금"
+function telecomTips(mine){
+  const out=[];
+  for(const c of mine){
+    for(const b of DATA.benefits.filter(b=>b.card===c.name && b.cat==="통신" && (typeof carrierOK!=="function" || !S.carrier || carrierOK(b)))){
+      const amt = b.rate ? `${pct(b.rate)}` : `${won(b.fixed||0)}원`;
+      const cap = b.per_max ? ` (1회 ${won(b.per_max)}원까지)` : b.mon_lim ? ` (월 ${won(b.mon_lim)}원까지)` : "";
+      const perf = /만원 이상/.test(String(b.perf||"")) ? `지난달 ${b.perf}${b.perf_sal_free?"(급여이체면 면제)":""}` : "";
+      const min = b.min ? `요금 ${man(b.min)} 이상` : "";
+      const cnt = b.mon_cnt ? `월 ${b.mon_cnt}회` : "";
+      const p = payoutOf(b, iso(today()));
+      const when = p.k!=="cash" ? "" : p.eta ? (S.shinhanPay==="next20" && c.issuer==="신한카드" ? "다음 달 20일쯤 입금" : "결제 후 3영업일쯤 입금") : "입금일 미확인";
+      const why=["카드로 자동납부할 때만", perf, min, cnt, String(b.etc||"").split(/[.。]/)[0], when].filter(Boolean).join(" · ");
+      out.push({k:"tel:"+b.id, t:`${c.short} 통신비: ${String(b.merch).replace(/\(.*?\)/g,"").trim()} ${amt}${cap}`, why});
+    }
+  }
+  if(out.length && !S.autopay) out.push({k:"tel:autopay", t:"통신비 자동납부일을 넣어 두면 그날 달력에 표시돼요", why:"⚙️ 설정 탭 💳 내 카드 → 📱 통신비 자동납부"});
+  return out;
+}
+
 // ---------- 💡 TIP 버튼 · 팁 카드 · 전체 목록 ----------
-// TIP 버튼을 누를 때마다 중요도 순서로 다음 팁을 보여줘요. (처음 누르면 1등)
-// 앱을 열었을 때 "중요" 팁이 있으면 하루에 한 번만 저절로 보여줘요.
-let tipIdx=-1;
+// 2026-11: 목록의 모든 팁이 번갈아 나와요.
+//   - 앱을 켤 때마다 다음 팁을 하나 저절로 보여줘요 (예전엔 "중요" 팁만 하루 한 번)
+//   - TIP 버튼을 누를 때도 다음 팁
+//   - 어디까지 봤는지 S.tipNext에 저장해서, 앱을 다시 켜면 그다음 팁부터 (목록 끝이면 처음으로)
+let tipIdx=-1, tipOpened=false;
+function tipAdvance(){ const n=tipsList().length; if(!n) return 0; const i=((+S.tipNext||0)%n+n)%n; S.tipNext=i+1; save(); return i; }
 function updateTipButton(){
   const b=$("tipBtn"); if(!b) return;
   const T=tipsList(), hi=T.some(x=>x.level[2]==="hi");
@@ -194,8 +223,8 @@ function updateTipButton(){
   b.classList.toggle("hi", hi);
   b.setAttribute("aria-label", T.length ? `팁 ${T.length}개 보기` : "팁 없음");
   if(!$("tip").hidden) showTip(tipIdx);   // 열려 있으면 내용 갱신
-  const t=iso(today());
-  if(hi && S.tipAuto!==t && $("tip").hidden){ S.tipAuto=t; save(); showTip(0); }
+  // 앱을 켤 때 한 번: 다음 팁을 저절로 보여줘요 (처음 화면이 떠 있을 땐 안 띄워요)
+  if(!tipOpened && T.length && !document.body.classList.contains("ob-open")){ tipOpened=true; showTip(tipAdvance()); }
 }
 // 👋 처음 시작하기를 숨겼는데 아직 할 일이 남았으면, TIP 카드에서 다시 열 수 있어요 (guide.js, 2026-11)
 const tipGuideBtn = () => typeof guideCanReopen==="function" && guideCanReopen() ? `<button type="button" class="tipb tipguide" id="tipGuide">👋 시작하기</button>` : "";
@@ -218,7 +247,7 @@ function showTip(i){
   bindTip();
 }
 function bindTip(){
-  if($("tipNext")) $("tipNext").onclick=()=>showTip(tipIdx+1);
+  if($("tipNext")) $("tipNext").onclick=()=>showTip(tipAdvance());
   if($("tipAll")) $("tipAll").onclick=openTipList;
   $("tipClose").onclick=()=>{ $("tip").hidden=true; };
   if($("tipGuide")) $("tipGuide").onclick=()=>{ $("tip").hidden=true; guideReopen(); };
@@ -235,5 +264,5 @@ function openTipList(){
     S.tipOff={[ym]: cur.includes(k) ? cur.filter(x=>x!==k) : [...cur,k]}; save(); openTipList(); updateTipButton(); });
   if(!$("tipdlg").open) $("tipdlg").showModal();
 }
-$("tipBtn").onclick=()=>showTip($("tip").hidden ? 0 : tipIdx+1);
+$("tipBtn").onclick=()=>showTip(tipAdvance());   // 누를 때마다 다음 팁 (닫혀 있었어도 이어서)
 $("tipdlgClose").onclick=()=>$("tipdlg").close();

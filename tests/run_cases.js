@@ -91,6 +91,11 @@ const tel2 = vm.runInContext(`(()=>{ const ids=()=>(findBenefits("통신비").li
   return [kt.includes("KB-05"), mv.includes("KB-14"), mv.includes("SH-11")]; })()`, ctx);
 const tel2ok = JSON.stringify(tel2)==="[true,false,true]"; if(!tel2ok) fail++;
 console.log(`${tel2ok?"✓":"✗"} 통신사 KT → KT 전용 혜택 넣기, 알뜰폰 → 3대 통신사 혜택 빼기 (${JSON.stringify(tel2)})`);
+// 💡 통신비 안내 팁: 카드 데이터에서 만들어요 (신한 SH-11 5% · 자동납부 · 지난달 10만원 이상) (2026-11)
+const tt = vm.runInContext(`(()=>{ S.carrier=""; S.autopay=null; const t=telecomTips(CARDS.filter(c=>c.name==="신한 나라사랑")); return t.map(x=>x.t+" | "+x.why).join(" || "); })()`, ctx);
+const ttok = /신한 나라사랑 통신비: .*5%/.test(tt) && /자동납부/.test(tt) && /지난달 10만원 이상/.test(tt);
+if(!ttok) fail++;
+console.log(`${ttok?"✓":"✗"} 통신비 안내 팁: ${tt.slice(0,90)}…`);
 // 기록 분류는 사전이 먼저: 다이소 → 생활 (예전엔 IBK 쿠폰 혜택 때문에 "쿠폰") (2026-11)
 const dcat = vm.runInContext(`inferCat("다이소")`, ctx);
 if(dcat!=="생활") fail++;
