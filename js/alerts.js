@@ -202,7 +202,8 @@ function lifeTips(d, mine){
   if(info && !info.done){
     // 월급날
     const p=typeof payInfo==="function" ? payInfo(d) : null;
-    if(p && p.day && p.day>=info.start){ const n=svcDays(d, p.day);   // 입대 전 월급날(입대한 달 10일이 입대일보다 앞)은 안 알려줘요 if(n>=0 && n<=3) out.push({k:"life:pay:"+iso(p.day), t:`${dd(n)} 월급날 · 적금 빼고 약 ${man(p.left)} 들어와요`, why:`${p.rank} 봉급 ${man(p.amount)}${p.saving?` − 적금 ${man(p.saving)}`:""}`}); }
+    // 입대 전 월급날(입대한 달 10일이 입대일보다 앞)은 안 알려줘요
+    if(p && p.day && p.day>=info.start){ const n=svcDays(d, p.day); if(n>=0 && n<=3) out.push({k:"life:pay:"+iso(p.day), t:`${dd(n)} 월급날 · 적금 빼고 약 ${man(p.left)} 들어와요`, why:`${p.rank} 봉급 ${man(p.amount)}${p.saving?` − 적금 ${man(p.saving)}`:""}`}); }
     // 진급
     if(info.next && info.next.left>=0 && info.next.left<=7){
       const pd=info.next.date, np=typeof payInfo==="function" ? payInfo(new Date(pd.getFullYear(), pd.getMonth(), 15, 12)) : null;
