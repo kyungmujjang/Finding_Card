@@ -189,7 +189,9 @@ eq("해가 바뀌면 다시 넣어야 해요", run(`selfdevLeft(svcDate("2027-01
 run(`S.leave={days:{"2026-11-02":"연가","2026-11-03":"연가"}, budget:100000}; S.usage=[{id:"x",date:"2026-11-02",amount:40000,place:"KTX"}];`);
 eq("휴가 중: 쓴 돈 / 예산", run(`(()=>{ const b=leaveBudgetInfo(svcDate("2026-11-02")); return [b.now, b.spent, b.left, b.over]; })()`), [true, 40000, 60000, false]);
 eq("휴가비 예산은 저장해도 남아요", run(`(()=>{ saveLeave(leaveState()); return S.leave.budget; })()`), 100000);
-eq("놓치면 손해 목록: 자기개발비 → 휴가비", run(`missItems(svcDate("2026-11-02")).map(x=>x.k)`), ["sd", "lvb"]);
+// 2026-11-02엔 복무율 50%가 넘어서 구직 청원휴가(job)도 나와요 (퀘스트를 끝내거나 숨기면 빠져요)
+eq("놓치면 손해 목록: 자기개발비 → 휴가비 → 구직 청원휴가", run(`missItems(svcDate("2026-11-02")).map(x=>x.k)`), ["sd", "lvb", "job"]);
+eq("구직 청원휴가는 퀘스트를 끝내면 빠져요", run(`(()=>{ const keep=S.quests; S.quests={...(keep||{}), "job-leave":{done:true}}; const r=missItems(svcDate("2026-11-02")).map(x=>x.k); S.quests=keep; return r; })()`), ["sd", "lvb"]);
 run(`S.usage=[]; S.leave={}; S.quests={}; S.goal={};`);
 
 // ---------- 계급 따라 바뀌는 말투 (tone.js) ----------

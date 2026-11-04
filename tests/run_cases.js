@@ -104,6 +104,11 @@ const tu = vm.runInContext(`(()=>{ const keep=S.usage, kt=S.testDate; S.testDate
 // 신한 통신 혜택을 이미 받고 있으면 그 안내가 빠지고, 남은 통신 안내가 없으니 "자동납부일 넣기" 안내도 같이 빠져요
 const tuok = tu[0]>0 && tu[1]<tu[0] && tu[2]===false; if(!tuok) fail++;
 console.log(`${tuok?"✓":"✗"} 이미 받는 통신 혜택은 팁에서 빠짐 (${tu[0]}개 → ${tu[1]}개)`);
+// 💡 군 생활 일정 팁: 내일만 있는 카드 혜택 (11/9 → 내일 매월 10일 신한 PX) (2026-11)
+const lt = vm.runInContext(`(()=>{ const kt=S.testDate, km=S.myCards; S.testDate="2026-11-09"; S.myCards=["신한 나라사랑"];
+  const r=lifeTips(today(), myCards()).map(x=>x.t); S.testDate=kt; S.myCards=km; return r.join(" || "); })()`, ctx);
+const ltok = /내일은 매월 10일 · 신한 나라사랑/.test(lt); if(!ltok) fail++;
+console.log(`${ltok?"✓":"✗"} 내일만 있는 혜택 팁: ${lt.slice(0,80)}`);
 // 기록 분류는 사전이 먼저: 다이소 → 생활 (예전엔 IBK 쿠폰 혜택 때문에 "쿠폰") (2026-11)
 const dcat = vm.runInContext(`inferCat("다이소")`, ctx);
 if(dcat!=="생활") fail++;

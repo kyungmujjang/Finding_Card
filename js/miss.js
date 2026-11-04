@@ -6,13 +6,16 @@
  *   ② 휴가비 예산 (leave.js leaveBudgetInfo) — 휴가 중 예산을 넘겼는지, 곧 휴가면 예산 알려주기
  *   ③ 적금 직접 넣는 달 (첫 달·마지막 달은 급여에서 자동으로 안 빠져요, savings.js savingsInfo)
  *   ④ 전역 90일 전인데 남은 휴가가 있으면
- *   ⑤ 카드: 실적 구간이 바뀌는 시점·곧 끝나는 혜택·오늘만 있는 혜택 (💡 TIP 목록 alerts.js tipsList에서 중요한 것 3개)
+ *   ⑤ 구직 청원휴가 (복무율 50% 이상, 퀘스트를 아직 안 끝냈으면) — 2026-11
+ *   ⑥ 전역 30일 전: 전역하면 못 받는 카드 혜택 (✅ 전역 준비에서 아직 체크 안 했으면) — 2026-11
+ *   ⑦ 카드: 실적 구간이 바뀌는 시점·곧 끝나는 혜택·오늘만 있는 혜택 (alerts.js missCardTips: 카드 팁 중 중요한 것 3개)
+ * 나누는 기준 (2026-11 사용자 결정): 진짜 중요한 건 여기, 상대적으로 덜한 건 💡 TIP. 여기 나온 카드 팁은 TIP에서 빠져요(alerts.js tipShown)
  *
  * "소비를 부추기지 않아요": 카드 쪽은 TIP 문구 그대로("쓸 일이 있으면 ○○로") 써요. "더 쓰세요"는 안 써요.
  *   - missItems(d) : 목록만 (화면 없이)   - missHtml() / bindMiss() : 군 생활 탭 칸 (service.js SVC_PARTS)
  * ===================================================================== */
 
-const MISS_TIP_MAX = 3;        // 카드 TIP은 몇 개까지
+// 카드 TIP 몇 개까지는 alerts.js MISS_CARD_MAX (TIP에서 뺄 때도 같은 걸 써야 해서 거기로 옮겼어요)
 const MISS_LEAVE_DAYS = 90;    // 전역 며칠 전부터 "남은 휴가" 알려줄지
 const MISS_TRIP_SOON = 14;     // 휴가 며칠 전부터 "휴가비 예산" 알려줄지
 
@@ -37,10 +40,18 @@ function missItems(d){
   // ④ 남은 휴가
   const L=typeof leaveSummary==="function" ? leaveSummary(d) : null;
   if(L && L.granted && L.left>0 && info.left<=MISS_LEAVE_DAYS) out.push({k:"lvl", icon:"🏖️", text:`남은 휴가 ${L.left}일`, sub:`${info.br.end}까지 ${svcD(info.left)} · 전역 전에 다 쓸 수 있게 날짜를 잡아요`});
-  // ⑤ 카드 TIP (중요·알아두기만)
-  if(typeof tipsList==="function"){
+  // ⑤ 구직 청원휴가: 복무율 50%가 넘었는데 퀘스트를 아직 안 끝냈으면 (숨긴 퀘스트는 빼요)
+  const qj=(typeof questState==="function" ? questState() : {})["job-leave"]||{};
+  if(info.pct>=50 && !qj.done && !qj.hide) out.push({k:"job", icon:"💼", text:"구직 청원휴가를 받을 수 있어요 (최대 2일)", sub:"복무 50% 넘음 · 면접·시험 일정 증빙으로 인사담당에게 신청"});
+  // ⑥ 전역 30일 전: 전역하면 못 받는 카드 혜택 (전역 준비에서 체크했으면 빼요)
+  if(info.left<=30 && typeof checklistItems==="function" && !(typeof checklistState==="function" && checklistState()["card-soldier"])){
+    const it=checklistItems(d).find(x=>x.id==="card-soldier");
+    if(it) out.push({k:"cardend", icon:"🎖️", text:`${info.br.end} ${svcD(info.left)} · 전역하면 못 받는 카드 혜택이 있어요`, sub:it.sub});
+  }
+  // ⑦ 카드 TIP (중요·알아두기 3개, alerts.js missCardTips) — 여기 나온 건 💡 TIP에선 빠져요
+  if(typeof missCardTips==="function"){
     try{
-      tipsList(false).filter(t=>t.level && t.level[2]!=="lo").slice(0, MISS_TIP_MAX)
+      missCardTips()
         .forEach(t=>out.push({k:"tip:"+t.k, icon:"💳", text:t.t, sub:t.why, go:"reco"}));
     }catch(e){ /* 카드 데이터가 아직 없을 때 등 — 카드 쪽만 빼고 보여줘요 */ }
   }

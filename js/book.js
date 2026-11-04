@@ -309,6 +309,7 @@ function renderAll(){
 let lastSearch=null;
 function run(text, fromVoice){
   text=fixSpeech(text); if(!text) return;
+  if(fromVoice && !S.voiceUsed){ S.voiceUsed=true; save(); }   // 음성을 한 번 쓰면 💡 TIP "🎤 말해도 돼요" 안내가 빠져요 (alerts.js refTips)
   const it=intentOf(text);
   const pd=parseDate(text, today()), pq=parseQuery(pd.rest);
   if(pq.amount==null){
