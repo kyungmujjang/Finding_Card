@@ -13,7 +13,7 @@ ctx.newId = () => Math.random().toString(36).slice(2);
 ctx.myCards = () => ctx.S.__mine || [];
 ctx.salaryAcctsOf = () => ctx.S.salaryAccts || [];
 ctx.salaryBanks = () => ctx.salaryAcctsOf().map(a => a.bank);
-for (const f of ["util", "service", "savings", "pay", "goal", "leave", "checklist", "quests", "miss", "discounts", "discounts_data", "tone", "contact"]) {
+for (const f of ["util", "service", "savings", "pay", "goal", "leave", "checklist", "quests", "miss", "discounts", "discounts_data", "tone", "contact", "meals"]) {
   // const/let은 vm 전역에 안 남아서 var로 바꿔 읽어요 (테스트에서만)
   const src = fs.readFileSync(path.join(ROOT, "js", f + ".js"), "utf8").replace(/^(const|let) /gm, "var ");
   vm.runInContext(src, ctx, { filename: f + ".js" });
@@ -257,6 +257,13 @@ eq("네이버: 좌표가 있으면 그 자리에 핀 (nmap://place)", ml(withXY,
 eq("네이버: 좌표가 없으면 이름+주소로 검색 (nmap://search, 주소의 ', 1층'은 빼요)", ml(noXY, "naver").app, "nmap://search?query=" + encodeURIComponent("카페베네(포천 일동점) 경기도 포천시 일동면 화동로 1054") + "&appname=card-for-me.sam030216.workers.dev");
 eq("네이버: 앱이 없을 때 웹 주소", ml(noXY, "naver").web, "https://map.naver.com/p/search/" + encodeURIComponent("카페베네(포천 일동점) 경기도 포천시 일동면 화동로 1054"));
 eq("카카오: 앱 주소 없이 링크만 (카카오가 앱으로 넘겨줘요)", ml(withXY, "kakao"), { app: null, web: "https://map.kakao.com/link/map/" + encodeURIComponent("게이트호텔") + ",37.7536402,126.9107623" });
+
+// ---------- 🍚 식단 (meals.js) ----------
+eq("다음 끼니: 8시 아침 · 9시 점심 · 13시 점심 · 14시 저녁 · 19시엔 내일 아침", run(`[8,9,13,14,19,23].map(h=>{ const x=mealNext(svcDate("2026-11-30"), h); return x.date.slice(5)+" "+MEAL_NAMES[x.i]; })`),
+  ["11-30 아침","11-30 점심","11-30 점심","11-30 저녁","12-01 아침","12-01 아침"]);
+eq("대표 음식: 밥·김치·우유는 건너뛰고, 김치볶음밥·카레라이스는 대표", run(`[mealMain(["쌀밥","배추김치","돼지고기김치찌개"]), mealMain(["김치볶음밥","우유"]), mealMain(["잡곡밥","깍두기"]), mealMain(["카레라이스"]), mealMain([])]`),
+  ["돼지고기김치찌개","김치볶음밥","잡곡밥","카레라이스",""]);
+eq("날짜 옮기기 (달 넘어가기)", run(`[mealShift("2026-11-30",1), mealShift("2027-01-01",-1)]`), ["2026-12-01","2026-12-31"]);
 
 // ---------- 문의하기 메일 주소 (contact.js) ----------
 eq("문의: 받는 주소가 없으면 메일 주소를 안 만들어요", run(`contactMailto("", "bug", "안녕", [])`), null);

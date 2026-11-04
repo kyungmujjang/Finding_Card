@@ -978,3 +978,15 @@ h1{letter-spacing:0}
 @keyframes pfIn{from{opacity:0}to{opacity:1}}
 @keyframes pfPop{0%{transform:scale(.4)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.promofull,.promofull .pf-emoji{animation:none}}
+
+/* ---------- 🍚 식단 (2026-11, js/meals.js) ---------- */
+.mlnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 8px}
+.mlnav b{font-size:15px}
+.mllist{display:flex;flex-direction:column;gap:6px}
+.mlrow{display:grid;grid-template-columns:40px minmax(0,1fr);gap:8px;padding:8px 10px;border-radius:12px;background:var(--bg)}
+.mlrow b{font-size:13px;opacity:.75;padding-top:1px}
+.mlrow span{font-size:14px;line-height:1.5}
+.mlrow.now{background:color-mix(in srgb, var(--mil,#4B5D2A) 14%, var(--surface,#fff))}
+.mlrow.now b{opacity:1;color:var(--mil,#4B5D2A)}
+.mlunit{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;opacity:.85}
+.mlunit select{flex:1;min-width:0}
