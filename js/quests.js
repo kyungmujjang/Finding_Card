@@ -37,7 +37,7 @@ const QUESTS = [
    show:c=>!!c.sv && c.sv.from===iso(c.d).slice(0,7)},
   {id:"sal-bank", icon:"🏦", title:"급여 받는 은행 넣고 급여이체 혜택 챙기기",
    reward:"급여를 받는 은행의 나라사랑카드는 실적 조건이 면제되거나 혜택 횟수가 늘어나요",
-   steps:["⚙️ 설정 탭의 '군 급여 받는 계좌'에 은행 넣기 (2개까지)"],
+   steps:["⚙️ 설정 탭의 '군 급여 받는 은행' 고르기"],
    show:c=>c.mineBanks.length>0, auto:c=>c.banks.some(b=>c.mineBanks.includes(b))},
   // IBK 현역병 인정 퀘스트는 2026-11에 뺐어요 (지금은 체크칸도 없이 입대일·전역일로 판단해요, calc.js soldierAt).
   //   예전 설명: 처음 화면에서 "IBK 현역병 인정"을 켰으면 이미 된 거고,

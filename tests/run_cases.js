@@ -65,6 +65,12 @@ for (const [say, place, amount, card] of PARSE_CASES) {
   if (!ok) { pfail++; fail++; }
   console.log(`${ok?"✓":"✗"} 입력 해석 "${say}" → 사용처 "${r.place}" · ${r.amount}원 · ${r.card||"카드 모름"}${ok?"":`  (기대: "${place}" · ${amount}원 · ${card||"카드 모름"})`}`);
 }
+// 가진 적 없는 카드사로 냈다고 하면 card는 모르고, 어느 카드사였는지(missing)만 남아요 (book.js가 "내 카드에 없어요" 안내)
+vm.runInContext(`S.myCards=["신한 나라사랑"]`, ctx);
+{ ctx.__q = "하나로 편의점 5천원 썼어";
+  const r = vm.runInContext(`intentOf(__q)`, ctx), ok = r.card===null && r.missing==="하나";
+  if (!ok) { pfail++; fail++; }
+  console.log(`${ok?"✓":"✗"} 없는 카드사로 냈다고 하면 → 카드 모름 · "${r.missing}" 없음 안내`); }
 
 // ---------- 실적 구간별 혜택 (rollover.js perfTiers) ----------
 // 신한 나라사랑: 실적 없이 PX(슈퍼쏠저) → 10만원 이상 Life(편의점·커피 등)·통합한도 5천원 → 20만원 2만원 → 30만원 놀이공원
@@ -114,5 +120,5 @@ const dcat = vm.runInContext(`inferCat("다이소")`, ctx);
 if(dcat!=="생활") fail++;
 console.log(`${dcat==="생활"?"✓":"✗"} 다이소 기록 분류 → ${dcat}`);
 
-console.log(`\n정답 테스트 ${cases.length}개 + 입력 해석 ${PARSE_CASES.length}개 중 실패 ${fail}개${skip?` · 공개 전 카드라 건너뜀 ${skip}개`:""}`);
+console.log(`\n정답 테스트 ${cases.length}개 + 입력 해석 ${PARSE_CASES.length+1}개 중 실패 ${fail}개${skip?` · 공개 전 카드라 건너뜀 ${skip}개`:""}`);
 process.exit(fail?1:0);

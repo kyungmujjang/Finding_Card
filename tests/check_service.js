@@ -180,6 +180,13 @@ run(`S.goal={}; S.usage=[{date:"2026-09-03",amount:100000},{date:"2026-10-03",am
 eq("한 달 쓰는 돈을 안 넣으면 지난 달 기록 평균 (이번 달은 빼요)", run(`(()=>{ const g=goalInfo(svcDate("2026-11-02")); return [g.spend, g.spendFrom]; })()`), [200000, "record"]);
 run(`S.usage=[]`);
 eq("쓰는 돈을 모르면 월급 부분은 빼고 적금만", run(`(()=>{ const g=goalInfo(svcDate("2026-11-02")); return [g.spend, g.fromPay, g.total]; })()`), [null, 0, 20191875]);
+// 모자라는 달은 남는 달에서 빼요: 상병(120만) − 적금 55만 = 65만, 병장(150만) − 55만 = 95만. 한 달 80만원 쓰면
+//   상병 5달(11~3월) × −15만 + 병장 4달(4~7월) × +15만 = −15만 → 합계가 0보다 작아서 0 (예전엔 달마다 0으로 잘라서 +60만)
+run(`S.goal={spend:800000}; S.usage=[]`);
+eq("목돈: 모자라는 달(−)도 같이 더해요 (합계만 0 아래면 0)", run(`goalInfo(svcDate("2026-11-02")).fromPay`), 0);
+run(`S.goal={spend:700000}`);
+eq("목돈: 한 달 70만원 → 상병 5달 × −5만 + 병장 4달 × +25만 = 75만", run(`goalInfo(svcDate("2026-11-02")).fromPay`), 750000);
+run(`S.goal={}; S.usage=[{date:"2026-09-03",amount:100000},{date:"2026-10-03",amount:300000},{date:"2026-11-01",amount:999999}]`);
 eq("월급날(10일)이 지났으면 이번 달은 빼요", run(`goalInfo(svcDate("2026-11-15")).months[0].ym`), "2026-12");
 
 // ---------- 놓치면 손해 (자기개발비·휴가비, miss.js) ----------

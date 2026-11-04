@@ -330,7 +330,7 @@ function run(text, fromVoice){
   const res=recommend(text); renderResult(res);
   if(it.record && res.rank){
     if(it.card){ pay(it.card, fromVoice); return; }
-    hint("어떤 카드로 냈는지 아래에서 골라 주세요.");
+    hint(it.missing ? `${it.missing} 나라사랑카드는 내 카드에 없어요. 어떤 카드로 냈는지 아래에서 골라 주세요.` : "어떤 카드로 냈는지 아래에서 골라 주세요.");
     if(fromVoice && S.speak) say("어떤 카드로 냈는지 골라 주세요");
     return;
   }
