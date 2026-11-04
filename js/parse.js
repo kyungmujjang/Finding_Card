@@ -72,13 +72,20 @@ function intentOf(text){
   else if(/현금/.test(text)) card="현금";
   return {record, card};
 }
+// 기록의 분류(가계부 "어디에 썼나"): 사전(data/dictionary.json categories)에 그 낱말이 있으면 사전이 먼저예요.
+//   예전엔 가게 이름이 혜택 줄에 걸리면 그 혜택 줄의 분류를 썼어요 → "다이소"가 IBK "쿠팡, 다이소, 올리브영 1천원"
+//   혜택(분류 "쿠폰") 때문에 "쿠폰"으로 잡혔어요 (2026-11). 혜택 찾기(findBenefits)는 그대로라 추천은 안 바뀌어요
 function inferCat(place){
+  const dict=DATA.categories[norm(place)];
+  if(dict) return dict;
   const f=findBenefits(place);
   if(f.mode==="cat") return f.label;
   if(f.list && f.list.length) return f.list[0].cat;
-  return DATA.categories[norm(place)] || "기타";
+  return "기타";
 }
-const CAT_LIST = [...new Set([...DATA.benefits.map(b=>b.cat), ...Object.values(DATA.categories)])].sort((a,b)=>a.localeCompare(b,"ko")).concat("기타");
+// 기록 고치기 창의 분류 목록: 장병이 실제로 쓰는 것만 (2026-11, 예전 500장 시절의 가전·면세점·보험·홈쇼핑·주유·차량·"전체" 같은
+//   분류가 48개나 남아 있었어요). 이미 다른 분류로 저장된 기록은 고칠 때 그 분류도 같이 보여줘요 (book.js openEntry)
+const CAT_LIST = ["PX","편의점","커피","외식","패스트푸드","배달","대중교통","기차·버스","택시","통신","OTT","콘텐츠","영화","온라인쇼핑","뷰티","도서","교육","여행·레저","대형마트","패션","생활","병원·약국"].concat("기타");
 const payName = n => n==="현금" ? "현금·기타" : (CARDS.find(c=>c.name===n)||{short:n}).short;
 const BMAP = Object.fromEntries(DATA.benefits.map(b=>[b.id,b]));
 const D = s => new Date(s+"T12:00:00");
@@ -133,7 +140,23 @@ const BRANDS = (()=>{ const set=new Set();
 // "택시", "커피"처럼 업종만 말하면 특정 가맹점 전용 혜택(카카오T, 스타벅스 등)은 빼고 계산
 // "알뜰폰": 알뜰폰 요금 할인은 통신사 이름 없이 '알뜰폰 요금'으로만 말해서 업종처럼 다뤄요
 const GENERIC_CATS = new Set(["PX","대중교통","기차·버스","편의점","통신","알뜰폰","운동","해외","군복지","교육","병원·약국"]);
-const genericOK = b => GENERIC_CATS.has(b.cat) || /업종/.test(String(b.merch||""));
+// 분류 이름만 말했을 때(예: "통신비") 받을 수 있는 혜택인지.
+//   통신은 통신사 하나만 되는 혜택(KB "KT 나라사랑 요금제 10%")이 있어서, 통신사를 말하지 않으면 빼요 (2026-11).
+//   예전엔 "통신비 3만원"을 KT 혜택 3,000원으로 계산해서, SKT·LG U+를 쓰는 사람에게 틀린 추천이 나갔어요.
+//   "KT 3만원"처럼 통신사를 말하면 가게 이름으로 찾아서 그대로 받아요 (findBenefits의 brand). 화면엔 "가맹점 이름을 말하면…"으로 알려줘요
+//   설정에서 쓰는 통신사(S.carrier)를 골라 두면, 그 통신사가 적힌 혜택만 받아요 (예: KT 사용자는 "통신비"에도 KT 전용 10%)
+const CARRIERS = [["SKT",/SKT|SK텔레콤/i],["KT",/(^|[^A-Z])KT(?![A-Z])/],["LG U+",/LG ?U\+?|LG유플러스/i],["알뜰폰",/알뜰폰/]];
+const carriersIn = merch => CARRIERS.filter(([,re])=>re.test(String(merch||""))).map(([n])=>n);
+// 통신 혜택을 이 사람이 받을 수 있는지: 통신사가 안 적힌 혜택("이동통신요금 자동납부")은 늘 OK.
+//   통신사를 골랐으면 그 통신사가 적혀 있어야 OK, 안 골랐으면 SKT·KT·LG U+ 셋 다 적힌 것만 OK
+function carrierOK(b){
+  if(b.cat!=="통신") return true;
+  const list=carriersIn(b.merch); if(!list.length) return true;
+  const mine=typeof S!=="undefined" && S.carrier;
+  return mine ? list.includes(mine) : ["SKT","KT","LG U+"].every(c=>list.includes(c));
+}
+const ONE_CARRIER = b => !carrierOK(b);
+const genericOK = b => (GENERIC_CATS.has(b.cat) && !ONE_CARRIER(b)) || /업종/.test(String(b.merch||""));
 // 이름이 짧은 브랜드로 시작하지만 다른 가게·서비스인 것들.
 // 예: "쿠팡"에서 산 건 "쿠팡이츠"(배달) 혜택이나 "쿠팡와우"(멤버십 요금) 혜택을 받지 않아요.
 // 새로 헷갈리는 이름이 생기면 여기에 추가해요 (띄어쓰기 없이, 소문자).
@@ -163,7 +186,8 @@ function merchHas(merch, w){
 // 돌려준 결과는 고치지 말고 읽기만 해요 (filter·map처럼 새 배열을 만들어 쓰기).
 const _fbMemo = new Map();
 function findBenefits(place){
-  const key=String(place??"");
+  // 쓰는 통신사(S.carrier)에 따라 "통신비" 결과가 달라져서 열쇠에 같이 넣어요 (2026-11, carrierOK)
+  const key=String(place??"")+"|"+((typeof S!=="undefined" && S.carrier)||"");
   if(!_fbMemo.has(key)){ if(_fbMemo.size>2000) _fbMemo.clear(); _fbMemo.set(key, findBenefitsRaw(place)); }
   return _fbMemo.get(key);
 }

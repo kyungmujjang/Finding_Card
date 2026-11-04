@@ -13,6 +13,15 @@
 
 // ---------- 가계부 ----------
 let viewMonth=null;
+
+// ---------- 한 달 예산 ----------
+// 사용자가 직접 넣은 예산만 써요. 넣지 않으면 예산 줄도, "월급 ○% 씀" 같은 경고도 없어요.
+//   (2026-11 사용자 결정: 앱 방향은 절약 코치가 아니라 "군 생활 편의 지원"이라, 월급을 얼마나 썼는지 먼저 따지지 않아요.
+//    잠깐 "예산이 없으면 월급을 예산으로 + 80% 넘게 쓰면 경고"를 넣었다가 뺐어요. 다시 넣지 마세요)
+// 돌려주는 값: {amount} 또는 null
+function budgetFor(d){ return S.budget>0 ? {amount:+S.budget} : null; }
+// 그달 쓴 돈 (현금 포함 모든 기록)
+function monthSpent(d){ const m=iso(d).slice(0,7); return S.usage.filter(u=>u.date.startsWith(m)).reduce((t,u)=>t+(+u.amount||0),0); }
 const DOW="일월화수목금토";
 function renderBook(){
   const cur=iso(today()).slice(0,7); const m=viewMonth||cur;
@@ -27,7 +36,7 @@ function renderBook(){
   const spent=list.reduce((t,u)=>t+u.amount,0), saved=list.reduce((t,u)=>t+(u.value||0),0);
   $("spent").innerHTML=`${won(spent)}<small>원 썼어요</small>`;
   $("saved").innerHTML = list.length ? `카드 혜택으로 <b>${won(saved)}원</b> 아꼈어요 · ${list.length}건` : "이 달에는 기록이 없어요.";
-  // 예산
+  // 예산 (직접 넣은 사람만, budgetFor)
   let b=`<label>한 달 예산 <input type="number" inputmode="numeric" step="10000" id="budgetIn" value="${S.budget||""}" placeholder="예: 400000">원</label>`;
   if(S.budget>0){
     const left=S.budget-spent, pct=Math.min(100,spent/S.budget*100);
@@ -120,10 +129,13 @@ let editing=null;
 // id가 있으면 그 기록 고치기, 없으면 새로 기록 (date를 주면 그 날짜로 시작)
 function openEntry(id, date){
   editing = id ? S.usage.find(u=>u.id===id) : null;
-  const u = editing || {date:date||iso(today()), place:"", amount:"", cat:"기타", card:"현금", value:0, memo:""};
+  // 새로 직접 기록할 때 결제 수단은 마지막으로 기록한 수단 (2026-11, 예전엔 늘 "현금"이라 카드로 낸 걸 적을 때 매번 바꿔야 했어요)
+  const lastCard=(S.usage[S.usage.length-1]||{}).card || "현금";
+  const u = editing || {date:date||iso(today()), place:"", amount:"", cat:"기타", card:lastCard, value:0, memo:""};
   $("dtitle").textContent = editing ? "기록 고치기" : "직접 기록하기";
   $("f-date").value=u.date; $("f-amount").value=u.amount; $("f-place").value=u.place;
-  $("f-cat").innerHTML=CAT_LIST.map(c=>`<option ${c===(u.cat||inferCat(u.place))?"selected":""}>${esc(c)}</option>`).join("");
+  const curCat=u.cat||inferCat(u.place), cats=CAT_LIST.includes(curCat) ? CAT_LIST : [curCat, ...CAT_LIST];   // 목록에 없는 예전 분류도 지워지지 않게
+  $("f-cat").innerHTML=cats.map(c=>`<option ${c===curCat?"selected":""}>${esc(c)}</option>`).join("");
   $("f-card").innerHTML=[...new Set([...myCards().map(c=>c.name),u.card].filter(n=>n && n!=="현금")),"현금"].map(n=>`<option value="${n}" ${n===u.card?"selected":""}>${esc(payName(n))}</option>`).join("");
   $("f-value").value=u.value||0; $("f-memo").value=u.memo||"";
   $("f-ev").checked=!!u.cuEvent; syncEv();
@@ -187,6 +199,7 @@ function renderSettings(){
   f.innerHTML =
   sec("st-cards","💳 내 카드", `${mine.length}장`, `
     <div class="full mycards">${myCards().map(c=>`<span>${esc(c.short)}</span>`).join("")}<button type="button" id="pickCards">카드 고르기</button></div>
+    <label>쓰는 통신사<select id="stCarrier">${[["","잘 모름"],...CARRIERS.map(([n])=>[n,n])].map(([v,l])=>`<option value="${v}" ${(S.carrier||"")===v?"selected":""}>${l}</option>`).join("")}</select></label>
 `) +
   sec("st-perf","📊 지난달 실적", lastIn?`<em class="warnc">입력 전 ${lastIn}장</em>`:"", `
     ${myCards().map(c=>`<label>${c.short}<input type="number" inputmode="numeric" step="10000" data-last="${c.name}" value="${S.last[c.name]||0}"></label>`).join("")}
@@ -214,6 +227,8 @@ function renderSettings(){
   $("salSave").onclick=()=>{ setSalaryAccts(readSalaryForm("st")); changed(); };
   // 카드 고르기: 처음 화면과 같은 "나라사랑카드 4장 중 고르기" 화면을 열어요
   $("pickCards").onclick=()=>openOnboard("cardsOnly");
+  // 쓰는 통신사: "통신비"라고만 해도 그 통신사 혜택으로 계산해요 (parse.js carrierOK, 2026-11)
+  $("stCarrier").onchange=e=>{ S.carrier=e.target.value; changed(); };
   $("scoreMode").onchange=e=>{S.scoreMode=e.target.value;changed();};
   $("noPoints").onchange=e=>{S.noPoints=e.target.checked;changed();};
   $("useModel").onchange=e=>{S.useModel=e.target.checked;changed();};

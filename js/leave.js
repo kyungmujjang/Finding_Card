@@ -306,10 +306,14 @@ function leaveEvents(ym){
 //   ③ 빈 곳(날짜·버튼·입력 칸이 아닌 곳)을 누르거나 고른 버튼을 다시 누르면 풀려요 → 날짜를 누르면 다시 그날 보기
 // (2026-11 사용자 결정: 꾹 누르기·5방향 고르기·끌어서 기간 칠하기는 없앴어요. 버튼 고르고 누르기만)
 let lvRedraw = null;   // 고른 게 바뀌었을 때 달력을 다시 그리는 함수 (book.js가 넘겨줘요)
+// 종류 버튼 줄은 평소엔 "🏖️ 휴가 칠하기" 한 줄로 접어 둬요 (2026-11: 칠할 일이 없는 날에도 두 줄이 달력을 밀어내서).
+//   누르면 펼쳐지고, 빈 곳을 누르면 고른 것과 함께 다시 접혀요
+let lvOpen = false;
 
 // 군 생활 탭 → 달력·가계부 탭의 그 달로 가기
 function leaveOpenCal(ym){
   if(typeof viewMonth!=="undefined") viewMonth=ym;
+  lvOpen=true;   // 칠하러 온 거라 종류 버튼을 펼쳐 둬요
   showTab("book"); if(typeof renderBook==="function") renderBook();
   const el=$("bk-cal"); if(el) el.scrollIntoView({block:"start"});
 }
@@ -320,6 +324,7 @@ function leaveBrushHtml(){
   const info=svcInfo(today()); if(!info) return "";
   const kinds=leaveKindsFor(info, leaveState().days);
   if(lvBrush && lvBrush!=="erase" && lvBrush!=="block" && !kinds.some(k=>k.type===lvBrush)) lvBrush=null;
+  if(!lvOpen && !lvBrush) return `<div class="lvbrush"><button type="button" class="lvopen" data-lvopen-brush>🏖️ 휴가 칠하기</button></div>`;
   const btn=(v, inner)=>`<button type="button" role="radio" aria-checked="${lvBrush===v}" class="${lvBrush===v?"on":""}" data-lvbrush="${esc(v)}">${inner}</button>`;
   return `<div class="lvbrush${lvBrush?" picked":""}" role="radiogroup" aria-label="칠할 휴가 종류">
       ${kinds.map(k=>btn(k.type, `<i style="background:${k.color}"></i>${esc(k.type.replace("휴가",""))}`)).join("")}
@@ -342,6 +347,7 @@ function bindLeavePaint(root, redraw){
   const info=svcInfo(today()); if(!root || !info) return;
   lvRedraw=redraw;
   root.querySelectorAll("[data-lvbrush]").forEach(b=>b.onclick=()=>{ lvBrush = lvBrush===b.dataset.lvbrush ? null : b.dataset.lvbrush; redraw(); });
+  root.querySelectorAll("[data-lvopen-brush]").forEach(b=>b.onclick=()=>{ lvOpen=true; redraw(); });
   const cal=root.querySelector(".cal"); if(!cal) return;
   cal.classList.toggle("painting", !!lvBrush);
   const s=iso(info.start), e=iso(info.end);
@@ -357,7 +363,7 @@ function bindLeavePaint(root, redraw){
 // 빈 곳을 누르면 고른 게 풀려요. 날짜·버튼·입력 칸·접는 줄·창 안을 누른 건 빼요 (달 넘기기 버튼을 눌러도 계속 칠할 수 있게)
 // (테스트는 화면 없이 이 파일을 읽어서 document가 있을 때만 붙여요)
 if(typeof document!=="undefined") document.addEventListener("click", ev=>{
-  if(!lvBrush) return;
+  if(!lvBrush && !lvOpen) return;
   if(ev.target.closest("[data-bday], button, a, input, select, textarea, label, summary, dialog")) return;
-  lvBrush=null; if(lvRedraw) lvRedraw();
+  lvBrush=null; lvOpen=false; if(lvRedraw) lvRedraw();
 });

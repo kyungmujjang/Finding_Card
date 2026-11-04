@@ -134,6 +134,8 @@ function tipsList(withHidden){
   }
   const st=mine.map(c=>({c, s:perfStatus(c.name,d)})).filter(x=>x.s);
   const data=hasMonthData(d);
+  // (2026-11) 잠깐 "예산이 모자라면 '쓸 일이 있으면' 팁을 숨기기"를 넣었다가 사용자 결정으로 뺐어요.
+  //   앱 방향이 "군 생활 편의 지원"이라 예산·쓴 돈으로 팁을 거르지 않아요. 팁 문구는 원래대로 "쓸 일이 있으면 ○○로"만 써요
   if(data){
     // ② 실적이 조금 모자람 (다음 기준의 60% 이상) — 카드마다
     for(const x of st.filter(x=>!x.s.done && x.s.spend>=x.s.next*0.6)){
