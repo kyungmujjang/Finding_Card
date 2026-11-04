@@ -59,7 +59,7 @@ function goalInfo(d){
   else { const a=goalAvgSpend(d), pace=goalPaceSpend(d);
     if(a){ spend=a.value; spendFrom="record"; }
     else if(pace){ spend=pace; spendFrom="pace"; }
-    else if(+S.budget>0 && !S.budgetAuto){ spend=+S.budget; spendFrom="budget"; } }
+    else if(+S.budget>0){ spend=+S.budget; spendFrom="budget"; } }
   // 남은 달: 이번 달(월급날 전이면) ~ 전역하는 달
   const months=[]; let unconfirmed=!!(sv && sv.check && sv.check.length);
   const endYm=iso(info.end).slice(0,7);

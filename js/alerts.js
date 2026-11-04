@@ -134,9 +134,9 @@ function tipsList(withHidden){
   }
   const st=mine.map(c=>({c, s:perfStatus(c.name,d)})).filter(x=>x.s);
   const data=hasMonthData(d);
-  // 이번 달 예산에서 남은 돈 (book.js budgetFor: 직접 넣은 예산, 없으면 월급). 모르면 null
-  //   "쓸 일이 있으면 ○○로" 팁도, 예산을 다 썼거나 남은 돈보다 많이 써야 하는 거면 안 띄워요 (2026-11)
-  //   → 월급을 거의 다 쓴 사람에게 "18만원 더 쓰면 6천원"처럼 읽혀서 소비를 부추겼어요
+  // 이번 달 예산에서 남은 돈 (book.js budgetFor: 직접 넣은 예산만). 예산을 안 넣었으면 null → 팁은 그대로
+  //   예산을 넣은 사람에겐, 예산을 다 썼거나 남은 돈보다 많이 써야 하는 "쓸 일이 있으면 ○○로" 팁을 안 띄워요 (2026-11)
+  //   → "소비를 부추기지 않아요"(CLAUDE.md): 예산을 거의 다 쓴 사람에게 "18만원 더 쓰면 6천원"처럼 읽혔어요
   const bg=typeof budgetFor==="function" ? budgetFor(d) : null;
   const budLeft = bg ? bg.amount-monthSpent(d) : null;
   const affordable = need => budLeft==null || budLeft >= need;
