@@ -288,6 +288,7 @@ function renderMoneyParts(){
 
 // 할인업소 탭 (discounts.js). 입대일이 없어도 볼 수 있어요
 function renderDcTab(){
+  if(!S.dcSeen){ S.dcSeen=true; save(); }   // 할인업소 탭을 한 번 열면 💡 TIP 안내가 빠져요 (alerts.js refTips)
   const box=$("dc"); if(!box || typeof discountsHtml!=="function") return;
   box.innerHTML=discountsHtml();
   bindDiscounts();

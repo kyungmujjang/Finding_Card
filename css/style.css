@@ -956,3 +956,8 @@ h1{letter-spacing:0}
 /* 결과 위 "쓰는 통신사" 고르기 줄 (js/ui.js, 2026-11) */
 .chips.carrier{align-items:center;padding-top:4px}
 .chips.carrier .muted{flex:none;font-size:13px}
+
+/* ⚙️ 설정 탭 📱 통신비 자동납부 줄 (js/book.js, 2026-11) */
+.apay{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px}
+.apay>b{flex-basis:100%;font-size:14px}
+.apay label{flex:1 1 90px;min-width:0}

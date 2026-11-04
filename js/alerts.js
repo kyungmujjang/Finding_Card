@@ -125,7 +125,8 @@ function thresholdValue(cardName, t, d){
 function tipsList(withHidden){
   const d=today(), mine=myCards(), T=[];
   const ym=iso(d).slice(0,7), left=daysLeftInMonth(d), mu=monthUrgency(d);
-  const add=(k,t,impact,urg,cert,why)=>{ const score=tipScore(impact,urg,cert); T.push({k,t,why,impact,score,level:levelOf(score)}); };
+  // kind: "card"(카드 상황 팁 — 중요한 건 💸 놓치면 손해로도 가요) · "life"(군 생활 일정) · "ref"(늘 알아 두면 좋은 안내)
+  const add=(k,t,impact,urg,cert,why,kind="card")=>{ const score=tipScore(impact,urg,cert); T.push({k,t,why,impact,score,level:levelOf(score),kind}); };
   // ① 오늘만 있는 날짜 혜택 (매월 10일, 기념일, 주말)
   for(const c of mine){
     const b=DATA.benefits.find(b=>b.card===c.name && b.date && !/외$/.test(b.date) && b.date!=="평일" && checkDate(b,d) && stateOf(b).ok);
@@ -173,19 +174,126 @@ function tipsList(withHidden){
   if(est.length) add("last:"+ym, `${est.length===1?est[0].short:`${est[0].short} 외 ${est.length-1}장`} 지난달 실적을 카드사 앱 숫자로 넣으면 추천이 정확해져요`,
     1000, 1, 0.8, `지금은 ${lastBadge(est[0].name)} 값으로 계산 중`);
 
-  const off=(S.tipOff||{})[ym]||[];
-  T.forEach(x=>x.off=off.includes(x.k));
+  // ⑧ 늘 알아 두면 좋은 안내 (2026-11): 통신비 혜택 조건·받는 때. 숫자는 카드 데이터에서 만들어요(지어내지 않으려고)
+  //    중요도는 "참고"(점수 0)라 위 팁들 뒤에 와요. 💸 놓치면 손해(miss.js)엔 "참고"가 안 들어가요
+  telecomTips(mine).forEach(x=>add(x.k, x.t, 0, 1, 1, x.why, "ref"));
+  // ⑨ 군 생활 일정 팁 (2026-11): "언제 뭐가 있어요"만 알려줘요. 꼭 챙겨야 하는 건 💸 놓치면 손해(miss.js)에 있어요
+  lifeTips(d, mine).forEach(x=>add(x.k, x.t, 1000, 1, 1, x.why, "life"));
+  // ⑩ 기능 안내 (2026-11): 한 번 쓰거나 설정하면 저절로 빠져요
+  refTips(d, mine).forEach(x=>add(x.k, x.t, 0, 1, 1, x.why, "ref"));
+
+  // 사용자가 팁을 직접 빼는 "그만 보기"는 2026-11에 없앴어요 (사용자 결정). 예전에 저장된 S.tipOff는 그냥 안 써요.
+  //   대신 필요 없어진 팁은 저절로 빠져요: 위 팁들은 조건이 사라지면 안 만들어지고(날짜 지남·실적 채움·실적 확인함…),
+  //   통신비 안내는 그 혜택을 이미 받고 있으면·자동납부일을 넣었으면 빠져요 (telecomTips)
   T.sort((a,b)=>b.score-a.score || b.impact-a.impact);
-  return withHidden ? T : T.filter(x=>!x.off);
+  return T;
+}
+
+// 통신비 혜택 안내 팁: 가진 카드의 통신 혜택마다 한 줄 (쓰는 통신사를 골랐으면 그 통신사에 맞는 것만, parse.js carrierOK)
+//   t: "신한 통신비: SKT, KT, LG U+, 알뜰폰 5% (월 5,000원까지)"
+//   why: "카드로 자동납부할 때만 · 지난달 10만원 이상 · 월 1회 · 매월 첫 거래 1건만 · 다음 달 20일쯤 입금"
+// ---------- 군 생활 일정 팁 (2026-11) ----------
+// 💸 놓치면 손해보다 덜 급한 것들: 날짜가 다가오면 나오고, 지나면 저절로 빠져요
+//   월급날 3일 전~당일 · 진급 7일 전~당일 · 휴가 7일 전~휴가 중(쓸 만한 카드) · 내일만 있는 카드 혜택 · 오늘 들어오는 캐시백 · 백업 2주 넘음
+function lifeTips(d, mine){
+  const out=[], info=typeof svcInfo==="function" ? svcInfo(d) : null, dd=n=>n===0?"오늘":`D-${n}`;
+  if(info && !info.done){
+    // 월급날
+    const p=typeof payInfo==="function" ? payInfo(d) : null;
+    if(p && p.day){ const n=svcDays(d, p.day); if(n>=0 && n<=3) out.push({k:"life:pay:"+iso(p.day), t:`${dd(n)} 월급날 · 적금 빼고 약 ${man(p.left)} 들어와요`, why:`${p.rank} 봉급 ${man(p.amount)}${p.saving?` − 적금 ${man(p.saving)}`:""}`}); }
+    // 진급
+    if(info.next && info.next.left>=0 && info.next.left<=7){
+      const pd=info.next.date, np=typeof payInfo==="function" ? payInfo(new Date(pd.getFullYear(), pd.getMonth(), 15, 12)) : null;
+      out.push({k:"life:promo:"+info.next.rank, t:`${dd(info.next.left)} ${info.next.rank} 진급`, why: np&&np.amount ? `${pd.getMonth()+1}월부터 봉급 ${man(np.amount)}` : `${svcMd(pd)}`});
+    }
+    // 휴가 (다가오는 휴가 · 휴가 중): 휴가 때 쓸 만한 카드 혜택 3개까지
+    const L=typeof leaveSummary==="function" ? leaveSummary(d) : null;
+    const trip = L && (L.now || (L.next && L.next.inDays<=7 ? L.next.plan : null));
+    if(trip){
+      const ben=typeof leaveBenefits==="function" ? leaveBenefits(svcDate(trip.from)).slice(0,3) : [];
+      const t = L.now ? "휴가 중이에요" : `휴가 ${svcD(L.next.inDays)}`;
+      out.push({k:"life:leave:"+trip.from, t: ben.length ? `${t} · 쓸 만한 카드 혜택` : t,
+        why: ben.length ? ben.map(x=>`${x.cat} ${planName(x.b)}`).join(" · ") : `${trip.type} ${trip.days}일`});
+    }
+  }
+  // 내일만 있는 카드 혜택 (매월 10일·기념일): 오늘은 아니고 내일인 것
+  const tm=new Date(d); tm.setDate(tm.getDate()+1);
+  for(const c of mine){
+    const b=DATA.benefits.find(b=>b.card===c.name && b.date && !/외$|주말|평일/.test(b.date) && checkDate(b,tm) && !checkDate(b,d) && (typeof stateOf!=="function" || stateOf(b).ok));
+    // targetOf·valueText는 cards.js에 있어요 (정답 테스트처럼 cards.js 없이 읽을 땐 가맹점 이름·할인율로)
+    if(b) out.push({k:"life:tmr:"+b.id+":"+iso(tm), t:`내일은 ${dateLabel(b.date)} · ${c.short} ${typeof targetOf==="function"?targetOf(b):b.merch} ${typeof valueText==="function"?valueText([b]):(b.rate?pct(b.rate):"")}`, why:"쓸 일이 있으면 내일로"});
+  }
+  // 오늘 들어오는 캐시백·환급 (가계부 기록의 입금 예정일)
+  const today_=iso(d), byCard={};
+  S.usage.forEach(u=>breakdown(entryParts(u),u.date).cash.forEach(x=>{ if(x.eta===today_) byCard[u.card]=(byCard[u.card]||0)+x.value; }));
+  Object.entries(byCard).forEach(([card,v])=>{ if(v>0) out.push({k:"life:in:"+card+":"+today_, t:`오늘 ${payName(card)} 혜택 약 ${won(v)}원 들어오는 날`, why:"카드사 앱·통장에서 확인해요"}); });
+  // 백업: 기록이 10건 넘었는데 2주 넘게 백업 안 함
+  if(S.usage.length>=10 && (!S.lastBackup || daysSince(S.lastBackup)>=14))
+    out.push({k:"life:backup", t:`기록 ${S.usage.length}건이 이 폰에만 있어요 · 백업해 두기`, why: S.lastBackup ? `마지막 백업 ${daysSince(S.lastBackup)}일 전 · ⚙️ 설정 탭 💾 기록 백업` : "⚙️ 설정 탭 💾 기록 백업"});
+  return out;
+}
+
+// ---------- 기능 안내 팁 (2026-11) ----------
+// 모르면 못 쓰는 기능을 하나씩 알려줘요. 한 번 쓰거나 설정하면 저절로 빠져요
+function refTips(d, mine){
+  const out=[], info=typeof svcInfo==="function" ? svcInfo(d) : null;
+  if(!info) out.push({k:"ref:svc", t:"입대일을 넣으면 전역일·월급·휴가를 챙겨요", why:"군 생활 탭 맨 위"});
+  // 급여 은행: 가진 카드에 급여이체 조건 혜택이 있는데 은행을 안 넣었으면
+  const salBen=DATA.benefits.some(b=>mine.some(c=>c.name===b.card) && (/급여/.test(String(b.perf||"")) || b.perf_sal_free || Object.keys(b).some(k=>/_sal$/.test(k))));
+  if(salBen && typeof salaryBanks==="function" && !salaryBanks().length) out.push({k:"ref:salary", t:"군 급여 받는 은행을 넣으면 급여이체 혜택도 계산해요", why:"⚙️ 설정 탭 🏦 군 급여 받는 은행"});
+  if(!S.carrier && DATA.benefits.some(b=>b.cat==="통신" && mine.some(c=>c.name===b.card))) out.push({k:"ref:carrier", t:"쓰는 통신사를 고르면 통신비 추천이 정확해져요", why:"⚙️ 설정 탭 💳 내 카드"});
+  if(!S.voiceUsed) out.push({k:"ref:voice", t:"🎤 누르고 \"스벅 만오천원\"처럼 말해도 돼요", why:"카드 추천 탭 입력 칸 옆"});
+  if(info && !Object.keys(((typeof leaveState==="function") ? leaveState().days : {})||{}).length) out.push({k:"ref:leave", t:"휴가는 달력에 칠해 두면 D-day·휴가 때 쓸 카드를 알려줘요", why:"달력·가계부 탭 → 🏖️ 휴가 칠하기"});
+  if(!S.dcSeen) out.push({k:"ref:dc", t:"부대 근처 장병 할인 가게를 볼 수 있어요", why:"할인업소 탭"});
+  return out;
+}
+
+// ---------- 💸 놓치면 손해 ↔ 💡 TIP 나누기 (2026-11 사용자 결정: 진짜 중요한 건 놓치면 손해, 덜한 건 TIP) ----------
+// 카드 상황 팁 중 "중요·알아두기" 3개는 💸 놓치면 손해(miss.js)에 나오고, TIP에선 빼요 (같은 말이 두 곳에 안 나오게)
+//   놓치면 손해 칸은 입대일이 있고 전역 전일 때만 보여서, 그때만 빼요
+const MISS_CARD_MAX = 3;
+function missCardTips(){ return tipsList().filter(t=>t.kind==="card" && t.level && t.level[2]!=="lo").slice(0, MISS_CARD_MAX); }
+function tipShown(){
+  const T=tipsList(), info=typeof svcInfo==="function" ? svcInfo(today()) : null;
+  if(!info || info.done) return T;
+  const inMiss=new Set(missCardTips().map(t=>t.k));
+  return T.filter(t=>!inMiss.has(t.k));
+}
+
+// 이미 쓰고 있는 혜택이면 안내가 필요 없어요: 최근 두 달 안 기록 중에 이 혜택을 받은 통신 결제가 있으면 빼요
+function telecomUsing(b){
+  const since=new Date(today()); since.setMonth(since.getMonth()-2); const s=iso(since);
+  return S.usage.some(u=>u.date>=s && u.cat==="통신" && (u.items||[]).some(x=>x.id===b.id && x.value>0));
+}
+function telecomTips(mine){
+  const out=[];
+  for(const c of mine){
+    for(const b of DATA.benefits.filter(b=>b.card===c.name && b.cat==="통신" && (typeof carrierOK!=="function" || !S.carrier || carrierOK(b)) && !telecomUsing(b))){
+      const amt = b.rate ? `${pct(b.rate)}` : `${won(b.fixed||0)}원`;
+      const cap = b.per_max ? ` (1회 ${won(b.per_max)}원까지)` : b.mon_lim ? ` (월 ${won(b.mon_lim)}원까지)` : "";
+      const perf = /만원 이상/.test(String(b.perf||"")) ? `지난달 ${b.perf}${b.perf_sal_free?"(급여이체면 면제)":""}` : "";
+      const min = b.min ? `요금 ${man(b.min)} 이상` : "";
+      const cnt = b.mon_cnt ? `월 ${b.mon_cnt}회` : "";
+      const p = payoutOf(b, iso(today()));
+      const when = p.k!=="cash" ? "" : p.eta ? (S.shinhanPay==="next20" && c.issuer==="신한카드" ? "다음 달 20일쯤 입금" : "결제 후 3영업일쯤 입금") : "입금일 미확인";
+      const why=["카드로 자동납부할 때만", perf, min, cnt, String(b.etc||"").split(/[.。]/)[0], when].filter(Boolean).join(" · ");
+      out.push({k:"tel:"+b.id, t:`${c.short} 통신비: ${String(b.merch).replace(/\(.*?\)/g,"").trim()} ${amt}${cap}`, why});
+    }
+  }
+  if(out.length && !S.autopay) out.push({k:"tel:autopay", t:"통신비 자동납부일을 넣어 두면 그날 달력에 표시돼요", why:"⚙️ 설정 탭 💳 내 카드 → 📱 통신비 자동납부"});
+  return out;
 }
 
 // ---------- 💡 TIP 버튼 · 팁 카드 · 전체 목록 ----------
-// TIP 버튼을 누를 때마다 중요도 순서로 다음 팁을 보여줘요. (처음 누르면 1등)
-// 앱을 열었을 때 "중요" 팁이 있으면 하루에 한 번만 저절로 보여줘요.
-let tipIdx=-1;
+// 2026-11: 목록의 모든 팁이 번갈아 나와요.
+//   - 앱을 켤 때마다 다음 팁을 하나 저절로 보여줘요 (예전엔 "중요" 팁만 하루 한 번)
+//   - TIP 버튼을 누를 때도 다음 팁
+//   - 어디까지 봤는지 S.tipNext에 저장해서, 앱을 다시 켜면 그다음 팁부터 (목록 끝이면 처음으로)
+let tipIdx=-1, tipOpened=false;
+function tipAdvance(){ const n=tipShown().length; if(!n) return 0; const i=((+S.tipNext||0)%n+n)%n; S.tipNext=i+1; save(); return i; }
 function updateTipButton(){
   const b=$("tipBtn"); if(!b) return;
-  const T=tipsList(), hi=T.some(x=>x.level[2]==="hi");
+  const T=tipShown(), hi=T.some(x=>x.level[2]==="hi");
   // 띄울 팁도 없고 다시 볼 "처음 시작하기"도 없으면 TIP 버튼을 숨겨요 (눌러도 "없어요"만 나와서, 2026-11)
   const guide = typeof guideCanReopen==="function" && guideCanReopen();
   b.hidden = !T.length && !guide;
@@ -194,13 +302,13 @@ function updateTipButton(){
   b.classList.toggle("hi", hi);
   b.setAttribute("aria-label", T.length ? `팁 ${T.length}개 보기` : "팁 없음");
   if(!$("tip").hidden) showTip(tipIdx);   // 열려 있으면 내용 갱신
-  const t=iso(today());
-  if(hi && S.tipAuto!==t && $("tip").hidden){ S.tipAuto=t; save(); showTip(0); }
+  // 앱을 켤 때 한 번: 다음 팁을 저절로 보여줘요 (처음 화면이 떠 있을 땐 안 띄워요)
+  if(!tipOpened && T.length && !document.body.classList.contains("ob-open")){ tipOpened=true; showTip(tipAdvance()); }
 }
 // 👋 처음 시작하기를 숨겼는데 아직 할 일이 남았으면, TIP 카드에서 다시 열 수 있어요 (guide.js, 2026-11)
 const tipGuideBtn = () => typeof guideCanReopen==="function" && guideCanReopen() ? `<button type="button" class="tipb tipguide" id="tipGuide">👋 시작하기</button>` : "";
 function showTip(i){
-  const el=$("tip"), T=tipsList();
+  const el=$("tip"), T=tipShown();
   // 팁이 없으면 "처음 시작하기" 한 줄만 (팁이 없다는 말과 시작하기 버튼이 같이 있으면 헷갈려서)
   if(!T.length){
     if(!(typeof guideCanReopen==="function" && guideCanReopen())){ el.hidden=true; return; }
@@ -218,22 +326,17 @@ function showTip(i){
   bindTip();
 }
 function bindTip(){
-  if($("tipNext")) $("tipNext").onclick=()=>showTip(tipIdx+1);
+  if($("tipNext")) $("tipNext").onclick=()=>showTip(tipAdvance());
   if($("tipAll")) $("tipAll").onclick=openTipList;
   $("tipClose").onclick=()=>{ $("tip").hidden=true; };
   if($("tipGuide")) $("tipGuide").onclick=()=>{ $("tip").hidden=true; guideReopen(); };
 }
 function openTipList(){
-  const all=tipsList(true), on=all.filter(x=>!x.off), off=all.filter(x=>x.off);
-  const item=(x,i)=>`<li class="tli${x.off?" off":""}"><span class="lv ${x.level[2]}">${x.level[1]}</span>
-    <div><p>${esc(x.t)}</p><small>${esc(x.why)} · 중요도 ${x.score}</small></div>
-    <button type="button" class="tipb" data-tipk="${esc(x.k)}">${x.off?"다시 보기":"그만 보기"}</button></li>`;
-  $("tiplist").innerHTML = (on.length ? `<ol class="tl">${on.map(item).join("")}</ol>` : `<p class="bs">지금은 알려드릴 팁이 없어요.</p>`)+
-    (off.length ? `<details class="fold"><summary>이번 달 그만 본 팁 ${off.length}개</summary><ol class="tl">${off.map(item).join("")}</ol></details>` : "");
-  $("tiplist").querySelectorAll("[data-tipk]").forEach(b=>b.onclick=()=>{
-    const ym=iso(today()).slice(0,7), k=b.dataset.tipk, cur=((S.tipOff||{})[ym])||[];
-    S.tipOff={[ym]: cur.includes(k) ? cur.filter(x=>x!==k) : [...cur,k]}; save(); openTipList(); updateTipButton(); });
+  const all=tipShown();
+  const item=x=>`<li class="tli"><span class="lv ${x.level[2]}">${x.level[1]}</span>
+    <div><p>${esc(x.t)}</p><small>${esc(x.why)}</small></div></li>`;
+  $("tiplist").innerHTML = all.length ? `<ol class="tl">${all.map(item).join("")}</ol>` : `<p class="bs">지금은 알려드릴 팁이 없어요.</p>`;
   if(!$("tipdlg").open) $("tipdlg").showModal();
 }
-$("tipBtn").onclick=()=>showTip($("tip").hidden ? 0 : tipIdx+1);
+$("tipBtn").onclick=()=>showTip(tipAdvance());   // 누를 때마다 다음 팁 (닫혀 있었어도 이어서)
 $("tipdlgClose").onclick=()=>$("tipdlg").close();

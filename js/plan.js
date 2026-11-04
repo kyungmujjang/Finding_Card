@@ -131,6 +131,8 @@ function planEvents(ym){
   // ④ 진급 예정일 🎖️ · 전역일 🎉 (service.js, 입대일을 넣은 경우만)
   //    service.js는 plan.js보다 늦게 불러와서, 있는지 확인하고 써요 (정답 테스트는 service.js를 안 읽어요)
   if(typeof serviceEvents==="function") serviceEvents(ym).forEach(e=>add(e.day,e.icon,e.text,e.cell));
+  // ⑤ 📱 통신비 자동납부 날 (book.js autopayEvents, 설정에 넣은 경우만)
+  if(typeof autopayEvents==="function") autopayEvents(ym).forEach(e=>add(e.day,e.icon,e.text));
   return ev;
 }
 
