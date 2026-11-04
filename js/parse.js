@@ -144,7 +144,18 @@ const GENERIC_CATS = new Set(["PX","대중교통","기차·버스","편의점","
 //   통신은 통신사 하나만 되는 혜택(KB "KT 나라사랑 요금제 10%")이 있어서, 통신사를 말하지 않으면 빼요 (2026-11).
 //   예전엔 "통신비 3만원"을 KT 혜택 3,000원으로 계산해서, SKT·LG U+를 쓰는 사람에게 틀린 추천이 나갔어요.
 //   "KT 3만원"처럼 통신사를 말하면 가게 이름으로 찾아서 그대로 받아요 (findBenefits의 brand). 화면엔 "가맹점 이름을 말하면…"으로 알려줘요
-const ONE_CARRIER = b => b.cat==="통신" && /SKT|KT|LG/i.test(String(b.merch||"")) && !(/SKT/i.test(b.merch) && /\bKT\b|, ?KT/i.test(b.merch) && /LG/i.test(b.merch));
+//   설정에서 쓰는 통신사(S.carrier)를 골라 두면, 그 통신사가 적힌 혜택만 받아요 (예: KT 사용자는 "통신비"에도 KT 전용 10%)
+const CARRIERS = [["SKT",/SKT|SK텔레콤/i],["KT",/(^|[^A-Z])KT(?![A-Z])/],["LG U+",/LG ?U\+?|LG유플러스/i],["알뜰폰",/알뜰폰/]];
+const carriersIn = merch => CARRIERS.filter(([,re])=>re.test(String(merch||""))).map(([n])=>n);
+// 통신 혜택을 이 사람이 받을 수 있는지: 통신사가 안 적힌 혜택("이동통신요금 자동납부")은 늘 OK.
+//   통신사를 골랐으면 그 통신사가 적혀 있어야 OK, 안 골랐으면 SKT·KT·LG U+ 셋 다 적힌 것만 OK
+function carrierOK(b){
+  if(b.cat!=="통신") return true;
+  const list=carriersIn(b.merch); if(!list.length) return true;
+  const mine=typeof S!=="undefined" && S.carrier;
+  return mine ? list.includes(mine) : ["SKT","KT","LG U+"].every(c=>list.includes(c));
+}
+const ONE_CARRIER = b => !carrierOK(b);
 const genericOK = b => (GENERIC_CATS.has(b.cat) && !ONE_CARRIER(b)) || /업종/.test(String(b.merch||""));
 // 이름이 짧은 브랜드로 시작하지만 다른 가게·서비스인 것들.
 // 예: "쿠팡"에서 산 건 "쿠팡이츠"(배달) 혜택이나 "쿠팡와우"(멤버십 요금) 혜택을 받지 않아요.
@@ -175,7 +186,8 @@ function merchHas(merch, w){
 // 돌려준 결과는 고치지 말고 읽기만 해요 (filter·map처럼 새 배열을 만들어 쓰기).
 const _fbMemo = new Map();
 function findBenefits(place){
-  const key=String(place??"");
+  // 쓰는 통신사(S.carrier)에 따라 "통신비" 결과가 달라져서 열쇠에 같이 넣어요 (2026-11, carrierOK)
+  const key=String(place??"")+"|"+((typeof S!=="undefined" && S.carrier)||"");
   if(!_fbMemo.has(key)){ if(_fbMemo.size>2000) _fbMemo.clear(); _fbMemo.set(key, findBenefitsRaw(place)); }
   return _fbMemo.get(key);
 }

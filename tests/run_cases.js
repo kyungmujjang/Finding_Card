@@ -85,6 +85,12 @@ const tel = vm.runInContext(`(()=>{ const ids=q=>{ const f=findBenefits(q); retu
   return [ids("통신비").includes("KB-05"), ids("KT").includes("KB-05")]; })()`, ctx);
 const telok = JSON.stringify(tel)==="[false,true]"; if(!telok) fail++;
 console.log(`${telok?"✓":"✗"} "통신비"엔 KT 전용 혜택 빼기, "KT"엔 넣기 (${JSON.stringify(tel)})`);
+// 쓰는 통신사를 골라 두면(S.carrier) "통신비"에도 그 통신사 혜택만: KT → KB-05 있음, 알뜰폰 → KB-14(SKT·KT·LG U+) 없음
+const tel2 = vm.runInContext(`(()=>{ const ids=()=>(findBenefits("통신비").list||[]).map(b=>b.id);
+  S.myCards=CARDS.map(c=>c.name); S.carrier="KT"; const kt=ids(); S.carrier="알뜰폰"; const mv=ids(); S.carrier="";
+  return [kt.includes("KB-05"), mv.includes("KB-14"), mv.includes("SH-11")]; })()`, ctx);
+const tel2ok = JSON.stringify(tel2)==="[true,false,true]"; if(!tel2ok) fail++;
+console.log(`${tel2ok?"✓":"✗"} 통신사 KT → KT 전용 혜택 넣기, 알뜰폰 → 3대 통신사 혜택 빼기 (${JSON.stringify(tel2)})`);
 // 기록 분류는 사전이 먼저: 다이소 → 생활 (예전엔 IBK 쿠폰 혜택 때문에 "쿠폰") (2026-11)
 const dcat = vm.runInContext(`inferCat("다이소")`, ctx);
 if(dcat!=="생활") fail++;

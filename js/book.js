@@ -199,6 +199,7 @@ function renderSettings(){
   f.innerHTML =
   sec("st-cards","💳 내 카드", `${mine.length}장`, `
     <div class="full mycards">${myCards().map(c=>`<span>${esc(c.short)}</span>`).join("")}<button type="button" id="pickCards">카드 고르기</button></div>
+    <label>쓰는 통신사<select id="stCarrier">${[["","잘 모름"],...CARRIERS.map(([n])=>[n,n])].map(([v,l])=>`<option value="${v}" ${(S.carrier||"")===v?"selected":""}>${l}</option>`).join("")}</select></label>
 `) +
   sec("st-perf","📊 지난달 실적", lastIn?`<em class="warnc">입력 전 ${lastIn}장</em>`:"", `
     ${myCards().map(c=>`<label>${c.short}<input type="number" inputmode="numeric" step="10000" data-last="${c.name}" value="${S.last[c.name]||0}"></label>`).join("")}
@@ -226,6 +227,8 @@ function renderSettings(){
   $("salSave").onclick=()=>{ setSalaryAccts(readSalaryForm("st")); changed(); };
   // 카드 고르기: 처음 화면과 같은 "나라사랑카드 4장 중 고르기" 화면을 열어요
   $("pickCards").onclick=()=>openOnboard("cardsOnly");
+  // 쓰는 통신사: "통신비"라고만 해도 그 통신사 혜택으로 계산해요 (parse.js carrierOK, 2026-11)
+  $("stCarrier").onchange=e=>{ S.carrier=e.target.value; changed(); };
   $("scoreMode").onchange=e=>{S.scoreMode=e.target.value;changed();};
   $("noPoints").onchange=e=>{S.noPoints=e.target.checked;changed();};
   $("useModel").onchange=e=>{S.useModel=e.target.checked;changed();};

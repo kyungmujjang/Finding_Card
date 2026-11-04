@@ -7,7 +7,11 @@ function renderResult(res){
   const el=$("result"); last=res;
   if(!res){ el.innerHTML=""; return; }
   if(res.error){ el.innerHTML=`<p class="hint err">${res.error}</p>`; return; }
-  const q=`<div class="query">${iso(res.d)!==iso(today())?md(iso(res.d))+" · ":""}${esc(res.label)} ${won(res.amount)}원${res.assumed?" (금액을 못 들어서 1만원으로 계산)":""}</div>`;
+  // "통신비"처럼 통신사를 말하지 않았고 설정에도 없으면, 결과 위에서 한 번 고르게 해요 (parse.js carrierOK, 2026-11)
+  //   고르면 S.carrier에 저장하고 다시 계산해요(changed → run). ⚙️ 설정 탭 💳 내 카드에서도 바꿀 수 있어요
+  const askCarrier = res.cat==="통신" && !S.carrier && typeof carriersIn==="function" && !carriersIn(res.label).length;
+  const q=`<div class="query">${iso(res.d)!==iso(today())?md(iso(res.d))+" · ":""}${esc(res.label)} ${won(res.amount)}원${res.assumed?" (금액을 못 들어서 1만원으로 계산)":""}</div>`
+    + (askCarrier ? `<div class="chips carrier"><span class="muted">쓰는 통신사</span>${CARRIERS.map(([n])=>`<button type="button" data-carrier="${esc(n)}">${esc(n)}</button>`).join("")}</div>` : "");
   // 목록에 없는 곳이라도 "모든 가맹점" 기본 혜택(all)을 주는 카드가 있으면 그대로 추천해요 (지금 나라사랑카드 4장엔 없어요)
   if(res.unknown && !(res.rank && res.top>0)){
     el.innerHTML=q+`<div class="slab none"><div class="name">"${esc(res.place)}"은(는) 혜택 목록에 없는 곳이에요</div><div class="amt">혜택 없음</div><div class="what">가진 카드 모두 할인이 없어요. 가계부에는 '기타'로 기록할 수 있어요.</div></div>
@@ -105,6 +109,7 @@ function renderResult(res){
   else el.innerHTML = q+slab+switchWhy(res)+
     `<button class="pay" data-pay="${c.name}">${c.short} 카드로 결제했어요</button><details class="fold"><summary>자세히</summary>${tie}<div class="others">${others}</div></details>${all}<div class="rec"><button data-pay="현금">현금·다른 카드로 냈어요</button></div>`;
   el.querySelectorAll("[data-pay]").forEach(b=>b.onclick=()=>pay(b.dataset.pay));
+  el.querySelectorAll("[data-carrier]").forEach(b=>b.onclick=()=>{ S.carrier=b.dataset.carrier; changed(); });
 }
 // 한도 사정을 짧게 (다른 카드 줄): "이번 달 한도 4,500/5,000원 받음 · 11/1 다시" / "오늘 1회 다 씀 · 10/22 다시"
 function limitText(L, d){
