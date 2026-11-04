@@ -62,6 +62,9 @@ function closeOnboard(){
   renderAll();
 }
 
+// 이미 쓰던 사람이 약관 다시 동의한 뒤 물어볼 다음 단계: 입대일이 없으면 입대일, 카드를 안 골랐으면 카드, 다 있으면 null(닫기)
+function obReturnNext(){ return !svcState().start ? "svc" : !S.myCards ? "cards" : null; }
+
 // ---------- 공통 틀 ----------
 // 위쪽 진행 표시(●●○○) + 뒤로 버튼 + 본문 + 아래 버튼
 function obFrame(body, actions, {back=true}={}){
@@ -121,7 +124,9 @@ function renderOnboard(){
       // 동의 기록 저장: 버전, 시각, 항목 (나중에 "언제 무엇에 동의했는지" 확인용)
       S.consent = { version:LEGAL_VERSION, at:new Date().toISOString(), items:{...OB.consent} };
       // 이미 쓰던 사람: 닉네임을 넣은 적 있으면 건너뛰고, 입대일이 없으면 입대일부터
-      save(); OB.step = OB.returning && S.nick!=null ? (svcState().start ? "cards" : "svc") : "name"; renderOnboard();
+      //   예전엔 이미 카드를 고른 사람도 카드 고르기·지난달 사용액을 처음부터 다시 물어봤어요 (2026-11 테스트에서 발견:
+      //   약관만 바뀌었는데 다 넣은 걸 또 물어봄). 빠진 것만 묻고, 다 있으면 바로 닫아요 (obReturnNext)
+      save(); if(OB.returning && S.nick!=null){ const n=obReturnNext(); if(!n){ closeOnboard(); return; } OB.step=n; } else OB.step="name"; renderOnboard();
     };
     return;
   }
@@ -152,11 +157,12 @@ function renderOnboard(){
       `<button type="button" class="ob-main" id="ob-next">다음</button>
        <button type="button" class="ob-skip" id="ob-skip">나중에 넣을게요</button>`);
     $("ob-back").onclick=()=>{ OB.step="name"; renderOnboard(); };
-    $("ob-skip").onclick=()=>{ OB.step="cards"; renderOnboard(); };
+    $("ob-skip").onclick=()=>{ if(OB.returning && S.myCards){ closeOnboard(); return; } OB.step="cards"; renderOnboard(); };
     $("ob-next").onclick=()=>{
       const v=$("ob-start").value;
       if(!v){ $("ob-start").click(); return; }   // 날짜 칸이 비었으면 날짜 창을 열어요 (datepick.js)
       S.service={...sv, start:v, branch:$("ob-branch").value, hide:false}; save();
+      if(OB.returning && S.myCards){ closeOnboard(); return; }   // 이미 카드를 고른 사람은 여기서 끝 (obReturnNext)
       OB.step="cards"; renderOnboard();
     };
     return;
