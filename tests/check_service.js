@@ -40,6 +40,10 @@ eq("해군 1월 31일 입대 → 9월 31일이 없어서 9월 30일", svc("2026-
 eq("육군 1일 입대 → 앞 달 마지막 날", svc("2024-12-01", "army").end, "2026-05-31");
 eq("공군 21개월", svc("2025-03-03", "air").end, "2026-12-02");
 
+// 아침에 앱을 열어도 진급일·입대일 당일이면 그 계급으로 (예전엔 날짜를 낮 12시로 만들어서 오전엔 하루 늦게 바뀌었어요, 2026-11)
+eq("진급 당일 아침 9시에도 일병, 입대 당일 아침에도 이병", run(`(()=>{ S.service={start:"2026-11-11",branch:"army"};
+  const a=svcInfo(new Date(2027,1,1,9)), b=svcInfo(new Date(2026,10,11,0,5)), c=svcRankAt(a, new Date(2027,1,1,9)); S.service={start:"2026-01-15",branch:"army"};
+  return [a.rank, a.next.rank, b.rank, b.before, c]; })()`), ["일병","상병","이병",false,"일병"]);
 // 진급 누락·조기 진급: 고친 계급 뒤는 그 날부터 다시 세요 (4/20 입대 → 계산은 일병 7/1 · 상병 1/1 · 병장 7/1)
 eq("상병 누락(+1달) → 병장도 한 달 밀려요", run(`(()=>{ S.service={start:"2025-04-20",branch:"army",promo:{상병:"2026-02-01"}}; const i=svcInfo(svcDate("2026-03-03")); return i.promos.map(p=>p.rank+" "+iso(p.date)); })()`), ["일병 2025-07-01","상병 2026-02-01","병장 2026-08-01"]);
 eq("일병 조기 진급(−1달) → 뒤 계급도 한 달 당겨져요", run(`(()=>{ S.service={start:"2025-04-20",branch:"army",promo:{일병:"2025-06-01"}}; const i=svcInfo(svcDate("2026-03-03")); return i.promos.map(p=>p.rank+" "+iso(p.date)); })()`), ["일병 2025-06-01","상병 2025-12-01","병장 2026-06-01"]);

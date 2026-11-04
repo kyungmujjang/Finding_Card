@@ -119,6 +119,14 @@ console.log(`${ltok?"✓":"✗"} 내일만 있는 혜택 팁: ${lt.slice(0,80)}`
 const dcat = vm.runInContext(`inferCat("다이소")`, ctx);
 if(dcat!=="생활") fail++;
 console.log(`${dcat==="생활"?"✓":"✗"} 다이소 기록 분류 → ${dcat}`);
+// 새 달 넘어갈 때: 한 번도 넣은 적 없는 카드(입력 전)는 기록이 없어도 "입력 전" 그대로 (2026-11 1년 써 보기 테스트)
+//   예전엔 "지난 값 유지"로 바뀌어서 👋 시작하기 "지난달 카드 사용액 넣기"가 저절로 ✓가 됐어요
+const ro = vm.runInContext(`(()=>{ const keep={u:S.usage,l:S.last,s:S.lastSrc,p:S.perfMonth,t:S.testDate,r:S.rollover};
+  S.usage=[]; S.last={"신한 나라사랑":0,"KB국민 나라사랑":120000}; S.lastSrc={"KB국민 나라사랑":"rough"}; S.perfMonth="2026-11"; S.testDate="2026-12-19";
+  checkRollover(); const r=[lastBadge("신한 나라사랑"), lastBadge("KB국민 나라사랑"), S.last["KB국민 나라사랑"]];
+  S.usage=keep.u; S.last=keep.l; S.lastSrc=keep.s; S.perfMonth=keep.p; S.testDate=keep.t; S.rollover=keep.r; return r; })()`, ctx);
+const rook = JSON.stringify(ro)===JSON.stringify(["입력 전","지난 값 유지",120000]); if(!rook) fail++;
+console.log(`${rook?"✓":"✗"} 새 달: 입력 전 카드는 입력 전 그대로, 넣은 카드는 지난 값 유지 (${JSON.stringify(ro)})`);
 
 console.log(`\n정답 테스트 ${cases.length}개 + 입력 해석 ${PARSE_CASES.length+1}개 중 실패 ${fail}개${skip?` · 공개 전 카드라 건너뜀 ${skip}개`:""}`);
 process.exit(fail?1:0);

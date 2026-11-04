@@ -66,7 +66,12 @@ function svcBranch(){ return SVC_BRANCHES.find(b=>b.id===svcState().branch) || S
 // 돌려주는 값: null(입대일 없음) 또는
 //   {start, end, br, total, served, left, pct, rank, next:{rank,date,left}|null, promos:[{rank,date,fixed}], done, before}
 // opt.calcEnd: 직접 고친 전역일을 무시하고 규칙대로만 계산 (설정 화면 안내용)
+// 날짜를 그날 낮 12시로 맞춰요. 입대일·진급일·전역일은 낮 12시로 만들어 두는데(svcDate), 오늘(today())은 지금 시각이라
+//   아침 9시에 앱을 열면 "진급일 12시 > 지금 9시"가 돼서 진급 당일 오전엔 아직 이병, 입대 당일 오전엔 "입대 전"으로 나왔어요
+//   (2026-11 1년 써 보기 테스트에서 발견). 날짜끼리만 비교하게 그날 12시로 바꿔서 써요
+const svcNoon = d => new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12);
 function svcInfo(d, opt){
+  d=svcNoon(d);
   const sv=svcState();
   if(!sv.start || !/^\d{4}-\d{2}-\d{2}$/.test(sv.start)) return null;
   const br=svcBranch(), start=svcDate(sv.start);
@@ -132,6 +137,7 @@ function svcLivePct(info, d){
 
 // 그날의 계급 (월급 계산용, pay.js). 입대 전이면 null
 function svcRankAt(info, d){
+  d=svcNoon(d);   // 시각 말고 날짜로 비교해요 (svcNoon 설명 참고)
   if(d<info.start) return null;
   if(!info.br.ranks) return info.br.label;
   const passed=info.promos.filter(p=>p.date<=d);

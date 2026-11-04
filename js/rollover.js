@@ -56,7 +56,10 @@ function checkRollover(){
     const base = S.baseMonth===prev ? (S.base[c.name]||0) : 0;
     S.lastSrc=S.lastSrc||{};
     if(recs.length || base){ next[c.name]=rec+base; detail[c.name]={n:recs.length, rec, base}; S.lastSrc[c.name]="record"; }
-    else { detail[c.name]={n:0, rec:0, base:0, kept:true}; S.lastSrc[c.name]="kept"; }   // 기록이 없으면 0으로 만들지 않고 지난 값 유지
+    // 기록이 없으면 0으로 만들지 않고 지난 값 유지.
+    //   단, 한 번도 넣은 적 없는 카드(입력 전)는 "지난 값 유지"로 바꾸지 않아요. 바꾸면 처음 화면에서 "모르겠어요"를 누른 사람도
+    //   👋 시작하기의 "지난달 카드 사용액 넣기"가 저절로 ✓가 되고 카드에 "입력 전" 대신 "실적 부족"이 떴어요 (2026-11 1년 써 보기 테스트)
+    else { detail[c.name]={n:0, rec:0, base:0, kept:true}; if(S.lastSrc[c.name]) S.lastSrc[c.name]="kept"; }
   }
   S.last=next; S.lastByMonth[cur]={...next};
   S.base=Object.fromEntries(CARDS.map(c=>[c.name,0])); S.baseMonth=cur;
