@@ -188,7 +188,7 @@ function svcHeadPreHtml(info){
 }
 
 // ---------- 진급 축하 상자 (2026-11) ----------
-// 일병·상병·병장으로 진급한 뒤 처음 열면 군 생활 탭 맨 위에 한 번 떠요. "확인"을 누를 때까지 남아요.
+// 일병·상병·병장으로 진급한 뒤 처음 열면 화면 가득 축하 창이 한 번 떠요. "확인"을 누를 때까지 남아요.
 //   S.promoSeen: 마지막으로 축하(또는 확인)한 계급. 처음 쓰는 사람(값 없음)은 지금 계급을 조용히 기억만 해요
 //   (상병 때 설치했는데 "상병 진급 축하"가 뜨면 이상해서요). 예전 말투 알림(S.toneSeen="down")을 본 이병이었으면 이병부터 세요
 //   입대일·진급일을 고쳐서 계급이 내려가면 알림 없이 그 계급으로 맞춰요
@@ -208,12 +208,31 @@ function svcPromoNote(info){
   if(was===now) return null;
   return now>was && SVC_PROMO_MSG[info.rank] ? {rank:info.rank, kind:"show"} : {rank:info.rank, kind:"remember"};
 }
-function svcPromoNoteHtml(info){
-  const n=svcPromoNote(info); if(!n) return "";
-  if(n.kind==="remember"){ S.promoSeen=n.rank; save(); return ""; }
+// 화면 가득 채우는 축하 창 (2026-11 사용자 요청 "확인 누르면 닫히는 창처럼").
+//   군 생활 탭 안이 아니라 body에 붙여서, 어느 탭에서 앱을 열어도 맨 위에 떠요. 처음 화면(동의·입대일)이 떠 있으면 그 뒤에 띄워요.
+//   "확인"을 눌러야 닫히고(S.promoSeen 저장), 닫기 전엔 뒤 화면 스크롤·탭 스와이프가 막혀요(body.ob-open)
+function svcPromoShow(info){
+  const old=$("promoFull");
+  const n=svcPromoNote(info);
+  if(n && n.kind==="remember"){ S.promoSeen=n.rank; save(); }
+  if(!n || n.kind!=="show" || document.body.classList.contains("ob-open") && !old){ if(old){ old.remove(); document.body.classList.remove("ob-open"); } return; }
+  if(old && old.dataset.rank===n.rank) return;   // 이미 떠 있으면 그대로
+  if(old) old.remove();
   const sub = n.rank==="병장" ? `${info.br.end}까지 ${svcD(info.left)}` : info.next ? `${info.next.rank}까지 ${svcD(info.next.left)}` : "";
-  return `<section class="svsec tonenote promonote" data-rank="${esc(n.rank)}"><div class="ddh"><b>🎉 ${esc(n.rank)} 진급을 축하드려요!</b></div>
-      <p class="ddsub">${SVC_PROMO_MSG[n.rank]}</p>${sub?`<p class="ddsub"><b>${sub}</b></p>`:""}<div class="svbtns"><button type="button" class="ddok" id="promoOk">확인</button></div></section>`;
+  const addr = typeof toneAddr==="function" ? toneAddr() : "";
+  const el=document.createElement("div");
+  el.id="promoFull"; el.className="promofull"; el.dataset.rank=n.rank;
+  el.setAttribute("role","dialog"); el.setAttribute("aria-modal","true"); el.setAttribute("aria-labelledby","promoT");
+  el.innerHTML=`<div class="pf-in">
+      <div class="pf-emoji" aria-hidden="true">🎉</div>
+      <p class="pf-small">${addr?esc(addr)+", ":""}진급을 축하드려요!</p>
+      <h2 id="promoT" class="pf-rank">${esc(n.rank)}</h2>
+      <p class="pf-msg">${SVC_PROMO_MSG[n.rank]}</p>
+      ${sub?`<p class="pf-dday">${sub}</p>`:""}
+    </div>
+    <button type="button" class="pf-ok" id="promoOk">확인</button>`;
+  document.body.appendChild(el); document.body.classList.add("ob-open");
+  $("promoOk").onclick=()=>{ S.promoSeen=n.rank; save(); el.remove(); document.body.classList.remove("ob-open"); };
 }
 
 // (예전 renderService: 카드 추천 탭 맨 위의 D-day 상자. 2026-11에 군 생활 탭을 맨 앞에 두면서 뺐어요.
@@ -276,8 +295,7 @@ function renderSvcTab(){
   const goal=typeof goalInfo==="function" ? goalInfo(today()) : null;
   const tile=(k,v)=>`<div><span>${k}</span><b class="${String(v).replace(/<[^>]+>/g,"").length>7?"lg":""}">${v}</b></div>`;   // 긴 값("14개월 2일")은 글자를 줄여요   // 작은 설명 줄은 뺐어요 (2026-11)
   // 진급 축하 상자 (일병·상병·병장, 진급 뒤 처음 열면 한 번 — svcPromoNote)
-  const promoNote = svcPromoNoteHtml(info);
-  const head=promoNote+(typeof guideHtml==="function"?guideHtml():"")+`<section class="svsec hero">${svcHeadHtml(info)}
+  const head=(typeof guideHtml==="function"?guideHtml():"")+`<section class="svsec hero">${svcHeadHtml(info)}
     ${st?`<div class="ddtiles">
       ${tile("복무한 날", `${won(info.served)}일`, `전체 ${won(info.total)}일`)}
       ${tile("남은 기간", `${st.leftMonths?`${st.leftMonths}개월 `:""}${st.leftDaysPart}일`, `${won(st.weeks)}주`)}
@@ -299,7 +317,7 @@ function renderSvcTab(){
   renderParts(box, SVC_PARTS, head, tail);
   bindSvcSettings(box, "se");
   if(typeof bindGuide==="function") bindGuide();
-  if($("promoOk")) $("promoOk").onclick=()=>{ S.promoSeen=svcInfo(today()).rank; save(); renderSvcTab(); };
+  svcPromoShow(info);   // 진급 축하 창 (화면 가득, 위 svcPromoShow)
   if($("svGoGoal")) $("svGoGoal").onclick=()=>{ showTab("book"); const m=document.querySelector('[data-key="sec-goal"]'); if(m){ m.open=true; m.scrollIntoView({block:"start"}); } };
   svcLiveTick();
 }
