@@ -962,3 +962,19 @@ h1{letter-spacing:0}
 .apay{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px}
 .apay>b{flex-basis:100%;font-size:14px}
 .apay label{flex:1 1 90px;min-width:0}
+
+/* ---------- 진급 축하 창 (2026-11, service.js svcPromoShow) ----------
+   화면 가득 국방색 바탕, 가운데 큰 계급 글자, 맨 아래 "확인" 버튼. 확인을 눌러야 닫혀요 */
+.promofull{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;
+  background:radial-gradient(120% 80% at 50% 30%, var(--mil,#4B5D2A) 0%, var(--mil2,#34411F) 100%);color:var(--sand,#E9DFC0);
+  padding:max(24px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom));animation:pfIn .35s ease-out}
+.promofull .pf-in{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px}
+.promofull .pf-emoji{font-size:72px;line-height:1;animation:pfPop .6s ease-out}
+.promofull .pf-small{margin:8px 0 0;font-size:18px;font-weight:600;opacity:.9}
+.promofull .pf-rank{margin:0;font-family:var(--display);font-weight:400;font-size:96px;line-height:1.05;letter-spacing:2px;color:#fff}
+.promofull .pf-dday{margin:14px 0 0;padding:6px 14px;border-radius:999px;background:rgba(0,0,0,.22);font-family:var(--display);font-size:20px}
+.promofull .pf-ok{width:100%;max-width:480px;margin:0 auto;padding:16px;border:0;border-radius:var(--radius,16px);
+  background:var(--sand,#E9DFC0);color:var(--mil2,#34411F);font-size:18px;font-weight:700}
+@keyframes pfIn{from{opacity:0}to{opacity:1}}
+@keyframes pfPop{0%{transform:scale(.4)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.promofull,.promofull .pf-emoji{animation:none}}

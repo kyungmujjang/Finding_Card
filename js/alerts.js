@@ -124,12 +124,14 @@ function thresholdValue(cardName, t, d){
 // 각 팁: {k: 고유키, t: 한 줄 문구, why: 중요도 근거 한 줄, impact, score, level}
 function tipsList(withHidden){
   const d=today(), mine=myCards(), T=[];
+  // 입대 전엔 군마트(PX)를 못 써요 → PX 날짜 혜택 팁("오늘은 매월 10일 · 군마트 50%")은 빼요 (2026-11 사용자 결정 "입대 전엔 숨기기")
+  const preSvc=typeof svcInfo==="function" && !!(svcInfo(d)||{}).before;
   const ym=iso(d).slice(0,7), left=daysLeftInMonth(d), mu=monthUrgency(d);
   // kind: "card"(카드 상황 팁 — 중요한 건 💸 놓치면 손해로도 가요) · "life"(군 생활 일정) · "ref"(늘 알아 두면 좋은 안내)
   const add=(k,t,impact,urg,cert,why,kind="card")=>{ const score=tipScore(impact,urg,cert); T.push({k,t,why,impact,score,level:levelOf(score),kind}); };
   // ① 오늘만 있는 날짜 혜택 (매월 10일, 기념일, 주말)
   for(const c of mine){
-    const b=DATA.benefits.find(b=>b.card===c.name && b.date && !/외$/.test(b.date) && b.date!=="평일" && checkDate(b,d) && stateOf(b).ok);
+    const b=DATA.benefits.find(b=>b.card===c.name && b.date && !/외$/.test(b.date) && b.date!=="평일" && checkDate(b,d) && stateOf(b).ok && !(preSvc && b.cat==="PX"));
     if(b){ const v=oneUseValue(b,d);
       add("date:"+b.id, `오늘은 ${dateLabel(b.date)} · ${c.short} ${targetOf(b)} ${valueText([b])}`, v, 1.5, 0.9, `오늘만 · 한 번에 약 ${won(v)}원`); }
   }
@@ -200,7 +202,8 @@ function lifeTips(d, mine){
   if(info && !info.done){
     // 월급날
     const p=typeof payInfo==="function" ? payInfo(d) : null;
-    if(p && p.day){ const n=svcDays(d, p.day); if(n>=0 && n<=3) out.push({k:"life:pay:"+iso(p.day), t:`${dd(n)} 월급날 · 적금 빼고 약 ${man(p.left)} 들어와요`, why:`${p.rank} 봉급 ${man(p.amount)}${p.saving?` − 적금 ${man(p.saving)}`:""}`}); }
+    // 입대 전 월급날(입대한 달 10일이 입대일보다 앞)은 안 알려줘요
+    if(p && p.day && p.day>=info.start){ const n=svcDays(d, p.day); if(n>=0 && n<=3) out.push({k:"life:pay:"+iso(p.day), t:`${dd(n)} 월급날 · 적금 빼고 약 ${man(p.left)} 들어와요`, why:`${p.rank} 봉급 ${man(p.amount)}${p.saving?` − 적금 ${man(p.saving)}`:""}`}); }
     // 진급
     if(info.next && info.next.left>=0 && info.next.left<=7){
       const pd=info.next.date, np=typeof payInfo==="function" ? payInfo(new Date(pd.getFullYear(), pd.getMonth(), 15, 12)) : null;
@@ -218,8 +221,9 @@ function lifeTips(d, mine){
   }
   // 내일만 있는 카드 혜택 (매월 10일·기념일): 오늘은 아니고 내일인 것
   const tm=new Date(d); tm.setDate(tm.getDate()+1);
+  const preSvc=!!(info && info.before);   // 입대 전엔 PX 혜택 안내를 안 해요 (못 쓰니까)
   for(const c of mine){
-    const b=DATA.benefits.find(b=>b.card===c.name && b.date && !/외$|주말|평일/.test(b.date) && checkDate(b,tm) && !checkDate(b,d) && (typeof stateOf!=="function" || stateOf(b).ok));
+    const b=DATA.benefits.find(b=>b.card===c.name && b.date && !/외$|주말|평일/.test(b.date) && checkDate(b,tm) && !checkDate(b,d) && (typeof stateOf!=="function" || stateOf(b).ok) && !(preSvc && b.cat==="PX"));
     // targetOf·valueText는 cards.js에 있어요 (정답 테스트처럼 cards.js 없이 읽을 땐 가맹점 이름·할인율로)
     if(b) out.push({k:"life:tmr:"+b.id+":"+iso(tm), t:`내일은 ${dateLabel(b.date)} · ${c.short} ${typeof targetOf==="function"?targetOf(b):b.merch} ${typeof valueText==="function"?valueText([b]):(b.rate?pct(b.rate):"")}`, why:"쓸 일이 있으면 내일로"});
   }
@@ -250,12 +254,12 @@ function refTips(d, mine){
 
 // ---------- 💸 놓치면 손해 ↔ 💡 TIP 나누기 (2026-11 사용자 결정: 진짜 중요한 건 놓치면 손해, 덜한 건 TIP) ----------
 // 카드 상황 팁 중 "중요·알아두기" 3개는 💸 놓치면 손해(miss.js)에 나오고, TIP에선 빼요 (같은 말이 두 곳에 안 나오게)
-//   놓치면 손해 칸은 입대일이 있고 전역 전일 때만 보여서, 그때만 빼요
+//   놓치면 손해 칸은 입대일이 있고 입대한 뒤 ~ 전역 전일 때만 보여서, 그때만 빼요
 const MISS_CARD_MAX = 3;
 function missCardTips(){ return tipsList().filter(t=>t.kind==="card" && t.level && t.level[2]!=="lo").slice(0, MISS_CARD_MAX); }
 function tipShown(){
   const T=tipsList(), info=typeof svcInfo==="function" ? svcInfo(today()) : null;
-  if(!info || info.done) return T;
+  if(!info || info.done || info.before) return T;   // 입대 전·전역 뒤엔 💸 놓치면 손해 칸이 없어서 카드 팁도 TIP에 그대로
   const inMiss=new Set(missCardTips().map(t=>t.k));
   return T.filter(t=>!inMiss.has(t.k));
 }

@@ -21,7 +21,9 @@ const MISS_TRIP_SOON = 14;     // 휴가 며칠 전부터 "휴가비 예산" 알
 
 // 돌려주는 값: [{k, icon, text, sub, go}]  go: 누르면 갈 탭 (없으면 안 움직여요)
 function missItems(d){
-  const out=[], info=svcInfo(d); if(!info || info.done) return out;
+  // 입대 전엔 칸째 숨겨요 (2026-11 사용자 결정): 적금 가입·군마트는 입대해야 쓸 수 있어서, 설치하자마자
+  //   "이번 달 적금은 직접 넣어야 해요"·"오늘은 매월 10일 · 군마트 50%"가 뜨면 헷갈렸어요 (1년 써 보기 테스트)
+  const out=[], info=svcInfo(d); if(!info || info.done || info.before) return out;
   const ym=iso(d).slice(0,7);
   // ① 자기개발비
   const R=typeof selfdevLeft==="function" ? selfdevLeft(d) : null;
