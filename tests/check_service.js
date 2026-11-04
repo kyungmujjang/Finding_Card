@@ -202,6 +202,8 @@ eq("휴가 중: 쓴 돈 / 예산", run(`(()=>{ const b=leaveBudgetInfo(svcDate("
 eq("휴가비 예산은 저장해도 남아요", run(`(()=>{ saveLeave(leaveState()); return S.leave.budget; })()`), 100000);
 // 2026-11-02엔 복무율 50%가 넘어서 구직 청원휴가(job)도 나와요 (퀘스트를 끝내거나 숨기면 빠져요)
 eq("놓치면 손해 목록: 자기개발비 → 휴가비 → 구직 청원휴가", run(`missItems(svcDate("2026-11-02")).map(x=>x.k)`), ["sd", "lvb", "job"]);
+eq("입대 전엔 놓치면 손해를 숨겨요 (적금 첫 달 등)", run(`(()=>{ const k=S.service, sv=S.savings; S.service={start:"2026-11-11",branch:"army"}; S.savings={a1:300000,a2:250000};
+  const r=[missItems(svcDate("2026-11-04")).length, missItems(svcDate("2026-11-11")).some(x=>x.k==="svf")]; S.service=k; S.savings=sv; return r; })()`), [0, true]);
 eq("구직 청원휴가는 퀘스트를 끝내면 빠져요", run(`(()=>{ const keep=S.quests; S.quests={...(keep||{}), "job-leave":{done:true}}; const r=missItems(svcDate("2026-11-02")).map(x=>x.k); S.quests=keep; return r; })()`), ["sd", "lvb"]);
 run(`S.usage=[]; S.leave={}; S.quests={}; S.goal={};`);
 
@@ -218,13 +220,19 @@ run(`S.service={start:"2026-08-03",branch:"army"}; S.nick="민수"; S.toneMode="
 // today()는 state.js에 있어서 여기선 날짜를 정해 두고 흉내만 내요
 run(`var today = () => svcDate(S.__today || "2026-11-12");`);
 eq("일병부터 앱이 후임 (다나까) · \"민수 일병님\"", run(`[toneMode(), toneAddr()]`), ["up", "민수 일병님"]);
-eq("이병이면 앱이 선임 (반말) · \"민수 이병\"", run(`(()=>{ const k=S.service; S.service={start:"2026-10-05",branch:"army"}; const r=[toneMode(), toneAddr()]; S.service=k; return r; })()`), ["down", "민수 이병"]);
+eq("이병도 앱은 후임 (다나까) · \"민수 이병님\" (2026-11 처음부터 끝까지 후임)", run(`(()=>{ const k=S.service; S.service={start:"2026-10-05",branch:"army"}; const r=[toneMode(), toneAddr()]; S.service=k; return r; })()`), ["up", "민수 이병님"]);
 eq("상병이면 앱이 후임 (다나까) · \"민수 상병님\"", run(`(()=>{ S.service={start:"2025-12-01",branch:"army"}; S.__today="2026-11-12"; return [toneMode(), toneAddr()]; })()`), ["up", "민수 상병님"]);
 eq("입대일이 없어도 다나까 · \"민수님\"", run(`(()=>{ const k=S.service; S.service={}; const r=[toneMode(), toneAddr()]; S.service=k; return r; })()`), ["up", "민수님"]);
 eq("사용자 말(버튼)은 앱과 반대 말투 · 계급을 모르면 둘 다 다나까", run(`[toneUserMode("up"), toneUserMode("down"), toneUserMode("plain"), toneUserMode("up", true)]`), ["down","up","plain","up"]);
-eq("버튼 예: 결제했어요 → 결제했습니다(이병) / 결제했어(일병부터)", ["up","down"].map(m=>tw("결제했어요",m)), ["결제했습니다","결제했어"]);
-eq("앱 이름: 이병 \"맞선임\" / 일병부터 \"맞후임\"", run(`(()=>{ const k=S.service; S.service={start:"2026-10-05",branch:"army"}; const a=toneAppName(); S.service={start:"2026-08-03",branch:"army"}; const b=toneAppName(); S.service=k; return [a,b]; })()`), ["맞선임","맞후임"]);
-eq("이병 → 일병 진급 뒤 처음 열면 알림 한 번", run(`(()=>{ const k=S.service; S.service={start:"2026-08-03",branch:"army"}; S.toneSeen="down"; const a=tonePromoNote(); S.toneSeen="up"; const b=tonePromoNote(); S.service=k; delete S.toneSeen; return [a,b]; })()`), ["promo", null]);
+eq("버튼 예: 결제했어요 → 결제했어 (앱이 후임이라 사용자는 반말)", tw("결제했어요","down"), "결제했어");
+eq("앱 이름: 이병도 일병도 \"맞후임\"", run(`(()=>{ const k=S.service; S.service={start:"2026-10-05",branch:"army"}; const a=toneAppName(); S.service={start:"2026-08-03",branch:"army"}; const b=toneAppName(); S.service=k; return [a,b]; })()`), ["맞후임","맞후임"]);
+// 진급 축하 상자: 처음 쓰는 사람은 조용히 기억만, 계급이 오르면 한 번, 확인하면 안 떠요, 예전 이병 말투 알림을 본 사람은 일병 축하
+eq("진급 축하 상자 (일병·상병·병장)", run(`(()=>{ const k=S.service; S.service={start:"2026-11-11",branch:"army"}; const at=d=>svcPromoNote(svcInfo(svcDate(d)));
+  delete S.promoSeen; delete S.toneSeen; const r=[];
+  r.push(at("2027-02-01")); S.promoSeen="이병"; r.push(at("2027-02-01")); S.promoSeen="일병"; r.push(at("2027-02-15")); r.push(at("2027-08-01")); S.promoSeen="상병"; r.push(at("2028-02-01"));
+  S.promoSeen="병장"; r.push(at("2027-09-01")); delete S.promoSeen; S.toneSeen="down"; r.push(at("2027-02-03")); r.push(at("2026-11-04"));
+  S.service=k; delete S.promoSeen; delete S.toneSeen; return r.map(x=>x?x.rank+":"+x.kind:null); })()`),
+  ["일병:remember","일병:show",null,"상병:show","병장:show","상병:remember","일병:show",null]);
 eq("말투 고르기: 해요체로 두면 안 바꿔요", run(`(()=>{ S.toneMode="plain"; const m=toneMode(); S.toneMode="rank"; return m; })()`), "plain");
 run(`S.service={start:"2026-01-15",branch:"army"}; S.nick=""; S.toneMode=undefined;`);
 

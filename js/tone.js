@@ -105,8 +105,9 @@ function toneMode(){
   // 계급을 모를 때(처음 화면·입대일 넣기 전·입대 전·사회복무요원)도 다나까로 (2026-11 "말투 다나까로")
   const i=typeof svcInfo==="function" ? svcInfo(today()) : null;
   if(!i || i.before || !i.br.ranks) return "up";
-  if(i.done) return "up";
-  return i.rank==="이병" ? "down" : "up";   // 이병만 앱이 선임, 일병 진급부터 앱이 후임 (2026-11)
+  // 앱은 처음부터 끝까지 후임이에요 (2026-11 사용자 결정). 예전엔 이병일 때만 앱이 선임(반말, 앱 이름 "맞선임")이었어요.
+  //   반말 규칙("down")은 버튼 글자(사용자가 하는 말)에만 써요 (toneUserMode)
+  return "up";
 }
 // 부르는 말: "민수 상병님" (다나까) / "민수 일병" (반말) / "" (해요체)
 function toneAddr(){
@@ -117,16 +118,10 @@ function toneAddr(){
   return mode==="up" ? `${nick?nick+" ":""}${rank}님` : `${nick?nick+" ":""}${rank}`;
 }
 
-// ---------- 앱 이름: 이병일 땐 "맞선임", 일병부터 "맞후임" (2026-11) ----------
-// 앱 이름은 "맞후임"(바로 아래 후임)이에요. 그런데 이병일 땐 앱이 선임처럼 말하니까 스스로를 "맞선임"이라고 불러요.
-// 홈 화면 이름(manifest)은 바꿀 수 없어서 "맞후임" 그대로고, 앱 안 위쪽 이름·탭 제목만 바뀌어요.
-function toneAppName(){ return toneMode()==="down" ? "맞선임" : "맞후임"; }
-// 이병 → 일병 진급 뒤 처음 열면 한 번만: "오늘부터 맞후임입니다" (S.toneSeen에 마지막으로 본 말투를 기억)
-function tonePromoNote(){
-  const m=toneMode(); if(m==="plain" || toneRankUnknown()) return null;
-  const was=S.toneSeen; if(was===m) return null;
-  return was==="down" && m==="up" ? "promo" : "first";      // first: 처음 보는 거라 알림 없이 기억만
-}
+// ---------- 앱 이름: 늘 "맞후임" ----------
+// 예전(2026-11 잠깐)엔 이병일 때 앱이 선임처럼 말해서 "맞선임"으로 바꿨는데, 앱은 처음부터 끝까지 후임으로 하기로 했어요 (2026-11 사용자 결정).
+//   진급 때는 대신 계급마다 축하 상자가 떠요 (service.js svcPromoNote)
+function toneAppName(){ return "맞후임"; }
 function toneNameRefresh(){
   const n=toneAppName();
   if(typeof document!=="undefined"){ document.title=n; const el=document.getElementById("appname"); if(el) el.textContent=n; }

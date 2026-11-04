@@ -171,12 +171,49 @@ function bindSvcForm(p){
 function svcHeadHtml(info){
   const endWord=info.br.end;
   // (2026-11 "글씨가 너무 많아요") 두 줄이던 계급·다음 진급을 "상병 → 병장 D-119" 한 줄로, 복무율은 막대 옆 숫자로
-  const rankLine = info.before ? `입대까지 ${svcD(svcDays(today(),info.start))}`
-    : info.next ? `${esc(info.rank)} → ${info.next.rank} ${svcD(info.next.left)}` : esc(info.rank);
+  // 입대 전엔 "입대까지 D-7"을 크게, 전역까지는 아래 작은 줄로 (2026-11 사용자 결정, 입대 1주 전에 설치하는 사람이 많아서)
+  if(info.before) return svcHeadPreHtml(info);
+  const rankLine = info.next ? `${esc(info.rank)} → ${info.next.rank} ${svcD(info.next.left)}` : esc(info.rank);
   const addr = typeof toneAddr==="function" ? toneAddr() : "";   // "민수 상병님" / "민수 일병" / "" (tone.js)
   return `<div class="ddh"><b>🎖️ ${addr?esc(addr)+" ":""}${endWord}까지</b><span class="ddd">${svcD(info.left)}</span></div>
     <div class="bar ddbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${info.pct.toFixed(1)}" aria-label="복무한 비율"><i style="width:${info.pct.toFixed(1)}%"></i></div>
     <p class="ddsub ddline"><span>${rankLine}</span><b id="ddLive">${(info.before?0:svcLivePct(info,today())).toFixed(4)}%</b></p>`;
+}
+
+function svcHeadPreHtml(info){
+  const addr = typeof toneAddr==="function" ? toneAddr() : "";
+  return `<div class="ddh"><b>🎖️ ${addr?esc(addr)+" ":""}입대까지</b><span class="ddd">${svcD(svcDays(today(),info.start))}</span></div>
+    <div class="bar ddbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="복무한 비율"><i style="width:0%"></i></div>
+    <p class="ddsub ddline"><span>${info.br.end}까지 ${svcD(info.left)}</span><b id="ddLive">0.0000%</b></p>`;
+}
+
+// ---------- 진급 축하 상자 (2026-11) ----------
+// 일병·상병·병장으로 진급한 뒤 처음 열면 군 생활 탭 맨 위에 한 번 떠요. "확인"을 누를 때까지 남아요.
+//   S.promoSeen: 마지막으로 축하(또는 확인)한 계급. 처음 쓰는 사람(값 없음)은 지금 계급을 조용히 기억만 해요
+//   (상병 때 설치했는데 "상병 진급 축하"가 뜨면 이상해서요). 예전 말투 알림(S.toneSeen="down")을 본 이병이었으면 이병부터 세요
+//   입대일·진급일을 고쳐서 계급이 내려가면 알림 없이 그 계급으로 맞춰요
+const SVC_PROMO_ORDER = ["이병","일병","상병","병장"];
+const SVC_PROMO_MSG = {
+  일병: "이병 생활 고생 많으셨어요. 월급도 이번 달부터 올라요. 충성!",
+  상병: "군 생활 절반을 향해 가고 있어요. 휴가·퀘스트도 계속 챙겨 드릴게요. 충성!",
+  병장: "마지막 계급이에요. 전역까지 남은 것들 놓치지 않게 챙겨 드릴게요. 충성!",
+};
+// 돌려주는 값: null(띄울 것 없음) | {rank, kind:"show"} | {rank, kind:"remember"}(조용히 기억)
+function svcPromoNote(info){
+  if(!info || info.before || info.done || !info.br.ranks) return null;
+  const now=SVC_PROMO_ORDER.indexOf(info.rank); if(now<0) return null;
+  const seen = S.promoSeen || (S.toneSeen==="down" ? "이병" : null);
+  if(!seen) return {rank:info.rank, kind:"remember"};
+  const was=SVC_PROMO_ORDER.indexOf(seen);
+  if(was===now) return null;
+  return now>was && SVC_PROMO_MSG[info.rank] ? {rank:info.rank, kind:"show"} : {rank:info.rank, kind:"remember"};
+}
+function svcPromoNoteHtml(info){
+  const n=svcPromoNote(info); if(!n) return "";
+  if(n.kind==="remember"){ S.promoSeen=n.rank; save(); return ""; }
+  const sub = n.rank==="병장" ? `${info.br.end}까지 ${svcD(info.left)}` : info.next ? `${info.next.rank}까지 ${svcD(info.next.left)}` : "";
+  return `<section class="svsec tonenote promonote" data-rank="${esc(n.rank)}"><div class="ddh"><b>🎉 ${esc(n.rank)} 진급을 축하드려요!</b></div>
+      <p class="ddsub">${SVC_PROMO_MSG[n.rank]}</p>${sub?`<p class="ddsub"><b>${sub}</b></p>`:""}<div class="svbtns"><button type="button" class="ddok" id="promoOk">확인</button></div></section>`;
 }
 
 // (예전 renderService: 카드 추천 탭 맨 위의 D-day 상자. 2026-11에 군 생활 탭을 맨 앞에 두면서 뺐어요.
@@ -234,20 +271,17 @@ function renderSvcTab(){
     bindSvcForm("sx"); if(typeof bindGuide==="function") bindGuide(); return;
   }
   const endWord=info.br.end, st=svcStats(info, today()), sv=svcState();
-  const wd=d=>"일월화수목금토"[d.getDay()];
+  const wd=d=>"일월화수목금토"[d.getDay()];   // 전역일 칸은 연도도 같이 "28.5.10 (수)" (2026-11, 1년 넘게 남으면 몇 년인지 헷갈려서)
   const L=typeof leaveSummary==="function" ? leaveSummary(today()) : null;
   const goal=typeof goalInfo==="function" ? goalInfo(today()) : null;
   const tile=(k,v)=>`<div><span>${k}</span><b class="${String(v).replace(/<[^>]+>/g,"").length>7?"lg":""}">${v}</b></div>`;   // 긴 값("14개월 2일")은 글자를 줄여요   // 작은 설명 줄은 뺐어요 (2026-11)
-  // 이병 → 일병 진급 뒤 처음: "오늘부터 맞후임입니다" (tone.js tonePromoNote, 한 번만)
-  const pn = typeof tonePromoNote==="function" ? tonePromoNote() : null;
-  if(pn==="first"){ S.toneSeen=toneMode(); save(); }
-  const promoNote = pn==="promo" ? `<section class="svsec tonenote"><div class="ddh"><b>🎉 일병 진급을 축하드려요!</b></div>
-      <p class="ddsub">오늘부터 맞후임이 보고드려요. 충성!</p><div class="svbtns"><button type="button" class="ddok" id="toneOk">확인</button></div></section>` : "";
+  // 진급 축하 상자 (일병·상병·병장, 진급 뒤 처음 열면 한 번 — svcPromoNote)
+  const promoNote = svcPromoNoteHtml(info);
   const head=promoNote+(typeof guideHtml==="function"?guideHtml():"")+`<section class="svsec hero">${svcHeadHtml(info)}
     ${st?`<div class="ddtiles">
       ${tile("복무한 날", `${won(info.served)}일`, `전체 ${won(info.total)}일`)}
       ${tile("남은 기간", `${st.leftMonths?`${st.leftMonths}개월 `:""}${st.leftDaysPart}일`, `${won(st.weeks)}주`)}
-      ${tile(`${endWord}일`, `${info.end.getMonth()+1}/${info.end.getDate()} (${wd(info.end)})`, sv.end?"직접 고친 날":`${info.end.getFullYear()}년`)}
+      ${tile(`${endWord}일`, `${String(info.end.getFullYear()).slice(2)}.${info.end.getMonth()+1}.${info.end.getDate()} (${wd(info.end)})`, sv.end?"직접 고친 날":`${info.end.getFullYear()}년`)}
       ${tile("남은 주말", `${won(st.weekends)}일`, "토·일")}
       ${tile("남은 월급날", `${st.paydays}번`, `매달 ${typeof PAY_DAY==="number"?PAY_DAY:10}일`)}
       ${tile("남은 밥", `${won(st.meals)}끼`, "하루 3끼")}
@@ -265,7 +299,7 @@ function renderSvcTab(){
   renderParts(box, SVC_PARTS, head, tail);
   bindSvcSettings(box, "se");
   if(typeof bindGuide==="function") bindGuide();
-  if($("toneOk")) $("toneOk").onclick=()=>{ S.toneSeen=toneMode(); save(); renderSvcTab(); };
+  if($("promoOk")) $("promoOk").onclick=()=>{ S.promoSeen=svcInfo(today()).rank; save(); renderSvcTab(); };
   if($("svGoGoal")) $("svGoGoal").onclick=()=>{ showTab("book"); const m=document.querySelector('[data-key="sec-goal"]'); if(m){ m.open=true; m.scrollIntoView({block:"start"}); } };
   svcLiveTick();
 }

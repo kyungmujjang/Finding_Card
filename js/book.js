@@ -254,7 +254,7 @@ function renderSettings(){
   sec("st-view","🖥️ 화면·소리", esc(themeL), `
     <label class="full">화면 색<select id="stTheme">${THEMES_UI.map(([v,l])=>`<option value="${v}" ${(S.theme||"auto")===v?"selected":""}>${l}</option>`).join("")}</select></label>
     ${typeof MAP_APPS!=="undefined"?`<label class="full">지도 앱<select id="stMapApp">${MAP_APPS.map(([v,l])=>`<option value="${v}" ${(S.mapApp||"naver")===v?"selected":""}>${l}</option>`).join("")}</select></label>`:""}
-    <label class="full">말투<select id="stTone"><option value="rank" ${S.toneMode!=="plain"?"selected":""}>계급 따라 (이병은 선임, 일병부터 후임)</option><option value="plain" ${S.toneMode==="plain"?"selected":""}>해요체</option></select></label>
+    <label class="full">말투<select id="stTone"><option value="rank" ${S.toneMode!=="plain"?"selected":""}>후임 말투 (다나까)</option><option value="plain" ${S.toneMode==="plain"?"selected":""}>해요체</option></select></label>
     <label class="full chk"><span><input type="checkbox" id="stSpeak" ${S.speak?"checked":""}> 결과를 소리로 읽어 주기</span></label>`);
   // 급여 계좌: 칸마다 바로 저장하면 설정 화면이 다시 그려져서 다음 칸을 못 눌러요 → 버튼으로 한 번에
   bindSalaryForm("st");
@@ -300,7 +300,7 @@ function renderAll(){
   // 놓치지 않게 탭 이름 옆에 작은 점을 찍어요 (css .tabs button.dot)
   $("t-reco").classList.toggle("dot", !$("rollover").hidden);
   if(typeof toneRefresh==="function") toneRefresh();   // 날짜·계급이 바뀌면 말투도 (tone.js)
-  if(typeof toneNameRefresh==="function") toneNameRefresh();   // 앱 이름: 이병 "맞선임" / 일병부터 "맞후임"
+  if(typeof toneNameRefresh==="function") toneNameRefresh();   // 앱 이름: 늘 "맞후임" (tone.js)
 }
 
 // 입력 하나로 두 가지를 해요 (예전 "카드 추천" + "내 카드 혜택 찾기"를 합쳤어요)
