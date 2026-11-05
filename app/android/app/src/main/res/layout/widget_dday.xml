@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 맞후임 D-day 위젯 (DdayWidget.java). 색은 웹앱과 같은 국방색 #34411F · 모래색 #E9DFC0 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/w_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center_vertical"
+    android:padding="14dp"
+    android:background="@drawable/widget_bg">
+    <TextView android:id="@+id/w_title" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:textColor="#E9DFC0" android:textSize="13sp" android:maxLines="1" android:ellipsize="end" android:text="맞후임" />
+    <TextView android:id="@+id/w_big" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:textColor="#FFFFFF" android:textSize="34sp" android:textStyle="bold" android:maxLines="1" android:text="–" />
+    <TextView android:id="@+id/w_sub" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:textColor="#E9DFC0" android:textSize="12sp" android:maxLines="2" android:text="" />
+    <TextView android:id="@+id/w_leave" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="4dp" android:textColor="#FFFFFF" android:textSize="12sp" android:maxLines="1" android:text="" />
+</LinearLayout>

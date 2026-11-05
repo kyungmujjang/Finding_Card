@@ -318,6 +318,7 @@ function renderSvcTab(){
   bindSvcSettings(box, "se");
   if(typeof bindGuide==="function") bindGuide();
   svcPromoShow(info);   // 진급 축하 창 (화면 가득, 위 svcPromoShow)
+  if(typeof widgetSync==="function") widgetSync();   // 바탕화면 위젯에 날짜 넘기기 (앱일 때만, widget.js)
   if($("svGoGoal")) $("svGoGoal").onclick=()=>{ showTab("book"); const m=document.querySelector('[data-key="sec-goal"]'); if(m){ m.open=true; m.scrollIntoView({block:"start"}); } };
   svcLiveTick();
 }
