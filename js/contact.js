@@ -12,13 +12,14 @@
  *
  * 받는 주소는 아래 CONTACT_EMAIL 한 곳에만 적어요.
  *   비어 있으면 버튼이 꺼지고 "문의 주소 준비 중"으로 보여요. 주소를 넣으면 바로 켜져요.
- *   (약관 js/legal.js의 "문의 [이메일]" 자리도 같이 채우고, 그때는 LEGAL_VERSION을 올려요)
+ *   (주소는 js/legal.js LEGAL_EMAIL에 있어요. 바꾸면 약관 연락처도 같이 바뀌어요)
  *
  * "앱 정보 같이 보내기": 오류를 고칠 때 필요한 기기·앱 정보만 붙여요 (화면 크기, 브라우저, 카드 데이터 버전, 가진 카드 수).
  *   결제 기록·이름·입대일 같은 개인 기록은 넣지 않아요. 사용자가 끌 수 있고, 메일 앱에서 보내기 전에 다 보여요.
  */
 
-const CONTACT_EMAIL = "";   // 예: "matuim.help@gmail.com" — 앱(공개 사이트)에 그대로 보여요
+// 받는 주소는 legal.js의 LEGAL_EMAIL 한 곳에서 가져와요 (약관의 연락처와 늘 같게, 2026-11). 앱(공개 사이트)에 그대로 보여요
+const CONTACT_EMAIL = typeof LEGAL_EMAIL!=="undefined" ? LEGAL_EMAIL : "";
 
 // 문의 종류: [값, 화면 이름]. 메일 제목 앞에 [화면 이름]으로 붙어서, 받은 메일함에서 나눠 보기 쉬워요
 const CONTACT_KINDS = [
