@@ -997,3 +997,7 @@ h1{letter-spacing:0}
 /* 설정 탭 앱 정보의 정보 출처 목록 (2026-11) */
 .srclist{margin:4px 0 10px;padding-left:18px;font-size:13px;line-height:1.7;color:var(--muted,#6b6b6b)}
 .srclist a{color:inherit}
+
+/* 좁은 폰(320px)에서 (2026-11): 큰 D-day 숫자가 "D-" / "251"로 두 줄이 되지 않게, 전역일 칸 "27.7.14 (…"이 잘리지 않게 요일은 빼요 */
+.ddd{white-space:nowrap}
+@media (max-width:360px){ .ddtiles .twd{display:none} }

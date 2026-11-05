@@ -131,8 +131,12 @@ function svcStats(info, d){
 }
 // 실시간 복무율 (소수점 4자리): 입대일 0시 ~ 전역일 다음 날 0시 사이에서 지금 시각이 어디쯤인지
 //   d는 날짜(테스트 날짜일 수 있어요), 시각은 지금 시계에서 가져와요
+// 실시간 복무율을 소수점 몇 자리까지 보여줄지 (2026-11 사용자 요청: 4 → 7자리)
+//   18개월 복무는 약 470억 밀리초라 7번째 자리는 0.05초쯤마다 바뀌어요 → 그래서 밀리초까지 세고, 화면도 0.1초마다 다시 써요
+const SVC_LIVE_DIGITS = 7;
+const SVC_LIVE_MS = 100;
 function svcLivePct(info, d){
-  const now=new Date(), t=new Date(d.getFullYear(), d.getMonth(), d.getDate(), now.getHours(), now.getMinutes(), now.getSeconds());
+  const now=new Date(), t=new Date(d.getFullYear(), d.getMonth(), d.getDate(), now.getHours(), now.getMinutes(), now.getSeconds(), now.getMilliseconds());
   const a=new Date(info.start.getFullYear(), info.start.getMonth(), info.start.getDate()), b=new Date(info.end.getFullYear(), info.end.getMonth(), info.end.getDate()+1);
   return Math.min(100, Math.max(0, (t-a)/(b-a)*100));
 }
@@ -179,14 +183,14 @@ function svcHeadHtml(info){
   const addr = typeof toneAddr==="function" ? toneAddr() : "";   // "민수 상병님" / "민수 일병" / "" (tone.js)
   return `<div class="ddh"><b>🎖️ ${addr?esc(addr)+" ":""}${endWord}까지</b><span class="ddd">${svcD(info.left)}</span></div>
     <div class="bar ddbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${info.pct.toFixed(1)}" aria-label="복무한 비율"><i style="width:${info.pct.toFixed(1)}%"></i></div>
-    <p class="ddsub ddline"><span>${rankLine}</span><b id="ddLive">${(info.before?0:svcLivePct(info,today())).toFixed(4)}%</b></p>`;
+    <p class="ddsub ddline"><span>${rankLine}</span><b id="ddLive">${(info.before?0:svcLivePct(info,today())).toFixed(SVC_LIVE_DIGITS)}%</b></p>`;
 }
 
 function svcHeadPreHtml(info){
   const addr = typeof toneAddr==="function" ? toneAddr() : "";
   return `<div class="ddh"><b>🎖️ ${addr?esc(addr)+" ":""}입대까지</b><span class="ddd">${svcD(svcDays(today(),info.start))}</span></div>
     <div class="bar ddbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="복무한 비율"><i style="width:0%"></i></div>
-    <p class="ddsub ddline"><span>${info.br.end}까지 ${svcD(info.left)}</span><b id="ddLive">0.0000%</b></p>`;
+    <p class="ddsub ddline"><span>${info.br.end}까지 ${svcD(info.left)}</span><b id="ddLive">${(0).toFixed(SVC_LIVE_DIGITS)}%</b></p>`;
 }
 
 // ---------- 진급 축하 상자 (2026-11) ----------
@@ -299,7 +303,7 @@ function renderSvcTab(){
     ${st?`<div class="ddtiles">
       ${tile("복무한 날", `${won(info.served)}일`, `전체 ${won(info.total)}일`)}
       ${tile("남은 기간", `${st.leftMonths?`${st.leftMonths}개월 `:""}${st.leftDaysPart}일`, `${won(st.weeks)}주`)}
-      ${tile(`${endWord}일`, `${String(info.end.getFullYear()).slice(2)}.${info.end.getMonth()+1}.${info.end.getDate()} (${wd(info.end)})`, sv.end?"직접 고친 날":`${info.end.getFullYear()}년`)}
+      ${tile(`${endWord}일`, `${String(info.end.getFullYear()).slice(2)}.${info.end.getMonth()+1}.${info.end.getDate()}<span class="twd"> (${wd(info.end)})</span>`, sv.end?"직접 고친 날":`${info.end.getFullYear()}년`)}
       ${tile("남은 주말", `${won(st.weekends)}일`, "토·일")}
       ${tile("남은 월급날", `${st.paydays}번`, `매달 ${typeof PAY_DAY==="number"?PAY_DAY:10}일`)}
       ${tile("남은 밥", `${won(st.meals)}끼`, "하루 3끼")}
@@ -330,10 +334,14 @@ const manRound = v => `${won(Math.round(v/10000))}만원`;
 let svcLiveTimer=null;
 function svcLiveTick(){
   clearInterval(svcLiveTimer);
+  // 0.1초마다 다시 쓰니까 svcInfo(진급일 계산 등)는 날이 바뀔 때만 다시 해요
+  let infoDay="", info=null;
   svcLiveTimer=setInterval(()=>{
     const el=$("ddLive"); if(!el || $("tab-svc").hidden || document.hidden) return;
-    const info=svcInfo(today()); if(info) el.textContent=svcLivePct(info, today()).toFixed(4)+"%";
-  }, 1000);
+    const d=today(), k=iso(d);
+    if(k!==infoDay){ info=svcInfo(d); infoDay=k; }
+    if(info && !info.before) el.textContent=svcLivePct(info, d).toFixed(SVC_LIVE_DIGITS)+"%";
+  }, SVC_LIVE_MS);
 }
 
 // 가계부 탭의 돈 관련 칸 (book.js renderBook이 그릴 때마다 같이 불러요)
