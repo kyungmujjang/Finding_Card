@@ -129,13 +129,34 @@ function svcStats(info, d){
   const rest = svcDays(addMonths(from, months), info.end)+1;
   return {days, weeks:Math.floor(days/7), weekends, paydays, meals:days*3, leftMonths:months, leftDaysPart:Math.max(0,rest)};
 }
-// 실시간 복무율 (소수점 4자리): 입대일 0시 ~ 전역일 다음 날 0시 사이에서 지금 시각이 어디쯤인지
+// 실시간 복무율 (자리 수는 아래 SVC_LIVE_DIGITS): 입대일 0시 ~ 전역일 다음 날 0시 사이에서 지금 시각이 어디쯤인지
 //   d는 날짜(테스트 날짜일 수 있어요), 시각은 지금 시계에서 가져와요
-// 실시간 복무율을 소수점 몇 자리까지 보여줄지 (2026-11 사용자 요청: 4 → 7 → 6자리)
-//   18개월 복무는 약 470억 밀리초라 6번째 자리는 0.5초쯤마다 바뀌어요 → 그래서 밀리초까지 세고, 화면은 0.1초마다 다시 써요
-//   (1초마다 쓰면 6번째 자리가 두 칸씩 건너뛰어 보여요)
-const SVC_LIVE_DIGITS = 6;
-const SVC_LIVE_MS = 100;
+// 실시간 복무율을 소수점 몇 자리까지 보여줄지 (2026-11 사용자 요청: 4 → 7 → 6 → 5자리)
+//   18개월 복무는 약 470억 밀리초라 5번째 자리는 5초쯤마다 바뀌어요. 밀리초까지 세고 0.25초마다 확인해서,
+//   바뀐 자리만 달력 넘어가듯 넘겨요 (svcLiveSet, CSS .fd)
+const SVC_LIVE_DIGITS = 5;
+const SVC_LIVE_MS = 250;
+// "53.98995%" → 글자마다 칸(span.fd)으로. 숫자 칸은 넘겨지는 모양(.fdn)
+const svcLiveHtml = t => [...t].map(c=>`<span class="fd${/\d/.test(c)?" fdn":""}" aria-hidden="true">${c}</span>`).join("");
+// 바뀐 자리만 넘기기: 위로 반 바퀴(fdOut) → 글자 바꾸기 → 아래에서 반 바퀴(fdIn). 자리 수가 달라지면(9.99→10.00) 통째로 다시 그려요
+//   "움직임 줄이기"를 켠 폰은 넘기지 않고 글자만 바꿔요
+function svcLiveSet(el, t){
+  el.setAttribute("aria-label", "복무율 "+t);   // 화면 읽기 프로그램용 (칸은 aria-hidden)
+  const cells=el.querySelectorAll(".fd");
+  if(cells.length!==t.length){ el.innerHTML=svcLiveHtml(t); return; }
+  const calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  [...t].forEach((c,i)=>{
+    const s=cells[i], now=s.dataset.next ?? s.textContent;
+    if(now===c) return;
+    s.dataset.next=c;
+    if(calm){ s.textContent=c; delete s.dataset.next; return; }
+    s.classList.remove("fdIn"); s.classList.add("fdOut");
+    s.onanimationend=()=>{
+      if(s.classList.contains("fdOut")){ s.textContent=s.dataset.next; s.classList.remove("fdOut"); void s.offsetWidth; s.classList.add("fdIn"); }
+      else { s.classList.remove("fdIn"); delete s.dataset.next; }
+    };
+  });
+}
 function svcLivePct(info, d){
   const now=new Date(), t=new Date(d.getFullYear(), d.getMonth(), d.getDate(), now.getHours(), now.getMinutes(), now.getSeconds(), now.getMilliseconds());
   const a=new Date(info.start.getFullYear(), info.start.getMonth(), info.start.getDate()), b=new Date(info.end.getFullYear(), info.end.getMonth(), info.end.getDate()+1);
@@ -184,14 +205,14 @@ function svcHeadHtml(info){
   const addr = typeof toneAddr==="function" ? toneAddr() : "";   // "민수 상병님" / "민수 일병" / "" (tone.js)
   return `<div class="ddh"><b>🎖️ ${addr?esc(addr)+" ":""}${endWord}까지</b><span class="ddd">${svcD(info.left)}</span></div>
     <div class="bar ddbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${info.pct.toFixed(1)}" aria-label="복무한 비율"><i style="width:${info.pct.toFixed(1)}%"></i></div>
-    <p class="ddsub ddline"><span>${rankLine}</span><b id="ddLive">${(info.before?0:svcLivePct(info,today())).toFixed(SVC_LIVE_DIGITS)}%</b></p>`;
+    <p class="ddsub ddline"><span>${rankLine}</span><b id="ddLive" class="flipnum" aria-label="복무율 ${(info.before?0:svcLivePct(info,today())).toFixed(SVC_LIVE_DIGITS)}%">${svcLiveHtml((info.before?0:svcLivePct(info,today())).toFixed(SVC_LIVE_DIGITS)+"%")}</b></p>`;
 }
 
 function svcHeadPreHtml(info){
   const addr = typeof toneAddr==="function" ? toneAddr() : "";
   return `<div class="ddh"><b>🎖️ ${addr?esc(addr)+" ":""}입대까지</b><span class="ddd">${svcD(svcDays(today(),info.start))}</span></div>
     <div class="bar ddbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="복무한 비율"><i style="width:0%"></i></div>
-    <p class="ddsub ddline"><span>${info.br.end}까지 ${svcD(info.left)}</span><b id="ddLive">${(0).toFixed(SVC_LIVE_DIGITS)}%</b></p>`;
+    <p class="ddsub ddline"><span>${info.br.end}까지 ${svcD(info.left)}</span><b id="ddLive" class="flipnum">${svcLiveHtml((0).toFixed(SVC_LIVE_DIGITS)+"%")}</b></p>`;
 }
 
 // ---------- 진급 축하 상자 (2026-11) ----------
@@ -341,7 +362,7 @@ function svcLiveTick(){
     const el=$("ddLive"); if(!el || $("tab-svc").hidden || document.hidden) return;
     const d=today(), k=iso(d);
     if(k!==infoDay){ info=svcInfo(d); infoDay=k; }
-    if(info && !info.before) el.textContent=svcLivePct(info, d).toFixed(SVC_LIVE_DIGITS)+"%";
+    if(info && !info.before) svcLiveSet(el, svcLivePct(info, d).toFixed(SVC_LIVE_DIGITS)+"%");
   }, SVC_LIVE_MS);
 }
 
