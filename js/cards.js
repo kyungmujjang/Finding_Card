@@ -369,12 +369,16 @@ function pxLeftParts(d){
       if(!left){ out0=true; if(period==="day") endWord="오늘 끝"; }
       bits.push(`${word}${left}회`); break;   // 하루 횟수가 있으면 그것만 (더 자주 걸려서)
     }
+    // 남은 금액: 월 한도·통합한도와 하루 한도(하나 PX 일 5천원, 2026-11 상품설명서) 중 가장 작은 것.
+    //   하루 한도가 가장 작으면 "오늘 5,000원"처럼 앞에 "오늘"을 붙여요
     const money=[];
-    if(b.mon_lim) money.push(b.mon_lim-usedOf("id",b.id,"month",d)[0]);
-    if(b.pool){ const lim=poolLimit(b.pool, perfFor(b.card,d)); if(lim) money.push(lim-usedOf("pool",b.pool,"month",d)[0]); }
-    const m=money.length ? Math.max(0, Math.min(...money)) : Infinity;
-    if(m<50000) bits.push(`${won(m)}원`);
-    if(m<=0){ out0=true; endWord="이번 달 끝"; }
+    if(b.mon_lim) money.push({left:b.mon_lim-usedOf("id",b.id,"month",d)[0], day:false});
+    if(b.pool){ const lim=poolLimit(b.pool, perfFor(b.card,d)); if(lim) money.push({left:lim-usedOf("pool",b.pool,"month",d)[0], day:false}); }
+    if(b.day_lim) money.push({left:b.day_lim-usedOf("id",b.id,"day",d)[0], day:true});
+    const mm=money.length ? money.reduce((a,c)=>c.left<a.left?c:a) : null;
+    const m=mm ? Math.max(0, mm.left) : Infinity;
+    if(m<50000) bits.push(`${mm.day?"오늘 ":""}${won(m)}원`);
+    if(m<=0){ out0=true; endWord = mm.day ? "오늘 끝" : "이번 달 끝"; }
     if(bits.length) out.push({card:c, text: out0 ? endWord : bits.join("·"), done:out0});
   }
   return out;

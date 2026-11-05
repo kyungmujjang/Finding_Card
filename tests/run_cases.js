@@ -147,15 +147,23 @@ const smsNoOk = JSON.stringify(smsNo)==="[false,false,true]"; if(!smsNoOk) fail+
 console.log(`${smsNoOk?"✓":"✗"} 결제 문자가 아닌 입력은 그대로 추천으로 (${JSON.stringify(smsNo)})`);
 // 나눠 결제 (recommend.js splitPlan): 카드 묶음마다 가장 좋게 나누는 방법을 모두 보여줘요 (2026-11)
 //   PX 3만원: 신한 한 장 6,000원 < 하나 1.7만 + IBK 1.3만 6,950원 (두 장 묶음 중 1위)
-//   하나 PX 이번 달 한도(5천원)를 다 받았으면 하나가 들어간 묶음은 없어야 해요 (한도 끝난 혜택은 추천 안 해요)
+//   하나 PX 3만원 미만 30%(월 1만원·일 5천원, 2026-06-15 상품설명서)를 이번 달 다 받았으면
+//   "PX 2만원"에서 하나는 0원이고, 하나가 들어간 나눠 결제 묶음도 없어야 해요 (한도 끝난 혜택은 추천 안 해요)
 const sp = vm.runInContext(`(()=>{ S.myCards=CARDS.map(c=>c.name); S.usage=[]; S.testDate="2026-11-12"; CARDS.forEach(c=>{S.last[c.name]=600000;});
   const r=recommend("PX 3만원"), o=r.split.options, two=o.find(x=>x.parts.length===2);
-  S.usage=[{id:"h1", date:"2026-11-11", card:"하나 나라사랑", place:"PX", cat:"PX", amount:20000}]; recalcAll();
-  const r2=recommend("PX 3만원"); const hana=r2.split.options.some(x=>x.parts.some(p=>p.card.name==="하나 나라사랑"));
+  S.usage=[{id:"h1", date:"2026-11-10", card:"하나 나라사랑", place:"PX", cat:"PX", amount:20000},
+           {id:"h2", date:"2026-11-11", card:"하나 나라사랑", place:"PX", cat:"PX", amount:20000}]; recalcAll();
+  const got=S.usage.map(u=>u.value);
+  const r2=recommend("PX 2만원"); const hana=(r2.split?r2.split.options:[]).some(x=>x.parts.some(p=>p.card.name==="하나 나라사랑"));
   S.usage=[]; recalcAll();
-  return [r.top, o.length, two.total, two.parts.map(p=>p.card.name+" "+p.amount).join("+"), hana, r2.rank.find(x=>x.card.name==="하나 나라사랑").total]; })()`, ctx);
-const spok = sp[0]===6000 && sp[1]===11 && sp[2]===6950 && sp[3]==="하나 나라사랑 17000+IBK 나라사랑 13000" && sp[4]===false && sp[5]===0; if(!spok) fail++;
-console.log(`${spok?"✓":"✗"} 나눠 결제 ${sp[1]}가지: 두 장 1위 ${sp[3]} = ${sp[2]}원 (한 장 ${sp[0]}원) · 하나 한도 끝나면 하나 묶음 없음·하나 ${sp[5]}원 (${JSON.stringify(sp)})`);
+  return [r.top, o.length, two.total, two.parts.map(p=>p.card.name+" "+p.amount).join("+"), hana, r2.rank.find(x=>x.card.name==="하나 나라사랑").total, got]; })()`, ctx);
+const spok = sp[0]===6000 && sp[2]===6950 && sp[3]==="하나 나라사랑 17000+IBK 나라사랑 13000" && sp[4]===false && sp[5]===0 && JSON.stringify(sp[6])==="[5000,5000]"; if(!spok) fail++;
+console.log(`${spok?"✓":"✗"} 나눠 결제 ${sp[1]}가지: 두 장 1위 ${sp[3]} = ${sp[2]}원 (한 장 ${sp[0]}원) · 하나 PX 2만원 두 번(하루 5천원씩) 받으면 월 1만원 끝 → 하나 ${sp[5]}원, 하나 묶음 없음 (${JSON.stringify(sp)})`);
+// 하나 PX 하루 5천원: 같은 날 두 번째 결제는 0원, 3만원 이상은 20%(따로 계산) (2026-06-15 상품설명서)
+const hd = vm.runInContext(`(()=>{ S.usage=[{id:"h1", date:"2026-11-12", card:"하나 나라사랑", place:"PX", cat:"PX", amount:20000}]; recalcAll();
+  const t=n=>recommend(n).rank.find(x=>x.card.name==="하나 나라사랑").total; const r=[t("PX 1만원"), t("PX 3만원"), t("PX 2만9천원")]; S.usage=[]; recalcAll(); return r; })()`, ctx);
+const hdok = JSON.stringify(hd)==="[0,6000,0]"; if(!hdok) fail++;
+console.log(`${hdok?"✓":"✗"} 하나 PX 하루 5천원 다 받은 날: 1만원 0원 · 3만원 20% 6,000원 · 2.9만원 0원 (${JSON.stringify(hd)})`);
 // 기록 분류는 사전이 먼저: 다이소 → 생활 (예전엔 IBK 쿠폰 혜택 때문에 "쿠폰") (2026-11)
 const dcat = vm.runInContext(`inferCat("다이소")`, ctx);
 if(dcat!=="생활") fail++;
