@@ -115,6 +115,14 @@ const lt = vm.runInContext(`(()=>{ const kt=S.testDate, km=S.myCards; S.testDate
   const r=lifeTips(today(), myCards()).map(x=>x.t); S.testDate=kt; S.myCards=km; return r.join(" || "); })()`, ctx);
 const ltok = /내일은 매월 10일 · 신한 나라사랑/.test(lt); if(!ltok) fail++;
 console.log(`${ltok?"✓":"✗"} 내일만 있는 혜택 팁: ${lt.slice(0,80)}`);
+// 안내 문장 첫 문장: "1.1%"의 점에서 자르지 않아요 (2026-11, 하나 해외 수수료 안내가 "수수료 1"로 잘렸어요)
+const fs1 = vm.runInContext(`[firstSentence("국제브랜드 수수료 1.1% + 건당 US$0.5 면제. 체크결제 설정 시엔 수수료 부과"), calc(BMAP["HN-24"], 100000, D("2026-11-12"), false).why]`, ctx);
+const fsok = fs1[0]==="국제브랜드 수수료 1.1% + 건당 US$0.5 면제" && fs1[1].includes("1.1%"); if(!fsok) fail++;
+console.log(`${fsok?"✓":"✗"} 안내 첫 문장이 소수점에서 안 잘림 (${fs1[1]})`);
+// 가게 이름 뒤 숫자: "이마트24"는 다른 가게, "CGV 2D 관람권"은 같은 가게 (2026-11)
+const mh = vm.runInContext(`[merchHas("이마트24","이마트"), merchHas("CGV 2D 관람권","cgv"), merchHas("GS25","gs")]`, ctx);
+const mhok = JSON.stringify(mh)==="[false,true,false]"; if(!mhok) fail++;
+console.log(`${mhok?"✓":"✗"} 가게 이름 뒤 숫자 구분: 이마트≠이마트24, CGV=CGV 2D 관람권 (${JSON.stringify(mh)})`);
 // 기록 분류는 사전이 먼저: 다이소 → 생활 (예전엔 IBK 쿠폰 혜택 때문에 "쿠폰") (2026-11)
 const dcat = vm.runInContext(`inferCat("다이소")`, ctx);
 if(dcat!=="생활") fail++;

@@ -85,6 +85,9 @@ function renderResult(res){
     const names=[...new Set(res.branded.map(b=>`${(CARDS.find(c=>c.name===b.card)||{}).short} ${String(b.merch).replace(/\(.*?\)/g,"").split(/[,·]/)[0].trim()}${b.rate?" "+pct(b.rate):""}`))].slice(0,4);
     notes.push({t:`가맹점 이름을 말하면 혜택이 더 있을 수 있어요: ${names.join(", ")}`});
   }
+  // "영화 1만5천원"처럼 분류만 말해서 0원이면, 혜택이 있는 가맹점을 버튼으로 바로 고르게 해요 (2026-11).
+  //   예전엔 이 안내가 "자세히" 안 notes에만 있었는데, 0원 화면은 notes를 안 그려서 아예 안 보였어요
+  const brandPick = res.top>0 ? "" : brandChipsHtml(res);
   // 1위 카드의 혜택이 지난달 실적에 달려 있는데 실적이 확정 전(추정·미입력)이면 알려주기
   if(w && w.combo.some(x=>/\d+만원 이상/.test(String(x.b.perf||""))) && !lastConfirmed(w.card.name))
     notes.push({t:`${w.card.short} 지난달 실적(${won(S.last[w.card.name]||0)}원)이 ${lastBadge(w.card.name)} 값이에요. 카드사 앱 숫자로 고치면 추천이 더 정확해져요. (아래 내 카드 → 고치기)`, warn:true});
@@ -108,10 +111,28 @@ function renderResult(res){
   const all = sh.n ? `<details class="fold"><summary>${esc(sr.label)} 혜택 조건 모두 보기 (내 카드 ${sh.n}장)</summary>${sh.html}</details>` : "";
   if(res.top>0) el.innerHTML = q+slab+switchWhy(res)+alerts+payout+
     `<button class="pay" data-pay="${c.name}">${c.short} 카드로 결제했어요</button>${more}<div class="others">${others}</div>${all}<div class="rec"><button data-pay="현금">현금·다른 카드로 냈어요</button></div>`;
-  else el.innerHTML = q+slab+switchWhy(res)+
-    `<button class="pay" data-pay="${c.name}">${c.short} 카드로 결제했어요</button><details class="fold"><summary>자세히</summary>${tie}<div class="others">${others}</div></details>${all}<div class="rec"><button data-pay="현금">현금·다른 카드로 냈어요</button></div>`;
+  else el.innerHTML = q+slab+brandPick+switchWhy(res)+
+    `<button class="pay" data-pay="${c.name}">${c.short} 카드로 결제했어요</button><details class="fold"><summary>자세히</summary>${tie}${notes.length?`<ul class="notes">${notes.map(n=>`<li class="${n.warn?"warn":""}">${esc(n.t)}</li>`).join("")}</ul>`:""}<div class="others">${others}</div></details>${all}<div class="rec"><button data-pay="현금">현금·다른 카드로 냈어요</button></div>`;
   el.querySelectorAll("[data-pay]").forEach(b=>b.onclick=()=>pay(b.dataset.pay));
+  el.querySelectorAll("[data-brand]").forEach(b=>b.onclick=()=>{ const t=`${b.dataset.brand} ${res.amount}원`; $("q").value=t; run(t); });
   el.querySelectorAll("[data-carrier]").forEach(b=>b.onclick=()=>{ S.carrier=b.dataset.carrier; changed(); });
+}
+// 분류만 말했을 때 혜택이 있는 가맹점 버튼 줄 ("이 가게면 혜택 있어요 [CGV]"). 지금 받을 수 있는 카드가 있는 가맹점만, 4개까지
+//   가맹점 이름은 혜택 줄의 첫 이름(괄호 빼고)이에요. 누르면 "CGV 15000원"으로 다시 물어봐요
+function brandChipsHtml(res){
+  if(!res.branded || !res.branded.length) return "";
+  // 분류 이름 자체를 말했을 때만 ("영화", "편의점"). "치킨"(→ 외식)처럼 다른 낱말이면 아웃백 같은 엉뚱한 가게가 나와서 안 보여요
+  if(norm(res.place)!==norm(res.cat)) return "";
+  let names=[];
+  for(const b of res.branded){
+    const n=String(b.merch).replace(/\(.*?\)/g,"").split(/[,·]/)[0].trim();
+    if(!n || names.includes(n)) continue;
+    if(calc(b, res.amount, res.d, false).value>0) names.push(n);
+  }
+  // "CGV"와 "CGV 2D 관람권"처럼 한쪽이 다른 쪽을 품으면 짧은 이름 하나만 (누르면 둘 다 찾아요)
+  names=names.filter(n=>!names.some(o=>o!==n && norm(n).startsWith(norm(o))));
+  if(!names.length) return "";
+  return `<div class="chips brandpick"><span class="muted">이 가게면 혜택 있어요</span>${names.slice(0,4).map(n=>`<button type="button" data-brand="${esc(n)}">${esc(n)}</button>`).join("")}</div>`;
 }
 // 한도 사정을 짧게 (다른 카드 줄): "이번 달 한도 4,500/5,000원 받음 · 11/1 다시" / "오늘 1회 다 씀 · 10/22 다시"
 function limitText(L, d){

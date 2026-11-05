@@ -151,8 +151,13 @@ function calc(b, amount, d, ev){
   if(!checkDate(b,d)){ r.why = b.until && iso(d)>b.until ? `프로모션 기간 끝남 (${b.until})` : `오늘은 적용일 아님 (${b.date})`; return r; }
   if(b.min && amount<b.min){ r.why=`${man(b.min)} 이상 결제부터`; return r; }
   if(b.under && amount>=b.under){ r.why=`${man(b.under)} 미만만`; return r; }
-  if(NOT_CALC.has(b.typ)){ r.why=`${b.typ} 혜택 (${String(b.etc||"").split(".")[0]})`; r.info=true; return r; }
-  let v = b.rate ? amount*b.rate : (b.fixed||0);
+  // 가격고정("정가와 관계없이 6천원에 구매", 신한 CGV 2D 관람권)은 fixed가 할인액이 아니라 "내는 값"이에요.
+  //   예전엔 금액 계산을 안 해서(NOT_CALC) 15,000원 영화에 9,000원 아끼는 카드를 0원으로 쳤어요 (2026-11).
+  //   몇 장인지는 모르니 1장 기준(결제 금액 − 고정가)으로 계산하고, 그렇게 계산했다고 같이 알려줘요
+  const fixedPrice = isPriceFixed(b);
+  if(NOT_CALC.has(b.typ) && !fixedPrice){ r.why=`${b.typ} 혜택 (${firstSentence(b.etc)})`; r.info=true; return r; }
+  let v = fixedPrice ? Math.max(0, amount-b.fixed) : b.rate ? amount*b.rate : (b.fixed||0);
+  if(fixedPrice) r.notes.push({t:`${won(b.fixed)}원에 사는 혜택이라 1장 기준으로 계산했어요 (2장이면 달라요)`});
   if(b.per_max) v=Math.min(v,b.per_max);
   const sal=salaryAt(b);
   for(const [period,f,lab,when] of [["day","day_cnt","일","오늘"],["month","mon_cnt","월","이번 달"],["quarter","q_cnt","분기","이번 분기"],["year","yr_cnt","연","올해"]]){

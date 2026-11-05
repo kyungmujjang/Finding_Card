@@ -178,7 +178,10 @@ function merchHas(merch, w){
   const latin=/[a-z]/;
   while(i>=0){
     const nx=m[i+w.length], pv=m[i-1];
-    const digitAfter = nx && /\d/.test(nx);
+    // 숫자 뒤에 영문이 또 붙으면("CGV 2D 관람권"의 "2D") 가게 번호가 아니라 상품 이름이라 같은 가게로 봐요.
+    //   예전엔 숫자만 보고 빼서 "CGV 15000원"에서 신한 CGV 2D 관람권 혜택이 안 잡혔어요 (2026-11)
+    const tail = m.slice(i+w.length).match(/^\d+(.?)/);
+    const digitAfter = !!tail && !latin.test(tail[1]||"");
     const latinGlued = (latin.test(w[0]) && pv && latin.test(pv)) || (latin.test(w[w.length-1]) && nx && latin.test(nx));
     const other = OTHER_BRANDS.some(o=>o!==w && o.includes(w) && m.startsWith(o, i-o.indexOf(w)));
     if(!digitAfter && !latinGlued && !other) return true;
