@@ -62,7 +62,13 @@ function stateOf(b){
   if(/다른 구간/.test(why)) return {ok:false, why:"", higher:true};   // 실적이 더 높아 위 구간 혜택을 받는 경우
   if(/급여이체/.test(why)) return {ok:false, why:"급여이체 필요"};
   if(/현역병/.test(why)) return {ok:false, why:"현역병만"};
-  return {ok:false, why:"실적 부족"};
+  // 실적 부족: "실적 부족"만 쓰지 않고 기준과 지난달 값을 같이 (2026-11 사용자 의견 "얼마나 채워야 쓸 수 있는지").
+  //   예: "실적 10만↑부터 · 지난달 4만". 지난달 실적을 아직 안 넣었으면 "지난달 입력 전".
+  //   "○원 더 쓰세요"는 쓰지 않아요 (CLAUDE.md "소비를 부추기지 않아요") — 기준과 지금 값만 나란히 적어요
+  const m=String(b.perf||"").match(/(\d+)만원 이상/);
+  if(!m) return {ok:false, why:"실적 부족", perf:true};
+  const have=perfFor(b.card,d), before=typeof lastBadge==="function" && lastBadge(b.card)==="입력 전";
+  return {ok:false, perf:true, why:`실적 ${m[1]}만↑부터 · 지난달 ${before?"입력 전":man(have)}`};
 }
 const bPct = r => +(r*100).toFixed(1)+"%";
 const bWon = n => n>=10000 ? man(n) : n>=1000 && n%1000===0 ? (n/1000)+"천원" : won(n)+"원";
@@ -118,8 +124,10 @@ function benefitRow(vs, cardPerf, theme){
   const use=show.length?show:vs, b=use[0], st=live.length?{ok:true}:stateOf(b);
   // 실적을 더 채우면 받는 "더 큰" 구간만 (예: 지난달 30만원↑이면 더 큰 혜택). 더 작은 혜택을 "이면"으로 보여주지 않아요.
   const nowMax=Math.max(0,...live.map(benefitSize));
-  const better = live.length ? vs.filter(x=>stateOf(x).why==="실적 부족" && benefitSize(x)>nowMax) : [];
-  const tags=tagsOf(use, cardPerf);
+  const better = live.length ? vs.filter(x=>stateOf(x).perf && benefitSize(x)>nowMax) : [];
+  let tags=tagsOf(use, cardPerf);
+  // 실적 때문에 못 받으면 앞의 태그("실적 10만↑부터 · 지난달 4만")가 기준을 말하니, 같은 "실적 ○만↑" 태그는 빼요
+  if(!st.ok && st.perf) tags=tags.filter(x=>!/^실적 \d+만↑$/.test(x.t));
   if(!st.ok && st.why) tags.unshift({t:st.why, off:true});
   if(better.length) tags.push({t:`${perfShort(better[0].perf)}이면 ${valueText(better)}`});
   const full=[...new Set(vs.map(x=>[x.merch, x.pay, x.etc, x.check?("확인 필요: "+x.check):"", x.stack].filter(Boolean).join(" · ")))];
