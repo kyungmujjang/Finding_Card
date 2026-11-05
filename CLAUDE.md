@@ -98,6 +98,7 @@
 | `tools/card_doc.py` | 카드 파일 → 카드별 계산 설명서 `data/cards/<카드사>/<카드 id>.md` (아래쪽은 직접 적는 곳) |
 | `tools/export_sql.py` | 카드 파일 → SQL 표 (`build/cards.sqlite`, 설계도 `data/schema.sql`) |
 | `tests/cases.json` · `tests/run_cases.js` | 정답 테스트 (대표 문장 → 1위 카드·금액) |
+| `tests/ui/scenario.js` | 화면 시나리오 테스트 (Playwright, 브라우저 시계로 날짜·시각 고정). `tests/ui/package.json`에만 playwright가 있어요(레포 맨 위 package.json 금지) |
 | `tests/sim/simulate.js` · `tests/sim/personas.json` | 가상 사용자 시뮬레이터 (회귀모형 계획용. 추천 기준 비교·지금 근사 진단, `--dump`로 기록 저장) |
 | `src/index.js` · `src/data.js` · `wrangler.jsonc` | 서버 코드(Cloudflare Worker)와 배포 설정. `/api/`만 서버가 처리하고 나머지는 사이트 파일. 카드 데이터는 D1(`card-db`)에서 읽어요 |
 | `js/boot.js` | 앱 시작 준비: 카드 데이터 받기(서버 → 안 되면 data.js) + JS 파일 순서(`APP_SCRIPTS`) |
@@ -218,7 +219,7 @@
 
 ## 7. 확인 방법
 
-데이터 검사: `python3 tools/check_data.py` · 정답 테스트: `node tests/run_cases.js` · 군 생활 계산(전역일·적금·월급·휴가·전역 준비·퀘스트·할인업소): `node tests/check_service.js` · 할인업소 데이터: `python3 tools/build_discounts.py --check` · SQL 변환 확인: `python3 tools/export_sql.py` · 서버 API 확인: `python3 tools/export_d1.py --test && node tests/check_api.mjs`
+데이터 검사: `python3 tools/check_data.py` · 정답 테스트: `node tests/run_cases.js` · 군 생활 계산(전역일·적금·월급·휴가·전역 준비·퀘스트·할인업소): `node tests/check_service.js` · 할인업소 데이터: `python3 tools/build_discounts.py --check` · SQL 변환 확인: `python3 tools/export_sql.py` · 서버 API 확인: `python3 tools/export_d1.py --test && node tests/check_api.mjs` · **화면 시나리오**: `node tests/ui/scenario.js` (실제 브라우저로 처음 화면·진급일 아침·기록 600건·입력 문장·320px를 확인해요. 처음 한 번 `cd tests/ui && npm install && npx playwright install chromium`. PR마다 GitHub Actions가 돌려요. 화면에서 생긴 버그를 고치면 여기에도 한 줄 넣어요)
 
 화면은 빌드 없이 `index.html`을 브라우저로 열면 돼요 (파일로 열면 서버가 없어서 자동으로 `js/data.js`를 써요). 서버까지 같이 보려면 `node tools/build_site.js` → `npx wrangler dev`. 한 파일로 합친 버전은 `python3 tools/bundle.py` → `build/card-app.html` (build/는 git에 안 올려요).
 
