@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">맞후임</string>
+    <string name="title_activity_main">맞후임</string>
+    <string name="package_name">kr.matuim.app</string>
+    <string name="custom_url_scheme">kr.matuim.app</string>
+    <string name="widget_name">맞후임 D-day</string>
+    <string name="widget_desc">전역까지 남은 날·계급·다음 휴가</string>
+</resources>

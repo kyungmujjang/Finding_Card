@@ -12,7 +12,7 @@
 
 const APP_SCRIPTS = [
   "util", "state", "parse", "calc", "score", "model", "legal", "recommend", "ui", "explain",
-  "book", "voice", "rollover", "plan", "cards", "alerts", "backup", "onboard", "service", "savings", "pay", "goal", "leave", "checklist", "quests", "miss", "discounts", "guide", "datepick", "tone", "contact",
+  "book", "voice", "rollover", "plan", "cards", "alerts", "backup", "onboard", "service", "savings", "pay", "goal", "leave", "checklist", "quests", "miss", "discounts", "guide", "datepick", "tone", "contact", "others", "widget",
   "main",   // 항상 마지막
 ];
 
@@ -84,3 +84,18 @@ function bootError(msg) {
   }
   console.info("[boot] 카드 데이터:", window.DATA_SOURCE.from === "server" ? "서버(D1) " + d.version : "js/data.js");
 })();
+
+// ---------- 오프라인으로 열리게 (서비스 워커 sw.js, 2026-11) ----------
+// 웹(https·localhost)에서만 등록해요. 파일로 열었을 때(file:)와 앱(iOS·안드로이드, 파일이 폰 안에 있음)에선 안 해요.
+// 등록이 실패해도 앱은 그냥 평소처럼 돌아요 (인터넷이 있으면 문제없어요)
+if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol) && !isNativeApp()) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js").catch(e => console.warn("[boot] 오프라인 준비 실패:", e && e.message));
+    // 처음 열 땐 서비스 워커가 켜지기 전에 글꼴 조각을 받아서 저장이 안 돼요 → 켜진 뒤 한 번 더 요청해서 저장시켜요
+    //   (브라우저 캐시에 이미 있어서 다시 내려받진 않아요)
+    navigator.serviceWorker.ready.then(() => {
+      const again = () => performance.getEntriesByType("resource").filter(r => /\/fonts\/files\/.+\.woff2$/.test(r.name)).forEach(r => fetch(r.name).catch(() => {}));
+      if (navigator.serviceWorker.controller) again(); else navigator.serviceWorker.addEventListener("controllerchange", again, { once: true });
+    });
+  });
+}

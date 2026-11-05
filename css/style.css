@@ -978,3 +978,38 @@ h1{letter-spacing:0}
 @keyframes pfIn{from{opacity:0}to{opacity:1}}
 @keyframes pfPop{0%{transform:scale(.4)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.promofull,.promofull .pf-emoji{animation:none}}
+
+/* ---------- 👥 다른 사람 D-day (2026-11, js/others.js) ---------- */
+.otlist{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.otrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:10px 12px;border-radius:12px;background:var(--bg)}
+.otmain{display:flex;flex-direction:column;gap:3px;min-width:0}
+.otmain b{font-size:15px}
+.otmain small{font-size:12px}
+.otmain .bar{height:6px;margin:3px 0}
+.otside{display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;gap:6px}
+.otd{font-family:var(--display);font-size:24px;line-height:1;color:var(--mil,#4B5D2A)}
+.otbtn{display:flex;gap:6px}
+
+/* 처음 화면 "시작하면 이용약관·개인정보 안내에 동의한 것으로 봐요" 한 줄 (2026-11, 동의 체크 화면 대신) */
+.ob-agree{margin:6px 0 0;font-size:13px;line-height:1.6;color:var(--muted,#6b6b6b)}
+.ob-agree .link{padding:0;border:0;background:none;color:inherit;font:inherit;text-decoration:underline;cursor:pointer}
+
+/* 설정 탭 앱 정보의 정보 출처 목록 (2026-11) */
+.srclist{margin:4px 0 10px;padding-left:18px;font-size:13px;line-height:1.7;color:var(--muted,#6b6b6b)}
+.srclist a{color:inherit}
+
+/* 좁은 폰(320px)에서 (2026-11): 큰 D-day 숫자가 "D-" / "251"로 두 줄이 되지 않게, 전역일 칸 "27.7.14 (…"이 잘리지 않게 요일은 빼요 */
+.ddd{white-space:nowrap}
+.ddtiles b .twd{display:inline;font-size:inherit;color:inherit}   /* .ddtiles span(칸 제목) 규칙이 요일에 붙지 않게 */
+@media (max-width:360px){ .ddtiles b .twd{display:none} }
+
+/* 실시간 복무율: 숫자가 바뀌면 그 자리만 달력 넘어가듯 넘겨요 (2026-11, service.js svcLiveSet) */
+.flipnum{display:inline-flex;gap:1px;perspective:240px}
+.flipnum .fd{display:inline-block;min-width:.62em;text-align:center}
+.flipnum .fdn{background:rgba(0,0,0,.22);border-radius:3px;padding:1px 1px;box-shadow:inset 0 -1px 0 rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.06);position:relative}
+.flipnum .fdn::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(0,0,0,.28)}
+.flipnum .fdOut{animation:fdOut .14s ease-in forwards;transform-origin:50% 50%}
+.flipnum .fdIn{animation:fdIn .16s ease-out forwards;transform-origin:50% 50%}
+@keyframes fdOut{from{transform:rotateX(0)}to{transform:rotateX(90deg)}}
+@keyframes fdIn{from{transform:rotateX(-90deg)}to{transform:rotateX(0)}}
+@media (prefers-reduced-motion:reduce){.flipnum .fdOut,.flipnum .fdIn{animation:none}}

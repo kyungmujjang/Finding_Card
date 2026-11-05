@@ -122,12 +122,12 @@ function renderBookCal(m, list){
     const lv=typeof leaveTypeOn==="function" ? leaveTypeOn(day) : null;
     // 휴가통제·훈련 기간은 빨간 빗금 (휴가 색 위에 겹쳐요, leave.js leaveBlockOn)
     const blk=typeof leaveBlockOn==="function" && leaveBlockOn(day);
-    cells+=`<button type="button" class="${cls}${lv?" lv":""}${blk?" blk":""}" data-bday="${day}"${lv?` style="--lv:${leaveColor(lv)}"`:""} aria-label="${mo}월 ${dd}일${lv?`, ${lv}`:""}${blk?", 휴가통제·훈련":""}${spent?`, ${won(spent)}원 씀`:""}${es.length?`, 일정 ${es.length}개`:""}">
+    cells+=`<button type="button" class="${cls}${lv?" lv":""}${blk?" blk":""}" data-bday="${day}"${lv?` style="--lv:${leaveColor(lv)}"`:""} aria-label="${mo}월 ${dd}일${lv?`, ${lv}`:""}${blk?", 휴가 못 쓰는 날":""}${spent?`, ${won(spent)}원 씀`:""}${es.length?`, 일정 ${es.length}개`:""}">
       <span>${dd}</span><em>${spent?shortWon(spent):""}</em><i>${[...new Set(es.filter(e=>e.cell!==false).map(e=>e.icon))].join("")}</i></button>`;
   }
   // 달력 위 휴가 붓 줄(입대일이 있을 때만) + 달력
   $("bk-cal").innerHTML=(typeof leaveBrushHtml==="function"?leaveBrushHtml():"")+`<div class="cal">${"일월화수목금토".split("").map(w=>`<span class="wd">${w}</span>`).join("")}${cells}</div>
-    <p class="legend">🎯 혜택 · 💰 입금 · ⏳ 끝남${typeof svcInfo==="function"&&svcInfo(today())?" · 💵 월급 · 🎖️ 진급 · 🎉 전역 · 빨간 빗금: 휴가통제·훈련":""}</p>`;
+    <p class="legend">🎯 혜택 · 💰 입금 · ⏳ 끝남${typeof svcInfo==="function"&&svcInfo(today())?" · 💵 월급 · 🎖️ 진급 · 🎉 전역 · 빨간 빗금: 휴가 못 쓰는 날":""}</p>`;
   $("bk-cal").querySelectorAll("[data-bday]").forEach(b=>b.onclick=()=>{ bkDay = bkDay===b.dataset.bday ? null : b.dataset.bday; renderBookCal(m, list); });
   if(typeof bindLeavePaint==="function") bindLeavePaint($("bk-cal"), ()=>renderBookCal(m, list));
   renderBookDay(ev);
@@ -288,12 +288,15 @@ function renderSettings(){
   // 추천 결과가 입력 칸 뒤로 가려졌거든요. 기록이 지워질 걱정은 💾 기록 백업 칸으로 챙겨요.
 }
 function changed(){ recalcAll(); save(); renderAll(); if(last) run(last.text,false); else if(lastSearch) renderSearch(lastSearch); }
+// 보이는 탭만 그려요 (2026-11 성능 점검): 예전엔 기록 한 번에 안 보이는 달력·가계부·설정·군 생활 탭까지 다 다시 그려서
+//   폰에서 0.5초 넘게 멈췄어요. 안 보이는 탭은 그 탭을 열 때 그려요 (main.js showTab이 renderBook·renderSettings·renderSvcTab을 불러요)
+const tabShown = k => { const t=$("tab-"+k); return !!t && !t.hidden; };
 function renderAll(){
-  renderBook();
+  if(tabShown("book")) renderBook();
   const d=today(); const sp=SPECIAL.includes(iso(d).slice(5));
   $("today").textContent=`${d.getMonth()+1}월 ${d.getDate()}일${S.testDate?" (테스트 날짜)":""}${sp?" · 기념일 혜택일":""}`;
-  applyTheme(); renderSettings(); renderMyCards(); renderBackup(); renderRollover(); renderPerfAsk();
-  if(typeof renderSvcTab==="function") renderSvcTab();     // 군 생활 탭 (service.js)
+  applyTheme(); if(tabShown("set")) renderSettings(); renderMyCards(); renderBackup(); renderRollover(); renderPerfAsk();
+  if(typeof renderSvcTab==="function" && tabShown("svc")) renderSvcTab();     // 군 생활 탭 (service.js)
   if(typeof renderBookBenefits==="function") renderBookBenefits(ymOf(today()));   // 카드 추천 탭의 "이번 달 챙길 혜택" (plan.js)
   updateTipButton();
   // 앱은 군 생활 탭부터 열려요. 카드 추천 탭에 "새 달 실적 확인" 상자(rollover.js)가 떠 있으면

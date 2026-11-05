@@ -9,9 +9,39 @@ function inPeriod(date, period, d){
   if(period==="quarter") return date.slice(0,4)===x.slice(0,4) && Math.floor((+date.slice(5,7)-1)/3)===Math.floor((+x.slice(5,7)-1)/3);
   return date.slice(0,4)===x.slice(0,4);
 }
+// 기간 비교를 빠르게: 기록마다 iso(d)를 다시 만들지 않고, 기간을 한 번만 글자로 바꿔 두고 비교해요 (2026-11 성능 점검:
+//   기록 1천 건이면 usedOf·countIds가 한 번 기록할 때 수만 번 불려서 iso()가 가장 오래 걸렸어요). 결과는 inPeriod와 같아요
+function periodTest(period, d){
+  const x=iso(d);
+  if(period==="day") return s=>s===x;
+  if(period==="month"){ const m=x.slice(0,7); return s=>s.startsWith(m); }
+  if(period==="quarter"){ const y=x.slice(0,4), q=Math.floor((+x.slice(5,7)-1)/3); return s=>s.startsWith(y) && Math.floor((+s.slice(5,7)-1)/3)===q; }
+  const y=x.slice(0,4); return s=>s.startsWith(y);
+}
+// 기록을 달("YYYY-MM")별로 묶어 둔 목록 (2026-11 성능 점검).
+//   usedOf·countIds는 "이번 달·이번 분기·올해 받은 혜택"만 보면 되는데, 예전엔 부를 때마다 모든 기록을 처음부터 훑었어요.
+//   기록이 1천 건을 넘으면 기록 한 번에 수십만 번을 훑어서 폰에서 1초 가까이 멈췄어요. 그래서 그 기간의 달만 봐요.
+//   S.usage가 다른 배열로 바뀌면(recalcAll·기록 지우기·불러오기) 처음부터 다시 묶고, 같은 배열에 뒤로 붙기만 하면(recalcAll이 하나씩 push) 붙은 것만 더해요.
+//   ⚠ 기록의 날짜를 그 자리에서 고치고 recalcAll 없이 usedOf를 부르면 옛 달에 남아요 — 날짜를 고치면 꼭 changed()로 다시 계산해요 (지금 코드는 그렇게 해요)
+let _uIdx = {arr:null, n:0, byMonth:new Map()};
+function usageMonths(months){
+  const a=S.usage;
+  if(_uIdx.arr!==a || _uIdx.n>a.length) _uIdx={arr:a, n:0, byMonth:new Map()};
+  for(; _uIdx.n<a.length; _uIdx.n++){ const u=a[_uIdx.n], k=String(u.date||"").slice(0,7);
+    let l=_uIdx.byMonth.get(k); if(!l) _uIdx.byMonth.set(k, l=[]); l.push(u); }
+  const out=[]; for(const m of months){ const l=_uIdx.byMonth.get(m); if(l) out.push(...l); }
+  return out;
+}
+// 이 기간에 들어가는 달 목록 (day·month → 그달, quarter → 3달, 그 밖(year) → 12달)
+function periodMonths(period, d){
+  const y=d.getFullYear(), m=d.getMonth(), mm=k=>`${y}-${String(k+1).padStart(2,"0")}`;
+  if(period==="day" || period==="month") return [mm(m)];
+  if(period==="quarter"){ const q=Math.floor(m/3)*3; return [mm(q), mm(q+1), mm(q+2)]; }
+  return Array.from({length:12}, (_,k)=>mm(k));
+}
 function usedOf(key,val,period,d){
-  let sum=0,cnt=0;
-  for(const u of S.usage){ if(!inPeriod(u.date,period,d)) continue;
+  let sum=0,cnt=0; const inP=periodTest(period,d);
+  for(const u of usageMonths(periodMonths(period,d))){ if(!inP(u.date)) continue;
     for(const it of (u.items||[])){
       // 통합한도는 혜택 정보(BMAP)에서 pool·pool2를 다시 확인해요.
       // 그래야 혜택 하나가 두 개의 한도(영역별 + 카드 전체)를 같이 쓸 때도 정확해요.
@@ -34,8 +64,8 @@ function universalFor(cardName, cat){ return DATA.benefits.filter(b=>b.all && b.
   && !(b.ex_cats||[]).includes(cat)); }   // ex_cats: 기본 혜택에서 빠지는 분류 (예: 관리비·공과금)
 // 여러 혜택이 횟수를 같이 쓰는 경우 (예: IBK PX 3만원 이상 구간 전체 월 2회)
 function countIds(ids, period, d){
-  let cnt=0;
-  for(const u of S.usage){ if(!inPeriod(u.date,period,d)) continue;
+  let cnt=0; const inP=periodTest(period,d);
+  for(const u of usageMonths(periodMonths(period,d))){ if(!inP(u.date)) continue;
     for(const it of (u.items||[])) if(ids.includes(it.id)) cnt++; }
   return cnt;
 }

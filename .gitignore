@@ -6,3 +6,6 @@ originals/
 __pycache__/
 
 build/
+
+# 배포용으로 모은 사이트 파일 (node tools/build_site.js가 만들어요)
+dist/

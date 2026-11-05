@@ -1,0 +1,19 @@
+{
+  "name": "matuim-app",
+  "private": true,
+  "description": "맞후임 iOS·안드로이드 앱 (Capacitor). 화면은 레포 맨 위 웹앱(dist/)을 그대로 넣어요. 사용법은 app/README.md",
+  "scripts": {
+    "web": "node ../tools/build_site.js",
+    "sync": "node ../tools/build_site.js && npx cap sync",
+    "android": "npm run sync && npx cap open android",
+    "ios": "npm run sync && npx cap open ios"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.6.0",
+    "@capacitor/core": "8.6.0",
+    "@capacitor/ios": "8.6.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.6.0"
+  }
+}

@@ -144,7 +144,8 @@ function pay(cardName, quiet){
   const recInfo = top ? {card:top.card.name, total:top.total, form: top.combo[0]?formOf(top.combo[0].b):null, mode:S.scoreMode||"value",
     alts: choiceSet(last.rank)} : null;
   S.usage.push({id:newId(), date:iso(last.d), card:cardName, place:last.label, cat:last.cat, amount, value, items, counts: r ? r.counts : false, memo:"", rec:recInfo});
-  if(S.usage.length>600) S.usage=S.usage.slice(-600);
+  // (예전엔 기록이 600건을 넘으면 오래된 기록을 말없이 지웠어요. 하루 2~3번 쓰면 8개월쯤에 첫 달 가계부가 사라져서 2026-11에 없앴어요.
+  //  1천 건이 약 80KB라 폰 저장 공간(보통 5MB)은 충분하고, 계산은 달별 목록(calc.js usageMonths)으로 빠르게 해요)
   if(S.baseMonth===null) S.baseMonth=iso(last.d).slice(0,7);
   recalcAll(); save();
   const rec=S.usage[S.usage.length-1]; const value2=rec?rec.value:value;

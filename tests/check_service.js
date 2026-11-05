@@ -13,7 +13,7 @@ ctx.newId = () => Math.random().toString(36).slice(2);
 ctx.myCards = () => ctx.S.__mine || [];
 ctx.salaryAcctsOf = () => ctx.S.salaryAccts || [];
 ctx.salaryBanks = () => ctx.salaryAcctsOf().map(a => a.bank);
-for (const f of ["util", "service", "savings", "pay", "goal", "leave", "checklist", "quests", "miss", "discounts", "discounts_data", "tone", "contact"]) {
+for (const f of ["util", "service", "savings", "pay", "goal", "leave", "checklist", "quests", "miss", "discounts", "discounts_data", "tone", "contact", "others", "widget"]) {
   // const/let은 vm 전역에 안 남아서 var로 바꿔 읽어요 (테스트에서만)
   const src = fs.readFileSync(path.join(ROOT, "js", f + ".js"), "utf8").replace(/^(const|let) /gm, "var ");
   vm.runInContext(src, ctx, { filename: f + ".js" });
@@ -257,6 +257,19 @@ eq("네이버: 좌표가 있으면 그 자리에 핀 (nmap://place)", ml(withXY,
 eq("네이버: 좌표가 없으면 이름+주소로 검색 (nmap://search, 주소의 ', 1층'은 빼요)", ml(noXY, "naver").app, "nmap://search?query=" + encodeURIComponent("카페베네(포천 일동점) 경기도 포천시 일동면 화동로 1054") + "&appname=card-for-me.sam030216.workers.dev");
 eq("네이버: 앱이 없을 때 웹 주소", ml(noXY, "naver").web, "https://map.naver.com/p/search/" + encodeURIComponent("카페베네(포천 일동점) 경기도 포천시 일동면 화동로 1054"));
 eq("카카오: 앱 주소 없이 링크만 (카카오가 앱으로 넘겨줘요)", ml(withXY, "kakao"), { app: null, web: "https://map.kakao.com/link/map/" + encodeURIComponent("게이트호텔") + ",37.7536402,126.9107623" });
+
+// ---------- 👥 다른 사람 D-day (others.js) ----------
+eq("다른 사람 순서: 복무 중(전역 가까운 순) → 입대 전 → 전역한 사람", run(`othersSorted([
+  {id:"a",name:"전역",start:"2024-01-02",branch:"army"}, {id:"b",name:"늦게",start:"2026-09-01",branch:"air"},
+  {id:"c",name:"입대전",start:"2026-12-01",branch:"army"}, {id:"d",name:"빨리",start:"2025-09-01",branch:"army"},
+  {id:"e",name:"입대일 없음",start:"",branch:"army"}], svcDate("2026-11-04")).map(x=>x.p.name)`), ["빨리","늦게","입대전","전역"]);
+eq("다른 사람 계산은 내 것과 같아요 (직접 넣은 전역일 포함)", run(`(()=>{ const a=svcInfoOf({start:"2026-11-11",branch:"army"}, svcDate("2027-02-01")), b=svcInfoOf({start:"2026-11-11",branch:"army",end:"2028-05-20"}, svcDate("2027-02-01"));
+  return [iso(a.end), a.rank, iso(b.end), svcInfoOf({}, svcDate("2027-02-01"))]; })()`), ["2028-05-10","일병","2028-05-20",null]);
+
+// ---------- 바탕화면 위젯 데이터 (widget.js) ----------
+eq("위젯 데이터: 날짜만, 지난 휴가는 빼고, 입대일 없으면 null", run(`(()=>{ const w=widgetPayload({start:"2026-11-11",branch:"army"}, " 민수 ", [{from:"2027-01-03"},{from:"2027-02-15"},{from:"2027-05-01"}], svcDate("2027-02-01"));
+  return [w.start, w.end, w.endWord, w.base, w.nick, w.promos.map(p=>p.join(" ")).join(","), w.leaves.join(","), widgetPayload({}, "", [], svcDate("2027-02-01")), widgetPayload({start:"2026-11-11",branch:"social"}, "", [], svcDate("2027-02-01")).base]; })()`),
+  ["2026-11-11","2028-05-10","전역","이병","민수","일병 2027-02-01,상병 2027-08-01,병장 2028-02-01","2027-02-15,2027-05-01",null,"사회복무요원"]);
 
 // ---------- 문의하기 메일 주소 (contact.js) ----------
 eq("문의: 받는 주소가 없으면 메일 주소를 안 만들어요", run(`contactMailto("", "bug", "안녕", [])`), null);

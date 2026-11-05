@@ -19,6 +19,7 @@ function showTab(n){
   if(n==="settings") n="set";                // 설정 탭
   TABS.forEach(k=>{ $("tab-"+k).hidden = k!==n; $("t-"+k).setAttribute("aria-selected", String(k===n)); });
   if(n==="book") renderBook();
+  if(n==="set") renderSettings();   // 안 보일 땐 안 그려서(book.js renderAll) 열 때 그려요
   if(n==="svc") renderSvcTab();
   if(n==="dc") renderDcTab();   // 할인업소 목록은 이 탭을 처음 열 때 불러와요 (discounts.js)
 }
@@ -91,5 +92,5 @@ checkRollover();
 recalcAll(); save();
 renderAll();
 // 약관 동의 전이면(처음 쓰는 사람, 또는 약관이 바뀐 뒤) 처음 화면을 띄워요
-if(!hasConsent()) openOnboard();
+if(obNeeded()) openOnboard();   // 처음 쓰는 사람만 (onboard.js obNeeded, 2026-11 동의 화면 없앰)
 connectDb();

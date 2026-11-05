@@ -83,7 +83,9 @@ const LEAVE_MEMO_NEED = new Set(["포상휴가","위로휴가","청원휴가"]);
 // 시작일~끝일 날 수 (둘 다 포함)
 function leaveDays(from, to){ return from && to && to>=from ? svcDays(svcDate(from), svcDate(to))+1 : 0; }
 function leaveTypeOn(day){ return leaveState().days[day] || null; }
-// 휴가통제·훈련 기간인지 (빨간 빗금)
+// 휴가 못 쓰는 날인지 (빨간 빗금). 예전 화면 이름 "휴가통제·훈련" — 2026-11에 "휴가 못 쓰는 날"로 바꿨어요:
+//   부대 훈련 일정은 부대 보안 사항일 수 있어서, 앱이 "훈련"을 적게 하지 않아요 (개인 폰에만 저장되더라도 백업 파일·화면 캡처로 나갈 수 있어요)
+//   저장 이름(S.leave.blocks)은 그대로라 예전에 칠한 날도 그대로 보여요
 function leaveBlockOn(day){ return !!leaveState().blocks[day]; }
 
 // 칠한 날을 하루도 안 끊기고 이어진 덩어리로 묶어요 = 한 번 나간 휴가 (종류가 섞여도 한 번으로 봐요. 예: 연가 3일 + 포상 2일)
@@ -286,7 +288,7 @@ function leaveEvents(ym){
   const out=[], st=leaveState();
   // 외출: 휴가 줄(🏖️) 대신 한 줄씩. 휴가통제·훈련: 그날 보기에만 (칸엔 빗금이 있어서 아이콘은 안 그려요, cell:false)
   for(const [k,t] of Object.entries(st.days)) if(LEAVE_OUTING.has(t) && k.startsWith(ym)) out.push({day:k, icon:"🚶", text:t});
-  for(const k of Object.keys(st.blocks)) if(k.startsWith(ym)) out.push({day:k, icon:"🚫", text:"휴가통제·훈련", cell:false});
+  for(const k of Object.keys(st.blocks)) if(k.startsWith(ym)) out.push({day:k, icon:"🚫", text:"휴가 못 쓰는 날", cell:false});
   for(const t of leaveTrips()){
     let i=0;
     for(let d=svcDate(t.from); iso(d)<=t.to; d.setDate(d.getDate()+1)){
@@ -328,7 +330,7 @@ function leaveBrushHtml(){
   const btn=(v, inner)=>`<button type="button" role="radio" aria-checked="${lvBrush===v}" class="${lvBrush===v?"on":""}" data-lvbrush="${esc(v)}">${inner}</button>`;
   return `<div class="lvbrush${lvBrush?" picked":""}" role="radiogroup" aria-label="칠할 휴가 종류">
       ${kinds.map(k=>btn(k.type, `<i style="background:${k.color}"></i>${esc(k.type.replace("휴가",""))}`)).join("")}
-      ${btn("block", `<i class="lvblk"></i>통제·훈련`)}
+      ${btn("block", `<i class="lvblk"></i>휴가 못 쓰는 날`)}
       ${btn("erase", `🧽 지우개`)}</div>`;
 }
 
