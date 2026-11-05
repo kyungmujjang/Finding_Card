@@ -112,6 +112,10 @@ function serve() {
     ok("'어제 편의점 썼어' → 금액을 물어봐요", /얼마/.test(await ask("어제 편의점 썼어")));
     ok("'신한으로 스벅 1만원 썼어' → 바로 기록", /기록/.test(await ask("신한으로 스벅 1만원 썼어")));
     // 2026-11 카드 추천 리뷰: 분류만 말해서 0원이면 가맹점 버튼, 나눠 결제 한 줄, 결제 문자 붙여넣기
+    // 실적 때문에 못 받는 혜택은 기준과 지난달 값을 같이 (2026-11, 예전엔 "실적 부족"만, 신한은 기준도 안 보였어요)
+    { const save = await p.evaluate(() => { const k = S.last["신한 나라사랑"]; S.last["신한 나라사랑"] = 40000; return k; });
+      ok("실적 부족 혜택에 '실적 10만↑부터 · 지난달 4만원'", /실적 10만↑부터 · 지난달 4만원/.test(await ask("편의점")));
+      await p.evaluate(k => { S.last["신한 나라사랑"] = k; }, save); }
     await ask("영화 15000원"); ok("'영화 15000원' → 혜택 있는 가맹점 버튼 [CGV]", /CGV/.test(await txt(p, "#result .brandpick")));
     ok("'PX 3만원' → ✂️ 나눠 내기 경우의 수", /나눠 내기 \d+가지/.test(await ask("PX 3만원")));
     ok("결제 버튼이 입력 칸에 안 가려져요", await p.evaluate(() => { const b = document.querySelector("#result button.pay").getBoundingClientRect(), d = document.querySelector("#tab-reco .dock").getBoundingClientRect(); return b.bottom <= d.top; }));
