@@ -89,6 +89,21 @@ function oppCost(x, d){
     const loss = Math.max(0, dm.typical - x.value) * displaced;
     if(loss>worst){ worst=loss; info={b, typical:dm.typical, period, lim}; }
   }
+  // 금액 한도(이 혜택의 월 한도 mon_lim·통합한도 pool)도 따져요 (2026-11).
+  //   하나 PX처럼 "월 5천원"이면, 이번 달에 PX를 어차피 자주 가는 사람에겐 지금 그 한도를 쓰는 게 공짜가 아니에요:
+  //   지금 받은 만큼 나중 결제에서 못 받아요. 그래서 "남은 기간에 이 혜택으로 받을 금액"이 한도 남은 금액을 넘는 만큼을 비용으로 봐요.
+  //   (지금 받는 금액보다 클 수는 없어요.) 횟수 한도와 똑같이 기록이 3건 이상일 때만, 반영도는 SCORE.alpha
+  if(SCORE.moneyOpp!==false){
+    const caps=[];
+    if(b.mon_lim){ caps.push({lim:b.mon_lim, used:usedOf("id",b.id,"month",d)[0]}); }
+    if(b.pool){ const lim=poolLimit(b.pool, perfFor(b.card,d)); if(lim) caps.push({lim, used:usedOf("pool",b.pool,"month",d)[0]}); }
+    for(const c of caps){
+      const leftAfter=Math.max(0, c.lim-c.used-x.value);
+      const future=dm.perMonth*periodLeft("month",d)*dm.typical;
+      const loss=Math.max(0, Math.min(x.value, future-leftAfter));
+      if(loss>worst){ worst=loss; info={b, typical:dm.typical, period:"month", lim:c.lim, money:true}; }
+    }
+  }
   return {cost:worst, info};
 }
 
@@ -243,7 +258,8 @@ function scoreReason(rank){
   }
   if(lead.sc.opp>0 && lead.sc.oppInfo){
     const o=lead.sc.oppInfo, per=o.period==="month"?"이번 달":o.period==="quarter"?"이번 분기":"올해";
-    why.push(`${lead.card.short} 혜택은 ${per} ${o.lim}회뿐이라, 평소 결제(혜택 약 ${won(o.typical)}원)를 위해 아껴두는 게 나아요`);
+    why.push(o.money ? `${lead.card.short} 혜택은 ${per} 한도가 ${won(o.lim)}원이라, 평소 결제(혜택 약 ${won(o.typical)}원)를 위해 아껴두는 게 나아요`
+      : `${lead.card.short} 혜택은 ${per} ${o.lim}회뿐이라, 평소 결제(혜택 약 ${won(o.typical)}원)를 위해 아껴두는 게 나아요`);
   }
   if(top.sc.fill && top.sc.fill.trusted) why.push(`${josa(top.card.short,"은","는")} 이번 결제로 이번 달 실적이 ${man(top.sc.fill.level)}을 넘어서, 다음 달 혜택이 살아나요 (최근 기록으로 보면 한 달 약 ${won(top.sc.fill.raw)}원 더)`);
   if(top.sc.fut>top.sc.futFill && top.nm && top.nm.gain>0) why.push(`${josa(top.card.short,"으로","로")} 내면 다음 달 혜택 한도가 ${won(top.nm.gain)}원 올라가요`);

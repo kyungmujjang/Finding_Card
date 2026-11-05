@@ -25,6 +25,16 @@ function nextMonthGain(card, amount, d, counts){
   const a=tierInfo(card,before), b=tierInfo(card,after);
   return {before, after, gain:b.limit-a.limit, limBefore:a.limit, limAfter:b.limit, gap: b.nextAt? b.nextAt-after : Infinity, nextAt:b.nextAt, nextLimit:b.nextLimit};
 }
+// 결제 후 이번 달 실적에서 "다음 실적 조건"까지 남은 금액 (동점일 때 실적을 어느 카드에 쌓을지 정하는 데 써요, 2026-11)
+//   예전엔 통합한도 구간(DATA.pools)만 봐서, 이번 달 실적이 다 0원이면 신한·하나·KB가 모두 10만원으로 같아
+//   늘 카드 목록 첫 번째(신한)가 나왔어요. 혜택 줄마다 붙은 조건("지난달 실적 8만원 이상", score.js perfLevelsOf)도 같이 봐요.
+//   반환: {gap: 남은 금액(조건이 없으면 Infinity), level: 다음 조건 금액}
+function perfGapOf(card, after){
+  const c=CARDS.find(x=>x.name===card)||{};
+  const levels=[...perfLevelsOf(card), ...(DATA.pools[c.pool]||[]).map(t=>t[0])].filter(L=>L>after);
+  if(!levels.length) return {gap:Infinity, level:null};
+  const level=Math.min(...levels); return {gap:level-after, level};
+}
 
 // 체감 점수 차이가 작으면(SCORE.band 안) 실제로 받는 금액이 큰 카드를 앞에 둬요.
 // 예: PX 8천원 — IBK 1,200원(조건 확인 필요라 체감 960원)이 신한 1,000원보다 뒤로 밀리지 않게.
@@ -48,7 +58,11 @@ function recommend(text){
   const {place, amount:am} = parseQuery(pd.rest);
   const amount = am ?? 10000;
   const found = findBenefits(place);
-  const res = {text, place, amount, assumed: am==null, label:found.label||place, d, cat: inferCat(place)};
+  // 분류로만 찾았으면(동네 세탁소 → 생활, 치킨 → 외식) 화면·기록엔 사용자가 말한 이름을 그대로 써요 (2026-11).
+  //   예전엔 "생활 30,000원"으로 나오고 가계부에도 "생활"로 남아서 어디서 쓴 건지 알 수 없었어요.
+  //   가맹점으로 찾은 경우(스벅 → 스타벅스)는 지금처럼 가맹점 이름을 써요
+  const label = found.mode==="cat" && norm(place)!==norm(found.label) ? place : (found.label||place);
+  const res = {text, place, amount, assumed: am==null, label, d, cat: inferCat(place)};
   if(!place){ res.error="어디서 쓰는지 알려주세요. 예: 스타벅스 1만원"; return res; }
   res.unknown = !found.list && !found.known;
   res.branded = (found.branded||[]).filter(b=>myCards().some(c=>c.name===b.card));
@@ -69,13 +83,16 @@ function recommend(text){
   const tied = rank.filter(r=>r.total===top);
   // sc0: 내 기록 조정(model.js) 없이 본 점수. 조정이 꺼져 있거나 기록이 짧으면 sc와 같아요.
   const mw = S.scoreMode==="amount" ? 0 : modelWeight(d);
-  rank.forEach(r=>{ r.counts=countsForPerf(r.card.name, r.list, res.cat, res.place, r.combo); r.nm=nextMonthGain(r.card.name, amount, d, r.counts); r.sc=scoreCard(r,d);
+  rank.forEach(r=>{ r.counts=countsForPerf(r.card.name, r.list, res.cat, res.place, r.combo); r.nm=nextMonthGain(r.card.name, amount, d, r.counts);
+    r.pg = r.counts ? perfGapOf(r.card.name, r.nm.after) : {gap:Infinity, level:null}; r.sc=scoreCard(r,d);
     r.sc0 = mw ? withoutModel(()=>scoreCard(r,d)) : r.sc; });
   // 같은 점수·같은 금액이면: 다음 달 통합한도 → 실적 채우기로 살아나는 혜택 → 다음 구간까지 가까운 순
   // 실적 채우기는 기록을 믿을 수 있을 때만 써요. 못 믿는 정보로 동점 순서를 정해도 시뮬레이션에서 가끔 손해였어요.
   const fillRaw = r => (r.sc && r.sc.fill && r.sc.fill.trusted) ? r.sc.fill.raw : 0;
-  const byScore = key => (a,b)=> key(b).score-key(a).score || b.total-a.total || b.nm.gain-a.nm.gain || fillRaw(b)-fillRaw(a) || a.nm.gap-b.nm.gap;
-  if(S.scoreMode==="amount") rank.sort((a,b)=> b.total-a.total || b.nm.gain-a.nm.gain || a.nm.gap-b.nm.gap);
+  //   그다음은 이 결제가 실적에 들어가는 카드 → 다음 실적 조건까지 가까운 카드(perfGapOf) 순이에요
+  const byPerf = (a,b)=> (b.counts?1:0)-(a.counts?1:0) || a.pg.gap-b.pg.gap || a.nm.gap-b.nm.gap;
+  const byScore = key => (a,b)=> key(b).score-key(a).score || b.total-a.total || b.nm.gain-a.nm.gain || fillRaw(b)-fillRaw(a) || byPerf(a,b);
+  if(S.scoreMode==="amount") rank.sort((a,b)=> b.total-a.total || b.nm.gain-a.nm.gain || byPerf(a,b));
   else { rank.sort(byScore(r=>r.sc)); keepCloseByAmount(rank); }
   // 잘못된 추천을 줄이는 안전장치: 내 기록 조정(예측)이 1위를 바꿀 수 있는 건 아래 둘을 모두 지킬 때뿐이에요.
   //   ① 새 1위가 원래 1위보다 "지금 받는 금액"이 적지 않을 것 (예측 때문에 지금 덜 받는 카드를 추천하지 않기)

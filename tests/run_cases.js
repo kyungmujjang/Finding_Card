@@ -123,6 +123,14 @@ console.log(`${fsok?"✓":"✗"} 안내 첫 문장이 소수점에서 안 잘림
 const mh = vm.runInContext(`[merchHas("이마트24","이마트"), merchHas("CGV 2D 관람권","cgv"), merchHas("GS25","gs")]`, ctx);
 const mhok = JSON.stringify(mh)==="[false,true,false]"; if(!mhok) fail++;
 console.log(`${mhok?"✓":"✗"} 가게 이름 뒤 숫자 구분: 이마트≠이마트24, CGV=CGV 2D 관람권 (${JSON.stringify(mh)})`);
+// 분류로만 찾은 곳은 사용자가 말한 이름을 그대로 (동네 세탁소 → "생활"이 아니라 "동네 세탁소") (2026-11)
+const lb = vm.runInContext(`(()=>{ S.myCards=CARDS.map(c=>c.name); S.testDate=""; return [recommend("동네 세탁소 3만원").label, recommend("스벅 1만원").label]; })()`, ctx);
+const lbok = JSON.stringify(lb)===JSON.stringify(["동네 세탁소","스타벅스"]); if(!lbok) fail++;
+console.log(`${lbok?"✓":"✗"} 기록 이름: 분류로 찾으면 말한 이름, 가맹점이면 가맹점 이름 (${JSON.stringify(lb)})`);
+// 혜택 없는 결제의 실적 쌓기: 혜택 줄마다 붙은 실적 조건(IBK 8만원)까지 봐요. 예전엔 통합한도 구간만 봐서 늘 카드 목록 첫 번째(신한)였어요 (2026-11)
+const pg = vm.runInContext(`[perfGapOf("IBK 나라사랑", 5000).level, perfGapOf("신한 나라사랑", 5000).level]`, ctx);
+const pgok = JSON.stringify(pg)==="[80000,100000]"; if(!pgok) fail++;
+console.log(`${pgok?"✓":"✗"} 다음 실적 조건: IBK 8만원 · 신한 10만원 (${JSON.stringify(pg)})`);
 // 기록 분류는 사전이 먼저: 다이소 → 생활 (예전엔 IBK 쿠폰 혜택 때문에 "쿠폰") (2026-11)
 const dcat = vm.runInContext(`inferCat("다이소")`, ctx);
 if(dcat!=="생활") fail++;

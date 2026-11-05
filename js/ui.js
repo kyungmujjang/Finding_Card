@@ -24,7 +24,7 @@ function renderResult(res){
   let slab, notes=[], tie="";
   if(res.top>0){
     // 1회 최대 금액에 걸리면 같이 적어요: "군마트 50% (최대 1,000원)" — 예전엔 "50%"만 보여서 1만원이면 5천원 받는 줄 알았어요 (2026-11)
-    const names=w.combo.map(x=>`${String(x.b.merch).replace(/\(.*?\)/g,"").trim()} ${x.b.rate?pct(x.b.rate):""}${x.b.rate&&x.b.per_max&&x.value>=x.b.per_max?` (최대 ${won(x.b.per_max)}원)`:""} ${x.b.typ}`).join(" + ");
+    const names=w.combo.map(x=>`${String(x.b.merch).replace(/\(.*?\)/g,"").trim()} ${benefitSizeText(x.b)}${x.b.rate&&x.b.per_max&&x.value>=x.b.per_max?` (최대 ${won(x.b.per_max)}원)`:""} ${x.b.typ}`).join(" + ");
     // 카드 위에: 카드사·체크/신용 → 카드 이름 → (한도가 걸렸으면) 한도 상태 → 금액 → 혜택 이름
     const lim=limitedBy(w), isNew=lastSlabCard!==c.name; lastSlabCard=c.name;
     slab=`<div class="pick">지갑에서 이 카드를 꺼내세요</div><div class="slab${isNew?" new":""}" style="background:${c.color};color:${c.ink}"><div class="meta">${esc(c.issuer||"")}${c.kind?` · ${esc(c.kind)}`:""}</div><div class="name">${esc(c.short)}</div>${lim?`<div class="lim">${esc(limitText(lim,res.d))}</div>`:""}<div class="amt">${won(res.top)}<small>원 아껴요</small></div><div class="what">${esc(names)}</div></div>`;
@@ -52,14 +52,14 @@ function renderResult(res){
     const n=w.nm;
     let msg;
     if(!w.counts) msg=`${c.short} 카드는 이 결제가 실적에 들어가지 않아요.`;
-    else if(!c.pool) msg=`${res.tie?`같은 금액을 주는 카드가 ${res.tie}장이에요. `:""}${c.short} 카드는 실적 구간이 아니라 영역별 한도로 혜택을 줘요. 다음 달 실적 조건을 채우려는 카드가 있다면 그 카드로 내도 돼요.`;
     else if(n.gain>0) msg=`동점이라 ${c.short} 카드를 추천해요. 이번 결제로 이번 달 실적이 ${man(n.before)} → ${man(n.after)}가 되어, 다음 달 혜택 한도가 ${won(n.limBefore)}원 → ${won(n.limAfter)}원으로 올라가요.`;
-    else if(n.nextAt) msg=`${res.top>0?"동점이라 ":""}다음 구간에 가장 가까운 ${c.short} 카드를 추천해요. 결제 후 이번 달 실적 ${man(n.after)}, ${man(n.gap)} 더 쓰면 다음 달 혜택 한도가 ${won(n.nextLimit)}원이 돼요.`;
-    else msg=`${c.short} 카드는 이미 최고 구간이에요.`;
+    // 다음 실적 조건까지 가장 가까운 카드 (recommend.js perfGapOf). "○원 더 쓰면"은 쓰지 않아요 (소비를 부추기지 않게, 2026-11)
+    else if(w.pg && w.pg.level) msg=`${res.tie?`같은 금액을 주는 카드가 ${res.tie}장이에요. `:""}다음 달 혜택 조건에 가장 가까운 ${c.short} 카드에 실적을 쌓아요. 결제 후 이번 달 실적 ${man(n.after)} · 다음 조건 ${man(w.pg.level)}.`;
+    else msg=`${c.short} 카드는 이미 가장 높은 실적 구간이에요.`;
     tie=`<div class="tie">${msg}</div>`;
   }
   const otherRow=r=>{
-    let sub = r.total>0 ? r.combo.map(x=>`${String(x.b.merch).replace(/\(.*?\)/g,"").trim()} ${x.b.rate?pct(x.b.rate):""}`).join(" + ") : (r.why||"해당 혜택 없음");
+    let sub = r.total>0 ? r.combo.map(x=>`${String(x.b.merch).replace(/\(.*?\)/g,"").trim()} ${benefitSizeText(x.b)}`).join(" + ") : (r.why||"해당 혜택 없음");
     // 한도·횟수 때문에 덜 받는 카드는 얼마나 썼는지, 언제 다시 생기는지 같이 보여줘요
     const L=limitedBy(r);
     if(L) sub=(r.total>0?sub+" · ":"")+limitText(L, res.d);
@@ -109,13 +109,35 @@ function renderResult(res){
   // 이 사용처에서 내 카드들이 주는 혜택 조건 전체 (예전 "내 카드" 탭의 혜택 찾기)
   const sr=searchBenefits(res.label), sh=sr?searchHTML(sr):{n:0};
   const all = sh.n ? `<details class="fold"><summary>${esc(sr.label)} 혜택 조건 모두 보기 (내 카드 ${sh.n}장)</summary>${sh.html}</details>` : "";
-  if(res.top>0) el.innerHTML = q+slab+switchWhy(res)+alerts+payout+
-    `<button class="pay" data-pay="${c.name}">${c.short} 카드로 결제했어요</button>${more}<div class="others">${others}</div>${all}<div class="rec"><button data-pay="현금">현금·다른 카드로 냈어요</button></div>`;
+  // 결제 버튼은 카드 상자·경고 스티커 바로 아래, 입금 안내(payout)보다 위에 둬요 (2026-11). 예전엔 입금 안내 아래라
+  //   390×844 화면에서도 아래 입력 칸에 가려져 기록하려면 스크롤해야 했어요. 경고 스티커(한 줄)는 결제 전에 봐야 해서 위에 둬요
+  if(res.top>0) el.innerHTML = q+slab+switchWhy(res)+alerts+
+    `<button class="pay" data-pay="${c.name}">${c.short} 카드로 결제했어요</button>`+payout+`${more}<div class="others">${others}</div>${all}<div class="rec"><button data-pay="현금">현금·다른 카드로 냈어요</button></div>`;
   else el.innerHTML = q+slab+brandPick+switchWhy(res)+
     `<button class="pay" data-pay="${c.name}">${c.short} 카드로 결제했어요</button><details class="fold"><summary>자세히</summary>${tie}${notes.length?`<ul class="notes">${notes.map(n=>`<li class="${n.warn?"warn":""}">${esc(n.t)}</li>`).join("")}</ul>`:""}<div class="others">${others}</div></details>${all}<div class="rec"><button data-pay="현금">현금·다른 카드로 냈어요</button></div>`;
   el.querySelectorAll("[data-pay]").forEach(b=>b.onclick=()=>pay(b.dataset.pay));
   el.querySelectorAll("[data-brand]").forEach(b=>b.onclick=()=>{ const t=`${b.dataset.brand} ${res.amount}원`; $("q").value=t; run(t); });
   el.querySelectorAll("[data-carrier]").forEach(b=>b.onclick=()=>{ S.carrier=b.dataset.carrier; changed(); });
+  revealPay(el);
+}
+// "○○ 카드로 결제했어요" 버튼이 아래 입력 칸(.dock, 화면 아래에 붙어 있어요)에 가려지면 그만큼만 살짝 올려요 (2026-11).
+//   카드 상자·경고가 길면 버튼이 입력 칸 뒤로 숨어서, 기록하려면 직접 스크롤해야 했어요 (390×844 화면에서 확인).
+//   단, 결과 맨 윗줄(사용처·금액)이 탭 줄 아래로 사라질 만큼은 올리지 않아요
+function revealPay(el){
+  const btn=el.querySelector("button.pay"), dock=document.querySelector("#tab-reco .dock");
+  if(!btn || !dock || !dock.getBoundingClientRect || el.closest("[hidden]")) return;
+  requestAnimationFrame(()=>{
+    const b=btn.getBoundingClientRect(), d=dock.getBoundingClientRect(), top=el.getBoundingClientRect().top;
+    const need=b.bottom-(d.top-10), room=top-70;   // 70px: 위에 붙은 탭 줄 높이쯤 (결과 맨 윗줄이 안 가려지게)
+    if(need>0 && room>0) window.scrollBy({top:Math.min(need, room), behavior:"smooth"});
+  });
+}
+// 혜택 크기를 짧게: 할인율이면 "20%", 정액·고정가면 "1,500원" (뒤에 typ "가격고정"이 붙어요) (2026-11).
+//   예전엔 할인율만 적어서 정액 혜택은 "CGV 현장할인"처럼 얼마인지 안 보였어요
+function benefitSizeText(b){
+  if(b.rate) return pct(b.rate);
+  if(isPriceFixed(b)) return `${won(b.fixed)}원`;
+  return b.fixed ? `${won(b.fixed)}원` : "";
 }
 // 분류만 말했을 때 혜택이 있는 가맹점 버튼 줄 ("이 가게면 혜택 있어요 [CGV]"). 지금 받을 수 있는 카드가 있는 가맹점만, 4개까지
 //   가맹점 이름은 혜택 줄의 첫 이름(괄호 빼고)이에요. 누르면 "CGV 15000원"으로 다시 물어봐요
@@ -143,15 +165,17 @@ function limitText(L, d){
 // 예: 하나 PX 5천원 결제를 반복하면 하나 월 한도 5천원이 차서 신한이 1위가 돼요.
 function switchWhy(res){
   const w=res.rank && res.rank[0]; if(!w) return "";
-  const cand=res.rank.slice(1).map(r=>({r, L:limitedBy(r)})).filter(x=>x.L && x.L.raw>w.total)
+  const cand=res.rank.slice(1).map(r=>({r, L:limitedBy(r)})).filter(x=>x.L && (x.L.kind==="lim" ? Math.min(x.L.raw, x.L.lim) : x.L.raw)>w.total)
     .sort((a,b)=>b.L.raw-a.L.raw)[0];
   if(!cand) return "";
   const {r,L}=cand, b=L.r.b, when=PERIOD_WORD[L.period]||"이번 달", again=md(iso(resetDay(L.period, res.d)));
-  const what=`${String(b.merch).replace(/\(.*?\)/g,"").split(/[,·]/)[0].trim()} ${b.rate?pct(b.rate):won(b.fixed||0)+"원"}`;
+  const what=`${String(b.merch).replace(/\(.*?\)/g,"").split(/[,·]/)[0].trim()} ${benefitSizeText(b)}`;
+  // 월 한도 5,000원짜리를 "원래 6,000원을 받는 카드"라고 하면 어색해서, 금액 한도에 걸린 거면 한도까지만 말해요 (2026-11)
+  const rawShown = L.kind==="lim" ? Math.min(L.raw, L.lim) : L.raw;
   const used = L.kind==="cnt" ? `${when} ${L.label}를 이미 다 써서` : (L.used>=L.lim ? `${when} ${L.label}을 이미 다 받아서` : `${when} ${L.label} 중 ${won(L.used)}원을 이미 받아서`);
   const now = L.now>0 ? `지금은 ${won(L.now)}원만 받아요` : `지금은 못 받아요`;
   return `<div class="alert why"><span aria-hidden="true">🔄</span><span><b>${esc(josa(r.card.short,"이","가"))} 아닌 이유</b><br>`+
-    `원래 ${won(L.raw)}원(${esc(what)})을 받는 카드지만, ${esc(used)} ${now}. ${again}부터 다시 받을 수 있어요.</span></div>`;
+    `원래 ${won(rawShown)}원(${esc(what)})을 받는 카드지만, ${esc(used)} ${now}. ${again}부터 다시 받을 수 있어요.</span></div>`;
 }
 function esc(s){ return String(s).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m])); }
 
