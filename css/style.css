@@ -1013,3 +1013,6 @@ h1{letter-spacing:0}
 @keyframes fdOut{from{transform:rotateX(0)}to{transform:rotateX(90deg)}}
 @keyframes fdIn{from{transform:rotateX(-90deg)}to{transform:rotateX(0)}}
 @media (prefers-reduced-motion:reduce){.flipnum .fdOut,.flipnum .fdIn{animation:none}}
+
+/* 음성 인식을 못 쓰는 곳에선 🎤 버튼 숨기기 (voice.js). .mic의 display:grid가 hidden을 덮어써서 따로 적어요 */
+.mic[hidden]{display:none}

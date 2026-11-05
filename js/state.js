@@ -43,7 +43,11 @@ function fixIds(){ S.usage.forEach(u=>{ if(!u.id) u.id=newId(); }); if(!S.shinha
   if(same(S.base,[120000,195000,120000])) S.base={...DEFAULT.base}; }
 let dbDoc=null, saving=Promise.resolve(), saveTimer=null;
 function save(){
-  try{ localStorage.setItem("card-reco", JSON.stringify(S)); }catch(e){}
+  S._saved=Date.now();   // 언제 저장했는지 — 앱에선 앱 저장소와 비교해서 더 최근 것을 써요 (boot.js restoreFromNative)
+  const json=JSON.stringify(S);
+  try{ localStorage.setItem("card-reco", json); }catch(e){}
+  // 앱(iOS·안드로이드)일 때만 앱 전용 저장소에도 (boot.js nativePrefs). 기다리지 않고 보내요
+  try{ const P=typeof nativePrefs==="function" ? nativePrefs() : null; if(P) P.set({key:"card-reco", value:json}).catch(()=>{}); }catch(e){}
   if(!dbDoc) return;
   clearTimeout(saveTimer);
   saveTimer=setTimeout(()=>{ saving = saving.then(()=>dbDoc.set(JSON.parse(JSON.stringify(S)))).catch(()=>{}); },400);

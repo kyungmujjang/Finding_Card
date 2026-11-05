@@ -246,7 +246,7 @@ function refTips(d, mine){
   const salBen=DATA.benefits.some(b=>mine.some(c=>c.name===b.card) && (/급여/.test(String(b.perf||"")) || b.perf_sal_free || Object.keys(b).some(k=>/_sal$/.test(k))));
   if(salBen && typeof salaryBanks==="function" && !salaryBanks().length) out.push({k:"ref:salary", t:"군 급여 받는 은행을 넣으면 급여이체 혜택도 계산해요", why:"⚙️ 설정 탭 🏦 군 급여 받는 은행"});
   if(!S.carrier && DATA.benefits.some(b=>b.cat==="통신" && mine.some(c=>c.name===b.card))) out.push({k:"ref:carrier", t:"쓰는 통신사를 고르면 통신비 추천이 정확해져요", why:"⚙️ 설정 탭 💳 내 카드"});
-  if(!S.voiceUsed) out.push({k:"ref:voice", t:"🎤 누르고 \"스벅 만오천원\"처럼 말해도 돼요", why:"카드 추천 탭 입력 칸 옆"});
+  if(!S.voiceUsed && typeof SR!=="undefined" && SR) out.push({k:"ref:voice", t:"🎤 누르고 \"스벅 만오천원\"처럼 말해도 돼요", why:"카드 추천 탭 입력 칸 옆"});
   if(info && !Object.keys(((typeof leaveState==="function") ? leaveState().days : {})||{}).length) out.push({k:"ref:leave", t:"휴가는 달력에 칠해 두면 D-day·휴가 때 쓸 카드를 알려줘요", why:"달력·가계부 탭 → 🏖️ 휴가 칠하기"});
   if(!S.dcSeen) out.push({k:"ref:dc", t:"부대 근처 장병 할인 가게를 볼 수 있어요", why:"할인업소 탭"});
   return out;

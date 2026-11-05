@@ -4,6 +4,10 @@
 // ---------- 음성 입력 ----------
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 let rec=null, listening=false, micBlocked=false, micTimer=null;
+// 음성 인식을 못 쓰는 곳(안드로이드 앱 화면 WebView, 일부 브라우저)에선 🎤 버튼을 숨겨요 (2026-11 안드로이드 앱 준비).
+//   누를 때마다 "지원하지 않아요"가 뜨면 고장 난 것처럼 보여서요. 키보드의 마이크(구글 음성 입력)로 말하면
+//   입력이 멈춘 뒤 자동으로 추천돼서(아래 typeTimer) 기능은 그대로예요. 💡 TIP의 🎤 안내도 같이 빠져요 (alerts.js refTips)
+if(!SR && $("mic")) $("mic").hidden=true;
 // 마이크를 확실히 놓아 주기 (아이패드에서 마이크 표시가 계속 켜져 있던 문제)
 function releaseMic(){
   clearTimeout(micTimer); micTimer=null;

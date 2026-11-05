@@ -67,7 +67,27 @@ function bootError(msg) {
   document.body.prepend(p);
 }
 
+// ---------- 앱에서 기록 지키기 (2026-11, 안드로이드 앱 준비) ----------
+// 기록·설정은 localStorage("card-reco")에 있는데, 앱 안 웹 화면의 localStorage는 폰 저장 공간이 부족하면 운영체제가 지울 수 있어요
+//   (Capacitor 문서도 오래 남길 데이터는 Preferences에 두라고 해요). 그래서 앱일 때만 같은 내용을 앱 전용 저장소
+//   (Capacitor Preferences = 안드로이드 SharedPreferences·iOS UserDefaults)에도 저장하고(state.js save),
+//   켤 때 두 곳 중 더 최근에 저장한 것(_saved 시각)을 localStorage에 놓은 뒤 앱을 시작해요.
+//   웹에선 아무것도 안 해요. 앱을 지우면 둘 다 지워져서, 폰 분실·기기 변경엔 여전히 💾 백업이 필요해요.
+const STORE_KEY = "card-reco";
+function nativePrefs() { return isNativeApp() && window.Capacitor.Plugins && window.Capacitor.Plugins.Preferences || null; }
+async function restoreFromNative() {
+  const P = nativePrefs(); if (!P) return;
+  try {
+    const { value } = await P.get({ key: STORE_KEY });
+    if (!value) return;
+    const local = localStorage.getItem(STORE_KEY);
+    const stamp = t => { try { return (JSON.parse(t) || {})._saved || 0; } catch (e) { return -1; } };
+    if (!local || stamp(value) > stamp(local)) { localStorage.setItem(STORE_KEY, value); console.info("[boot] 앱 저장소에서 기록을 되살렸어요"); }
+  } catch (e) { console.warn("[boot] 앱 저장소 읽기 실패:", e && e.message); }
+}
+
 (async function boot() {
+  await restoreFromNative();
   const d = await loadDataFromServer();
   if (d) {
     // js/data.js가 const로 만드는 이름들과 같은 이름으로 넣어요. 다른 파일은 차이를 몰라요.
