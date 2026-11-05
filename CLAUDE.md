@@ -105,6 +105,7 @@
 | `tools/build_site.js` | 배포할 사이트 파일만 `dist/`로 모으기 (`SITE_FILES` 목록) + `/terms`·`/privacy` 페이지 + 오프라인용 `precache.json` |
 | `tools/vendor_fonts.js` | 글꼴을 앱 안에 넣기: `@fontsource` 패키지 → `fonts/fonts.css` + woff2 조각 + 라이선스 (글꼴을 바꿀 때만) |
 | `tools/make_icons.js` | 앱 아이콘 원본 `icons/icon.svg` → `icon-180·192·512·maskable-512.png` (Playwright로 그려요) |
+| `tools/make_app_icons.js` | 같은 원본 → iOS·안드로이드 앱 아이콘·시작 화면 (`app/android`·`app/ios` 안 그림, 적응형 바탕 국방색). 원본을 바꾸면 둘 다 다시 돌려요 |
 
 새 기능은 `js/기능이름.js`로 만들고 `js/boot.js`의 `APP_SCRIPTS`에서 `"main"` 앞에 추가해요.
 
