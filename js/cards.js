@@ -7,21 +7,21 @@
 // ---------- 테마: 혜택 분류(cat)를 사람이 보는 묶음으로 ----------
 // 새 분류(cat)가 데이터에 생기면 여기 어느 테마에 넣을지만 정하면 돼요. (안 넣으면 "기타")
 const THEMES = [
-  {id:"군 복지",   icon:"🎖️", cats:["PX","군복지"]},
-  {id:"여행",      icon:"✈️", cats:["여행·레저","해외","면세점"]},
-  {id:"카페",      icon:"☕", cats:["커피"]},
-  {id:"외식·배달", icon:"🍽️", cats:["외식","배달","패스트푸드"]},
-  {id:"쇼핑",      icon:"🛍️", cats:["온라인쇼핑","백화점","패션","뷰티","쇼핑","홈쇼핑","가전","문구","쿠폰","간편결제"]},
-  {id:"마트·편의점",icon:"🏪", cats:["대형마트","편의점"]},
-  {id:"교통",      icon:"🚌", cats:["대중교통","기차·버스","택시","주차"]},
-  {id:"주유·차량", icon:"⛽", cats:["주유","차량"]},
-  {id:"통신·구독", icon:"📱", cats:["통신","알뜰폰","OTT","음악","콘텐츠","앱스토어","멤버십","생활요금"]},
-  {id:"문화·여가", icon:"🎬", cats:["영화","놀이공원","운동"]},
-  {id:"교육·도서", icon:"📚", cats:["교육","도서","도서·어학","독서실"]},
-  {id:"의료·보험", icon:"💊", cats:["병원·약국","반려동물","보험"]},
-  {id:"전 가맹점", icon:"💳", cats:["전체"]},   // 모든 가맹점 혜택(b.all)도 여기
+  {id:"군 복지",   icon:"🎖️", ico:"shield", cats:["PX","군복지"]},
+  {id:"여행",      icon:"✈️", ico:"plane", cats:["여행·레저","해외","면세점"]},
+  {id:"카페",      icon:"☕", ico:"cup", cats:["커피"]},
+  {id:"외식·배달", icon:"🍽️", ico:"utensils", cats:["외식","배달","패스트푸드"]},
+  {id:"쇼핑",      icon:"🛍️", ico:"bag", cats:["온라인쇼핑","백화점","패션","뷰티","쇼핑","홈쇼핑","가전","문구","쿠폰","간편결제"]},
+  {id:"마트·편의점",icon:"🏪", ico:"store", cats:["대형마트","편의점"]},
+  {id:"교통",      icon:"🚌", ico:"bus", cats:["대중교통","기차·버스","택시","주차"]},
+  {id:"주유·차량", icon:"⛽", ico:"fuel", cats:["주유","차량"]},
+  {id:"통신·구독", icon:"📱", ico:"phone", cats:["통신","알뜰폰","OTT","음악","콘텐츠","앱스토어","멤버십","생활요금"]},
+  {id:"문화·여가", icon:"🎬", ico:"film", cats:["영화","놀이공원","운동"]},
+  {id:"교육·도서", icon:"📚", ico:"book", cats:["교육","도서","도서·어학","독서실"]},
+  {id:"의료·보험", icon:"💊", ico:"med", cats:["병원·약국","반려동물","보험"]},
+  {id:"전 가맹점", icon:"💳", ico:"card", cats:["전체"]},   // 모든 가맹점 혜택(b.all)도 여기
 ];
-const THEME_ETC = {id:"기타", icon:"•", cats:[]};
+const THEME_ETC = {id:"기타", icon:"•", ico:"dot", cats:[]};
 // 줄 앞에 붙는 아이콘 (테마 아이콘보다 더 구체적으로 보여주고 싶은 분류만)
 const CAT_ICON = {"커피":"☕","편의점":"🏪","대형마트":"🛒","배달":"🛵","외식":"🍽️","패스트푸드":"🍔","OTT":"📺","음악":"🎵","영화":"🎬",
   "통신":"📱","알뜰폰":"📱","반려동물":"🐾","대중교통":"🚌","택시":"🚕","기차·버스":"🚆","주차":"🅿️","해외":"🌏","면세점":"🛍️","여행·레저":"✈️","놀이공원":"🎢","운동":"🏋️",
@@ -237,7 +237,7 @@ function renderMyCards(){
   const cnt=new Map(); mine.forEach(c=>cardThemes(c).forEach(t=>cnt.set(t,(cnt.get(t)||0)+1)));
   const chips=[...cnt.entries()].sort((a,b)=>b[1]-a[1]).map(([t])=>t).filter(t=>t.id!=="전 가맹점");
   const bc=$("bschips");
-  if(bc){ bc.innerHTML=chips.map(t=>`<button type="button" data-bs="${esc(t.id)}">${esc(t.id)}</button>`).join("");
+  if(bc){ bc.innerHTML=chips.map(t=>`<button type="button" class="ibchip" data-bs="${esc(t.id)}">${ico(t.ico)}${esc(t.id)}</button>`).join("");
     bc.querySelectorAll("[data-bs]").forEach(b=>b.onclick=()=>{ $("q").value=b.dataset.bs; syncClr(); hint(""); run(b.dataset.bs,false); }); }
 }
 // ---------- 카드 줄 밀어서 빼기 ----------

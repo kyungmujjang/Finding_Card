@@ -1043,3 +1043,39 @@ h1{letter-spacing:0}
 /* 📲 결제 알림 받은 함 한 줄 (sms.js renderNotiInbox): 카드 추천 탭 맨 위, 알림이 있을 때만 */
 .notiinbox{margin:6px 0 2px}
 .notibar{display:flex;justify-content:space-between;align-items:center;width:100%;padding:12px 14px;border:none;border-radius:var(--radius,16px);background:var(--surface);color:var(--ink);box-shadow:var(--shadow);font:inherit;font-size:15px}
+
+/* =====================================================================
+   메뉴·칸 제목 아이콘 + 굵은 글씨 빼기 (2026-11 사용자 결정: "B 모래색 네모 배지, 볼드체 빼자")
+   - 아이콘 모양은 util.js ICONS, 여기선 배지 크기·색만 정해요
+   - 설정 줄·분야 버튼·TIP·작은 제목: 모래색 배지 + 짙은 국방색 선
+   - 군 생활·가계부의 큰 칸 제목: 국방색 배지 + 밝은 선 (한 단계 진하게)
+   - 제목 글자는 굵지 않게(보통 굵기). 큰 숫자(D-day·금액)와 탭 이름은 그대로 두꺼운 글꼴
+   ===================================================================== */
+:root{--ib-bg:var(--sand);--ib-fg:var(--mil2);--ib2-bg:var(--mil);--ib2-fg:#F4EFDD}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ib-bg:rgba(233,223,192,.14);--ib-fg:#E9DFC0;--ib2-bg:#4B5D2A;--ib2-fg:#F4EFDD}}
+:root[data-theme="dark"]{--ib-bg:rgba(233,223,192,.14);--ib-fg:#E9DFC0;--ib2-bg:#4B5D2A;--ib2-fg:#F4EFDD}
+.ib{flex:none;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:9px;
+  background:var(--ib-bg);color:var(--ib-fg);vertical-align:middle}
+.ib svg{width:18px;height:18px}
+/* 큰 칸 제목 (군 생활·가계부): 국방색 배지 */
+.svfold:not(.stfold)>summary .ib,.svsec:not(.stfold)>.ddh .ib{width:34px;height:34px;border-radius:10px;background:var(--ib2-bg);color:var(--ib2-fg)}
+.svfold:not(.stfold)>summary .ib svg,.svsec:not(.stfold)>.ddh .ib svg{width:19px;height:19px}
+.svsec>.ddh:has(.ib){align-items:center;justify-content:flex-start}
+.svsec>.ddh:has(.ib) .ddd{margin-left:auto}
+.svfold>summary{gap:12px}
+/* 분야 버튼·TIP: 둥근 작은 배지를 알약 왼쪽 안에 */
+.chips button.ibchip{display:inline-flex;align-items:center;gap:7px;padding:3px 13px 3px 3px}
+.ibchip .ib,#tipBtn .ib{width:26px;height:26px;border-radius:999px}
+.ibchip .ib svg,#tipBtn .ib svg{width:15px;height:15px}
+#tipBtn{display:inline-flex;align-items:center;gap:6px;padding-left:4px}
+/* 작은 제목(h2, 접는 줄): 모래색 배지 28 */
+h2 .ib,summary>.ib{width:28px;height:28px;border-radius:8px;margin-right:10px}
+h2 .ib svg,summary>.ib svg{width:16px;height:16px}
+.svfold>summary>.ib{margin-right:0}
+h2:has(.ib),.alllist>summary:has(.ib),.smsfold>summary:has(.ib){display:flex;align-items:center}
+/* 굵은 글씨 빼기: 칸 제목·설정 줄·작은 제목·접는 줄 */
+.svfold>summary b,.stfold>summary b,.ddh b{font-weight:400}
+.svfold>summary .ddd{font-family:var(--body);font-weight:500;font-size:16px;letter-spacing:0;color:var(--mil)}
+h2{font-family:var(--body);font-weight:400;font-size:19px}
+summary{font-family:var(--body);font-weight:400}
+.alllist summary,.smsfold>summary{font-size:16px;font-weight:400}

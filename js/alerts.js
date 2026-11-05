@@ -302,7 +302,7 @@ function updateTipButton(){
   const guide = typeof guideCanReopen==="function" && guideCanReopen();
   b.hidden = !T.length && !guide;
   if(b.hidden){ $("tip").hidden=true; return; }
-  b.innerHTML=`TIP${T.length?` <b>${T.length}</b>`:""}`;
+  b.innerHTML=`${ico("bulb")}TIP${T.length?` <b>${T.length}</b>`:""}`;
   b.classList.toggle("hi", hi);
   b.setAttribute("aria-label", T.length ? `팁 ${T.length}개 보기` : "팁 없음");
   if(!$("tip").hidden) showTip(tipIdx);   // 열려 있으면 내용 갱신

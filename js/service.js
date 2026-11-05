@@ -299,10 +299,12 @@ const NEED_SVC = new Set(["goal","ck","miss"]);
 // 칸 하나를 "접히는 상자"로: 맨 위 머리줄(<div class="ddh">…</div>, 제목 + 핵심 숫자)을 누르는 줄(summary)로 써요.
 // 그래서 접혀 있어도 "🏖️ 휴가 D-18", "💰 장병내일준비적금 2,019만원"처럼 한 줄 요약이 보여요.
 // 모든 칸의 Html()은 이 머리줄로 시작해요 (새 칸을 만들 때도 지켜 주세요).
+// 칸마다 제목 앞 아이콘 (util.js ICONS, 국방색 배지). 2026-11 사용자 결정 "B 모래색 네모 배지"
+const PART_ICON = {miss:"alert", quest:"flag", leave:"calendar", ck:"check", others:"users", pay:"wallet", save:"coins", goal:"target"};
 function foldPart(html, key){
   const m=html.match(/^\s*<div class="ddh">([\s\S]*?)<\/div>/);
   if(!m) return `<section class="svsec">${html}</section>`;
-  return `<details class="svsec svfold" data-key="sec-${key}"><summary class="ddh">${m[1]}</summary>${html.slice(m[0].length)}</details>`;
+  return `<details class="svsec svfold" data-key="sec-${key}"><summary class="ddh">${ico(PART_ICON[key])}${m[1]}</summary>${html.slice(m[0].length)}</details>`;
 }
 // 여러 칸을 box에 그리기. 다시 그려도 사용자가 펼쳐 둔 칸(data-key가 있는 details)은 펼친 채로, 접어 둔 칸은 접은 채로 둬요
 //   (svFoldMemo: 탭을 오가도 기억하도록 앱이 켜져 있는 동안 펼침 상태를 모아 둬요. 저장은 안 해요)
@@ -326,7 +328,7 @@ function renderSvcTab(){
     // 입대일이 없어도 퀘스트·휴가·다른 사람 D-day는 그대로 써요 (2026-11 사용자 의견 "입대일 안 넣어도 쓸 수 있게").
     //   전역일이 있어야 하는 칸(전역 준비·놓치면 손해)만 빼고(NEED_SVC), 맨 위엔 입대일 넣는 칸 하나만 둬요
     //   (예전엔 이 칸과 다른 사람 D-day만 있어서 입대일을 넣기 전엔 군 생활 탭을 거의 못 썼어요)
-    renderParts(box, SVC_PARTS.filter(([,,key])=>!NEED_SVC.has(key)), (typeof guideHtml==="function"?guideHtml():"")+`<section class="svsec"><div class="ddh"><b>입대일 넣기</b><span class="ddd sm">전역일 D-day</span></div>
+    renderParts(box, SVC_PARTS.filter(([,,key])=>!NEED_SVC.has(key)), (typeof guideHtml==="function"?guideHtml():"")+`<section class="svsec"><div class="ddh">${ico("calendar")}<b>입대일 넣기</b><span class="ddd sm">전역일 D-day</span></div>
       ${svcFormHtml("sx")}</section>`);
     bindSvcForm("sx"); if(typeof bindGuide==="function") bindGuide(); return;
   }
@@ -350,10 +352,10 @@ function renderSvcTab(){
     ${info.promos.length?`<details class="fold ddmore" data-key="promo"><summary>진급 일정 보기</summary>
       <div class="ddlist">${[{rank:"이병 (입대)",date:info.start}, ...info.promos.map(p=>({...p, rank:p.rank+(p.fixed?" (직접 고침)":"")})), {rank:endWord+(sv.end?" (직접 고침)":""), date:info.end}]
         .map(p=>`<div class="${p.date<=today()?"past":""}"><span>${esc(p.rank)}</span><span>${svcMd(p.date)}</span></div>`).join("")}</div>
-      <p class="ddnote">실제와 다르면 맨 아래 ✏️에서 조기 진급·누락을 눌러 주세요.</p></details>`:""}
+      <p class="ddnote">실제와 다르면 맨 아래 고치기 칸에서 조기 진급·누락을 눌러 주세요.</p></details>`:""}
 </section>`;
   // 날짜 고치기는 자주 안 쓰니까 맨 아래에 (💸 놓치면 손해·퀘스트·휴가가 먼저 보이게)
-  const tail=`<details class="svsec svfold" data-key="sec-svedit"><summary class="ddh"><b>${endWord}일·입대일·진급일 고치기</b></summary>
+  const tail=`<details class="svsec svfold" data-key="sec-svedit"><summary class="ddh">${ico("edit")}<b>${endWord}일·입대일·진급일 고치기</b></summary>
       <div class="set svedit">${svcSettingsHtml("se")}</div></details>`;
   renderParts(box, SVC_PARTS, head, tail);
   bindSvcSettings(box, "se");

@@ -27,3 +27,60 @@ const $=id=>document.getElementById(id);  // $("q") = 화면에서 id가 q인 �
 function warnTag(tag, detail, kind="warn"){
   return `<details class="wtag ${kind}"><summary><span aria-hidden="true">⚠</span> ${tag}</summary><div class="wtd">${detail}</div></details>`;
 }
+
+// ---------- 메뉴·칸 제목 아이콘 (2026-11 사용자 결정: "B 모래색 네모 배지, 볼드체 빼고") ----------
+// 예전엔 제목 앞에 이모지(💳 🏖️ …)를 붙였는데, 폰마다 모양·색이 달라서 들쭉날쭉해 보였어요.
+// 그래서 같은 굵기의 선 아이콘(그림 파일 없이 SVG 선)을 모래색 네모 배지 안에 넣어 통일했어요.
+//   - 설정 줄·분야 버튼·TIP: 모래색 배지 (.ib)
+//   - 군 생활·가계부의 접히는 칸 제목: 국방색 배지 (css ".svfold:not(.stfold)>summary .ib")
+//   - 크기·색은 모두 css가 정해요. 여기선 어떤 그림인지만 골라요
+//   - 정보인 그림(달력 💵·🎖️·🎉, ⚠ 경고, 혜택 줄 분류 아이콘)은 이걸 안 써요 (그대로 이모지)
+// 그림은 24×24 칸 안의 선 경로예요. 새 아이콘은 같은 굵기로 보이게 선만(채우기 없이) 그려 주세요.
+const ICONS = {
+  card:"M3 6h18v12H3z M3 10h18 M7 15h4",
+  chart:"M4 20V11 M10 20V5 M16 20v-6 M3 20h18",
+  bank:"M3 10l9-6 9 6 M5 10v8 M9.5 10v8 M14.5 10v8 M19 10v8 M3 20h18",
+  star:"M12 3l2.6 5.3 5.9.9-4.2 4.1 1 5.8L12 16.4 6.7 19.1l1-5.8L3.5 9.2l5.9-.9z",
+  sliders:"M4 7h10 M18 7h2 M16 5v4 M4 17h4 M12 17h8 M10 15v4",
+  contrast:"M12 4a8 8 0 1 0 0 16a8 8 0 1 0 0-16z M12 4v16",
+  save:"M12 4v11 M7 10l5 5 5-5 M5 20h14",
+  mail:"M3 6h18v12H3z M3 7l9 7 9-7",
+  info:"M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z M12 11v6 M12 7.5v.5",
+  alert:"M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z M12 7v6 M12 16.5v.5",
+  flag:"M5 21V4 M5 4h11l-2 4 2 4H5",
+  calendar:"M4 6h16v14H4z M4 10h16 M8 3v4 M16 3v4",
+  check:"M4 4h16v16H4z M8 12l3 3 5-6",
+  users:"M9 11a4 4 0 1 0 0-8a4 4 0 0 0 0 8z M2 21c0-4 3-6 7-6s7 2 7 6 M16 3.5a4 4 0 0 1 0 7.5 M18 15c2.5.5 4 2.5 4 6",
+  edit:"M4 20h4L19 9l-4-4L4 16z M13 7l4 4",
+  wallet:"M3 7h16v12H3z M3 7l12-3v3 M15 13h2",
+  coins:"M4 7a8 3 0 1 0 16 0a8 3 0 1 0-16 0 M4 7v5c0 1.7 3.6 3 8 3s8-1.3 8-3V7 M4 12v5c0 1.7 3.6 3 8 3s8-1.3 8-3v-5",
+  target:"M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8z M12 12v.01",
+  bulb:"M9 18h6 M10 21h4 M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3z",
+  message:"M4 5h16v11H9l-5 4z M8 9h8 M8 12h5",
+  list:"M9 6h11 M9 12h11 M9 18h11 M4.5 6h.01 M4.5 12h.01 M4.5 18h.01",
+  inbox:"M3 13l3-8h12l3 8v6H3z M3 13h5l1 3h6l1-3h5",
+  pie:"M12 3v9h9 M12 3a9 9 0 1 0 9 9",
+  gift:"M4 10h16v10H4z M3 7h18v3H3z M12 7v13 M12 7c-1-3-5-3-5-1s3 1 5 1c2 0 5 1 5-1s-4-2-5 1",
+  // 분야 버튼 (cards.js THEMES의 ico)
+  shield:"M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z",
+  plane:"M10.5 13.5L3 11l18-7-7 18-2.5-7.5z M10.5 13.5L15 9",
+  cup:"M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z M17 11h1.5a2.5 2.5 0 0 1 0 5H17 M8 3v3 M12 3v3",
+  utensils:"M7 3v18 M4 3v5a3 3 0 0 0 6 0V3 M17 21V3c-2 1-3 4-3 8h3",
+  bag:"M5 8h14l-1 12H6z M9 8V6a3 3 0 0 1 6 0v2",
+  store:"M4 9l1-5h14l1 5 M4 9h16v11H4z M10 20v-5h4v5",
+  bus:"M5 4h14v13H5z M5 11h14 M7.5 20v-3 M16.5 20v-3",
+  fuel:"M5 20V5h9v15 M3 20h13 M5 10h9 M14 8l4 3v6a1.5 1.5 0 0 0 3 0V9l-3-3",
+  phone:"M7 3h10v18H7z M11 18h2",
+  film:"M4 6h16v12H4z M4 10h16 M8 6v4 M16 6v4",
+  book:"M4 19V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2 M19 19v2H6",
+  med:"M9 3h6v6h6v6h-6v6H9v-6H3V9h6z",
+  dot:"M12 12v.01",
+};
+// 아이콘 하나 (배지 포함). 모르는 이름이면 빈 글("") — 그림이 없어도 글자는 그대로 나와요
+function ico(name){
+  const d=ICONS[name]; if(!d) return "";
+  return `<span class="ib" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg></span>`;
+}
+// index.html에 그대로 적힌 칸(기록 백업·문의하기·앱 정보 등)은 <span data-ico="save"></span> 자리에 그려 넣어요
+function icoFill(root=document){ root.querySelectorAll("[data-ico]").forEach(el=>{ if(!el.firstChild) el.outerHTML=ico(el.dataset.ico); }); }
+if(typeof document!=="undefined" && document.querySelectorAll) icoFill();

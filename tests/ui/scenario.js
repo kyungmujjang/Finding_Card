@@ -151,7 +151,9 @@ function serve() {
     await p.evaluate(() => { const d = document.querySelector('[data-key="sec-pay"]'); if (d) d.open = true; });
     await p.selectOption("#payRank", "일병"); await p.waitForTimeout(250);
     ok("입대일 없이: 계급을 고르면 월급 계산", /쓸 수 있는 돈/.test(await txt(p, '[data-key="sec-pay"]')));
-    ok("메뉴 이름 앞에 그림이 없어요 (설정·분야 버튼·TIP)", !/\p{Extended_Pictographic}/u.test((await txt(p, "#setform")) + (await txt(p, "#bschips")) + (await txt(p, "#tipBtn"))));
+    // 메뉴 아이콘은 이모지가 아니라 같은 모양의 선 아이콘 배지(.ib, util.js ICONS)예요 (2026-11 "B 모래색 네모 배지")
+    ok("메뉴 이름 앞엔 이모지 대신 아이콘 배지 (설정·분야 버튼·TIP)", !/\p{Extended_Pictographic}/u.test((await txt(p, "#setform")) + (await txt(p, "#bschips")) + (await txt(p, "#tipBtn")))
+      && await p.locator("#tab-set summary .ib svg").count() >= 3 && await p.locator("#tipBtn .ib svg").count() === 1 && await p.locator("#tab-set [data-ico]").count() === 0);
     ok("콘솔 오류 없음 (입대일 없이)", !p.errs.length, p.errs);
     await p.context().close();
   }

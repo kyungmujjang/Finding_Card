@@ -222,7 +222,9 @@ function renderSettings(){
   //   right: 접힌 줄 오른쪽에 보일 지금 값 (예: "신한은행", "2027.7.11 전역")
   //   다시 그려도 펼친 칸은 펼친 채로 둬요 (아래 open 기억)
   const open={}; f.querySelectorAll("details[data-key]").forEach(d=>open[d.dataset.key]=d.open);
-  const sec=(key,title,right,body)=>`<details class="svsec svfold stfold" data-key="${key}"${open[key]?" open":""}><summary class="ddh"><b>${title}</b>${right?`<span class="stv">${right}</span>`:""}</summary><div class="set">${body}</div></details>`;
+  // 줄 앞 아이콘 (util.js ICONS, 모래색 배지, 2026-11 "B 모래색 네모 배지")
+  const SET_ICON={"st-cards":"card","st-perf":"chart","st-sal":"bank","st-svc":"star","st-reco":"sliders","st-view":"contrast"};
+  const sec=(key,title,right,body)=>`<details class="svsec svfold stfold" data-key="${key}"${open[key]?" open":""}><summary class="ddh">${ico(SET_ICON[key])}<b>${title}</b>${right?`<span class="stv">${right}</span>`:""}</summary><div class="set">${body}</div></details>`;
   const lastIn=myCards().filter(c=>lastBadge(c.name)==="입력 전").length;
   const banks=typeof salaryBanks==="function" ? salaryBanks().map(salaryBankLabel) : [];
   const si=typeof svcInfo==="function" ? svcInfo(today()) : null;
