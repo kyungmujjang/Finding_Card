@@ -72,7 +72,18 @@ function svcBranch(){ return SVC_BRANCHES.find(b=>b.id===svcState().branch) || S
 const svcNoon = d => new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12);
 function svcInfo(d, opt){ return svcInfoOf(svcState(), d, opt); }
 // 아무 사람(sv: {start, branch, end?, promo?})의 복무 계산. 내 것은 svcInfo, 👥 다른 사람 D-day(others.js)도 이걸 써요
+// 같은 날짜·같은 입력이면 계산해 둔 걸 다시 써요 (2026-11 성능 점검: 기록을 다시 계산할 때 "현역병 조건" 혜택마다
+//   불려서 기록 1천 건이면 수천 번 같은 계산을 했어요). 돌려받은 값은 고치지 말고 읽기만 해요 (지금 코드는 읽기만 해요)
+const _svcMemo = new Map();
 function svcInfoOf(sv, d, opt){
+  const key = iso(d)+"|"+JSON.stringify(sv||{})+"|"+(opt&&opt.calcEnd?1:0);
+  if(_svcMemo.has(key)) return _svcMemo.get(key);
+  if(_svcMemo.size>500) _svcMemo.clear();   // 너무 쌓이지 않게
+  const r=svcInfoCalc(sv, d, opt);
+  _svcMemo.set(key, r);
+  return r;
+}
+function svcInfoCalc(sv, d, opt){
   d=svcNoon(d);
   sv=sv||{};
   if(!sv.start || !/^\d{4}-\d{2}-\d{2}$/.test(sv.start)) return null;

@@ -3,7 +3,9 @@
 
 const SPECIAL = ["10-01","06-06"];
 const NOT_CALC = new Set(["가격고정","무료제공","멤버십","수수료면제"]);
-const won = n => Math.round(n).toLocaleString("ko-KR");
+// 천 단위 쉼표 (1234567 → "1,234,567"). 예전엔 toLocaleString("ko-KR")을 썼는데, 폰에서 한 번에 수천 번 불리면 느려서
+//   (2026-11 성능 점검: 기록할 때 가장 오래 걸린 함수) 같은 결과를 내는 정규식으로 바꿨어요
+const won = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 const man = n => n>=10000 ? (n/10000).toFixed(n%10000?1:0).replace(/\.0$/,"")+"만원" : won(n)+"원";
 // 할인율 표시: 0.017 → "1.7%", 0.2 → "20%" (반올림해서 1.7%가 2%로 보이지 않게)
 const pct = r => +(r*100).toFixed(1)+"%";
