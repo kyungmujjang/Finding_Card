@@ -54,6 +54,7 @@ function renderResult(res){
     if(!w.counts) msg=`${c.short} 카드는 이 결제가 실적에 들어가지 않아요.`;
     else if(n.gain>0) msg=`동점이라 ${c.short} 카드를 추천해요. 이번 결제로 이번 달 실적이 ${man(n.before)} → ${man(n.after)}가 되어, 다음 달 혜택 한도가 ${won(n.limBefore)}원 → ${won(n.limAfter)}원으로 올라가요.`;
     // 다음 실적 조건까지 가장 가까운 카드 (recommend.js perfGapOf). "○원 더 쓰면"은 쓰지 않아요 (소비를 부추기지 않게, 2026-11)
+    else if(S.mainCard===c.name) msg=`${res.tie?`같은 금액을 주는 카드가 ${res.tie}장이에요. `:""}설정에서 고른 실적 모을 카드(${c.short})에 쌓아요. 결제 후 이번 달 실적 ${man(n.after)}.`;
     else if(w.pg && w.pg.level) msg=`${res.tie?`같은 금액을 주는 카드가 ${res.tie}장이에요. `:""}다음 달 혜택 조건에 가장 가까운 ${c.short} 카드에 실적을 쌓아요. 결제 후 이번 달 실적 ${man(n.after)} · 다음 조건 ${man(w.pg.level)}.`;
     else msg=`${c.short} 카드는 이미 가장 높은 실적 구간이에요.`;
     tie=`<div class="tie">${msg}</div>`;
@@ -112,10 +113,11 @@ function renderResult(res){
   // 결제 버튼은 카드 상자·경고 스티커 바로 아래, 입금 안내(payout)보다 위에 둬요 (2026-11). 예전엔 입금 안내 아래라
   //   390×844 화면에서도 아래 입력 칸에 가려져 기록하려면 스크롤해야 했어요. 경고 스티커(한 줄)는 결제 전에 봐야 해서 위에 둬요
   if(res.top>0) el.innerHTML = q+slab+switchWhy(res)+alerts+
-    `<button class="pay" data-pay="${c.name}">${c.short} 카드로 결제했어요</button>`+payout+`${more}<div class="others">${others}</div>${all}<div class="rec"><button data-pay="현금">현금·다른 카드로 냈어요</button></div>`;
+    `<button class="pay" data-pay="${c.name}">${c.short} 카드로 결제했어요</button>`+splitHtml(res)+payout+(res.cat==="PX"?pxLeftHtml(res.d):"")+`${more}<div class="others">${others}</div>${all}<div class="rec"><button data-pay="현금">현금·다른 카드로 냈어요</button></div>`;
   else el.innerHTML = q+slab+brandPick+switchWhy(res)+
     `<button class="pay" data-pay="${c.name}">${c.short} 카드로 결제했어요</button><details class="fold"><summary>자세히</summary>${tie}${notes.length?`<ul class="notes">${notes.map(n=>`<li class="${n.warn?"warn":""}">${esc(n.t)}</li>`).join("")}</ul>`:""}<div class="others">${others}</div></details>${all}<div class="rec"><button data-pay="현금">현금·다른 카드로 냈어요</button></div>`;
   el.querySelectorAll("[data-pay]").forEach(b=>b.onclick=()=>pay(b.dataset.pay));
+  el.querySelectorAll("[data-split]").forEach(b=>b.onclick=()=>paySplit());
   el.querySelectorAll("[data-brand]").forEach(b=>b.onclick=()=>{ const t=`${b.dataset.brand} ${res.amount}원`; $("q").value=t; run(t); });
   el.querySelectorAll("[data-carrier]").forEach(b=>b.onclick=()=>{ S.carrier=b.dataset.carrier; changed(); });
   revealPay(el);
@@ -204,6 +206,34 @@ function pay(cardName, quiet){
   const id=rec && rec.id;
   $("result").innerHTML=`<div class="alert ok recdone"><span aria-hidden="true">✓</span> <span>${esc(msg)}</span>${id?`<button type="button" class="ddlink" id="recUndo">되돌리기</button>`:""}</div>`;
   if(id) $("recUndo").onclick=()=>{ S.usage=S.usage.filter(u=>u.id!==id); recalcAll(); save(); renderAll(); $("result").innerHTML=""; hint("기록을 되돌렸어요."); };
+  $("q").value=""; syncClr();
+}
+
+// ✂️ 나눠 결제 (recommend.js splitPlan): 접힌 한 줄 "나눠 내면 ○원 (+○원)", 펼치면 카드별 금액과 "나눠서 결제했어요" 버튼.
+//   1위 추천은 그대로 두고 "이렇게도 돼요"로만 보여줘요 (계산대에서 나눠 결제가 안 될 수도 있어서)
+function splitHtml(res){
+  const sp=res.split; if(!sp) return "";
+  const rows=sp.parts.map(p=>`<div><span>${esc(p.card.short)} ${man(p.amount)}</span><span>${won(p.value)}원</span></div>`).join("");
+  return `<details class="fold split"><summary>✂️ 나눠 내면 ${won(sp.total)}원 (+${won(sp.gain)}원)</summary>`+
+    `<div class="payout">${rows}</div><p class="muted sm">계산대에서 나눠 결제가 되는지 확인 필요</p>`+
+    `<button type="button" class="pay2" data-split>나눠서 결제했어요</button></details>`;
+}
+// 나눠 결제 기록: 카드마다 한 건씩 (금액은 splitPlan이 나눈 그대로). 혜택은 recalcAll이 다시 계산해요
+function paySplit(){
+  if(!last || !last.split) return;
+  const sp=last.split, top=last.rank[0];
+  const recInfo = top ? {card:top.card.name, total:top.total, form: top.combo[0]?formOf(top.combo[0].b):null, mode:S.scoreMode||"value", alts: choiceSet(last.rank), split:true} : null;
+  const ids=[];
+  for(const p of sp.parts){ const id=newId(); ids.push(id);
+    S.usage.push({id, date:iso(last.d), card:p.card.name, place:last.label, cat:last.cat, amount:p.amount, value:p.value,
+      items:p.combo.map(x=>({id:x.b.id,pool:x.b.pool||null,value:x.value})), counts:true, memo:"나눠 결제", rec:recInfo}); }
+  if(S.baseMonth===null) S.baseMonth=iso(last.d).slice(0,7);
+  recalcAll(); save();
+  const got=S.usage.filter(u=>ids.includes(u.id)).reduce((t,u)=>t+(u.value||0),0);
+  const msg=`${sp.parts.map(p=>`${p.card.short} ${won(p.amount)}원`).join(" + ")}을 기록했어요${got?`. 혜택 ${won(got)}원`:""}.`;
+  hint(msg); last=null; renderResult(null); renderAll();
+  $("result").innerHTML=`<div class="alert ok recdone"><span aria-hidden="true">✓</span> <span>${esc(msg)}</span><button type="button" class="ddlink" id="recUndo">되돌리기</button></div>`;
+  $("recUndo").onclick=()=>{ S.usage=S.usage.filter(u=>!ids.includes(u.id)); recalcAll(); save(); renderAll(); $("result").innerHTML=""; hint("기록을 되돌렸어요."); };
   $("q").value=""; syncClr();
 }
 

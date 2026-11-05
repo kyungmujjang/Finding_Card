@@ -71,5 +71,175 @@
   "best": "shinhan-narasarang",
   "value": 9000,
   "why": "신한 CGV 2D 관람권 6천원 고정가(1장 기준 9천원 아낌) > KB CGV 35% 5,250원. 예전엔 '2D'의 숫자 때문에 가맹점이 안 잡히고 가격고정을 0원으로 쳤어요"
+ },
+ {
+  "cards": [
+   "shinhan-narasarang",
+   "hana-narasarang",
+   "kb-narasarang",
+   "ibk-narasarang"
+  ],
+  "say": "PX 1만원",
+  "date": "2026-11-12",
+  "best": "hana-narasarang",
+  "value": 3000,
+  "why": "하나 PX 30% (10만원 미만, 월 5천원 한도) > IBK 15%"
+ },
+ {
+  "cards": [
+   "shinhan-narasarang",
+   "hana-narasarang",
+   "kb-narasarang",
+   "ibk-narasarang"
+  ],
+  "say": "PX 10만원",
+  "date": "2026-11-12",
+  "best": "ibk-narasarang",
+  "value": 30000,
+  "why": "IBK PX 10만원 이상 30% > 신한·하나·KB 20%"
+ },
+ {
+  "cards": [
+   "shinhan-narasarang",
+   "hana-narasarang",
+   "kb-narasarang",
+   "ibk-narasarang"
+  ],
+  "say": "PX 20만원",
+  "date": "2026-11-12",
+  "best": "ibk-narasarang",
+  "value": 100000,
+  "why": "IBK PX 30%(월 5만원 한도) + 20만원 이상 특별할인 5만원 동시 적용"
+ },
+ {
+  "cards": [
+   "shinhan-narasarang",
+   "hana-narasarang",
+   "kb-narasarang",
+   "ibk-narasarang"
+  ],
+  "say": "GS25 3천원",
+  "date": "2026-11-12",
+  "best": "shinhan-narasarang",
+  "value": 600,
+  "why": "신한 GS25·CU 20% > IBK 10%"
+ },
+ {
+  "cards": [
+   "shinhan-narasarang",
+   "hana-narasarang",
+   "kb-narasarang",
+   "ibk-narasarang"
+  ],
+  "say": "KTX 5만원",
+  "date": "2026-11-12",
+  "best": "shinhan-narasarang",
+  "value": 3000,
+  "why": "신한 KTX 10%지만 월 3천원 한도 > IBK·하나 KTX 2천원"
+ },
+ {
+  "cards": [
+   "shinhan-narasarang",
+   "hana-narasarang",
+   "kb-narasarang",
+   "ibk-narasarang"
+  ],
+  "say": "올리브영 2만원",
+  "date": "2026-11-12",
+  "best": "shinhan-narasarang",
+  "value": 3000,
+  "why": "신한 올리브영 3천원 캐시백 (월 1회, 2026-12-31까지)"
+ },
+ {
+  "cards": [
+   "shinhan-narasarang",
+   "hana-narasarang",
+   "kb-narasarang",
+   "ibk-narasarang"
+  ],
+  "say": "메가커피 3천원",
+  "date": "2026-11-12",
+  "best": "ibk-narasarang",
+  "value": 600,
+  "why": "IBK 메가오더 평일 20% > 신한 커피 5%"
+ },
+ {
+  "cards": [
+   "shinhan-narasarang",
+   "hana-narasarang",
+   "kb-narasarang",
+   "ibk-narasarang"
+  ],
+  "say": "유튜브 프리미엄 14900원",
+  "date": "2026-11-12",
+  "best": "shinhan-narasarang",
+  "value": 1490,
+  "why": "신한 OTT 10% > IBK 1천원"
+ },
+ {
+  "cards": [
+   "shinhan-narasarang",
+   "hana-narasarang",
+   "kb-narasarang",
+   "ibk-narasarang"
+  ],
+  "say": "해외 10만원",
+  "date": "2026-11-12",
+  "best": "shinhan-narasarang",
+  "value": 1000,
+  "why": "신한 해외 1% (하나·IBK는 수수료 면제라 금액 계산 안 함)"
+ },
+ {
+  "cards": [
+   "shinhan-narasarang",
+   "hana-narasarang",
+   "kb-narasarang",
+   "ibk-narasarang"
+  ],
+  "say": "야놀자 6만원",
+  "date": "2026-11-12",
+  "best": "ibk-narasarang",
+  "value": 2500,
+  "why": "IBK NOL 5만원 이상 2,500P"
+ },
+ {
+  "cards": [
+   "shinhan-narasarang",
+   "hana-narasarang",
+   "kb-narasarang",
+   "ibk-narasarang"
+  ],
+  "say": "KT 5만원",
+  "date": "2026-11-12",
+  "best": "kb-narasarang",
+  "value": 5000,
+  "why": "통신사를 말하면 KB KT 전용 10% > 신한 통신 5%"
+ },
+ {
+  "cards": [
+   "shinhan-narasarang",
+   "hana-narasarang",
+   "kb-narasarang",
+   "ibk-narasarang"
+  ],
+  "say": "동네 세탁소 3만원",
+  "date": "2026-11-12",
+  "best": null,
+  "value": 0,
+  "why": "혜택 목록에 없는 곳 → 혜택 없음"
+ },
+ {
+  "cards": [
+   "shinhan-narasarang",
+   "hana-narasarang",
+   "kb-narasarang",
+   "ibk-narasarang"
+  ],
+  "say": "스벅 1만원",
+  "date": "2026-11-12",
+  "best": null,
+  "value": 0,
+  "why": "지난달 실적 0원이면 스타벅스 혜택(실적 10만원 이상) 모두 없음",
+  "last": 0
  }
 ]

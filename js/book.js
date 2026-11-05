@@ -234,6 +234,7 @@ function renderSettings(){
       <label>카드<select id="apCard">${[...myCards().map(c=>c.name),"현금"].map(n=>`<option value="${esc(n)}" ${(S.autopay||{}).card===n?"selected":""}>${esc(payName(n))}</option>`).join("")}</select></label>
       <button type="button" class="ddok" id="apSave">저장</button></div>
     <label>쓰는 통신사<select id="stCarrier">${[["","잘 모름"],...CARRIERS.map(([n])=>[n,n])].map(([v,l])=>`<option value="${v}" ${(S.carrier||"")===v?"selected":""}>${l}</option>`).join("")}</select></label>
+    <label>실적 모을 카드<select id="stMain">${[["","앱이 고르기"],...myCards().map(c=>[c.name,c.short])].map(([v,l])=>`<option value="${esc(v)}" ${(S.mainCard||"")===v?"selected":""}>${esc(l)}</option>`).join("")}</select></label>
 `) +
   sec("st-perf","📊 지난달 실적", lastIn?`<em class="warnc">입력 전 ${lastIn}장</em>`:"", `
     ${myCards().map(c=>`<label>${c.short}<input type="number" inputmode="numeric" step="10000" data-last="${c.name}" value="${S.last[c.name]||0}"></label>`).join("")}
@@ -263,6 +264,8 @@ function renderSettings(){
   $("pickCards").onclick=()=>openOnboard("cardsOnly");
   // 쓰는 통신사: "통신비"라고만 해도 그 통신사 혜택으로 계산해요 (parse.js carrierOK, 2026-11)
   $("stCarrier").onchange=e=>{ S.carrier=e.target.value; changed(); };
+  // 실적 모을 카드(S.mainCard, 2026-11): 혜택이 같거나 없는 결제를 어느 카드 실적에 쌓을지. 비우면 앱이 다음 실적 조건에 가까운 카드로 (recommend.js byPerf)
+  $("stMain").onchange=e=>{ S.mainCard=e.target.value; changed(); };
   // 통신비 자동납부: "저장"을 눌러야 저장해요 (칸마다 저장하면 다시 그려져서 다음 칸을 못 눌러요)
   $("apSave").onclick=()=>{ const day=+$("apDay").value;
     S.autopay = day ? {day, amount:Math.max(0,+$("apAmt").value||0), card:$("apCard").value} : null; save(); renderAll(); hint(day?`매달 ${day}일 통신비 자동납부를 달력에 넣었어요.`:"통신비 자동납부를 뺐어요."); };
@@ -311,6 +314,8 @@ function renderAll(){
 //   금액이 없으면  → 그곳·그 분야에서 내 카드들이 주는 혜택 모아 보기 (cards.js renderSearch)
 let lastSearch=null;
 function run(text, fromVoice){
+  // 결제 문자를 입력창에 붙여넣었으면 기록 미리 보기로 (sms.js, 2026-11). 음성 입력은 문자일 리 없어서 빼요
+  if(!fromVoice && typeof smsLike==="function" && smsLike(text)){ last=null; lastSearch=null; hint(""); smsPreview(smsParse(text), $("result")); return; }
   text=fixSpeech(text); if(!text) return;
   if(fromVoice && !S.voiceUsed){ S.voiceUsed=true; save(); }   // 음성을 한 번 쓰면 💡 TIP "🎤 말해도 돼요" 안내가 빠져요 (alerts.js refTips)
   const it=intentOf(text);

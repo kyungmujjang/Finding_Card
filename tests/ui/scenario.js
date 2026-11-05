@@ -111,6 +111,11 @@ function serve() {
     ok("'종로 김밥 5천원' → 사용처 '종로 김밥' (조사 은(는) 없이)", /"종로 김밥"은/.test(await ask("종로 김밥 5천원")));
     ok("'어제 편의점 썼어' → 금액을 물어봐요", /얼마/.test(await ask("어제 편의점 썼어")));
     ok("'신한으로 스벅 1만원 썼어' → 바로 기록", /기록/.test(await ask("신한으로 스벅 1만원 썼어")));
+    // 2026-11 카드 추천 리뷰: 분류만 말해서 0원이면 가맹점 버튼, 나눠 결제 한 줄, 결제 문자 붙여넣기
+    await ask("영화 15000원"); ok("'영화 15000원' → 혜택 있는 가맹점 버튼 [CGV]", /CGV/.test(await txt(p, "#result .brandpick")));
+    ok("'PX 3만원' → ✂️ 나눠 내면", /나눠 내면/.test(await ask("PX 3만원")));
+    ok("결제 버튼이 입력 칸에 안 가려져요", await p.evaluate(() => { const b = document.querySelector("#result button.pay").getBoundingClientRect(), d = document.querySelector("#tab-reco .dock").getBoundingClientRect(); return b.bottom <= d.top; }));
+    ok("결제 문자 붙여넣기 → 기록 미리 보기", /결제 문자 1건/.test(await ask("[Web발신]신한체크승인 김*수 3,000원 12/05 13:22 CU")));
     ok("콘솔 오류 없음 (입력 문장)", !p.errs.length, p.errs);
     await p.context().close();
   }

@@ -89,8 +89,9 @@ function recommend(text){
   // 같은 점수·같은 금액이면: 다음 달 통합한도 → 실적 채우기로 살아나는 혜택 → 다음 구간까지 가까운 순
   // 실적 채우기는 기록을 믿을 수 있을 때만 써요. 못 믿는 정보로 동점 순서를 정해도 시뮬레이션에서 가끔 손해였어요.
   const fillRaw = r => (r.sc && r.sc.fill && r.sc.fill.trusted) ? r.sc.fill.raw : 0;
-  //   그다음은 이 결제가 실적에 들어가는 카드 → 다음 실적 조건까지 가까운 카드(perfGapOf) 순이에요
-  const byPerf = (a,b)=> (b.counts?1:0)-(a.counts?1:0) || a.pg.gap-b.pg.gap || a.nm.gap-b.nm.gap;
+  //   그다음은 이 결제가 실적에 들어가는 카드 → 사용자가 고른 "실적 모을 카드"(설정 S.mainCard) → 다음 실적 조건까지 가까운 카드(perfGapOf) 순이에요
+  const isMain = r => S.mainCard && r.card.name===S.mainCard ? 1 : 0;
+  const byPerf = (a,b)=> (b.counts?1:0)-(a.counts?1:0) || isMain(b)-isMain(a) || a.pg.gap-b.pg.gap || a.nm.gap-b.nm.gap;
   const byScore = key => (a,b)=> key(b).score-key(a).score || b.total-a.total || b.nm.gain-a.nm.gain || fillRaw(b)-fillRaw(a) || byPerf(a,b);
   if(S.scoreMode==="amount") rank.sort((a,b)=> b.total-a.total || b.nm.gain-a.nm.gain || byPerf(a,b));
   else { rank.sort(byScore(r=>r.sc)); keepCloseByAmount(rank); }
@@ -122,6 +123,7 @@ function recommend(text){
   if(tied.length>1 && rank[0].total===top && (S.scoreMode==="amount" || rank.filter(r=>r.total===top && Math.abs(r.sc.score-rank[0].sc.score)<0.5).length>1)) res.tie = tied.length;
   res.reason = S.scoreMode==="amount" ? "" : scoreReason(rank);
   res.rank=rank; res.top=rank[0].total;
+  if(!_probe) res.split = splitPlan(rank, amount, d);
   // 이번 결제로 1위 카드 혜택의 이번 달(분기·올해) 한도·횟수가 끝나는지: 결제했다고 치고 한 번 더 계산해 봐요
   const w=rank[0];
   if(!_probe && w && w.total>=100){
@@ -141,6 +143,39 @@ function recommend(text){
     } finally { S.usage=keepU; _probe=false; }
   }
   return res;
+}
+
+// ---------- 나눠 결제 (2026-11) ----------
+// 같은 금액을 카드 두 장으로 나눠 내면 더 받는 경우가 있어요. 쓰는 돈은 그대로라 소비를 부추기지 않아요.
+//   예: PX 3만원 — 신한 한 장이면 3만원 이상 20% = 6,000원, 하나 1.7만원(30%, 월 5천원 한도) + IBK 1.3만원(15%) = 약 6,950원
+//   카드마다 혜택이 "건당 1천원까지", "월 5천원까지", "3만원 이상부터"처럼 금액 구간이 있어서 생겨요.
+// 찾는 방법: 혜택이 있는 카드 두 장씩, 나누는 금액을 1천원 단위(금액이 크면 60칸)로 바꿔 가며 계산해요 (calc → bestForCard 그대로).
+// 보여주는 건 한 장으로 낼 때보다 500원 이상, 그리고 10% 이상 더 받을 때만이에요 (조금 더 받으려고 계산대에서 번거롭지 않게).
+//   ⚠ 횟수·한도를 두 장 다 쓰게 되는 건 점수(기회비용)에 안 넣었어요. 그래서 1위 추천은 그대로 두고 "이렇게도 돼요" 한 줄로만 보여줘요
+const SPLIT = { minGain:500, minRate:0.10, maxSteps:60, minAmount:10000, maxAmount:500000 };
+function splitPlan(rank, amount, d){
+  if(amount<SPLIT.minAmount || amount>SPLIT.maxAmount) return null;
+  const cards=rank.filter(r=>r.list && r.list.length);
+  if(cards.length<2) return null;
+  const best1=Math.max(0, ...rank.map(r=>r.total));
+  const step=Math.max(1000, Math.ceil(amount/SPLIT.maxSteps/1000)*1000);
+  const memo=new Map();
+  const valueAt=(r, amt)=>{ const k=r.card.name+"|"+amt; if(memo.has(k)) return memo.get(k);
+    const results=r.list.map(b=>calc(b, amt, d, false)), combo=bestForCard(results, amt, d, false);
+    const v={value:combo.reduce((t,x)=>t+x.value,0), combo}; memo.set(k,v); return v; };
+  let top=null;
+  for(const A of cards) for(const B of cards){ if(A===B) continue;
+    for(let x=step; x<amount; x+=step){
+      const a=valueAt(A,x), b=valueAt(B,amount-x); if(!a.value || !b.value) continue;
+      const total=a.value+b.value;
+      // 같은 합이면 큰 금액을 낼 카드가 앞에 오게 (A가 큰 쪽)
+      if(!top || total>top.total || (total===top.total && x>top.parts[0].amount))
+        top={total, parts:[{card:A.card, amount:x, value:a.value, combo:a.combo}, {card:B.card, amount:amount-x, value:b.value, combo:b.combo}]};
+    }
+  }
+  if(!top || top.total-best1 < Math.max(SPLIT.minGain, best1*SPLIT.minRate)) return null;
+  top.parts.sort((p,q)=>q.amount-p.amount);
+  return {...top, gain: top.total-best1};
 }
 
 // 혜택 0원인 카드 줄의 "왜 못 받는지" 한 줄 (2026-11)

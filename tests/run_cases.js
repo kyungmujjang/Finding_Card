@@ -12,7 +12,7 @@ const ctx = {
 };
 ctx.window = ctx; vm.createContext(ctx);
 // 계산에 필요한 파일만, index.html과 같은 순서로
-for (const f of ["data","util","state","parse","calc","score","model","legal","recommend","alerts","rollover"]) {
+for (const f of ["data","util","state","parse","calc","score","model","legal","recommend","alerts","rollover","sms"]) {
   // const/let은 vm 전역에 안 남아서 var로 바꿔 읽어요 (테스트에서만)
   const src = fs.readFileSync(path.join(ROOT,"js",f+".js"),"utf8").replace(/^(const|let) /gm,"var ");
   try { vm.runInContext(src, ctx, {filename:f+".js"}); }
@@ -131,6 +131,26 @@ console.log(`${lbok?"✓":"✗"} 기록 이름: 분류로 찾으면 말한 이�
 const pg = vm.runInContext(`[perfGapOf("IBK 나라사랑", 5000).level, perfGapOf("신한 나라사랑", 5000).level]`, ctx);
 const pgok = JSON.stringify(pg)==="[80000,100000]"; if(!pgok) fail++;
 console.log(`${pgok?"✓":"✗"} 다음 실적 조건: IBK 8만원 · 신한 10만원 (${JSON.stringify(pg)})`);
+// 결제 문자 읽기 (sms.js, 2026-11): 카드사마다 모양이 달라도 카드사·금액·날짜·사용처를 찾아요. 잔액·누적 금액은 결제 금액이 아니에요
+ctx.__sms = ["[Web발신]\n신한체크승인 김*수 12,000원 11/05 13:22 GS25해군마트 잔액1,234,567원",
+  "[Web발신]\nKB국민체크(1234)\n김*수님\n11/04 19:02\n4,500원\n스타벅스 사용",
+  "[Web발신]\n하나(5678)김*수님 11/03 08:10 일시불 8,000원 하나로마트 승인",
+  "신한체크승인 김*수 3,000원 11/05 13:22 CU 누적55,000원신한체크승인취소 김*수 4,000원 11/05 15:22 메가커피",
+  "신한카드(1234)승인 김*수 30,000원(일시불)12/28 10:00 쿠팡 누적123,456원"].join("\n\n");
+const sms = vm.runInContext(`smsParse(__sms, new Date("2026-11-05T12:00:00")).map(x=>[x.issuer,x.amount,x.date,x.place,x.cancel])`, ctx);
+const smsWant = [["신한카드",12000,"2026-11-05","GS25해군마트",false],["KB국민카드",4500,"2026-11-04","스타벅스",false],["하나카드",8000,"2026-11-03","하나로마트",false],
+  ["신한카드",3000,"2026-11-05","CU",false],["신한카드",4000,"2026-11-05","메가커피",true],["신한카드",30000,"2025-12-28","쿠팡",false]];
+const smsok = JSON.stringify(sms)===JSON.stringify(smsWant); if(!smsok) fail++;
+console.log(`${smsok?"✓":"✗"} 결제 문자 ${sms.length}건 읽기 (취소·작년 12월·붙은 문자 포함)${smsok?"":"  → "+JSON.stringify(sms)}`);
+const smsNo = vm.runInContext(`[smsLike("오늘 점심 맛있었다"), smsLike("PX 2만원"), smsLike("[Web발신] 신한체크승인 김*수 3,000원 11/05 CU")]`, ctx);
+const smsNoOk = JSON.stringify(smsNo)==="[false,false,true]"; if(!smsNoOk) fail++;
+console.log(`${smsNoOk?"✓":"✗"} 결제 문자가 아닌 입력은 그대로 추천으로 (${JSON.stringify(smsNo)})`);
+// 나눠 결제 (recommend.js splitPlan): PX 3만원은 신한 한 장(6,000원)보다 하나 1.7만 + IBK 1.3만(6,950원)이 더 받아요 (2026-11)
+const sp = vm.runInContext(`(()=>{ S.myCards=CARDS.map(c=>c.name); S.usage=[]; S.testDate="2026-11-12"; CARDS.forEach(c=>{S.last[c.name]=600000;});
+  const r=recommend("PX 3만원"), s=r.split; const one=recommend("스벅 1만원").split;
+  return [r.top, s&&s.total, s&&s.parts.map(p=>p.card.name+" "+p.amount).join("+"), one]; })()`, ctx);
+const spok = sp[0]===6000 && sp[1]===6950 && sp[2]==="하나 나라사랑 17000+IBK 나라사랑 13000" && sp[3]===null; if(!spok) fail++;
+console.log(`${spok?"✓":"✗"} 나눠 결제: PX 3만원 → ${sp[2]} = ${sp[1]}원 (한 장 ${sp[0]}원), 스벅 1만원은 안 나눠요`);
 // 기록 분류는 사전이 먼저: 다이소 → 생활 (예전엔 IBK 쿠폰 혜택 때문에 "쿠폰") (2026-11)
 const dcat = vm.runInContext(`inferCat("다이소")`, ctx);
 if(dcat!=="생활") fail++;

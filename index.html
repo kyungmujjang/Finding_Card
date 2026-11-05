@@ -96,6 +96,11 @@
     <p class="remind" id="b-remind" hidden></p>
     <details class="alllist"><summary>이 달 전체 내역 보기</summary><div id="list"></div></details>
     <button type="button" class="add" id="addEntry">직접 기록하기 (현금·다른 카드도 가능)</button>
+    <!-- 카드사 결제 문자를 붙여넣어 한 번에 기록 (js/sms.js). 이 기기 안에서만 읽어요 -->
+    <details class="stfold smsfold"><summary>📋 결제 문자로 기록</summary>
+      <textarea id="sms-text" rows="4" placeholder="카드사 결제 문자를 복사해서 붙여넣기 (여러 개 가능)"></textarea>
+      <div id="sms-out" aria-live="polite"></div>
+    </details>
   </section>
 
 
