@@ -240,5 +240,18 @@
   "value": 0,
   "why": "지난달 실적 0원이면 스타벅스 혜택(실적 10만원 이상) 모두 없음",
   "last": 0
+ },
+ {
+  "cards": [
+   "shinhan-narasarang",
+   "hana-narasarang",
+   "kb-narasarang",
+   "ibk-narasarang"
+  ],
+  "say": "GS25 해군마트 1만원",
+  "date": "2026-11-12",
+  "best": "hana-narasarang",
+  "value": 3000,
+  "why": "GS25 해군마트 = 해군 군마트라 하나 PX 30% (3만원 미만, 일 5천원). 예전엔 하나 PX가 후보에 안 들어갔어요 (2026-11-06 사용자 확인)"
  }
 ]
