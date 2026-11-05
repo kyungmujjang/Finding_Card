@@ -66,5 +66,17 @@
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
+	<!-- 📲 결제 알림: 단축어 자동화가 matuim://sms?text=문자내용 을 열면 앱이 받아요 (SceneDelegate.swift PayNotiPlugin) -->
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>kr.matuim.app</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>matuim</string>
+			</array>
+		</dict>
+	</array>
 </dict>
 </plist>

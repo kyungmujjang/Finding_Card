@@ -3,6 +3,11 @@
 
 const SPECIAL = ["10-01","06-06"];
 const NOT_CALC = new Set(["가격고정","무료제공","멤버십","수수료면제"]);
+// 가격고정 중에서 고정가(fixed)가 적힌 줄은 calc.js가 "결제 금액 − 고정가"로 계산해요 (2026-11).
+//   NOT_CALC에는 그대로 둬요 — 혜택 크기 비교(cards.js)·이번 달 챙길 혜택(plan.js)에선 fixed가 할인액이 아니라서요
+const isPriceFixed = b => b.typ==="가격고정" && b.fixed>0;
+// 안내 문장의 첫 문장만. "1.1%"처럼 숫자 사이 점에서 자르면 "수수료 1"로 잘려서(2026-11), 숫자 앞의 점은 안 잘라요
+const firstSentence = t => String(t||"").split(/\.(?!\d)/)[0].trim();
 // 천 단위 쉼표 (1234567 → "1,234,567"). 예전엔 toLocaleString("ko-KR")을 썼는데, 폰에서 한 번에 수천 번 불리면 느려서
 //   (2026-11 성능 점검: 기록할 때 가장 오래 걸린 함수) 같은 결과를 내는 정규식으로 바꿨어요
 const won = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");

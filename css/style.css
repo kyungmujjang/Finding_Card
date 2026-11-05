@@ -1013,3 +1013,33 @@ h1{letter-spacing:0}
 @keyframes fdOut{from{transform:rotateX(0)}to{transform:rotateX(90deg)}}
 @keyframes fdIn{from{transform:rotateX(-90deg)}to{transform:rotateX(0)}}
 @media (prefers-reduced-motion:reduce){.flipnum .fdOut,.flipnum .fdIn{animation:none}}
+
+/* ✂️ 나눠 결제 (ui.js splitHtml, 2026-11): 결제 버튼 아래 접힌 한 줄 */
+.fold.split{margin-top:10px}
+.fold.split .payout{margin-top:8px}
+.fold.split .sm{font-size:13px;margin:6px 2px 0}
+/* 나눠 내기 경우의 수 (ui.js splitHtml): 묶음마다 카드별 금액 + 합계 줄. 한 장보다 더 받는 묶음만 진하게 */
+.splitopt{margin-top:10px;opacity:.7}
+.splitopt.better{opacity:1}
+.splitsum{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;margin:6px 4px 0}
+.splitsum .up{color:var(--mil)}
+.splitsum .down{color:var(--muted)}
+/* 분류만 말해서 0원일 때 "이 가게면 혜택 있어요 [CGV]" (ui.js brandChipsHtml) */
+.chips.brandpick{align-items:center;padding:10px 0 2px}
+.chips.brandpick .muted{flex:none;font-size:13px}
+.chips.brandpick button{color:var(--ink);font-weight:600}
+/* 📋 결제 문자로 기록 (sms.js): 미리 보기 줄마다 체크칸, 기록 안 할 줄(이미 있음·취소)은 흐리게 */
+.smsfold{margin-top:12px}
+.smsfold textarea{width:100%;margin-top:8px;font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
+.smsbox{margin-top:10px}
+.smsrow{display:flex;gap:10px;align-items:flex-start;padding:8px 2px;border-bottom:1px solid var(--line)}
+.smsrow input{margin-top:4px}
+.smsrow small{color:var(--muted)}
+.smsrow.off{opacity:.55}
+/* 🎖️ PX 남은 혜택 한 줄 (cards.js pxLeftHtml): 다 쓴 카드는 흐리게 */
+.pxleft{font-size:13px;color:var(--muted);margin:10px 2px 0;line-height:1.6}
+.pxleft span{color:var(--ink);white-space:nowrap}
+.pxleft span.done{color:var(--muted);text-decoration:line-through}
+/* 📲 결제 알림 받은 함 한 줄 (sms.js renderNotiInbox): 카드 추천 탭 맨 위, 알림이 있을 때만 */
+.notiinbox{margin:6px 0 2px}
+.notibar{display:flex;justify-content:space-between;align-items:center;width:100%;padding:12px 14px;border:none;border-radius:var(--radius,16px);background:var(--surface);color:var(--ink);box-shadow:var(--shadow);font:inherit;font-size:15px}

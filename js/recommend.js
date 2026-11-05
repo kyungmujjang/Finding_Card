@@ -25,6 +25,16 @@ function nextMonthGain(card, amount, d, counts){
   const a=tierInfo(card,before), b=tierInfo(card,after);
   return {before, after, gain:b.limit-a.limit, limBefore:a.limit, limAfter:b.limit, gap: b.nextAt? b.nextAt-after : Infinity, nextAt:b.nextAt, nextLimit:b.nextLimit};
 }
+// 결제 후 이번 달 실적에서 "다음 실적 조건"까지 남은 금액 (동점일 때 실적을 어느 카드에 쌓을지 정하는 데 써요, 2026-11)
+//   예전엔 통합한도 구간(DATA.pools)만 봐서, 이번 달 실적이 다 0원이면 신한·하나·KB가 모두 10만원으로 같아
+//   늘 카드 목록 첫 번째(신한)가 나왔어요. 혜택 줄마다 붙은 조건("지난달 실적 8만원 이상", score.js perfLevelsOf)도 같이 봐요.
+//   반환: {gap: 남은 금액(조건이 없으면 Infinity), level: 다음 조건 금액}
+function perfGapOf(card, after){
+  const c=CARDS.find(x=>x.name===card)||{};
+  const levels=[...perfLevelsOf(card), ...(DATA.pools[c.pool]||[]).map(t=>t[0])].filter(L=>L>after);
+  if(!levels.length) return {gap:Infinity, level:null};
+  const level=Math.min(...levels); return {gap:level-after, level};
+}
 
 // 체감 점수 차이가 작으면(SCORE.band 안) 실제로 받는 금액이 큰 카드를 앞에 둬요.
 // 예: PX 8천원 — IBK 1,200원(조건 확인 필요라 체감 960원)이 신한 1,000원보다 뒤로 밀리지 않게.
@@ -48,7 +58,11 @@ function recommend(text){
   const {place, amount:am} = parseQuery(pd.rest);
   const amount = am ?? 10000;
   const found = findBenefits(place);
-  const res = {text, place, amount, assumed: am==null, label:found.label||place, d, cat: inferCat(place)};
+  // 분류로만 찾았으면(동네 세탁소 → 생활, 치킨 → 외식) 화면·기록엔 사용자가 말한 이름을 그대로 써요 (2026-11).
+  //   예전엔 "생활 30,000원"으로 나오고 가계부에도 "생활"로 남아서 어디서 쓴 건지 알 수 없었어요.
+  //   가맹점으로 찾은 경우(스벅 → 스타벅스)는 지금처럼 가맹점 이름을 써요
+  const label = found.mode==="cat" && norm(place)!==norm(found.label) ? place : (found.label||place);
+  const res = {text, place, amount, assumed: am==null, label, d, cat: inferCat(place)};
   if(!place){ res.error="어디서 쓰는지 알려주세요. 예: 스타벅스 1만원"; return res; }
   res.unknown = !found.list && !found.known;
   res.branded = (found.branded||[]).filter(b=>myCards().some(c=>c.name===b.card));
@@ -69,13 +83,17 @@ function recommend(text){
   const tied = rank.filter(r=>r.total===top);
   // sc0: 내 기록 조정(model.js) 없이 본 점수. 조정이 꺼져 있거나 기록이 짧으면 sc와 같아요.
   const mw = S.scoreMode==="amount" ? 0 : modelWeight(d);
-  rank.forEach(r=>{ r.counts=countsForPerf(r.card.name, r.list, res.cat, res.place, r.combo); r.nm=nextMonthGain(r.card.name, amount, d, r.counts); r.sc=scoreCard(r,d);
+  rank.forEach(r=>{ r.counts=countsForPerf(r.card.name, r.list, res.cat, res.place, r.combo); r.nm=nextMonthGain(r.card.name, amount, d, r.counts);
+    r.pg = r.counts ? perfGapOf(r.card.name, r.nm.after) : {gap:Infinity, level:null}; r.sc=scoreCard(r,d);
     r.sc0 = mw ? withoutModel(()=>scoreCard(r,d)) : r.sc; });
   // 같은 점수·같은 금액이면: 다음 달 통합한도 → 실적 채우기로 살아나는 혜택 → 다음 구간까지 가까운 순
   // 실적 채우기는 기록을 믿을 수 있을 때만 써요. 못 믿는 정보로 동점 순서를 정해도 시뮬레이션에서 가끔 손해였어요.
   const fillRaw = r => (r.sc && r.sc.fill && r.sc.fill.trusted) ? r.sc.fill.raw : 0;
-  const byScore = key => (a,b)=> key(b).score-key(a).score || b.total-a.total || b.nm.gain-a.nm.gain || fillRaw(b)-fillRaw(a) || a.nm.gap-b.nm.gap;
-  if(S.scoreMode==="amount") rank.sort((a,b)=> b.total-a.total || b.nm.gain-a.nm.gain || a.nm.gap-b.nm.gap);
+  //   그다음은 이 결제가 실적에 들어가는 카드 → 사용자가 고른 "실적 모을 카드"(설정 S.mainCard) → 다음 실적 조건까지 가까운 카드(perfGapOf) 순이에요
+  const isMain = r => S.mainCard && r.card.name===S.mainCard ? 1 : 0;
+  const byPerf = (a,b)=> (b.counts?1:0)-(a.counts?1:0) || isMain(b)-isMain(a) || a.pg.gap-b.pg.gap || a.nm.gap-b.nm.gap;
+  const byScore = key => (a,b)=> key(b).score-key(a).score || b.total-a.total || b.nm.gain-a.nm.gain || fillRaw(b)-fillRaw(a) || byPerf(a,b);
+  if(S.scoreMode==="amount") rank.sort((a,b)=> b.total-a.total || b.nm.gain-a.nm.gain || byPerf(a,b));
   else { rank.sort(byScore(r=>r.sc)); keepCloseByAmount(rank); }
   // 잘못된 추천을 줄이는 안전장치: 내 기록 조정(예측)이 1위를 바꿀 수 있는 건 아래 둘을 모두 지킬 때뿐이에요.
   //   ① 새 1위가 원래 1위보다 "지금 받는 금액"이 적지 않을 것 (예측 때문에 지금 덜 받는 카드를 추천하지 않기)
@@ -105,6 +123,7 @@ function recommend(text){
   if(tied.length>1 && rank[0].total===top && (S.scoreMode==="amount" || rank.filter(r=>r.total===top && Math.abs(r.sc.score-rank[0].sc.score)<0.5).length>1)) res.tie = tied.length;
   res.reason = S.scoreMode==="amount" ? "" : scoreReason(rank);
   res.rank=rank; res.top=rank[0].total;
+  if(!_probe) res.split = splitPlan(rank, amount, d);
   // 이번 결제로 1위 카드 혜택의 이번 달(분기·올해) 한도·횟수가 끝나는지: 결제했다고 치고 한 번 더 계산해 봐요
   const w=rank[0];
   if(!_probe && w && w.total>=100){
@@ -124,6 +143,56 @@ function recommend(text){
     } finally { S.usage=keepU; _probe=false; }
   }
   return res;
+}
+
+// ---------- 나눠 결제 (2026-11) ----------
+// 같은 금액을 카드 여러 장으로 나눠 내면 더 받는 경우가 있어요. 쓰는 돈은 그대로라 소비를 부추기지 않아요.
+//   예: PX 3만원 — 신한 한 장이면 3만원 이상 20% = 6,000원, 하나 1.7만원(30%, 월 5천원 한도) + IBK 1.3만원(15%) = 6,950원
+//   카드마다 혜택이 "건당 1천원까지", "월 5천원까지", "3만원 이상부터"처럼 금액 구간이 있어서 생겨요.
+// 경우의 수를 모두 보여줘요 (2026-11 사용자 결정, 예전엔 가장 좋은 것 하나만·500원/10% 이상일 때만 보였어요):
+//   혜택이 있는 카드 2장·3장·4장의 모든 묶음마다 가장 많이 받게 나누는 방법 하나씩. 한 장보다 덜 받는 묶음도 보여주고 차이를 적어요.
+//   나누는 금액은 1천원 단위(금액이 크면 60칸)이고, 묶음 안의 카드는 모두 혜택을 받아야 해요(0원인 카드는 그 카드를 뺀 묶음과 같아서).
+//   한도·횟수를 다 쓴 카드(예: 하나 PX 이번 달 5천원 다 받음)는 calc가 0원을 주니 묶음에 안 들어가요.
+// 찾는 방법: 묶음마다 "앞 카드에 x원, 나머지를 뒤 카드들에" 를 기억하며(memo) 다 따져 봐요. 카드 4장·60칸이라 수십 ms 안에 끝나요.
+//   ⚠ 횟수·한도를 여러 장 쓰게 되는 건 점수(기회비용)에 안 넣었어요. 그래서 1위 추천은 그대로 두고 접힌 목록으로만 보여줘요
+const SPLIT = { maxSteps:60, minAmount:2000 };
+function splitPlan(rank, amount, d){
+  if(amount<SPLIT.minAmount) return null;
+  const cards=rank.filter(r=>r.list && r.list.length);
+  if(cards.length<2) return null;
+  const best1=Math.max(0, ...rank.map(r=>r.total));
+  const step=Math.max(1000, Math.ceil(amount/SPLIT.maxSteps/1000)*1000);
+  const memo=new Map();
+  const valueAt=(r, amt)=>{ const k=r.card.name+"|"+amt; if(memo.has(k)) return memo.get(k);
+    const results=r.list.map(b=>calc(b, amt, d, false)), combo=bestForCard(results, amt, d, false);
+    const v={value:combo.reduce((t,x)=>t+x.value,0), combo}; memo.set(k,v); return v; };
+  // group의 카드들(i번째부터)로 amt원을 나눠 낼 때 가장 많이 받는 방법. 모든 카드가 1칸(step) 이상, 혜택 0원보다 커야 해요
+  const bestSplit=(group, i, amt, m)=>{
+    const key=i+"|"+amt; if(m.has(key)) return m.get(key);
+    let top=null;
+    if(i===group.length-1){ const v=valueAt(group[i], amt); if(v.value>0) top={total:v.value, parts:[{card:group[i].card, amount:amt, value:v.value, combo:v.combo}]}; }
+    else for(let x=step; x<=amt-step*(group.length-1-i); x+=step){
+      const v=valueAt(group[i], x); if(!(v.value>0)) continue;
+      const rest=bestSplit(group, i+1, amt-x, m); if(!rest) continue;
+      const total=v.value+rest.total;
+      if(!top || total>top.total) top={total, parts:[{card:group[i].card, amount:x, value:v.value, combo:v.combo}, ...rest.parts]};
+    }
+    m.set(key, top); return top;
+  };
+  const options=[];
+  const n=cards.length;
+  for(let mask=1; mask<(1<<n); mask++){
+    const group=cards.filter((_,k)=>mask & (1<<k));
+    if(group.length<2 || amount<step*group.length) continue;
+    const top=bestSplit(group, 0, amount, new Map());
+    if(!top) continue;
+    top.parts.sort((p,q)=>q.amount-p.amount);
+    options.push({...top, gain: top.total-best1});
+  }
+  if(!options.length) return null;
+  // 많이 받는 순, 같으면 카드 수가 적은 순 (계산대에서 덜 번거롭게)
+  options.sort((a,b)=>b.total-a.total || a.parts.length-b.parts.length);
+  return {best1, options};
 }
 
 // 혜택 0원인 카드 줄의 "왜 못 받는지" 한 줄 (2026-11)

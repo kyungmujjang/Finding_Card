@@ -30,6 +30,10 @@ const DEFAULT = {
   quests:{},    // 퀘스트: 단계 체크·완료·숨김 (quests.js)
   // nick: 부를 이름(처음 화면·설정), toneMode: 말투 "rank"(계급 따라, 기본)|"plain"(해요체) — tone.js
   discount:{},  // 장병 할인업소: 고른 지역·분류 (discounts.js)
+  // mainCard: 혜택이 같거나 없을 때 실적을 모을 카드 (설정 💳 내 카드, recommend.js byPerf). 비우면 앱이 고르기 (2026-11)
+  mainCard:"",
+  // notiInbox: 📲 결제 알림 받은 함 [{id, text, at}] — 앱이 받아 둔 결제 알림 원문. 확인·저장하면 지워요 (sms.js, 이 기기에만)
+  notiInbox:[],
   mapApp:"naver", // 할인업소 🗺️ 지도 버튼으로 열 지도 앱: naver(네이버 지도) | kakao(카카오맵)
   // salaryAccts: 군 급여 받는 계좌 [{bank, amount}] 최대 2개 (state.js salaryAcctsOf). 처음엔 없어서 예전 salary 하나로 봐요
   usage:[]

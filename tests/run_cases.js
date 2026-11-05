@@ -12,7 +12,7 @@ const ctx = {
 };
 ctx.window = ctx; vm.createContext(ctx);
 // 계산에 필요한 파일만, index.html과 같은 순서로
-for (const f of ["data","util","state","parse","calc","score","model","legal","recommend","alerts","rollover"]) {
+for (const f of ["data","util","state","parse","calc","score","model","legal","recommend","alerts","rollover","sms","service"]) {
   // const/let은 vm 전역에 안 남아서 var로 바꿔 읽어요 (테스트에서만)
   const src = fs.readFileSync(path.join(ROOT,"js",f+".js"),"utf8").replace(/^(const|let) /gm,"var ");
   try { vm.runInContext(src, ctx, {filename:f+".js"}); }
@@ -115,6 +115,88 @@ const lt = vm.runInContext(`(()=>{ const kt=S.testDate, km=S.myCards; S.testDate
   const r=lifeTips(today(), myCards()).map(x=>x.t); S.testDate=kt; S.myCards=km; return r.join(" || "); })()`, ctx);
 const ltok = /내일은 매월 10일 · 신한 나라사랑/.test(lt); if(!ltok) fail++;
 console.log(`${ltok?"✓":"✗"} 내일만 있는 혜택 팁: ${lt.slice(0,80)}`);
+// 안내 문장 첫 문장: "1.1%"의 점에서 자르지 않아요 (2026-11, 하나 해외 수수료 안내가 "수수료 1"로 잘렸어요)
+const fs1 = vm.runInContext(`[firstSentence("국제브랜드 수수료 1.1% + 건당 US$0.5 면제. 체크결제 설정 시엔 수수료 부과"), calc(BMAP["HN-24"], 100000, D("2026-11-12"), false).why]`, ctx);
+const fsok = fs1[0]==="국제브랜드 수수료 1.1% + 건당 US$0.5 면제" && fs1[1].includes("1.1%"); if(!fsok) fail++;
+console.log(`${fsok?"✓":"✗"} 안내 첫 문장이 소수점에서 안 잘림 (${fs1[1]})`);
+// 가게 이름 뒤 숫자: "이마트24"는 다른 가게, "CGV 2D 관람권"은 같은 가게 (2026-11)
+const mh = vm.runInContext(`[merchHas("이마트24","이마트"), merchHas("CGV 2D 관람권","cgv"), merchHas("GS25","gs")]`, ctx);
+const mhok = JSON.stringify(mh)==="[false,true,false]"; if(!mhok) fail++;
+console.log(`${mhok?"✓":"✗"} 가게 이름 뒤 숫자 구분: 이마트≠이마트24, CGV=CGV 2D 관람권 (${JSON.stringify(mh)})`);
+// 분류로만 찾은 곳은 사용자가 말한 이름을 그대로 (동네 세탁소 → "생활"이 아니라 "동네 세탁소") (2026-11)
+const lb = vm.runInContext(`(()=>{ S.myCards=CARDS.map(c=>c.name); S.testDate=""; return [recommend("동네 세탁소 3만원").label, recommend("스벅 1만원").label]; })()`, ctx);
+const lbok = JSON.stringify(lb)===JSON.stringify(["동네 세탁소","스타벅스"]); if(!lbok) fail++;
+console.log(`${lbok?"✓":"✗"} 기록 이름: 분류로 찾으면 말한 이름, 가맹점이면 가맹점 이름 (${JSON.stringify(lb)})`);
+// 혜택 없는 결제의 실적 쌓기: 혜택 줄마다 붙은 실적 조건(IBK 8만원)까지 봐요. 예전엔 통합한도 구간만 봐서 늘 카드 목록 첫 번째(신한)였어요 (2026-11)
+const pg = vm.runInContext(`[perfGapOf("IBK 나라사랑", 5000).level, perfGapOf("신한 나라사랑", 5000).level]`, ctx);
+const pgok = JSON.stringify(pg)==="[80000,100000]"; if(!pgok) fail++;
+console.log(`${pgok?"✓":"✗"} 다음 실적 조건: IBK 8만원 · 신한 10만원 (${JSON.stringify(pg)})`);
+// 결제 문자 읽기 (sms.js, 2026-11): 카드사마다 모양이 달라도 카드사·금액·날짜·사용처를 찾아요. 잔액·누적 금액은 결제 금액이 아니에요
+ctx.__sms = ["[Web발신]\n신한체크승인 김*수 12,000원 11/05 13:22 GS25해군마트 잔액1,234,567원",
+  "[Web발신]\nKB국민체크(1234)\n김*수님\n11/04 19:02\n4,500원\n스타벅스 사용",
+  "[Web발신]\n하나(5678)김*수님 11/03 08:10 일시불 8,000원 하나로마트 승인",
+  "신한체크승인 김*수 3,000원 11/05 13:22 CU 누적55,000원신한체크승인취소 김*수 4,000원 11/05 15:22 메가커피",
+  "신한카드(1234)승인 김*수 30,000원(일시불)12/28 10:00 쿠팡 누적123,456원"].join("\n\n");
+const sms = vm.runInContext(`smsParse(__sms, new Date("2026-11-05T12:00:00")).map(x=>[x.issuer,x.amount,x.date,x.place,x.cancel])`, ctx);
+const smsWant = [["신한카드",12000,"2026-11-05","GS25해군마트",false],["KB국민카드",4500,"2026-11-04","스타벅스",false],["하나카드",8000,"2026-11-03","하나로마트",false],
+  ["신한카드",3000,"2026-11-05","CU",false],["신한카드",4000,"2026-11-05","메가커피",true],["신한카드",30000,"2025-12-28","쿠팡",false]];
+const smsok = JSON.stringify(sms)===JSON.stringify(smsWant); if(!smsok) fail++;
+console.log(`${smsok?"✓":"✗"} 결제 문자 ${sms.length}건 읽기 (취소·작년 12월·붙은 문자 포함)${smsok?"":"  → "+JSON.stringify(sms)}`);
+const smsNo = vm.runInContext(`[smsLike("오늘 점심 맛있었다"), smsLike("PX 2만원"), smsLike("[Web발신] 신한체크승인 김*수 3,000원 11/05 CU")]`, ctx);
+const smsNoOk = JSON.stringify(smsNo)==="[false,false,true]"; if(!smsNoOk) fail++;
+console.log(`${smsNoOk?"✓":"✗"} 결제 문자가 아닌 입력은 그대로 추천으로 (${JSON.stringify(smsNo)})`);
+// 나눠 결제 (recommend.js splitPlan): 카드 묶음마다 가장 좋게 나누는 방법을 모두 보여줘요 (2026-11)
+//   PX 3만원: 신한 한 장 6,000원 < 하나 1.7만 + IBK 1.3만 6,950원 (두 장 묶음 중 1위)
+//   하나 PX 3만원 미만 30%(월 1만원·일 5천원, 2026-06-15 상품설명서)를 이번 달 다 받았으면
+//   "PX 2만원"에서 하나는 0원이고, 하나가 들어간 나눠 결제 묶음도 없어야 해요 (한도 끝난 혜택은 추천 안 해요)
+const sp = vm.runInContext(`(()=>{ S.myCards=CARDS.map(c=>c.name); S.usage=[]; S.testDate="2026-11-12"; CARDS.forEach(c=>{S.last[c.name]=600000;});
+  const r=recommend("PX 3만원"), o=r.split.options, two=o.find(x=>x.parts.length===2);
+  S.usage=[{id:"h1", date:"2026-11-10", card:"하나 나라사랑", place:"PX", cat:"PX", amount:20000},
+           {id:"h2", date:"2026-11-11", card:"하나 나라사랑", place:"PX", cat:"PX", amount:20000}]; recalcAll();
+  const got=S.usage.map(u=>u.value);
+  const r2=recommend("PX 2만원"); const hana=(r2.split?r2.split.options:[]).some(x=>x.parts.some(p=>p.card.name==="하나 나라사랑"));
+  S.usage=[]; recalcAll();
+  return [r.top, o.length, two.total, two.parts.map(p=>p.card.name+" "+p.amount).join("+"), hana, r2.rank.find(x=>x.card.name==="하나 나라사랑").total, got]; })()`, ctx);
+const spok = sp[0]===6000 && sp[2]===6950 && sp[3]==="하나 나라사랑 17000+IBK 나라사랑 13000" && sp[4]===false && sp[5]===0 && JSON.stringify(sp[6])==="[5000,5000]"; if(!spok) fail++;
+console.log(`${spok?"✓":"✗"} 나눠 결제 ${sp[1]}가지: 두 장 1위 ${sp[3]} = ${sp[2]}원 (한 장 ${sp[0]}원) · 하나 PX 2만원 두 번(하루 5천원씩) 받으면 월 1만원 끝 → 하나 ${sp[5]}원, 하나 묶음 없음 (${JSON.stringify(sp)})`);
+// 하나 PX 하루 5천원: 같은 날 두 번째 결제는 0원, 3만원 이상은 20%(따로 계산) (2026-06-15 상품설명서)
+const hd = vm.runInContext(`(()=>{ S.usage=[{id:"h1", date:"2026-11-12", card:"하나 나라사랑", place:"PX", cat:"PX", amount:20000}]; recalcAll();
+  const t=n=>recommend(n).rank.find(x=>x.card.name==="하나 나라사랑").total; const r=[t("PX 1만원"), t("PX 3만원"), t("PX 2만9천원")]; S.usage=[]; recalcAll(); return r; })()`, ctx);
+const hdok = JSON.stringify(hd)==="[0,6000,0]"; if(!hdok) fail++;
+console.log(`${hdok?"✓":"✗"} 하나 PX 하루 5천원 다 받은 날: 1만원 0원 · 3만원 20% 6,000원 · 2.9만원 0원 (${JSON.stringify(hd)})`);
+// KB 군 혜택(PX·KT)은 현역 복무 중에만 (2026-04-06 KB 상품설명서 "상기 서비스는 현역 복무 중인 경우에만 제공") (2026-11)
+const kbx = vm.runInContext(`(()=>{ const keep=S.service, kt=S.testDate; S.myCards=["KB국민 나라사랑"]; S.usage=[]; S.testDate="2026-11-12";
+  const t=()=>recommend("PX 2만원").top;
+  S.service={}; const unknown=t(); S.service={start:"2026-01-05", branch:"army"}; const serving=t();
+  S.service={start:"2027-03-02", branch:"army"}; const before=t(); S.service=keep; S.testDate=kt; S.myCards=CARDS.map(c=>c.name);
+  return [unknown, serving, before]; })()`, ctx);
+const kbxok = JSON.stringify(kbx)==="[1000,1000,0]"; if(!kbxok) fail++;
+console.log(`${kbxok?"✓":"✗"} KB PX: 입대일 모름·복무 중 1,000원, 입대 전 0원 (${JSON.stringify(kbx)})`);
+// 신한 슈퍼쏠저 앱 화면의 예시 그대로 (2026-11-06 사용자 제공): GS25 해군마트는 PX 하루 1회(1천원)를 쓰면 Life 편의점 20%로 넘어가요
+//   예시1) 해군마트 1만원 → PX 20% 1천원, 같은 날 6천원 → Life 편의점 20% 1천원
+//   예시2) 10일 해군마트 2천원 → PX 50% 1천원, 같은 날 6천원 → Life 편의점 20% 1천원
+const shx = vm.runInContext(`(()=>{ const kt=S.testDate; S.myCards=["신한 나라사랑"]; S.last["신한 나라사랑"]=150000; const out=[];
+  for(const [d,a] of [["2026-11-12","1만원"],["2026-09-10","2천원"]]){ S.testDate=d; S.usage=[];
+    const r1=recommend("GS25 해군마트 "+a); S.usage=[{id:"x", date:d, card:"신한 나라사랑", place:r1.label, cat:r1.cat, amount:r1.amount}]; recalcAll();
+    const r2=recommend("GS25 해군마트 6천원"); out.push([S.usage[0].value, S.usage[0].items.map(i=>i.id).join(), r2.top, r2.rank[0].combo.map(x=>x.b.id).join()]); }
+  S.usage=[]; recalcAll(); S.testDate=kt; S.myCards=CARDS.map(c=>c.name); return out; })()`, ctx);
+const shxok = JSON.stringify(shx)===JSON.stringify([[1000,"SH-01",1000,"SH-08"],[1000,"SH-02",1000,"SH-08"]]); if(!shxok) fail++;
+console.log(`${shxok?"✓":"✗"} 신한 슈퍼쏠저 예시: PX 1천원 받은 날 해군마트 6천원은 Life 편의점 20% 1천원 (${JSON.stringify(shx)})`);
+// 카톡 알림톡 (하나카드, 2026-11-06 사용자 제공 화면): 이름표("사용금액 :", "가맹점명 :")로 읽고, 국군복지단(WA마트)는 PX
+ctx.__kakao = "[하나카드] 체크카드 승인  안내\n\n◆ 사용금액 : 7,980원\n - 손님명 : 유*무님\n◆ 이용현황\n - 이용카드 : 하나 5*3*\n - 거래종류 : 체크\n - 가맹점명 : 국군복지단(WA마트)\n - 거래시간 : 10/21 17:23";
+const kk = vm.runInContext(`(()=>{ const a=smsParse(__kakao, new Date("2026-11-06T12:00:00"))[0], b=smsParse(__kakao.replace(/\\n/g,""), new Date("2026-11-06T12:00:00"))[0];
+  return [a.issuer, a.amount, a.date, a.place, b.place, inferCat(a.place)]; })()`, ctx);
+const kkok = JSON.stringify(kk)===JSON.stringify(["하나카드",7980,"2026-10-21","국군복지단(WA마트)","국군복지단(WA마트)","PX"]); if(!kkok) fail++;
+console.log(`${kkok?"✓":"✗"} 하나카드 카톡 알림톡: 7,980원 · 10/21 · 국군복지단(WA마트) → PX (${JSON.stringify(kk)})`);
+// 📲 결제 알림 받은 함 (sms.js, 2026-11): 같은 글은 한 번만, 못 읽은 알림은 따로, BC카드 알림은 IBK로
+const nb = vm.runInContext(`(()=>{ const keep=S.notiInbox; S.notiInbox=[];
+  const at=new Date("2026-11-05T12:00:00").getTime();
+  const a=notiInboxAdd([{text:"[Web발신] 신한체크승인 김*수 3,000원 11/05 13:22 CU", at}, {text:"[Web발신] 신한체크승인 김*수 3,000원 11/05 13:22 CU", at},
+    {text:"BC카드 승인 김*수 12,000원 11/04 19:02 군마트(PX)", at}, {text:"KB국민카드 결제 안내: 이번 달 결제 예정 금액을 확인하세요", at}, {text:"하나카드 오늘 승인 문자 안내: 김*수 ..", at}]);
+  const p=notiInboxParsed(); S.notiInbox=keep;
+  return [a, p.list.map(x=>x.issuer+" "+x.amount), p.raw.length]; })()`, ctx);
+const nbok = JSON.stringify(nb)===JSON.stringify([3,["신한카드 3000","IBK기업은행 12000"],1]);   // 결제 예정 안내는 아예 안 넣어요(3건), 못 읽은 건 '승인 문자 안내' 1건 if(!nbok) fail++;
+console.log(`${nbok?"✓":"✗"} 결제 알림 받은 함: 같은 알림 한 번만, 결제 예정 안내는 빼고, BC카드 → IBK, 못 읽은 알림 따로 (${JSON.stringify(nb)})`);
 // 기록 분류는 사전이 먼저: 다이소 → 생활 (예전엔 IBK 쿠폰 혜택 때문에 "쿠폰") (2026-11)
 const dcat = vm.runInContext(`inferCat("다이소")`, ctx);
 if(dcat!=="생활") fail++;

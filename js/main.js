@@ -56,6 +56,7 @@ document.querySelector("main").addEventListener("touchend", e=>{
 $("mprev").onclick=()=>shiftMonth(-1);
 $("mnext").onclick=()=>shiftMonth(1);
 $("addEntry").onclick=()=>openEntry(null);
+if(typeof bindSmsBox==="function") bindSmsBox();   // 📋 결제 문자로 기록 (sms.js)
 $("guideShow").onclick=()=>{ S.guideHide=false; save(); renderSvcTab(); showTab("svc"); window.scrollTo(0,0); };   // 설정 → 앱 정보 (guide.js)
 $("legalBtn").onclick=()=>openOnboard("docs");   // 설정의 약관 보기
 $("testDate").onchange=e=>{ S.testDate=e.target.value; checkRollover(); changed(); };   // 달이 바뀌면 "새 달 실적 확인" 상자도 바로 (예전엔 앱을 다시 열어야 떴어요) · 설정 탭 "개발·테스트용"
@@ -93,4 +94,5 @@ recalcAll(); save();
 renderAll();
 // 약관 동의 전이면(처음 쓰는 사람, 또는 약관이 바뀐 뒤) 처음 화면을 띄워요
 if(obNeeded()) openOnboard();   // 처음 쓰는 사람만 (onboard.js obNeeded, 2026-11 동의 화면 없앰)
+if(typeof payNotiInit==="function") payNotiInit();   // 📲 결제 알림 받은 함: 앱이 모아 둔 알림·?sms= 주소 (sms.js)
 connectDb();

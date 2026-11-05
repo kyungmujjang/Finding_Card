@@ -345,6 +345,48 @@ function searchHTML(r){
       return `<div class="bscard${x.live?"":" off"}"><div class="mch"><span class="mcsw" style="background:${x.c.color}"></span><b>${esc(x.c.short)}</b></div>${x.groups.map(g=>benefitRow(g,perf,r.themeObj)).join("")}</div>`; }).join("")+any};
 }
 // 금액 없이 물어봤을 때 "카드 추천" 결과 자리에 보여줘요. 금액 버튼을 누르면 바로 계산 추천으로 넘어가요.
+// 🎖️ 이번 달 PX 남은 혜택 한 줄 (2026-11): "하나 5,000원 · IBK 3회·1만원 · KB 2회·2,000원 · 신한 오늘 1회"
+//   장병이 가장 자주 쓰는 곳이라, 계산대 앞에서 "이번 달 어느 카드 혜택이 남았지?"를 한눈에 보게 했어요.
+//   카드마다 평소 PX 결제(건당 최소 금액이 없거나 가장 낮은 줄)를 기준으로, 지금 실적·날짜로 받을 수 있는 줄만 봐요.
+//   남은 횟수(오늘·이번 달)와 남은 금액(혜택 줄 월 한도·통합한도 중 작은 것, 5만원 이상이면 사실상 넉넉해서 생략)을 적어요.
+//   "더 쓰세요"가 아니라 "쓸 일이 있으면 어느 카드가 남았는지"만 알려줘요. 계산은 calc.js의 usedOf·countIds 그대로예요
+function pxLeftParts(d){
+  d=d||today();
+  const out=[];
+  for(const c of myCards()){
+    const lines=DATA.benefits.filter(b=>b.card===c.name && b.cat==="PX" && !NOT_CALC.has(b.typ) && checkPerf(b,d)[0] && checkDate(b,d));
+    if(!lines.length) continue;
+    const minOf=b=>b.min||0, low=Math.min(...lines.map(minOf));
+    const cand=lines.filter(b=>minOf(b)===low);
+    // 같은 구간에 줄이 여럿이면(신한 평소 20% + 10일 50%) 오늘 쓸 수 있는 것 중 할인율이 큰 줄
+    const b=cand.sort((x,y)=>(y.rate||0)-(x.rate||0))[0];
+    const sal=salaryAt(b), bits=[];
+    let out0=false, endWord="이번 달 끝";
+    for(const [period,f,word] of [["day","day_cnt","오늘 "],["month","mon_cnt",""]]){
+      let lim=b[f]; if(sal && b[f+"_sal"]!=null) lim=b[f+"_sal"];
+      if(!lim || lim>=9999) continue;
+      const used=b.cnt_ids ? countIds(b.cnt_ids,period,d) : usedOf("id",b.id,period,d)[1], left=Math.max(0,lim-used);
+      if(!left){ out0=true; if(period==="day") endWord="오늘 끝"; }
+      bits.push(`${word}${left}회`); break;   // 하루 횟수가 있으면 그것만 (더 자주 걸려서)
+    }
+    // 남은 금액: 월 한도·통합한도와 하루 한도(하나 PX 일 5천원, 2026-11 상품설명서) 중 가장 작은 것.
+    //   하루 한도가 가장 작으면 "오늘 5,000원"처럼 앞에 "오늘"을 붙여요
+    const money=[];
+    if(b.mon_lim) money.push({left:b.mon_lim-usedOf("id",b.id,"month",d)[0], day:false});
+    if(b.pool){ const lim=poolLimit(b.pool, perfFor(b.card,d)); if(lim) money.push({left:lim-usedOf("pool",b.pool,"month",d)[0], day:false}); }
+    if(b.day_lim) money.push({left:b.day_lim-usedOf("id",b.id,"day",d)[0], day:true});
+    const mm=money.length ? money.reduce((a,c)=>c.left<a.left?c:a) : null;
+    const m=mm ? Math.max(0, mm.left) : Infinity;
+    if(m<50000) bits.push(`${mm.day?"오늘 ":""}${won(m)}원`);
+    if(m<=0){ out0=true; endWord = mm.day ? "오늘 끝" : "이번 달 끝"; }
+    if(bits.length) out.push({card:c, text: out0 ? endWord : bits.join("·"), done:out0});
+  }
+  return out;
+}
+function pxLeftHtml(d){
+  const p=pxLeftParts(d); if(!p.length) return "";
+  return `<p class="pxleft">🎖️ PX 남은 혜택 · ${p.map(x=>`<span class="${x.done?"done":""}">${esc(x.card.short.replace(/ ?나라사랑/,""))} ${esc(x.text)}</span>`).join(" · ")}</p>`;
+}
 function renderSearch(q, el){
   el=el||$("result");
   if(!q){ el.innerHTML=""; return null; }
@@ -355,7 +397,7 @@ function renderSearch(q, el){
   if(!body.n){
     el.innerHTML=`<p class="bshead">"${esc(q)}"에서 내 카드로 받는 전용 혜택은 없어요</p>${body.html}${amts}`;
   } else {
-    el.innerHTML=`<p class="bshead"><b>${esc(r.label)}</b> 혜택 · 내 카드 ${body.n}장</p>${amts}${body.html}
+    el.innerHTML=`<p class="bshead"><b>${esc(r.label)}</b> 혜택 · 내 카드 ${body.n}장</p>${r.label==="PX"?pxLeftHtml():""}${amts}${body.html}
 `;
   }
   el.querySelectorAll("[data-amt]").forEach(b=>b.onclick=()=>{ const t=`${r.label} ${b.dataset.amt}원`; $("q").value=t; syncClr(); hint(""); run(t,false); });

@@ -37,6 +37,9 @@
   <!-- 혜택 모아 보기: 내 카드들의 테마 (js/cards.js) -->
   <div class="chips" id="bschips" aria-label="분야별 혜택 모아 보기"></div>
 
+  <!-- 📲 결제 알림 받은 함: 앱이 받아 둔 결제 알림이 있을 때만 한 줄 (js/sms.js renderNotiInbox) -->
+  <div class="notiinbox" id="notiInbox" hidden></div>
+
   <section id="result" aria-live="polite"></section>
 
   <!-- 이번 달 챙길 혜택: 다가오는 혜택 날·안 쓰면 사라지는 혜택·곧 끝나는 혜택 (js/plan.js renderBookBenefits)
@@ -96,6 +99,11 @@
     <p class="remind" id="b-remind" hidden></p>
     <details class="alllist"><summary>이 달 전체 내역 보기</summary><div id="list"></div></details>
     <button type="button" class="add" id="addEntry">직접 기록하기 (현금·다른 카드도 가능)</button>
+    <!-- 카드사 결제 문자를 붙여넣어 한 번에 기록 (js/sms.js). 이 기기 안에서만 읽어요 -->
+    <details class="stfold smsfold"><summary>📋 결제 문자로 기록</summary>
+      <textarea id="sms-text" rows="4" placeholder="카드사 결제 문자를 복사해서 붙여넣기 (여러 개 가능)"></textarea>
+      <div id="sms-out" aria-live="polite"></div>
+    </details>
   </section>
 
 
