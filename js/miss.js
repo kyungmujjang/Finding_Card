@@ -66,12 +66,12 @@ function missItems(d){
   return out;
 }
 
+// 줄 앞 그림(icon)은 화면에 안 그려요 (2026-11 사용자 의견 "메뉴 이름 앞 그림이 별로예요"). 값은 남겨 둬요
 function missHtml(){
   const M=missItems(today());
   if(!M.length) return "";   // 챙길 게 없으면 칸을 아예 안 보여줘요
-  return `<div class="ddh"><b>💸 놓치면 손해</b><span class="ddd sm">${M.length?`${M.length}개`:"없음"}</span></div>
-    ${M.length?`<div class="misslist">${M.map(x=>`<${x.go?`button type="button" data-missgo="${x.go}"`:"div"} class="miss"><span class="mi">${x.icon}</span>
-      <span class="mt"><b>${esc(x.text)}</b>${x.sub?`<small>${esc(x.sub)}</small>`:""}</span>${x.go?`<span class="mgo" aria-hidden="true">›</span>`:""}</${x.go?"button":"div"}>`).join("")}</div>`
+  return `<div class="ddh"><b>놓치면 손해</b><span class="ddd sm">${M.length?`${M.length}개`:"없음"}</span></div>
+    ${M.length?`<div class="misslist">${M.map(x=>`<${x.go?`button type="button" data-missgo="${x.go}"`:"div"} class="miss"><span class="mt"><b>${esc(x.text)}</b>${x.sub?`<small>${esc(x.sub)}</small>`:""}</span>${x.go?`<span class="mgo" aria-hidden="true">›</span>`:""}</${x.go?"button":"div"}>`).join("")}</div>`
     :`<p class="ddsub">지금 챙길 게 없어요 👍</p>`}`;
 }
 function bindMiss(){

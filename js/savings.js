@@ -103,7 +103,7 @@ function savingsInfo(d){
 // ---------- 가계부 탭의 적금 칸 ----------
 function savingsHtml(){
   const sv=savingsState(), info=svcInfo(today()), s=savingsInfo(today());
-  const lim=savingsLimitAt(sv.from || iso(info.start).slice(0,7));
+  const lim=savingsLimitAt(sv.from || (info ? iso(info.start).slice(0,7) : iso(today()).slice(0,7)));
   const md=d=>`${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일`;
   const form=`<div class="svform">
     <label>첫 번째 계좌 (한 달)<input type="number" inputmode="numeric" step="50000" min="0" id="sgA1" value="${+sv.a1||""}" placeholder="예: 300000"></label>
@@ -112,10 +112,14 @@ function savingsHtml(){
     <label>처음 넣은 달 <small>비우면 입대한 달</small><input type="month" id="sgFrom" value="${esc(sv.from||"")}"></label>
     <button type="button" class="ddok" id="sgSave">계산하기</button></div>
     <p class="ddnote">한 달 한도: 계좌당 ${man(lim.perAcct)}, 합계 ${man(lim.total)} (서로 다른 은행 2계좌, 5만원 단위)</p>`;
-  if(!s) return `<div class="ddh"><b>💰 장병내일준비적금</b></div>
+  // 입대일이 없으면 만기 금액은 못 구해요(전역하는 달을 몰라서). 넣은 납입액·한도 확인까지만 (2026-11)
+  const monthly=(+sv.a1||0)+(+sv.a2||0);
+  if(!s && !info) return `<div class="ddh"><b>장병내일준비적금</b>${monthly?`<span class="ddd sm">한 달 ${man(monthly)}</span>`:""}</div>
+    <p class="ddsub">${monthly?"전역 때 받을 돈은 입대일을 넣으면 계산돼요.":"한 달 납입액을 넣어 주세요."}</p>${form}`;
+  if(!s) return `<div class="ddh"><b>장병내일준비적금</b></div>
     <p class="ddsub">한 달 납입액을 넣으면 전역 때 받을 돈을 계산해요.</p>${form}`;
   // 머리줄은 🎯 목돈 칸과 같은 "2,019만원" 모양(manRound, service.js). man()은 "2019.2만원"처럼 나와서 칸마다 달라 보였어요
-  return `<div class="ddh"><b>💰 장병내일준비적금</b><span class="ddd sm">${manRound(s.total)}</span></div>
+  return `<div class="ddh"><b>장병내일준비적금</b><span class="ddd sm">${manRound(s.total)}</span></div>
     <p class="ddsub">전역할 때 받을 돈 (예상)</p>
     <div class="ddlist">
       <div><span>넣은 돈 (한 달 ${man(s.monthly)} × ${s.n}달, ${s.from.slice(2,4)}년 ${+s.from.slice(5)}월~${s.last.slice(2,4)}년 ${+s.last.slice(5)}월)</span><span>${won(s.principal)}원</span></div>

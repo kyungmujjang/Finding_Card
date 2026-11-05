@@ -81,9 +81,9 @@ function goalInfo(d){
 // ---------- 가계부 탭의 "전역 때 목돈" 칸 ----------
 function goalHtml(){
   const G=goalInfo(today()), g=goalState();
-  if(!G) return `<div class="ddh"><b>🎯 전역 때 목돈</b></div><p class="ddsub">복무 중일 때 계산해요.</p>`;
+  if(!G) return `<div class="ddh"><b>전역 때 목돈</b></div><p class="ddsub">복무 중일 때 계산해요.</p>`;
   const endWord=svcInfo(today()).br.end;
-  return `<div class="ddh"><b>🎯 ${endWord} 때 목돈</b><span class="ddd sm">${manRound(G.total)}</span></div>
+  return `<div class="ddh"><b>${endWord} 때 목돈</b><span class="ddd sm">${manRound(G.total)}</span></div>
     <p class="ddsub">${svcMd(G.end)} ${endWord} 때 예상</p>
     <div class="ddlist">
       <div><span>💰 적금 만기 (원금+이자+매칭)</span><span>${G.savingsInfo?`${won(G.savings)}원`:"적금 칸에 납입액을 넣어 주세요"}</span></div>

@@ -302,7 +302,7 @@ function updateTipButton(){
   const guide = typeof guideCanReopen==="function" && guideCanReopen();
   b.hidden = !T.length && !guide;
   if(b.hidden){ $("tip").hidden=true; return; }
-  b.innerHTML=`💡 TIP${T.length?` <b>${T.length}</b>`:""}`;
+  b.innerHTML=`TIP${T.length?` <b>${T.length}</b>`:""}`;
   b.classList.toggle("hi", hi);
   b.setAttribute("aria-label", T.length ? `팁 ${T.length}개 보기` : "팁 없음");
   if(!$("tip").hidden) showTip(tipIdx);   // 열려 있으면 내용 갱신
@@ -310,7 +310,7 @@ function updateTipButton(){
   if(!tipOpened && T.length && !document.body.classList.contains("ob-open")){ tipOpened=true; showTip(tipAdvance()); }
 }
 // 👋 처음 시작하기를 숨겼는데 아직 할 일이 남았으면, TIP 카드에서 다시 열 수 있어요 (guide.js, 2026-11)
-const tipGuideBtn = () => typeof guideCanReopen==="function" && guideCanReopen() ? `<button type="button" class="tipb tipguide" id="tipGuide">👋 시작하기</button>` : "";
+const tipGuideBtn = () => typeof guideCanReopen==="function" && guideCanReopen() ? `<button type="button" class="tipb tipguide" id="tipGuide">시작하기</button>` : "";
 function showTip(i){
   const el=$("tip"), T=tipShown();
   // 팁이 없으면 "처음 시작하기" 한 줄만 (팁이 없다는 말과 시작하기 버튼이 같이 있으면 헷갈려서)

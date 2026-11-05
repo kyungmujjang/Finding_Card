@@ -141,6 +141,20 @@ function serve() {
     ok("콘솔 오류 없음 (결제 알림)", !p.errs.length, p.errs);
     await ctx.close();
   }
+  // ---------- 5-2. 입대일 없이 쓰기 (2026-11 사용자 의견 "입대일 안 넣어도 쓸 수 있게") ----------
+  {
+    const p = await open("2026-11-06T12:00:00+09:00", { started: { v: 1 }, nick: "민수" });
+    ok("입대일 없이: 군 생활 탭에 퀘스트·휴가가 보여요", (await p.locator('[data-key="sec-quest"]').count()) === 1 && (await p.locator('[data-key="sec-leave"]').count()) === 1);
+    ok("입대일 없이: 전역일이 필요한 전역 준비는 안 보여요", (await p.locator('[data-key="sec-ck"]').count()) === 0);
+    await p.click("#t-book"); await p.waitForTimeout(250);
+    ok("입대일 없이: 달력에 휴가 칠하기 버튼", (await p.locator("[data-lvopen-brush]").count()) === 1);
+    await p.evaluate(() => { const d = document.querySelector('[data-key="sec-pay"]'); if (d) d.open = true; });
+    await p.selectOption("#payRank", "일병"); await p.waitForTimeout(250);
+    ok("입대일 없이: 계급을 고르면 월급 계산", /쓸 수 있는 돈/.test(await txt(p, '[data-key="sec-pay"]')));
+    ok("메뉴 이름 앞에 그림이 없어요 (설정·분야 버튼·TIP)", !/\p{Extended_Pictographic}/u.test((await txt(p, "#setform")) + (await txt(p, "#bschips")) + (await txt(p, "#tipBtn"))));
+    ok("콘솔 오류 없음 (입대일 없이)", !p.errs.length, p.errs);
+    await p.context().close();
+  }
   // ---------- 6. 다른 사람 D-day · 백업 알림 · 좁은 화면 ----------
   {
     const usage = Array.from({ length: 25 }, (_, i) => ({ id: "u" + i, date: "2027-01-" + String(1 + i).padStart(2, "0"), place: "PX", cat: "PX", card: "신한 나라사랑", amount: 10000 }));

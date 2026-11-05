@@ -214,14 +214,14 @@ function svcHeadHtml(info){
   if(info.before) return svcHeadPreHtml(info);
   const rankLine = info.next ? `${esc(info.rank)} → ${info.next.rank} ${svcD(info.next.left)}` : esc(info.rank);
   const addr = typeof toneAddr==="function" ? toneAddr() : "";   // "민수 상병님" / "민수 일병" / "" (tone.js)
-  return `<div class="ddh"><b>🎖️ ${addr?esc(addr)+" ":""}${endWord}까지</b><span class="ddd">${svcD(info.left)}</span></div>
+  return `<div class="ddh"><b>${addr?esc(addr)+" ":""}${endWord}까지</b><span class="ddd">${svcD(info.left)}</span></div>
     <div class="bar ddbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${info.pct.toFixed(1)}" aria-label="복무한 비율"><i style="width:${info.pct.toFixed(1)}%"></i></div>
     <p class="ddsub ddline"><span>${rankLine}</span><b id="ddLive" class="flipnum" aria-label="복무율 ${(info.before?0:svcLivePct(info,today())).toFixed(SVC_LIVE_DIGITS)}%">${svcLiveHtml((info.before?0:svcLivePct(info,today())).toFixed(SVC_LIVE_DIGITS)+"%")}</b></p>`;
 }
 
 function svcHeadPreHtml(info){
   const addr = typeof toneAddr==="function" ? toneAddr() : "";
-  return `<div class="ddh"><b>🎖️ ${addr?esc(addr)+" ":""}입대까지</b><span class="ddd">${svcD(svcDays(today(),info.start))}</span></div>
+  return `<div class="ddh"><b>${addr?esc(addr)+" ":""}입대까지</b><span class="ddd">${svcD(svcDays(today(),info.start))}</span></div>
     <div class="bar ddbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="복무한 비율"><i style="width:0%"></i></div>
     <p class="ddsub ddline"><span>${info.br.end}까지 ${svcD(info.left)}</span><b id="ddLive" class="flipnum">${svcLiveHtml((0).toFixed(SVC_LIVE_DIGITS)+"%")}</b></p>`;
 }
@@ -292,7 +292,9 @@ const MONEY_PARTS = [
   ["savingsHtml","bindSavings","save"],    // 적금 (savings.js) — 입대일이 있어야 계산돼요
   ["goalHtml","bindGoal","goal"],          // 전역 때 목돈 예상 (goal.js) — 월급·적금을 모아서
 ];
-const NEED_SVC = new Set(["pay","save","goal"]);    // 입대일(svcInfo) 없이는 못 그리는 칸
+// 입대일(svcInfo) 없이는 못 그리는 칸: 전역일이 있어야 계산되는 것만 (2026-11 사용자 의견 "입대일 안 넣어도 쓸 수 있게").
+//   월급은 계급을 직접 고르면(pay.js), 적금은 납입액·한도까지는(savings.js), 퀘스트·휴가는 입대일 없이도 돼요
+const NEED_SVC = new Set(["goal","ck","miss"]);
 
 // 칸 하나를 "접히는 상자"로: 맨 위 머리줄(<div class="ddh">…</div>, 제목 + 핵심 숫자)을 누르는 줄(summary)로 써요.
 // 그래서 접혀 있어도 "🏖️ 휴가 D-18", "💰 장병내일준비적금 2,019만원"처럼 한 줄 요약이 보여요.
@@ -321,9 +323,11 @@ function renderSvcTab(){
   const box=$("svc"); if(!box) return;
   const info=svcInfo(today());
   if(!info){
-    // 입대일이 없어도(기다리는 가족 등) 👥 다른 사람 D-day는 쓸 수 있게 아래에 같이 그려요 (others.js)
-    renderParts(box, [["othersHtml","bindOthers","others"]], (typeof guideHtml==="function"?guideHtml():"")+`<section class="svsec"><div class="ddh"><b>🎖️ 입대일부터 넣어 주세요</b></div>
-      <p class="ddsub">입대일을 넣으면 전역일·휴가·퀘스트를 챙겨 드려요.</p>${svcFormHtml("sx")}</section>`);
+    // 입대일이 없어도 퀘스트·휴가·다른 사람 D-day는 그대로 써요 (2026-11 사용자 의견 "입대일 안 넣어도 쓸 수 있게").
+    //   전역일이 있어야 하는 칸(전역 준비·놓치면 손해)만 빼고(NEED_SVC), 맨 위엔 입대일 넣는 칸 하나만 둬요
+    //   (예전엔 이 칸과 다른 사람 D-day만 있어서 입대일을 넣기 전엔 군 생활 탭을 거의 못 썼어요)
+    renderParts(box, SVC_PARTS.filter(([,,key])=>!NEED_SVC.has(key)), (typeof guideHtml==="function"?guideHtml():"")+`<section class="svsec"><div class="ddh"><b>입대일 넣기</b><span class="ddd sm">전역일 D-day</span></div>
+      ${svcFormHtml("sx")}</section>`);
     bindSvcForm("sx"); if(typeof bindGuide==="function") bindGuide(); return;
   }
   const endWord=info.br.end, st=svcStats(info, today()), sv=svcState();
@@ -349,7 +353,7 @@ function renderSvcTab(){
       <p class="ddnote">실제와 다르면 맨 아래 ✏️에서 조기 진급·누락을 눌러 주세요.</p></details>`:""}
 </section>`;
   // 날짜 고치기는 자주 안 쓰니까 맨 아래에 (💸 놓치면 손해·퀘스트·휴가가 먼저 보이게)
-  const tail=`<details class="svsec svfold" data-key="sec-svedit"><summary class="ddh"><b>✏️ ${endWord}일·입대일·진급일 고치기</b></summary>
+  const tail=`<details class="svsec svfold" data-key="sec-svedit"><summary class="ddh"><b>${endWord}일·입대일·진급일 고치기</b></summary>
       <div class="set svedit">${svcSettingsHtml("se")}</div></details>`;
   renderParts(box, SVC_PARTS, head, tail);
   bindSvcSettings(box, "se");
@@ -382,7 +386,7 @@ function renderMoneyParts(){
   const box=$("bk-money"); if(!box) return;
   const has=!!svcInfo(today());
   const parts=MONEY_PARTS.filter(([,,key])=>has || !NEED_SVC.has(key));
-  const head = has ? "" : `<p class="ddsub">군 생활 탭에서 입대일을 넣으면 월급·적금도 계산해요.</p>`;
+  const head = "";   // 입대일이 없어도 월급(계급 직접 고르기)·적금은 그려요. 목돈만 빠져요 (NEED_SVC)
   renderParts(box, parts, head);
 }
 

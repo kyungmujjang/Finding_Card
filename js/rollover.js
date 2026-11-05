@@ -79,7 +79,7 @@ function renderRollover(){
       : `<small>${pmo}월 기록 ${d.n}건${d.base?` + 기록 전 사용액 ${won(d.base)}원`:""}</small>`;
     return `<label>${esc(c.short)}<input type="number" inputmode="numeric" min="0" step="1000" data-roll="${esc(c.name)}" value="${S.last[c.name]||0}">${note}</label>`;
   }).join("");
-  box.innerHTML=`<b>📅 ${mo}월이 됐어요. ${pmo}월 실적을 확인해 주세요</b>
+  box.innerHTML=`<b>${mo}월이 됐어요. ${pmo}월 실적을 확인해 주세요</b>
     <p>이번 달 혜택과 혜택 한도는 <b>${pmo}월 실적</b>으로 정해져요. 카드사 앱에서 ${pmo}월 이용금액(실적)을 보고 넣어 주세요. 앱에 기록한 결제로 미리 채워 뒀지만, 기록하지 않은 결제가 있으면 실제보다 작아요.</p>
     <div class="rgrid">${rows}</div>
     <div class="ib"><button type="button" id="roll-ok">확인했어요</button><button type="button" class="ghost" id="roll-later">나중에</button></div>`;
@@ -155,7 +155,7 @@ function perfBenefitWords(list, max=6){
 function perfTiersHtml(card, last, spend){
   const T=perfTiers(card); if(T.length<2) return "";
   const now=perfTierAt(T, last), next=spend!=null ? perfTierAt(T, spend) : null;
-  return `<details class="fold ptiers" data-key="pt-${esc(card)}"><summary>📶 실적 구간별 혜택 보기</summary>
+  return `<details class="fold ptiers" data-key="pt-${esc(card)}"><summary>실적 구간별 혜택 보기</summary>
     <ol class="ptl">${T.map((t,i)=>`<li class="${i===now?"now":""}">
       <div class="pth"><b>${t.from?`${man(t.from)} 이상`:"실적 없이"}</b>
         ${i===now?`<span class="ptag">이번 달</span>`:""}${next!=null && i===next && i!==now?`<span class="ptag nx">다음 달 예상</span>`:""}
@@ -209,7 +209,7 @@ function renderPerfAsk(){
   box.hidden=false;
   // 접힌 한 줄로 시작해요 (카드 추천 탭이 스크롤 없이 한 화면에 들어오게). 누르면 구간 버튼이 펼쳐져요
   const open=box.querySelector("details")?.open || false;
-  box.innerHTML=`<details class="svfold paf"${open?" open":""}><summary class="ddh"><b>📝 지난달 실적을 넣어 주세요</b><span class="ddd sm">${need.length}장</span></summary>
+  box.innerHTML=`<details class="svfold paf"${open?" open":""}><summary class="ddh"><b>지난달 실적을 넣어 주세요</b><span class="ddd sm">${need.length}장</span></summary>
     <p class="bs">넣기 전엔 실적 조건이 있는 혜택이 0원으로 나와요.</p>
     ${perfPickHtml(need)}
     <div class="svbtns"><button type="button" class="ddok" id="paSave">저장</button><button type="button" class="ddx" id="paLater">오늘은 그만 보기</button></div></details>`;

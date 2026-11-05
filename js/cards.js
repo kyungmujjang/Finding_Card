@@ -221,7 +221,7 @@ function renderMyCards(){
     if(!ex) return `<div class="mcwrap">${del}<article class="mc fold">${head}</article></div>`;
     return `<div class="mcwrap">${del}<article class="mc">
       ${head}
-      <div class="themes">${th.length?th.map(t=>`<span class="theme">${t.icon} ${esc(t.id)}</span>`).join(""):`<span class="theme">기타</span>`}</div>
+      <div class="themes">${th.length?th.map(t=>`<span class="theme">${esc(t.id)}</span>`).join(""):`<span class="theme">기타</span>`}</div>
       <div class="mcs">${perfLine}${poolLine}</div>
       ${lastRow}
       ${typeof perfTiersHtml==="function" ? perfTiersHtml(c.name, have, ps ? ps.spend : null) : ""}
@@ -237,7 +237,7 @@ function renderMyCards(){
   const cnt=new Map(); mine.forEach(c=>cardThemes(c).forEach(t=>cnt.set(t,(cnt.get(t)||0)+1)));
   const chips=[...cnt.entries()].sort((a,b)=>b[1]-a[1]).map(([t])=>t).filter(t=>t.id!=="전 가맹점");
   const bc=$("bschips");
-  if(bc){ bc.innerHTML=chips.map(t=>`<button type="button" data-bs="${esc(t.id)}">${t.icon} ${esc(t.id)}</button>`).join("");
+  if(bc){ bc.innerHTML=chips.map(t=>`<button type="button" data-bs="${esc(t.id)}">${esc(t.id)}</button>`).join("");
     bc.querySelectorAll("[data-bs]").forEach(b=>b.onclick=()=>{ $("q").value=b.dataset.bs; syncClr(); hint(""); run(b.dataset.bs,false); }); }
 }
 // ---------- 카드 줄 밀어서 빼기 ----------
@@ -393,7 +393,7 @@ function pxLeftParts(d){
 }
 function pxLeftHtml(d){
   const p=pxLeftParts(d); if(!p.length) return "";
-  return `<p class="pxleft">🎖️ PX 남은 혜택 · ${p.map(x=>`<span class="${x.done?"done":""}">${esc(x.card.short.replace(/ ?나라사랑/,""))} ${esc(x.text)}</span>`).join(" · ")}</p>`;
+  return `<p class="pxleft">PX 남은 혜택 · ${p.map(x=>`<span class="${x.done?"done":""}">${esc(x.card.short.replace(/ ?나라사랑/,""))} ${esc(x.text)}</span>`).join(" · ")}</p>`;
 }
 function renderSearch(q, el){
   el=el||$("result");

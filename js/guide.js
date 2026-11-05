@@ -24,13 +24,14 @@ function guideSteps(){
   const info=typeof svcInfo==="function" ? svcInfo(today()) : null;
   const L=typeof leaveSummary==="function" && info ? leaveSummary(today()) : null;
   const lastOk=myCards().length>0 && myCards().every(c=>lastBadge(c.name)!=="입력 전");
+  // 줄 앞에는 그림 대신 ✓(한 것)·○(안 한 것)만 보여줘요 (2026-11 사용자 의견 "메뉴 이름 앞 그림이 별로예요")
   return [
     {id:"svc",   icon:"🎖️", text:"입대일 넣기",              done:!!info,
       go:()=>{ showTab("svc"); window.scrollTo(0,0);
         // 탭을 다시 그린 직후엔 날짜 칸이 아직 앱 날짜 칸(datepick.js)으로 안 바뀌었어요 → 조금 기다렸다가 눌러요
         setTimeout(()=>{ const i=$("sxStart"); if(i) i.click(); }, 60); }},
     {id:"perf",  icon:"📊", text:"지난달 카드 사용액 넣기",   done:lastOk,     go:()=>guideOpen("set", '[data-key="st-perf"]')},
-    {id:"leave", icon:"🏖️", text:"받은 휴가 넣기",            done:!!(L && L.granted), need:!!info,
+    {id:"leave", icon:"🏖️", text:"받은 휴가 넣기",            done:!!(L && L.granted),   // 입대일이 없어도 휴가는 써요 (2026-11)
       go:()=>{ svFoldMemo["sec-leave"]=true; svFoldMemo["lg-form"]=true; guideOpen("svc", '[data-key="sec-leave"]'); }},
     {id:"reco",  icon:"💳", text:'카드 추천 써 보기 ("PX 2만원")', done:S.usage.length>0 || !!S.guideReco,   // 한 번 눌러 보면 ✓ (기록까지 안 해도)
       go:()=>{ S.guideReco=true; save(); showTab("reco"); window.scrollTo(0,0); $("q").value="PX 2만원"; if(typeof syncClr==="function") syncClr(); run("PX 2만원", false); }},
@@ -46,11 +47,11 @@ function guideHtml(){
   if(S.guideHide) return "";
   const st=guideSteps(), n=st.filter(s=>s.done).length;
   if(n===st.length) return "";
-  return `<section class="svsec guide"><div class="ddh"><b>👋 처음 시작하기</b><span class="ddd sm">${n}/${st.length}</span></div>
+  return `<section class="svsec guide"><div class="ddh"><b>처음 시작하기</b><span class="ddd sm">${n}/${st.length}</span></div>
     <div class="bar ddbar"><i style="width:${n/st.length*100}%"></i></div>
     <div class="glist">${st.map(s=>s.done
       ? `<div class="gstep done"><span class="gi">✓</span><span>${esc(s.text)}</span></div>`
-      : `<button type="button" class="gstep" data-guide="${s.id}"><span class="gi">${s.icon}</span><span>${esc(s.text)}</span><span class="mgo" aria-hidden="true">›</span></button>`).join("")}</div>
+      : `<button type="button" class="gstep" data-guide="${s.id}"><span class="gi" aria-hidden="true">○</span><span>${esc(s.text)}</span><span class="mgo" aria-hidden="true">›</span></button>`).join("")}</div>
     <div class="svbtns"><button type="button" class="ddx" id="guideHide">숨기기</button></div></section>`;
 }
 function bindGuide(){

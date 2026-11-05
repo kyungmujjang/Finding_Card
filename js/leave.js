@@ -241,14 +241,14 @@ function leaveHtml(){
   const lp=L.now||(L.next&&L.next.plan), ben=lp ? leaveBenefits(svcDate(lp.from)) : [];
   // 가장 최근에 다녀온 휴가에 쓴 돈 (가계부 기록 기준)
   const past=L.trips.filter(p=>p.to<iso(today())).pop(), pastSpent=past ? leaveSpent(past) : 0;
-  return `<div class="ddh"><b>🏖️ 휴가</b>${headRight}</div>
+  return `<div class="ddh"><b>휴가</b>${headRight}</div>
     <p class="ddsub">${sub}</p>
-    ${info?`<div class="svbtns"><button type="button" class="ddok" id="lvGoCal">📅 달력에서 휴가 칠하기</button></div>
-    <details class="fold" data-key="lv-all"><summary>🗓️ 군 생활 전체 보기</summary>${leaveAllHtml(info, days)}</details>`:""}
+    ${info?`<div class="svbtns"><button type="button" class="ddok" id="lvGoCal">달력에서 휴가 칠하기</button></div>
+    <details class="fold" data-key="lv-all"><summary>군 생활 전체 보기</summary>${leaveAllHtml(info, days)}</details>`:""}
     ${leaveTableHtml(L, info, days)}
     ${past&&pastSpent?`<p class="ddsub">지난 휴가(${md(past.from)}~${md(past.to)})에 쓴 돈 <b>${won(pastSpent)}원</b></p>`:""}
     ${lvBudgetHtml(L, past, pastSpent)}
-    ${ben.length?`<details class="fold" data-key="lv-ben"><summary>💳 휴가 때 쓸 카드 ${ben.length}</summary><div class="svben">${ben.map(x=>`<div><span>${esc(x.cat)}</span><span>${esc(planName(x.b))}</span></div>`).join("")}</div></details>`:""}
+    ${ben.length?`<details class="fold" data-key="lv-ben"><summary>휴가 때 쓸 카드 ${ben.length}</summary><div class="svben">${ben.map(x=>`<div><span>${esc(x.cat)}</span><span>${esc(planName(x.b))}</span></div>`).join("")}</div></details>`:""}
     ${leaveGrantsHtml(info, days)}`;
 }
 function bindLeave(){
@@ -277,7 +277,7 @@ function lvBudgetHtml(L, past, pastSpent){
   const {budget}=leaveState(), B=leaveBudgetInfo(today());
   const line = B ? (B.now ? `이번 휴가 ${won(B.spent)}원 썼어요 · 예산 ${won(B.budget)}원 중 ${B.over?`<b class="over">${won(-B.left)}원 넘었어요</b>`:`${won(B.left)}원 남음`}`
                            : `다음 휴가 예산 ${won(B.budget)}원${past&&pastSpent?` · 지난 휴가엔 ${won(pastSpent)}원 썼어요`:""}`) : "";
-  return `<details class="fold" data-key="lv-bud"><summary>💸 휴가비 예산${budget?` ${man(budget)}`:""}</summary><div class="svben lvbud">${line?`<p class="ddsub">${line}</p>`:""}
+  return `<details class="fold" data-key="lv-bud"><summary>휴가비 예산${budget?` ${man(budget)}`:""}</summary><div class="svben lvbud">${line?`<p class="ddsub">${line}</p>`:""}
     <div class="svform"><label>휴가 한 번에 쓸 돈 (원)<input type="number" inputmode="numeric" step="10000" min="0" id="lvBudget" value="${budget||""}" placeholder="예: 200000"></label>
     <button type="button" class="ddok" id="lvBudgetSave">저장</button></div></div></details>`;
 }
@@ -320,18 +320,19 @@ function leaveOpenCal(ym){
   const el=$("bk-cal"); if(el) el.scrollIntoView({block:"start"});
 }
 
-// 달력 위 종류 버튼 (book.js renderBookCal이 달력 위에 그려요). 입대일이 없으면 안 보여요
+// 달력 위 종류 버튼 (book.js renderBookCal이 달력 위에 그려요)
 //   이름은 짧게("포상휴가" → "포상") 해서 320px 폭에서도 옆으로 밀지 않고 다 보이게 해요
+//   입대일이 없어도 칠할 수 있어요 (2026-11). 그땐 복무 기간 제한만 없어요
 function leaveBrushHtml(){
-  const info=svcInfo(today()); if(!info) return "";
+  const info=svcInfo(today());
   const kinds=leaveKindsFor(info, leaveState().days);
   if(lvBrush && lvBrush!=="erase" && lvBrush!=="block" && !kinds.some(k=>k.type===lvBrush)) lvBrush=null;
-  if(!lvOpen && !lvBrush) return `<div class="lvbrush"><button type="button" class="lvopen" data-lvopen-brush>🏖️ 휴가 칠하기</button></div>`;
+  if(!lvOpen && !lvBrush) return `<div class="lvbrush"><button type="button" class="lvopen" data-lvopen-brush>휴가 칠하기</button></div>`;
   const btn=(v, inner)=>`<button type="button" role="radio" aria-checked="${lvBrush===v}" class="${lvBrush===v?"on":""}" data-lvbrush="${esc(v)}">${inner}</button>`;
   return `<div class="lvbrush${lvBrush?" picked":""}" role="radiogroup" aria-label="칠할 휴가 종류">
       ${kinds.map(k=>btn(k.type, `<i style="background:${k.color}"></i>${esc(k.type.replace("휴가",""))}`)).join("")}
       ${btn("block", `<i class="lvblk"></i>휴가 못 쓰는 날`)}
-      ${btn("erase", `🧽 지우개`)}</div>`;
+      ${btn("erase", `지우개`)}</div>`;
 }
 
 // 고른 종류로 그날 칠하기 (순수하게 days·blocks만 바꿔서 돌려줘요, 테스트 있어요)
@@ -346,13 +347,13 @@ function leavePaintDay(st, day, brush){
 
 // 버튼·날짜 누르기 연결. root: 버튼 줄과 달력이 든 상자, redraw: 다시 그리기
 function bindLeavePaint(root, redraw){
-  const info=svcInfo(today()); if(!root || !info) return;
+  const info=svcInfo(today()); if(!root) return;
   lvRedraw=redraw;
   root.querySelectorAll("[data-lvbrush]").forEach(b=>b.onclick=()=>{ lvBrush = lvBrush===b.dataset.lvbrush ? null : b.dataset.lvbrush; redraw(); });
   root.querySelectorAll("[data-lvopen-brush]").forEach(b=>b.onclick=()=>{ lvOpen=true; redraw(); });
   const cal=root.querySelector(".cal"); if(!cal) return;
   cal.classList.toggle("painting", !!lvBrush);
-  const s=iso(info.start), e=iso(info.end);
+  const s=info ? iso(info.start) : "0000", e=info ? iso(info.end) : "9999";   // 입대일이 없으면 기간 제한 없이
   // 고른 게 있으면 날짜 누르기 = 칠하기. 날짜 칸의 원래 "그날 보기"보다 먼저 받아서(capture) 막아요
   cal.addEventListener("click", ev=>{
     if(!lvBrush) return;

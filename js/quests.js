@@ -29,7 +29,7 @@ const QUESTS = [
    reward:"전역할 때 넣은 돈만큼 나라에서 더 줘요 (2024~2026년 납입분은 원금의 100%)",
    steps:["나라사랑포털 앱에서 '장병내일준비적금 가입신청' 누르기", "가입자격확인서 신청·발급", "'장병내일준비적금 가입하기' → 은행 고르기", "은행 앱에서 적금 가입 (서로 다른 은행 2계좌까지)", "달력·가계부 탭의 적금 칸에 한 달 납입액 넣기"],
    ask:"남은 복무 기간이 1개월 이상일 때만 새로 가입할 수 있어요. 문의: 국군재정관리단",
-   show:c=>c.info.left>30, auto:c=>!!c.sv},
+   show:c=>!c.info || c.info.left>30, auto:c=>!!c.sv},
   {id:"sv-first", icon:"🗓️", title:"적금 첫 달은 직접 넣기",
    reward:"첫 달을 빠뜨리지 않으면 그달 매칭지원금도 받아요",
    steps:["적금 은행 이름과 계좌번호를 메모해 두기", "이번 달 납입액을 은행 앱으로 직접 넣기"],
@@ -112,7 +112,7 @@ const QUESTS = [
    reward:"면접·시험·구직활동을 하러 갈 수 있는 청원휴가 (2일까지)",
    steps:["면접·시험 일정 증빙 준비", "인사담당에게 휴가 신청", "승인되면 '휴가' 칸에 청원휴가로 넣기"],
    ask:"복무율 50% 이상이면 받을 수 있어요",
-   show:c=>c.info.pct>=50 && !c.info.done},
+   show:c=>!c.info || (c.info.pct>=50 && !c.info.done)},
 ];
 
 function questState(){ return S.quests || {}; }
@@ -134,9 +134,9 @@ function questCtx(d){
     mineBanks: [...new Set(myCards().map(c=>c.bank).filter(Boolean))]};
 }
 
-// 지금 보여줄 퀘스트 (입대일이 없으면 빈 목록). 완료는 ① 앱이 확인(auto) ② 단계를 다 체크 ③ "완료" 누름
+// 지금 보여줄 퀘스트. 완료는 ① 앱이 확인(auto) ② 단계를 다 체크 ③ "완료" 누름
+//   입대일이 없어도 보여줘요(2026-11). 복무율·남은 기간을 몰라서 거르는 퀘스트(show)는 c.info가 없으면 그냥 보여줘요
 function questList(d){
-  if(!svcInfo(d)) return [];
   const c=questCtx(d), st=questState();
   return QUESTS.filter(q=>!q.show || q.show(c)).map(q=>{
     const s=st[q.id]||{}, steps=q.steps.map((_,i)=>!!(s.steps||[])[i]);
@@ -154,12 +154,13 @@ function questBadge(x){
 }
 
 // ---------- "군 생활" 탭의 퀘스트 칸 ----------
+// 퀘스트 이름 앞 그림(q.icon)은 화면에 안 그려요 (2026-11 사용자 의견 "메뉴 이름 앞 그림이 별로예요")
 function questHtml(){
   const L=questList(today());
   const open=L.filter(x=>!x.done && !x.hidden), done=L.filter(x=>x.done && !x.hidden), hid=L.filter(x=>x.hidden);
   const shown=open.length+done.length;
   const card=x=>{
-    return `<details class="fold qst${x.done?" done":""}" data-key="q-${x.q.id}"><summary>${x.q.icon} <b>${esc(x.q.title)}</b> <small class="muted">${esc(questBadge(x))}</small></summary>
+    return `<details class="fold qst${x.done?" done":""}" data-key="q-${x.q.id}"><summary><b>${esc(x.q.title)}</b> <small class="muted">${esc(questBadge(x))}</small></summary>
       <p class="ddsub">🎁 ${esc(x.q.reward)}</p>
       <div class="cklist">${x.q.steps.map((t,i)=>`<label class="ck${x.steps[i]||x.done?" done":""}"><input type="checkbox" data-qstep="${x.q.id}:${i}" ${x.steps[i]||x.done?"checked":""} ${x.auto?"disabled":""}><span><b>${i+1}. ${esc(t)}</b></span></label>`).join("")}</div>
       ${x.q.places?questPlacesHtml(x.q.places):""}
@@ -170,7 +171,7 @@ function questHtml(){
         ${x.done&&!x.auto?`<button type="button" class="ddx" data-qundo="${x.q.id}">다시 하기</button>`:""}
         <button type="button" class="ddx" data-qhide="${x.q.id}">관심 없어요</button></div></details>`;
   };
-  return `<div class="ddh"><b>🗺️ 퀘스트</b><span class="ddd sm">${open.length?`${open.length}개 남음`:shown?"다 했어요":""}</span></div>
+  return `<div class="ddh"><b>퀘스트</b><span class="ddd sm">${open.length?`${open.length}개 남음`:shown?"다 했어요":""}</span></div>
     ${shown?`<div class="bar ddbar"><i style="width:${shown?done.length/shown*100:0}%"></i></div>`:""}
     ${open.map(card).join("")}
     ${done.length?`<details class="fold" data-key="q-done"><summary>완료한 퀘스트 ${done.length}개</summary>${done.map(card).join("")}</details>`:""}
@@ -186,11 +187,11 @@ function questPlacesHtml(list){
     ${p.how?`<ol class="qhow">${p.how.map(t=>`<li>${esc(t)}</li>`).join("")}</ol>`:`<p class="ddsub">견학 방법이 아직 안 나왔어요. 가기 전에 기념관에 물어봐 주세요</p>`}
     ${p.url?`<a class="ddx" href="${esc(p.url)}" target="_blank" rel="noopener" data-ext>🔗 공식 안내</a>`:""}</details>`;
   const grp=k=>list.filter(p=>p.kind===k).map(row).join("");
-  return `<div class="qplaces"><p class="ddsub"><b>🏖️ 포상휴가 주는 곳</b></p>${grp("휴가")}<p class="ddsub"><b>🚶 외출 주는 곳</b></p>${grp("외출")}</div>`;
+  return `<div class="qplaces"><p class="ddsub"><b>포상휴가 주는 곳</b></p>${grp("휴가")}<p class="ddsub"><b>외출 주는 곳</b></p>${grp("외출")}</div>`;
 }
 function questSelfdevForm(){
   const y=today().getFullYear(), R=selfdevLeft(today()), s=questState().selfdev||{}, cur=s.year===y;
-  return `<div class="svben"><b>💰 올해(${y}년) 자기개발비</b>
+  return `<div class="svben"><b>올해(${y}년) 자기개발비</b>
     ${R?`<p class="ddsub">한도 ${won(R.limit)}원 중 청구 ${won(R.claimed)}원 · <b>${won(R.left)}원 남음</b> (12월 31일까지)</p>`:""}
     <div class="svform"><label>올해 한도 (원)<input type="number" inputmode="numeric" step="10000" min="0" id="qsdLimit" value="${cur&&+s.limit||""}" placeholder="부대 공지 금액"></label>
     <label>청구한 금액 (원)<input type="number" inputmode="numeric" step="1000" min="0" id="qsdClaimed" value="${cur&&+s.claimed||""}" placeholder="0"></label>
