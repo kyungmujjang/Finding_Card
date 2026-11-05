@@ -12,7 +12,7 @@ const ctx = {
 };
 ctx.window = ctx; vm.createContext(ctx);
 // 계산에 필요한 파일만, index.html과 같은 순서로
-for (const f of ["data","util","state","parse","calc","score","model","legal","recommend","alerts","rollover","sms"]) {
+for (const f of ["data","util","state","parse","calc","score","model","legal","recommend","alerts","rollover","sms","service"]) {
   // const/let은 vm 전역에 안 남아서 var로 바꿔 읽어요 (테스트에서만)
   const src = fs.readFileSync(path.join(ROOT,"js",f+".js"),"utf8").replace(/^(const|let) /gm,"var ");
   try { vm.runInContext(src, ctx, {filename:f+".js"}); }
@@ -164,6 +164,14 @@ const hd = vm.runInContext(`(()=>{ S.usage=[{id:"h1", date:"2026-11-12", card:"�
   const t=n=>recommend(n).rank.find(x=>x.card.name==="하나 나라사랑").total; const r=[t("PX 1만원"), t("PX 3만원"), t("PX 2만9천원")]; S.usage=[]; recalcAll(); return r; })()`, ctx);
 const hdok = JSON.stringify(hd)==="[0,6000,0]"; if(!hdok) fail++;
 console.log(`${hdok?"✓":"✗"} 하나 PX 하루 5천원 다 받은 날: 1만원 0원 · 3만원 20% 6,000원 · 2.9만원 0원 (${JSON.stringify(hd)})`);
+// KB 군 혜택(PX·KT)은 현역 복무 중에만 (2026-04-06 KB 상품설명서 "상기 서비스는 현역 복무 중인 경우에만 제공") (2026-11)
+const kbx = vm.runInContext(`(()=>{ const keep=S.service, kt=S.testDate; S.myCards=["KB국민 나라사랑"]; S.usage=[]; S.testDate="2026-11-12";
+  const t=()=>recommend("PX 2만원").top;
+  S.service={}; const unknown=t(); S.service={start:"2026-01-05", branch:"army"}; const serving=t();
+  S.service={start:"2027-03-02", branch:"army"}; const before=t(); S.service=keep; S.testDate=kt; S.myCards=CARDS.map(c=>c.name);
+  return [unknown, serving, before]; })()`, ctx);
+const kbxok = JSON.stringify(kbx)==="[1000,1000,0]"; if(!kbxok) fail++;
+console.log(`${kbxok?"✓":"✗"} KB PX: 입대일 모름·복무 중 1,000원, 입대 전 0원 (${JSON.stringify(kbx)})`);
 // 기록 분류는 사전이 먼저: 다이소 → 생활 (예전엔 IBK 쿠폰 혜택 때문에 "쿠폰") (2026-11)
 const dcat = vm.runInContext(`inferCat("다이소")`, ctx);
 if(dcat!=="생활") fail++;
