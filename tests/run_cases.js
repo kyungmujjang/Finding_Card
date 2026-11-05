@@ -172,6 +172,16 @@ const kbx = vm.runInContext(`(()=>{ const keep=S.service, kt=S.testDate; S.myCar
   return [unknown, serving, before]; })()`, ctx);
 const kbxok = JSON.stringify(kbx)==="[1000,1000,0]"; if(!kbxok) fail++;
 console.log(`${kbxok?"✓":"✗"} KB PX: 입대일 모름·복무 중 1,000원, 입대 전 0원 (${JSON.stringify(kbx)})`);
+// 신한 슈퍼쏠저 앱 화면의 예시 그대로 (2026-11-06 사용자 제공): GS25 해군마트는 PX 하루 1회(1천원)를 쓰면 Life 편의점 20%로 넘어가요
+//   예시1) 해군마트 1만원 → PX 20% 1천원, 같은 날 6천원 → Life 편의점 20% 1천원
+//   예시2) 10일 해군마트 2천원 → PX 50% 1천원, 같은 날 6천원 → Life 편의점 20% 1천원
+const shx = vm.runInContext(`(()=>{ const kt=S.testDate; S.myCards=["신한 나라사랑"]; S.last["신한 나라사랑"]=150000; const out=[];
+  for(const [d,a] of [["2026-11-12","1만원"],["2026-09-10","2천원"]]){ S.testDate=d; S.usage=[];
+    const r1=recommend("GS25 해군마트 "+a); S.usage=[{id:"x", date:d, card:"신한 나라사랑", place:r1.label, cat:r1.cat, amount:r1.amount}]; recalcAll();
+    const r2=recommend("GS25 해군마트 6천원"); out.push([S.usage[0].value, S.usage[0].items.map(i=>i.id).join(), r2.top, r2.rank[0].combo.map(x=>x.b.id).join()]); }
+  S.usage=[]; recalcAll(); S.testDate=kt; S.myCards=CARDS.map(c=>c.name); return out; })()`, ctx);
+const shxok = JSON.stringify(shx)===JSON.stringify([[1000,"SH-01",1000,"SH-08"],[1000,"SH-02",1000,"SH-08"]]); if(!shxok) fail++;
+console.log(`${shxok?"✓":"✗"} 신한 슈퍼쏠저 예시: PX 1천원 받은 날 해군마트 6천원은 Life 편의점 20% 1천원 (${JSON.stringify(shx)})`);
 // 기록 분류는 사전이 먼저: 다이소 → 생활 (예전엔 IBK 쿠폰 혜택 때문에 "쿠폰") (2026-11)
 const dcat = vm.runInContext(`inferCat("다이소")`, ctx);
 if(dcat!=="생활") fail++;
