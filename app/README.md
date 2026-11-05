@@ -57,7 +57,46 @@ npm run sync        # = node ../tools/build_site.js (dist/ 만들기) + npx cap 
 > 위젯 자바 코드는 안드로이드 15 프레임워크로 컴파일해 보고, 날짜 계산(`DdayWidget.texts`)은 실제 날짜로 돌려서 앱과 같은 결과인지 확인했어요.
 > 처음 빌드할 때 오류가 나면 오류 문구를 알려 주세요.
 
-## iOS (Mac + Xcode가 필요해요)
+## 안드로이드 출시 (플레이스토어, 2026-11 — iOS보다 먼저)
+
+등록 글·그림·Play Console 답변은 **`app/store/android/listing.md`** 에 정리했어요.
+
+### 1) 업로드 키 만들기 (처음 한 번)
+플레이스토어에 올리는 파일은 "업로드 키"로 서명해요. Android Studio에서 해도 되고, 터미널이면:
+```bash
+cd app/android
+keytool -genkeypair -v -keystore matuim-upload.jks -alias matuim -keyalg RSA -keysize 2048 -validity 10000
+```
+그다음 `app/android/keystore.properties` 파일을 만들어요 (git에 안 올라가요, `.gitignore`):
+```
+storeFile=../matuim-upload.jks
+storePassword=정한 비밀번호
+keyAlias=matuim
+keyPassword=정한 비밀번호
+```
+⚠ `matuim-upload.jks`와 비밀번호는 **클라우드·USB 두 곳 이상에 따로 보관**해요. git·메일·카톡엔 올리지 마세요.
+Play Console에서 "Play 앱 서명"을 켜 두면(기본값), 업로드 키를 잃어버려도 Google에 요청해서 새 키로 바꿀 수 있어요.
+
+### 2) 출시용 파일(.aab) 만들기
+```bash
+cd app
+npm run sync                      # 최신 웹 화면을 앱에 넣기
+cd android && ./gradlew bundleRelease
+# → app/android/app/build/outputs/bundle/release/app-release.aab
+```
+Android Studio라면: Build → Generate Signed App Bundle → Android App Bundle.
+
+### 3) 올릴 때마다
+- `app/android/app/build.gradle`의 `versionCode`를 1씩 올려요 (같은 번호는 다시 못 올려요). `versionName`은 "1.0.1"처럼 사람이 보는 번호
+- 웹을 고쳤으면 `npm run sync`부터
+
+### 앱만의 동작 (웹과 다른 점)
+- 기록은 화면 저장소 + **앱 전용 저장소(Capacitor Preferences)** 두 곳에 저장해요. 운영체제가 화면 저장소를 정리해도 남아요 (`boot.js restoreFromNative`, `state.js save`)
+- 오프라인 저장(sw.js)은 안 써요 — 화면 파일이 앱 안에 있어서 원래 오프라인으로 열려요
+- 🎤 음성 입력 버튼은 숨겨져요 (안드로이드 WebView에서 지원 안 함)
+- 폰 분실·기기 변경엔 여전히 **💾 백업 파일**이 필요해요. 안드로이드는 `allowBackup`이 켜져 있어서, 같은 구글 계정으로 새 안드로이드 폰에 다시 설치하면 구글 자동 백업으로 돌아올 수도 있어요(보장은 안 돼요)
+
+## iOS (Mac + Xcode가 필요해요) — 안드로이드 다음에
 
 1. `cd app && npm run ios` → Xcode가 열려요
 2. **위젯 타깃 만들기**: File → New → Target… → **Widget Extension**

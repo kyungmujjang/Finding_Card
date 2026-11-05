@@ -12,3 +12,8 @@ dist/
 
 # 화면 시나리오 테스트용 패키지 (tests/ui에서 npm install)
 tests/ui/node_modules/
+
+# 안드로이드 출시 서명 키 — 절대 올리지 않아요 (app/README.md)
+app/android/keystore.properties
+*.jks
+*.keystore

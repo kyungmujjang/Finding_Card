@@ -1,5 +1,17 @@
 apply plugin: 'com.android.application'
 
+// ---------- 출시용 서명 (2026-11) ----------
+// 플레이스토어에 올리는 파일(.aab)은 "업로드 키"로 서명해야 해요. 키 파일과 비밀번호는 절대 git에 올리지 않아요.
+//   app/android/keystore.properties (gitignore됨) 에 아래 4줄을 적어 두면 release 빌드가 그 키로 서명해요:
+//     storeFile=../matuim-upload.jks      (app/android 기준 경로)
+//     storePassword=비밀번호
+//     keyAlias=matuim
+//     keyPassword=비밀번호
+//   키 만드는 법·잃어버렸을 때는 app/README.md "안드로이드 출시" 참고. 파일이 없으면 서명 없이 빌드돼요(개발용)
+def keystoreProps = new Properties()
+def keystoreFile = rootProject.file("keystore.properties")
+if (keystoreFile.exists()) { keystoreFile.withInputStream { keystoreProps.load(it) } }
+
 android {
     namespace = "kr.matuim.app"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -7,8 +19,9 @@ android {
         applicationId "kr.matuim.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
+        // 올릴 때마다 versionCode를 1씩 올려요 (플레이스토어는 같은 번호를 다시 못 받아요). versionName은 사람이 보는 버전
         versionCode 1
-        versionName "1.0"
+        versionName "1.0.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -16,8 +29,19 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        release {
+            if (keystoreFile.exists()) {
+                storeFile file(keystoreProps["storeFile"])
+                storePassword keystoreProps["storePassword"]
+                keyAlias keystoreProps["keyAlias"]
+                keyPassword keystoreProps["keyPassword"]
+            }
+        }
+    }
     buildTypes {
         release {
+            if (keystoreFile.exists()) signingConfig signingConfigs.release
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
