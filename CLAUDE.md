@@ -102,7 +102,7 @@
 | `src/index.js` · `src/data.js` · `wrangler.jsonc` | 서버 코드(Cloudflare Worker)와 배포 설정. `/api/`만 서버가 처리하고 나머지는 사이트 파일. 카드 데이터는 D1(`card-db`)에서 읽어요 |
 | `js/boot.js` | 앱 시작 준비: 카드 데이터 받기(서버 → 안 되면 data.js) + JS 파일 순서(`APP_SCRIPTS`) |
 | `tools/export_d1.py` · `tests/check_api.mjs` | 서버 DB용 SQL 만들기 / 서버 데이터가 data.js와 같은지·API가 잘 되는지 확인 |
-| `tools/build_site.js` | 배포할 사이트 파일만 `dist/`로 모으기 (`SITE_FILES` 목록) |
+| `tools/build_site.js` | 배포할 사이트 파일만 `dist/`로 모으기 (`SITE_FILES` 목록) + `/terms`·`/privacy` 페이지 + 오프라인용 `precache.json` |
 | `tools/vendor_fonts.js` | 글꼴을 앱 안에 넣기: `@fontsource` 패키지 → `fonts/fonts.css` + woff2 조각 + 라이선스 (글꼴을 바꿀 때만) |
 | `tools/make_icons.js` | 앱 아이콘 원본 `icons/icon.svg` → `icon-180·192·512·maskable-512.png` (Playwright로 그려요) |
 
@@ -118,6 +118,7 @@
 
 - **국방부·병무청·카드사와 관계없다는 문장과 정보 출처**(설정 탭 ℹ️ 앱 정보 `.srclist`, 처음 화면 `.ob-agree`, 약관 2번)는 지우지 마세요. Google Play는 정부 정보(전역일·봉급·적금·할인업소)를 보여주는 앱에 출처와 관계를 밝히라고 해요(2026-11). 스토어 설명에도 같은 문장을 넣어요. 앱 이름·설명에 "공식"은 쓰지 않아요
 - **약관·개인정보 공개 페이지** `/terms`·`/privacy`: `tools/build_site.js`가 배포할 때 `js/legal.js`의 `LEGAL_DOCS`로 만들어요(스토어 제출용 주소, 따로 고치지 마세요)
+- **오프라인으로 열려요** (`sw.js` 서비스 워커, 2026-11): 웹(https·localhost)에서만 `boot.js`가 등록해요(앱으로 감쌌을 땐 안 함). **서버 먼저**(network-first): 항상 새 파일을 받아 저장하고, 끊기거나 3초 안에 안 오면 저장한 파일, 한 번 느리면 30초 동안은 저장한 파일 먼저(`SLOW_FOR`). 그래서 배포하면 다음에 열 때 바로 새 버전이에요. 처음 설치 때 `precache.json`(`tools/build_site.js`가 `dist/` 파일로 만들어요, 글꼴 조각 빼고)을 받아 둬요. 저장 방식을 크게 바꿀 때만 `CACHE` 이름 숫자를 올려요. 기록·개인정보는 여기 안 들어가요
 - **글꼴은 앱 안에** `fonts/`(Black Han Sans·IBM Plex Sans KR, OFL, `tools/vendor_fonts.js`). 바깥 서버(구글 등)에서 글꼴·스크립트를 받지 마세요 — 개인정보 안내 "서버로 아무것도 안 보내요"·스토어 개인정보 라벨 "수집 없음"과 맞아야 해요
 - 처음 화면 맨 앞에 "🔒 로그인 없이, 이 폰에만 저장돼요" 상자(`onboard.js .ob-safe`)와 설정 탭 앱 정보에 같은 안내. 개인정보를 앞세우는 게 군에서 큰 장점이라서예요
 - **카드 추천**: 전역일 D-day는 없어요(2026-11에 뺐어요, 군 생활 탭 맨 위에만). 입력창 하나로 두 가지를 해요 (`book.js`의 `run()`).

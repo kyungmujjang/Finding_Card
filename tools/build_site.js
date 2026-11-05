@@ -15,7 +15,7 @@ const ROOT = path.join(__dirname, "..");
 const OUT = path.join(ROOT, "dist");
 
 // 사이트에 필요한 파일·폴더 목록 (레포 맨 위 기준)
-const SITE_FILES = ["index.html", "manifest.webmanifest", "css", "js", "icons", "fonts"];   // fonts: 앱 안 글꼴 (tools/vendor_fonts.js)
+const SITE_FILES = ["index.html", "manifest.webmanifest", "css", "js", "icons", "fonts", "sw.js"];   // sw.js: 오프라인으로 열리게 (서비스 워커)   // fonts: 앱 안 글꼴 (tools/vendor_fonts.js)
 
 // 폴더 안에 있어도 올리지 않을 파일
 const SKIP = new Set([".gitkeep", ".DS_Store"]);
@@ -71,6 +71,24 @@ h1{font-size:22px}.muted{color:#6b6b6b}a{color:#4B5D2A}@media(prefers-color-sche
     fs.writeFileSync(path.join(OUT, file), page(d));
     count++;
   }
+}
+
+// ---------- 오프라인용 파일 목록 (sw.js가 처음 설치될 때 한꺼번에 받아 둬요) ----------
+// 화면·코드·글꼴 목록(fonts.css)·아이콘·약관 페이지. 글꼴 조각(fonts/files/*.woff2 276개)은 너무 많아서 빼고,
+// 화면에 쓰인 조각만 쓰면서 저장해요 (sw.js). 새 파일을 SITE_FILES에 넣으면 여기도 저절로 들어가요
+{
+  const list = ["./"];
+  const walk = (dir, rel) => {
+    for (const name of fs.readdirSync(dir)) {
+      const p = path.join(dir, name), r = rel ? rel + "/" + name : name;
+      if (fs.statSync(p).isDirectory()) { if (r !== "fonts/files") walk(p, r); }
+      else if (!/\.(txt|md)$/.test(name) && r !== "sw.js") list.push(r);
+    }
+  };
+  walk(OUT, "");
+  fs.writeFileSync(path.join(OUT, "precache.json"), JSON.stringify(list));
+  count++;
+  console.log(`✓ 오프라인용 파일 목록 precache.json: ${list.length}개`);
 }
 
 console.log(`✓ 사이트 파일 ${count}개를 dist/에 모았어요 (약관 페이지 /terms · /privacy 포함)`);
