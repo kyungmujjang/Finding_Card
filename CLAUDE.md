@@ -36,9 +36,9 @@
 - **PR은 하나씩, 순서대로 Merge.** 앞 PR을 합치기 전에 뒤 PR을 만들면 꼬여요. 이전 PR이 열려 있으면 먼저 알려 주세요.
 - main에 합치는 순간 Cloudflare(Workers)로 실제 사이트에 배포돼요. PR 댓글에 달리는 미리보기 주소에서 먼저 확인해요.
 - 사이트에 새 파일·폴더를 추가하면 `tools/build_site.js`의 `SITE_FILES`에도 넣어요. 안 넣으면 배포된 사이트에서 404가 나요.
-- 변경 이력은 `python3 tools/changelog.py`로 만들어요 (`docs/CHANGELOG.md`, `docs/변경이력.xlsx`). 손으로 고친 내용은 이 도구를 돌리면 덮어써져요.
+- 변경 이력은 git 기록과 PR 설명으로 봐요. 예전 `docs/CHANGELOG.md`·`docs/변경이력.xlsx`·`tools/changelog.py`(fork·팀 시절, PR #20에서 멈춤)는 2026-11에 지웠어요 (git 기록에 남아 있어요).
 - 내보내는 기록 파일 이름은 `matuim-날짜.csv/json`(`backup.js backupName`, 한글 이름은 브라우저가 "download"로 바꿔서 영문). 파일 안 `app:"card-for-me"`는 예전 백업 호환이라 그대로
-- 한글 파일 이름(`data/나라사랑카드_혜택데이터.xlsx`, `docs/변경이력.xlsx`)이 깨지지 않았는지 커밋 전에 확인해요. 압축·전송 중에 `#U1102…`처럼 바뀐 적이 있어요.
+- 한글 파일 이름(`data/나라사랑카드_혜택데이터.xlsx`)이 깨지지 않았는지 커밋 전에 확인해요. 압축·전송 중에 `#U1102…`처럼 바뀐 적이 있어요.
 
 ## 3. 파일 구조와 불러오는 순서
 
@@ -91,7 +91,7 @@
 | `js/others.js` | 👥 다른 사람 D-day (2026-11, 군돌이 "여러 명 등록"): 동기·친구·가족의 이름·입대일·군 종류(+직접 아는 전역일)를 넣고 계급·전역까지 D-○·복무율만 봐요. 최대 `OTHERS_MAX`(12)명, `S.others=[{id,name,start,branch,end}]`(기기에만, 약관에 적음). 계산은 내 것과 같은 `service.js svcInfoOf(sv, d)`(`svcInfo`는 `svcInfoOf(S.service)`). 순서 `othersSorted`: 복무 중(전역 가까운 순) → 입대 전 → 전역한 사람. 카드·가계부·월급·휴가는 나만 해요. 군 생활 탭 맨 아래 칸(`SVC_PARTS`), 내 입대일이 없어도 입대일 넣기 상자 아래에 나와요(기다리는 가족도 쓰게) |
 | `js/sms.js` | 📋 결제 문자 붙여넣기 (2026-11): `smsParse`(순수 함수, 테스트 있음)가 카드사 승인 문자에서 카드사·금액·날짜·사용처를 읽어요(잔액·누적 금액은 빼고, 이름·카드 번호 지우기, 줄바꿈이 지워진 채 붙은 여러 문자도 나눠요). 카드 추천 입력창에 붙여넣거나(`run()`이 `smsLike`로 알아봐요) 달력·가계부 탭 "📋 결제 문자로 기록" 칸. 미리 보기에서 고른 것만 기록, 같은 날·카드·금액 기록은 "이미 있음", 같은 결제가 카드사 앱·문자로 두 번 오면 "같은 결제 알림", 취소 문자는 기록 안 해요. **📲 결제 알림 받은 함**(2026-11 사용자 결정, `S.notiInbox`): 안드로이드 앱은 알림 접근(`app/android PayNotiService`, 카드사 앱 알림 + 문자 앱 알림 + 카톡 알림톡, 결제 예정·청구 금액·광고는 빼요. 알림톡처럼 "가맹점명 :" 이름표가 있으면 이름표로 읽어요. WA마트(국군복지단 군마트) = PX), 아이폰 앱은 단축어 자동화가 여는 `matuim://sms?text=`(`SceneDelegate.swift PayNotiPlugin`), 웹은 `?sms=`. 둘 다 네이티브 플러그인 이름은 `PayNoti`(status·openSettings·drain, "payNoti" 이벤트). 카드 추천 탭 맨 위 "📲 결제 알림 n건"(`#notiInbox`) → 미리 보기 → 저장·확인하면 받은 함을 비워요. 몰래 기록하지 않아요. 기기 안에서만 읽어요(카드사 서버에서 긁어오는 건 안 해요, 아래 "하지 않을 것"). 설정 💳 내 카드 "📲 결제 알림 자동 기록"(앱에서만) |
 | `js/widget.js` | 바탕화면 위젯에 날짜 넘기기 (앱으로 감쌌을 때만, 2026-11): `widgetPayload`(순수 함수, 테스트 있음)가 입대일·전역일·진급일·휴가 첫날·이름만 묶고, `widgetSync`가 바뀌었을 때만 네이티브 `WidgetBridge.update`로 넘겨요(`renderSvcTab` 끝에서 불러요). D-day 숫자가 아니라 날짜를 넘겨서 위젯이 매일 직접 세요. 웹에선 아무것도 안 해요 |
-| `app/` | iOS·안드로이드 앱(Capacitor 8, 앱 id `kr.matuim.app`, 화면 = `dist/`). 위젯: 안드로이드 `DdayWidget.java`·`WidgetBridgePlugin.java`, iOS `SceneDelegate.swift`(플러그인)·`ios-widget/MatuimWidget.swift`(Xcode에서 위젯 타깃을 만들어 넣어요). 위젯 계산 규칙은 `service.js svcInfoOf`와 같아야 해요. 레포 맨 위엔 `package.json`을 두지 않아요(Cloudflare 배포가 바뀔 수 있어서 `app/` 안에만). 빌드·위젯 설정 방법은 `app/README.md`. 네이티브 코드를 바꾸면 이 환경에선 빌드를 못 하니, 폰에서 확인할 일·스토어 제출 때 할 일을 `app/README.md` "✅ 사람이 직접 해야 할 일"에 적어요 |
+| `app/` | iOS·안드로이드 앱(Capacitor 8, 앱 id `kr.matuim.app`, 화면 = `dist/`). 위젯: 안드로이드 `DdayWidget.java`·`WidgetBridgePlugin.java`, iOS `SceneDelegate.swift`(플러그인)·`ios-widget/MatuimWidget.swift`(Xcode에서 위젯 타깃을 만들어 넣어요). 위젯 계산 규칙은 `service.js svcInfoOf`와 같아야 해요. 레포 맨 위엔 `package.json`을 두지 않아요(Cloudflare 배포가 바뀔 수 있어서 `app/` 안에만). 빌드·위젯 설정 방법은 `app/README.md`. 네이티브 코드를 바꾸면 이 환경에선 빌드를 못 하니, 폰에서 확인할 일·스토어 제출 때 할 일을 `app/README.md` "✅ 사람이 직접 해야 할 일"에 적어요. 스토어 출시·업데이트 순서(버전 올리기·무엇을 바꾸면 스토어 업데이트가 필요한지)는 `app/README.md` "🚀 스토어 출시·업데이트 방법" |
 | `js/onboard.js` | 처음 켤 때 화면(시작 화면 → 부를 이름(닉네임) → 입대일·군 종류("나중에 넣을게요"로 건너뛰기 가능, 2026-11) → 나라사랑카드 4장 중 고르기 → 카드마다 "지난달 대략 얼마 썼어요?" → 군 급여 받는 은행·적금 → 끝, 설문은 2026-11에 없앴어요). 지난달 실적은 구간 버튼(`OB_SPEND`: 10만원 안 됨·10~20·20~30·30~50·50~100·100만원 넘게) 한 번 누르면 바로 다음 카드로. 구간 아래 끝 금액을 `lastSrc="rough"`(화면 "대략")로 저장해요. 실적 없이 시작하면 거의 모든 결과가 "혜택 없음"이라 다시 물어보게 했어요(2026-11). "모르겠어요"는 "입력 전"으로 남아서 카드 추천 탭 접힌 안내·👋 시작하기에서 넣어요. "홈 화면에 추가" 안내(`install.js`)는 2026-11에 없앴어요(카드 추천 결과를 가려서). 다시 만들지 마세요 |
 | `data/cards/` | **카드 혜택 원본** (카드 1장 = JSON 1개). 형식은 `data/README.md` |
 | `tools/build_data.py` | 카드 파일 → `js/data.js` + 엑셀 |

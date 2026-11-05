@@ -15,7 +15,6 @@
   data/cards/<카드사>/<카드 id>.json : 카드 1장 = 파일 1개 (형식은 data/README.md)
   data/issuers.json                 : 카드사·은행 목록 (ISSUER_INFO)
   data/dictionary.json              : 사용자가 말하는 단어 → 분류(categories), 줄임말 → 가맹점(aliases)
-  data/엑셀_변경이력.txt             : 엑셀 "안내" 시트 아래쪽에 붙일 예전 변경 기록
 
 필요한 것: 파이썬 3.9 이상, openpyxl (pip install openpyxl) — 엑셀을 만들 때만
 """
@@ -249,9 +248,6 @@ def build_xlsx(cards, issuers, dic):
              "· 통합한도: 여러 혜택이 함께 쓰는 한도. 개별 월 한도와 통합 한도가 '둘 다' 적용",
              "· 실적제외: 카드별 캐시백·실적에서 빠지는 거래",
              "· 카테고리사전: 사용자가 말하는 표현 → 카테고리", ""]
-    old = os.path.join(ROOT, "data", "엑셀_변경이력.txt")
-    if os.path.exists(old):
-        lines += ["── 예전 엑셀 안내 (직접 관리하던 시절) ──"] + open(old, encoding="utf-8").read().splitlines()
     for t in lines:
         guide.append([t])
     guide.column_dimensions["A"].width = 110
