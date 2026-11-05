@@ -231,8 +231,8 @@ function lifeTips(d, mine){
   const today_=iso(d), byCard={};
   S.usage.forEach(u=>breakdown(entryParts(u),u.date).cash.forEach(x=>{ if(x.eta===today_) byCard[u.card]=(byCard[u.card]||0)+x.value; }));
   Object.entries(byCard).forEach(([card,v])=>{ if(v>0) out.push({k:"life:in:"+card+":"+today_, t:`오늘 ${payName(card)} 혜택 약 ${won(v)}원 들어오는 날`, why:"카드사 앱·통장에서 확인해요"}); });
-  // 백업: 기록이 10건 넘었는데 2주 넘게 백업 안 함
-  if(S.usage.length>=10 && (!S.lastBackup || daysSince(S.lastBackup)>=14))
+  // 백업: 기록이 10건 넘었는데 2주 넘게 백업 안 함. 한 달 넘으면 💸 놓치면 손해로 올라가서 여기선 빠져요 (backup.js backupDue)
+  if(typeof backupDue==="function" && backupDue()==="tip")
     out.push({k:"life:backup", t:`기록 ${S.usage.length}건이 이 폰에만 있어요 · 백업해 두기`, why: S.lastBackup ? `마지막 백업 ${daysSince(S.lastBackup)}일 전 · ⚙️ 설정 탭 💾 기록 백업` : "⚙️ 설정 탭 💾 기록 백업"});
   return out;
 }

@@ -86,6 +86,17 @@ function openImport(){
 }
 
 // ---------- 화면 ----------
+// 백업을 얼마나 챙기라고 할지 (2026-11): 기록은 이 폰에만 있어서 폰을 잃어버리면 같이 사라져요
+//   "miss": 기록 BACKUP_MISS_MIN건 이상 + 백업한 지 BACKUP_MISS_DAYS일 넘음(또는 한 번도 안 함) → 💸 놓치면 손해 (miss.js)
+//   "tip" : 기록 10건 이상 + 2주 넘음 → 💡 TIP (alerts.js lifeTips). 같은 말이 두 곳에 안 나오게 하나만 돌려줘요
+//   null  : 괜찮아요
+const BACKUP_MISS_MIN = 20, BACKUP_MISS_DAYS = 30;
+function backupDue(){
+  const n=(S.usage||[]).length, ago=daysSince(S.lastBackup);
+  if(n>=BACKUP_MISS_MIN && ago>=BACKUP_MISS_DAYS) return "miss";
+  if(n>=10 && ago>=14) return "tip";
+  return null;
+}
 function daysSince(dateStr){ return dateStr ? Math.floor((D(iso(today()))-D(dateStr))/864e5) : Infinity; }
 function renderBackup(){
   const n=S.usage.length, ago=daysSince(S.lastBackup);
