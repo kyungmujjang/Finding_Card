@@ -45,7 +45,13 @@ function smsParseOne(raw, base){
   const cut=re=>{ const m=t.match(re); if(m) t=t.replace(re," "); return m; };
   cut(SMS_HEAD);                                                       // 카드사 머리 (맨 앞 한 번만 — 사용처 "하나로마트"는 남겨요)
   t=t.replace(/(잔액|누적|한도|사용가능|이용가능)\s*:?\s*-?[\d,]+\s*원?/g," ");   // 금액처럼 보이지만 결제 금액이 아닌 것
-  const am=cut(/([\d,]{1,12})\s*원/); if(!am) return null;
+  // 이름표가 붙은 모양(카톡 알림톡 "◆ 사용금액 : 7,980원 - 가맹점명 : 국군복지단(WA마트) - 거래시간 : 10/21 17:23")은
+  //   이름표로 먼저 읽어요. 이름표 없이 읽으면 "사용금액 : - 손님명 : …" 같은 글자가 사용처가 됐어요 (2026-11-06 하나카드 알림톡)
+  const lab=(names, val)=>t.match(new RegExp("(?:"+names+")\\s*[:：]\\s*"+val));
+  const labPlace=lab("가맹점명|가맹점|이용가맹점|사용처|이용처|사용장소", "([^◆\\n]+?)(?=\\s+-\\s|\\s*◆|\\s*(?:거래|이용|승인|사용)\\S*\\s*[:：]|\\s*$)");
+  const labAmt=lab("사용금액|승인금액|이용금액|결제금액|거래금액", "(-?[\\d,]{1,12})\\s*원");
+  if(labAmt) t=t.replace(labAmt[0]," ");
+  const am=labAmt || cut(/([\d,]{1,12})\s*원/); if(!am) return null;
   const amount=+am[1].replace(/,/g,""); if(!(amount>0)) return null;
   const dm=cut(/(\d{1,2})\/(\d{1,2})/); if(!dm) return null;
   const day0=new Date(base.getFullYear(), base.getMonth(), base.getDate(), 12);
@@ -58,7 +64,8 @@ function smsParseOne(raw, base){
      .replace(/\(?(일시불|할부\s*\d*\s*개월|\d+개월)\)?/g," ")
      .replace(/(승인취소|승인|취소|체크카드|체크|신용|사용|결제|해외|국내)(?=\s|$)/g," ")
      .replace(/[\[\]()]/g," ").replace(/\s+/g," ").trim();
-  return {issuer, amount, date:iso(date), place:t||"사용처 모름", cancel, raw:String(raw).trim()};
+  const place = labPlace ? labPlace[1].trim() : t;
+  return {issuer, amount, date:iso(date), place:place||"사용처 모름", cancel, raw:String(raw).trim()};
 }
 function smsParse(text, base){ return smsSplit(text).map(x=>smsParseOne(x, base||today())).filter(Boolean); }
 
@@ -196,10 +203,13 @@ async function bindPayNotiSettings(){
   let st={}; try{ st=await P.status(); }catch(e){}
   const el=$("pnState"); if(!el) return;
   if(st.platform==="android"){
-    el.innerHTML = st.enabled ? `켜짐 · 카드사 앱·문자 알림 중 결제만 읽어요 (이 폰 안에서만)` : `꺼짐 <button type="button" class="ddok" id="pnOn">알림 접근 켜기</button>`;
-    const b=$("pnOn"); if(b) b.onclick=()=>{ try{ P.openSettings(); }catch(e){} };
+    el.innerHTML = st.enabled ? `켜짐 · 카드사 앱·문자·카톡 알림 중 결제만 읽어요 (이 폰 안에서만)` : `꺼짐 <button type="button" class="ddok" id="pnOn">알림 접근 켜기</button>`;
+    // 알림 접근을 켜기 전에 무엇을 읽는지 먼저 알려요 (Google Play: 민감한 정보에 접근하기 전 앱 안 안내가 필요해요)
+    const b=$("pnOn"); if(b) b.onclick=()=>{
+      if(!confirm("카드사 앱·문자·카카오톡으로 온 결제 알림(카드사 이름과 금액이 있는 알림)만 이 폰 안에서 읽어서 기록 후보로 모아요. 다른 알림은 읽자마자 버리고, 서버로 보내지 않아요.\n\n다음 화면에서 맞후임을 켜 주세요.")) return;
+      try{ P.openSettings(); }catch(e){} };
   } else {
-    el.innerHTML=`<details class="fold"><summary>아이폰: 단축어로 연결</summary><ol class="notes">
+    el.innerHTML=`<details class="fold"><summary>아이폰: 단축어로 연결 (문자만, 카톡은 복사해서 붙여넣기)</summary><ol class="notes">
       <li>단축어 앱 → 자동화 → 새로운 자동화 → 메시지</li>
       <li>메시지에 포함: "승인" · 즉시 실행</li>
       <li>동작 "URL 인코딩"(입력: 메시지) → "URL 열기": matuim://sms?text=(URL 인코딩 결과)</li>

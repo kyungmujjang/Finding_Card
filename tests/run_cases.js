@@ -182,6 +182,12 @@ const shx = vm.runInContext(`(()=>{ const kt=S.testDate; S.myCards=["신한 나�
   S.usage=[]; recalcAll(); S.testDate=kt; S.myCards=CARDS.map(c=>c.name); return out; })()`, ctx);
 const shxok = JSON.stringify(shx)===JSON.stringify([[1000,"SH-01",1000,"SH-08"],[1000,"SH-02",1000,"SH-08"]]); if(!shxok) fail++;
 console.log(`${shxok?"✓":"✗"} 신한 슈퍼쏠저 예시: PX 1천원 받은 날 해군마트 6천원은 Life 편의점 20% 1천원 (${JSON.stringify(shx)})`);
+// 카톡 알림톡 (하나카드, 2026-11-06 사용자 제공 화면): 이름표("사용금액 :", "가맹점명 :")로 읽고, 국군복지단(WA마트)는 PX
+ctx.__kakao = "[하나카드] 체크카드 승인  안내\n\n◆ 사용금액 : 7,980원\n - 손님명 : 유*무님\n◆ 이용현황\n - 이용카드 : 하나 5*3*\n - 거래종류 : 체크\n - 가맹점명 : 국군복지단(WA마트)\n - 거래시간 : 10/21 17:23";
+const kk = vm.runInContext(`(()=>{ const a=smsParse(__kakao, new Date("2026-11-06T12:00:00"))[0], b=smsParse(__kakao.replace(/\\n/g,""), new Date("2026-11-06T12:00:00"))[0];
+  return [a.issuer, a.amount, a.date, a.place, b.place, inferCat(a.place)]; })()`, ctx);
+const kkok = JSON.stringify(kk)===JSON.stringify(["하나카드",7980,"2026-10-21","국군복지단(WA마트)","국군복지단(WA마트)","PX"]); if(!kkok) fail++;
+console.log(`${kkok?"✓":"✗"} 하나카드 카톡 알림톡: 7,980원 · 10/21 · 국군복지단(WA마트) → PX (${JSON.stringify(kk)})`);
 // 📲 결제 알림 받은 함 (sms.js, 2026-11): 같은 글은 한 번만, 못 읽은 알림은 따로, BC카드 알림은 IBK로
 const nb = vm.runInContext(`(()=>{ const keep=S.notiInbox; S.notiInbox=[];
   const at=new Date("2026-11-05T12:00:00").getTime();

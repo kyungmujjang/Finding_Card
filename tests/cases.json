@@ -253,5 +253,18 @@
   "best": "hana-narasarang",
   "value": 3000,
   "why": "GS25 해군마트 = 해군 군마트라 하나 PX 30% (3만원 미만, 일 5천원). 예전엔 하나 PX가 후보에 안 들어갔어요 (2026-11-06 사용자 확인)"
+ },
+ {
+  "cards": [
+   "shinhan-narasarang",
+   "hana-narasarang",
+   "kb-narasarang",
+   "ibk-narasarang"
+  ],
+  "say": "WA마트 7980원",
+  "date": "2026-11-12",
+  "best": "hana-narasarang",
+  "value": 2394,
+  "why": "WA마트(국군복지단 군마트)는 PX → 하나 PX 30% (3만원 미만). 예전엔 '국군복지단'이라는 말 때문에 군 휴양시설로 분류됐어요"
  }
 ]

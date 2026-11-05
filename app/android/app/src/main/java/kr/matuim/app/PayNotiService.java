@@ -4,6 +4,7 @@ import android.app.Notification;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.os.Parcelable;
 import android.service.notification.NotificationListenerService;
 import android.service.notification.StatusBarNotification;
 import java.util.regex.Pattern;
@@ -15,6 +16,9 @@ import org.json.JSONObject;
 //   사용자가 안드로이드 설정에서 "알림 접근"을 켜 주면, 폰에 뜨는 알림을 시스템이 이 서비스에 알려줘요.
 //   여기서는 "카드사 이름 + 승인/결제/사용 + ○○원"이 함께 들어 있는 알림만 골라 이 폰 안(SharedPreferences)에 잠깐 모아 둬요.
 //   나머지 알림(카톡·뉴스 등)은 읽자마자 버리고 어디에도 남기지 않아요. 서버로 보내는 것도 없어요.
+//
+//   카드사 앱 알림뿐 아니라 문자 앱 알림, 카카오톡 알림톡(예: [하나카드] 체크카드 승인 안내)도 똑같이 받아요.
+//   단, 카카오톡 설정에서 "알림에 메시지 미리보기"를 끄면 알림에 내용이 없어서 못 읽어요.
 //
 //   왜 카드사 앱 패키지 이름이 아니라 글자로 거르나요?
 //     - 카드사 앱(SOL페이·하나Pay·KB Pay·페이북 등)은 이름·패키지가 자주 바뀌고, 사람마다 쓰는 앱이 달라요.
@@ -62,6 +66,12 @@ public class PayNotiService extends NotificationListenerService {
         }
         CharSequence[] lines = ex.getCharSequenceArray(Notification.EXTRA_TEXT_LINES);
         if (lines != null) for (CharSequence cs : lines) appendOnce(sb, cs);
+        // 카카오톡 알림톡처럼 "대화 모양"(MessagingStyle) 알림은 본문이 메시지 목록에 따로 들어 있어요
+        //   (하나카드 체크카드 승인 알림톡, 2026-11-06). 메시지마다 "text"를 꺼내 이어요
+        Parcelable[] msgs = ex.getParcelableArray(Notification.EXTRA_MESSAGES);
+        if (msgs != null) for (Parcelable m : msgs) {
+            if (m instanceof Bundle) appendOnce(sb, ((Bundle) m).getCharSequence("text"));
+        }
         return sb.toString().trim();
     }
 
