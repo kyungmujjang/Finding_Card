@@ -75,6 +75,11 @@ npm run sync        # = node ../tools/build_site.js (dist/ 만들기) + npx cap 
 
 > iOS 코드는 여기서 컴파일할 수 없어서(Mac이 필요해요) **확인을 못 했어요.** Xcode에서 오류가 나면 알려 주세요.
 
+## 앱 아이콘·시작 화면
+
+`icons/icon.svg`(웹 아이콘과 같은 원본)로 만들어요: `node tools/make_app_icons.js` (레포 맨 위에서). 안드로이드 네모·동그라미·적응형 아이콘(바탕 국방색), iOS 1024px 아이콘, 두 쪽 시작 화면(국방색 바탕 + 가운데 아이콘)을 덮어써요.
+`npx cap add`로 프로젝트를 다시 만들었으면 이것도 다시 돌려요.
+
 ## 앱 id·이름을 바꾸려면
 
 `capacitor.config.json`의 `appId`(지금 `kr.matuim.app`)는 스토어에 올리기 **전에만** 바꿀 수 있어요 (올린 뒤엔 못 바꿔요).

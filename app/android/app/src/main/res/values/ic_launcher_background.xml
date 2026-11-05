@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 적응형 아이콘 바탕색 = 국방색 (tools/make_app_icons.js) -->
 <resources>
-    <color name="ic_launcher_background">#FFFFFF</color>
+    <color name="ic_launcher_background">#34411F</color>
 </resources>

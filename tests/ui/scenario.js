@@ -1,0 +1,134 @@
+/* =====================================================================
+ * 맞후임 — 화면 시나리오 테스트 (Playwright, 2026-11)
+ * ---------------------------------------------------------------------
+ * 실제 브라우저로 앱을 열어서 "사람이 쓰는 것처럼" 확인해요. 계산만 보는 tests/check_service.js·run_cases.js가
+ * 못 잡는 문제(화면 흐름·시간대·저장)를 잡으려고 만들었어요. 여기 있는 확인은 모두 예전에 실제로 생긴 버그예요.
+ *
+ * 실행 (레포 맨 위에서)
+ *   cd tests/ui && npm install && npx playwright install chromium   (처음 한 번)
+ *   node tests/ui/scenario.js
+ * GitHub Actions(.github/workflows/data-check.yml "화면 시나리오 테스트")가 PR마다 돌려요.
+ *
+ * 이 파일이 직접 레포 폴더를 작은 웹 서버로 띄워요(서버 /api/data는 없어서 앱은 js/data.js를 써요).
+ * 날짜는 브라우저 시계를 바꿔서(page.clock) 정해요 — 앱의 "날짜 바꿔서 테스트"(S.testDate)와 달리 시각까지 정할 수 있어요.
+ * ===================================================================== */
+const http = require("http"), fs = require("fs"), path = require("path");
+const { chromium } = require("playwright");
+const ROOT = path.join(__dirname, "..", "..");
+const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".webmanifest": "application/manifest+json" };
+
+let fail = 0, pass = 0;
+const ok = (name, cond, got) => { if (cond) { pass++; console.log("✓ " + name); } else { fail++; console.log("✗ " + name + (got !== undefined ? " → " + JSON.stringify(got) : "")); } };
+
+// 작은 웹 서버 (레포 폴더 그대로)
+function serve() {
+  return new Promise(res => {
+    const srv = http.createServer((req, rsp) => {
+      let p = decodeURIComponent(req.url.split("?")[0]); if (p.endsWith("/")) p += "index.html";
+      const f = path.join(ROOT, p);
+      if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { rsp.writeHead(404); return rsp.end(); }
+      rsp.writeHead(200, { "content-type": TYPES[path.extname(f)] || "application/octet-stream" }); fs.createReadStream(f).pipe(rsp);
+    }).listen(0, "127.0.0.1", () => res(srv));
+  });
+}
+
+(async () => {
+  const srv = await serve(), URL = `http://127.0.0.1:${srv.address().port}/index.html`;
+  const browser = await chromium.launch();
+  // 새 창 하나 열기: time(이 시각으로 시계 고정), state(저장된 설정·기록, 없으면 처음 쓰는 사람)
+  const open = async (time, state, vw = 390) => {
+    const ctx = await browser.newContext({ viewport: { width: vw, height: 844 }, timezoneId: "Asia/Seoul", serviceWorkers: "block" });
+    const page = await ctx.newPage(); page.errs = [];
+    page.on("pageerror", e => page.errs.push(e.message));
+    page.on("console", m => { if (m.type() === "error" && !/404|Failed to load resource/.test(m.text())) page.errs.push(m.text()); });
+    page.on("dialog", d => d.accept());
+    await page.clock.install({ time: new Date(time) });
+    await page.goto(URL);
+    if (state) { await page.evaluate(s => localStorage.setItem("card-reco", JSON.stringify(s)), state); await page.reload(); }
+    await page.waitForFunction(() => typeof S !== "undefined" && document.getElementById("svc").innerHTML.length > 0, null, { timeout: 15000 });
+    await page.waitForTimeout(300);
+    return page;
+  };
+  const txt = async (p, sel) => (await p.locator(sel).first().innerText().catch(() => "")).replace(/\s+/g, " ");
+  const base = { started: { v: 1 }, nick: "민수", service: { start: "2026-11-11", branch: "army" }, promoSeen: "이병" };
+
+  // ---------- 1. 처음 쓰는 사람: 동의 체크 없이 시작 → 이름 → 입대일 건너뛰기 → 카드 → 실적 → 급여 → 끝 ----------
+  {
+    const p = await open("2026-11-04T09:00:00+09:00");
+    ok("처음 쓰는 사람에게 처음 화면", await p.locator("#onboard").isVisible());
+    ok("동의 체크칸 없이 '시작하면 동의' 한 줄", (await txt(p, "#onboard")).includes("동의한 것으로") && !(await p.locator("#ob-all").count()));
+    await p.click("#ob-next"); await p.fill("#ob-nick", "민수"); await p.click("#ob-next"); await p.click("#ob-skip");
+    await p.click('label:has([data-card="신한 나라사랑"])'); await p.click("#ob-next"); await p.click('[data-obsp="100000"]');
+    await p.click("#ob-next"); await p.click("#ob-next"); await p.waitForTimeout(300);
+    ok("처음 화면 끝나면 닫힘", !(await p.locator("#onboard").isVisible()));
+    await p.reload(); await p.waitForTimeout(400);
+    ok("다시 열면 처음 화면이 또 안 떠요", !(await p.locator("#onboard").isVisible()));
+    ok("콘솔 오류 없음 (처음 쓰는 사람)", !p.errs.length, p.errs);
+    await p.context().close();
+  }
+  // ---------- 2. 예전 동의(S.consent)를 거친 사람은 처음 화면이 안 떠요 ----------
+  {
+    const p = await open("2026-11-04T09:00:00+09:00", { consent: { version: "2026-11-04", at: "x", items: {} }, myCards: ["신한 나라사랑"] });
+    ok("예전에 동의한 사람은 처음 화면 안 뜸", !(await p.locator("#onboard").isVisible()));
+    await p.context().close();
+  }
+  // ---------- 3. 날짜·시각: 진급일·입대일 아침에도 바로 바뀌어요 (예전엔 낮 12시가 지나야 바뀌었어요) ----------
+  {
+    let p = await open("2026-11-11T08:00:00+09:00", { ...base, promoSeen: undefined });
+    ok("입대 당일 아침 8시에 이병 (입대 전 아님)", (await txt(p, "#svc .hero")).includes("이병"), await txt(p, "#svc .hero .ddh"));
+    await p.context().close();
+    p = await open("2027-02-01T08:00:00+09:00", base);
+    ok("일병 진급일 아침 8시에 진급 축하 창", (await p.locator("#promoFull").count()) === 1 && (await txt(p, "#promoFull")).includes("일병"));
+    await p.click("#promoOk"); await p.reload(); await p.waitForTimeout(300);
+    ok("확인 누르면 다시 안 떠요", (await p.locator("#promoFull").count()) === 0);
+    ok("앱 이름은 늘 맞후임", (await txt(p, "#appname")) === "맞후임");
+    await p.context().close();
+    p = await open("2026-11-04T09:00:00+09:00", { ...base, savings: { a1: 300000, a2: 250000 } });
+    ok("입대 전엔 '입대까지 D-7'이 크게", (await txt(p, "#svc .hero .ddh")).includes("입대까지") && (await txt(p, "#svc .hero .ddd")) === "D-7");
+    ok("입대 전엔 💸 놓치면 손해가 안 보여요", (await p.locator('[data-key="sec-miss"]').count()) === 0);
+    await p.context().close();
+  }
+  // ---------- 4. 기록이 600건을 넘어도 지워지지 않아요 (예전엔 말없이 잘랐어요) ----------
+  {
+    const usage = []; for (let i = 0; i < 700; i++) { const d = new Date(2026, 0, 20 + Math.floor(i / 2), 12); usage.push({ id: "u" + i, date: d.toISOString().slice(0, 10), place: "CU", cat: "편의점", card: "신한 나라사랑", amount: 5000 }); }
+    const p = await open("2027-03-10T12:00:00+09:00", { ...base, promoSeen: "상병", service: { start: "2026-01-15", branch: "army" }, myCards: ["신한 나라사랑"], usage });
+    await p.click("#t-reco"); await p.fill("#q", "PX 2만원"); await p.press("#q", "Enter"); await p.waitForTimeout(200);
+    await p.locator("#result button.pay").first().click(); await p.waitForTimeout(300);
+    ok("700건 + 1건 기록 → 701건 그대로", (await p.evaluate(() => S.usage.length)) === 701, await p.evaluate(() => S.usage.length));
+    const ms = await p.evaluate(() => { const t = performance.now(); recalcAll(); return performance.now() - t; });
+    ok(`기록 701건 다시 계산이 느리지 않아요 (${ms.toFixed(0)}ms < 400ms)`, ms < 400);
+    ok("콘솔 오류 없음 (기록 많은 사람)", !p.errs.length, p.errs);
+    await p.context().close();
+  }
+  // ---------- 5. 입력 문장 (CLAUDE.md "확인 방법") ----------
+  {
+    const p = await open("2026-12-05T12:00:00+09:00", { ...base, myCards: ["신한 나라사랑", "하나 나라사랑", "KB국민 나라사랑", "IBK 나라사랑"],
+      last: { "신한 나라사랑": 300000, "하나 나라사랑": 300000, "KB국민 나라사랑": 300000, "IBK 나라사랑": 300000 },
+      lastSrc: { "신한 나라사랑": "user", "하나 나라사랑": "user", "KB국민 나라사랑": "user", "IBK 나라사랑": "user" }, perfMonth: "2026-12" });
+    await p.click("#t-reco");
+    const ask = async q => { await p.fill("#q", q); await p.press("#q", "Enter"); await p.waitForTimeout(150); return (await txt(p, "#result")) + " | " + (await txt(p, "#hint")); };
+    for (const q of ["PX 2만원", "PX 3만원", "CU 5천원", "스벅 1만원", "스벅", "카페", "교통", "쿠팡 3만원", "배민 2만원", "넷플릭스 13500원", "택시 1만원", "해외 10만원", "동네 세탁소 3만원"]) await ask(q);
+    ok("'종로 김밥 5천원' → 사용처 '종로 김밥' (조사 은(는) 없이)", /"종로 김밥"은/.test(await ask("종로 김밥 5천원")));
+    ok("'어제 편의점 썼어' → 금액을 물어봐요", /얼마/.test(await ask("어제 편의점 썼어")));
+    ok("'신한으로 스벅 1만원 썼어' → 바로 기록", /기록/.test(await ask("신한으로 스벅 1만원 썼어")));
+    ok("콘솔 오류 없음 (입력 문장)", !p.errs.length, p.errs);
+    await p.context().close();
+  }
+  // ---------- 6. 다른 사람 D-day · 백업 알림 · 좁은 화면 ----------
+  {
+    const usage = Array.from({ length: 25 }, (_, i) => ({ id: "u" + i, date: "2027-01-" + String(1 + i).padStart(2, "0"), place: "PX", cat: "PX", card: "신한 나라사랑", amount: 10000 }));
+    const p = await open("2027-03-10T12:00:00+09:00", { ...base, promoSeen: "일병", usage, others: [{ id: "o1", name: "철수", start: "2026-05-12", branch: "army" }] }, 320);
+    ok("다른 사람 D-day 보여요", (await txt(p, '[data-key="sec-others"]')).includes("철수"));
+    ok("한 번도 백업 안 했으면 💸 놓치면 손해에 백업", (await txt(p, '[data-key="sec-miss"]')).includes("이 폰에만"));
+    for (const t of ["svc", "reco", "book", "dc", "set"]) { await p.click("#t-" + t); await p.waitForTimeout(250); }
+    await p.click("#t-svc"); await p.evaluate(() => document.querySelectorAll("#svc details").forEach(d => d.open = true)); await p.waitForTimeout(200);
+    const w = await p.evaluate(() => document.documentElement.scrollWidth);
+    ok(`320px 화면에서 옆으로 안 밀려요 (${w}px)`, w <= 320);
+    ok("콘솔 오류 없음 (모든 탭)", !p.errs.length, p.errs);
+    await p.context().close();
+  }
+
+  await browser.close(); srv.close();
+  console.log(`\n화면 시나리오 ${pass + fail}개 중 실패 ${fail}개`);
+  process.exit(fail ? 1 : 0);
+})().catch(e => { console.error("✗ 테스트를 돌리다 멈췄어요:", e.message); process.exit(1); });

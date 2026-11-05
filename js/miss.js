@@ -50,6 +50,12 @@ function missItems(d){
     const it=checklistItems(d).find(x=>x.id==="card-soldier");
     if(it) out.push({k:"cardend", icon:"🎖️", text:`${info.br.end} ${svcD(info.left)} · 전역하면 못 받는 카드 혜택이 있어요`, sub:it.sub});
   }
+  // ⑥-1 백업 (2026-11): 기록 20건 넘게 쌓였는데 한 달 넘게 백업 안 했으면. 기록은 이 폰에만 있어서 폰을 잃어버리면 같이 사라져요
+  //   누르면 설정 탭의 💾 기록 백업 칸을 펼쳐요 ("탭|칸 key" 모양, bindMiss)
+  if(typeof backupDue==="function" && backupDue()==="miss"){
+    const ago=daysSince(S.lastBackup);
+    out.push({k:"backup", icon:"💾", text:`기록 ${won(S.usage.length)}건이 이 폰에만 있어요`, sub: S.lastBackup ? `마지막 백업 ${ago}일 전` : "아직 백업 안 함", go:"set|st-backup"});
+  }
   // ⑦ 카드 TIP (중요·알아두기 3개, alerts.js missCardTips) — 여기 나온 건 💡 TIP에선 빠져요
   if(typeof missCardTips==="function"){
     try{
@@ -69,5 +75,9 @@ function missHtml(){
     :`<p class="ddsub">지금 챙길 게 없어요 👍</p>`}`;
 }
 function bindMiss(){
-  document.querySelectorAll("[data-missgo]").forEach(b=>b.onclick=()=>{ showTab(b.dataset.missgo); window.scrollTo(0,0); });
+  // go: "탭" 또는 "탭|칸 key" (그 칸을 펼치고 그 자리로 스크롤)
+  document.querySelectorAll("[data-missgo]").forEach(b=>b.onclick=()=>{
+    const [tab, key]=b.dataset.missgo.split("|");
+    if(key && typeof guideOpen==="function") guideOpen(tab, `[data-key="${key}"]`); else { showTab(tab); window.scrollTo(0,0); }
+  });
 }

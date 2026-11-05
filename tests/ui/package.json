@@ -1,0 +1,7 @@
+{
+  "name": "matuim-ui-tests",
+  "private": true,
+  "description": "화면 시나리오 테스트 (Playwright). 레포 맨 위엔 package.json을 두지 않아서(Cloudflare 배포) 여기에만 둬요. 사용법은 scenario.js 맨 위",
+  "scripts": { "test": "node scenario.js" },
+  "devDependencies": { "playwright": "1.63.0" }
+}

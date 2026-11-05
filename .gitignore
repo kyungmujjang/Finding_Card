@@ -9,3 +9,6 @@ build/
 
 # 배포용으로 모은 사이트 파일 (node tools/build_site.js가 만들어요)
 dist/
+
+# 화면 시나리오 테스트용 패키지 (tests/ui에서 npm install)
+tests/ui/node_modules/
