@@ -1014,11 +1014,16 @@ h1{letter-spacing:0}
 @keyframes fdIn{from{transform:rotateX(-90deg)}to{transform:rotateX(0)}}
 @media (prefers-reduced-motion:reduce){.flipnum .fdOut,.flipnum .fdIn{animation:none}}
 
-/* ✂️ 나눠 결제 (ui.js splitHtml, 2026-11): 결제 버튼 아래 접힌 한 줄. 펼치면 카드별 금액 + 두 번째 결제 버튼(테두리만) */
+/* ✂️ 나눠 결제 (ui.js splitHtml, 2026-11): 결제 버튼 아래 접힌 한 줄 */
 .fold.split{margin-top:10px}
 .fold.split .payout{margin-top:8px}
 .fold.split .sm{font-size:13px;margin:6px 2px 0}
-.pay2{width:100%;margin-top:10px;border:1.5px solid var(--ink);border-radius:12px;padding:12px;background:transparent;color:var(--ink);font-weight:600;font-size:15px}
+/* 나눠 내기 경우의 수 (ui.js splitHtml): 묶음마다 카드별 금액 + 합계 줄. 한 장보다 더 받는 묶음만 진하게 */
+.splitopt{margin-top:10px;opacity:.7}
+.splitopt.better{opacity:1}
+.splitsum{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;margin:6px 4px 0}
+.splitsum .up{color:var(--mil)}
+.splitsum .down{color:var(--muted)}
 /* 분류만 말해서 0원일 때 "이 가게면 혜택 있어요 [CGV]" (ui.js brandChipsHtml) */
 .chips.brandpick{align-items:center;padding:10px 0 2px}
 .chips.brandpick .muted{flex:none;font-size:13px}

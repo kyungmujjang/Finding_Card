@@ -145,12 +145,17 @@ console.log(`${smsok?"✓":"✗"} 결제 문자 ${sms.length}건 읽기 (취소�
 const smsNo = vm.runInContext(`[smsLike("오늘 점심 맛있었다"), smsLike("PX 2만원"), smsLike("[Web발신] 신한체크승인 김*수 3,000원 11/05 CU")]`, ctx);
 const smsNoOk = JSON.stringify(smsNo)==="[false,false,true]"; if(!smsNoOk) fail++;
 console.log(`${smsNoOk?"✓":"✗"} 결제 문자가 아닌 입력은 그대로 추천으로 (${JSON.stringify(smsNo)})`);
-// 나눠 결제 (recommend.js splitPlan): PX 3만원은 신한 한 장(6,000원)보다 하나 1.7만 + IBK 1.3만(6,950원)이 더 받아요 (2026-11)
+// 나눠 결제 (recommend.js splitPlan): 카드 묶음마다 가장 좋게 나누는 방법을 모두 보여줘요 (2026-11)
+//   PX 3만원: 신한 한 장 6,000원 < 하나 1.7만 + IBK 1.3만 6,950원 (두 장 묶음 중 1위)
+//   하나 PX 이번 달 한도(5천원)를 다 받았으면 하나가 들어간 묶음은 없어야 해요 (한도 끝난 혜택은 추천 안 해요)
 const sp = vm.runInContext(`(()=>{ S.myCards=CARDS.map(c=>c.name); S.usage=[]; S.testDate="2026-11-12"; CARDS.forEach(c=>{S.last[c.name]=600000;});
-  const r=recommend("PX 3만원"), s=r.split; const one=recommend("스벅 1만원").split;
-  return [r.top, s&&s.total, s&&s.parts.map(p=>p.card.name+" "+p.amount).join("+"), one]; })()`, ctx);
-const spok = sp[0]===6000 && sp[1]===6950 && sp[2]==="하나 나라사랑 17000+IBK 나라사랑 13000" && sp[3]===null; if(!spok) fail++;
-console.log(`${spok?"✓":"✗"} 나눠 결제: PX 3만원 → ${sp[2]} = ${sp[1]}원 (한 장 ${sp[0]}원), 스벅 1만원은 안 나눠요`);
+  const r=recommend("PX 3만원"), o=r.split.options, two=o.find(x=>x.parts.length===2);
+  S.usage=[{id:"h1", date:"2026-11-11", card:"하나 나라사랑", place:"PX", cat:"PX", amount:20000}]; recalcAll();
+  const r2=recommend("PX 3만원"); const hana=r2.split.options.some(x=>x.parts.some(p=>p.card.name==="하나 나라사랑"));
+  S.usage=[]; recalcAll();
+  return [r.top, o.length, two.total, two.parts.map(p=>p.card.name+" "+p.amount).join("+"), hana, r2.rank.find(x=>x.card.name==="하나 나라사랑").total]; })()`, ctx);
+const spok = sp[0]===6000 && sp[1]===11 && sp[2]===6950 && sp[3]==="하나 나라사랑 17000+IBK 나라사랑 13000" && sp[4]===false && sp[5]===0; if(!spok) fail++;
+console.log(`${spok?"✓":"✗"} 나눠 결제 ${sp[1]}가지: 두 장 1위 ${sp[3]} = ${sp[2]}원 (한 장 ${sp[0]}원) · 하나 한도 끝나면 하나 묶음 없음·하나 ${sp[5]}원 (${JSON.stringify(sp)})`);
 // 기록 분류는 사전이 먼저: 다이소 → 생활 (예전엔 IBK 쿠폰 혜택 때문에 "쿠폰") (2026-11)
 const dcat = vm.runInContext(`inferCat("다이소")`, ctx);
 if(dcat!=="생활") fail++;

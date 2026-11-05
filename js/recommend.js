@@ -146,15 +146,18 @@ function recommend(text){
 }
 
 // ---------- 나눠 결제 (2026-11) ----------
-// 같은 금액을 카드 두 장으로 나눠 내면 더 받는 경우가 있어요. 쓰는 돈은 그대로라 소비를 부추기지 않아요.
-//   예: PX 3만원 — 신한 한 장이면 3만원 이상 20% = 6,000원, 하나 1.7만원(30%, 월 5천원 한도) + IBK 1.3만원(15%) = 약 6,950원
+// 같은 금액을 카드 여러 장으로 나눠 내면 더 받는 경우가 있어요. 쓰는 돈은 그대로라 소비를 부추기지 않아요.
+//   예: PX 3만원 — 신한 한 장이면 3만원 이상 20% = 6,000원, 하나 1.7만원(30%, 월 5천원 한도) + IBK 1.3만원(15%) = 6,950원
 //   카드마다 혜택이 "건당 1천원까지", "월 5천원까지", "3만원 이상부터"처럼 금액 구간이 있어서 생겨요.
-// 찾는 방법: 혜택이 있는 카드 두 장씩, 나누는 금액을 1천원 단위(금액이 크면 60칸)로 바꿔 가며 계산해요 (calc → bestForCard 그대로).
-// 보여주는 건 한 장으로 낼 때보다 500원 이상, 그리고 10% 이상 더 받을 때만이에요 (조금 더 받으려고 계산대에서 번거롭지 않게).
-//   ⚠ 횟수·한도를 두 장 다 쓰게 되는 건 점수(기회비용)에 안 넣었어요. 그래서 1위 추천은 그대로 두고 "이렇게도 돼요" 한 줄로만 보여줘요
-const SPLIT = { minGain:500, minRate:0.10, maxSteps:60, minAmount:10000, maxAmount:500000 };
+// 경우의 수를 모두 보여줘요 (2026-11 사용자 결정, 예전엔 가장 좋은 것 하나만·500원/10% 이상일 때만 보였어요):
+//   혜택이 있는 카드 2장·3장·4장의 모든 묶음마다 가장 많이 받게 나누는 방법 하나씩. 한 장보다 덜 받는 묶음도 보여주고 차이를 적어요.
+//   나누는 금액은 1천원 단위(금액이 크면 60칸)이고, 묶음 안의 카드는 모두 혜택을 받아야 해요(0원인 카드는 그 카드를 뺀 묶음과 같아서).
+//   한도·횟수를 다 쓴 카드(예: 하나 PX 이번 달 5천원 다 받음)는 calc가 0원을 주니 묶음에 안 들어가요.
+// 찾는 방법: 묶음마다 "앞 카드에 x원, 나머지를 뒤 카드들에" 를 기억하며(memo) 다 따져 봐요. 카드 4장·60칸이라 수십 ms 안에 끝나요.
+//   ⚠ 횟수·한도를 여러 장 쓰게 되는 건 점수(기회비용)에 안 넣었어요. 그래서 1위 추천은 그대로 두고 접힌 목록으로만 보여줘요
+const SPLIT = { maxSteps:60, minAmount:2000 };
 function splitPlan(rank, amount, d){
-  if(amount<SPLIT.minAmount || amount>SPLIT.maxAmount) return null;
+  if(amount<SPLIT.minAmount) return null;
   const cards=rank.filter(r=>r.list && r.list.length);
   if(cards.length<2) return null;
   const best1=Math.max(0, ...rank.map(r=>r.total));
@@ -163,19 +166,33 @@ function splitPlan(rank, amount, d){
   const valueAt=(r, amt)=>{ const k=r.card.name+"|"+amt; if(memo.has(k)) return memo.get(k);
     const results=r.list.map(b=>calc(b, amt, d, false)), combo=bestForCard(results, amt, d, false);
     const v={value:combo.reduce((t,x)=>t+x.value,0), combo}; memo.set(k,v); return v; };
-  let top=null;
-  for(const A of cards) for(const B of cards){ if(A===B) continue;
-    for(let x=step; x<amount; x+=step){
-      const a=valueAt(A,x), b=valueAt(B,amount-x); if(!a.value || !b.value) continue;
-      const total=a.value+b.value;
-      // 같은 합이면 큰 금액을 낼 카드가 앞에 오게 (A가 큰 쪽)
-      if(!top || total>top.total || (total===top.total && x>top.parts[0].amount))
-        top={total, parts:[{card:A.card, amount:x, value:a.value, combo:a.combo}, {card:B.card, amount:amount-x, value:b.value, combo:b.combo}]};
+  // group의 카드들(i번째부터)로 amt원을 나눠 낼 때 가장 많이 받는 방법. 모든 카드가 1칸(step) 이상, 혜택 0원보다 커야 해요
+  const bestSplit=(group, i, amt, m)=>{
+    const key=i+"|"+amt; if(m.has(key)) return m.get(key);
+    let top=null;
+    if(i===group.length-1){ const v=valueAt(group[i], amt); if(v.value>0) top={total:v.value, parts:[{card:group[i].card, amount:amt, value:v.value, combo:v.combo}]}; }
+    else for(let x=step; x<=amt-step*(group.length-1-i); x+=step){
+      const v=valueAt(group[i], x); if(!(v.value>0)) continue;
+      const rest=bestSplit(group, i+1, amt-x, m); if(!rest) continue;
+      const total=v.value+rest.total;
+      if(!top || total>top.total) top={total, parts:[{card:group[i].card, amount:x, value:v.value, combo:v.combo}, ...rest.parts]};
     }
+    m.set(key, top); return top;
+  };
+  const options=[];
+  const n=cards.length;
+  for(let mask=1; mask<(1<<n); mask++){
+    const group=cards.filter((_,k)=>mask & (1<<k));
+    if(group.length<2 || amount<step*group.length) continue;
+    const top=bestSplit(group, 0, amount, new Map());
+    if(!top) continue;
+    top.parts.sort((p,q)=>q.amount-p.amount);
+    options.push({...top, gain: top.total-best1});
   }
-  if(!top || top.total-best1 < Math.max(SPLIT.minGain, best1*SPLIT.minRate)) return null;
-  top.parts.sort((p,q)=>q.amount-p.amount);
-  return {...top, gain: top.total-best1};
+  if(!options.length) return null;
+  // 많이 받는 순, 같으면 카드 수가 적은 순 (계산대에서 덜 번거롭게)
+  options.sort((a,b)=>b.total-a.total || a.parts.length-b.parts.length);
+  return {best1, options};
 }
 
 // 혜택 0원인 카드 줄의 "왜 못 받는지" 한 줄 (2026-11)

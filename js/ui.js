@@ -117,7 +117,7 @@ function renderResult(res){
   else el.innerHTML = q+slab+brandPick+switchWhy(res)+
     `<button class="pay" data-pay="${c.name}">${c.short} 카드로 결제했어요</button><details class="fold"><summary>자세히</summary>${tie}${notes.length?`<ul class="notes">${notes.map(n=>`<li class="${n.warn?"warn":""}">${esc(n.t)}</li>`).join("")}</ul>`:""}<div class="others">${others}</div></details>${all}<div class="rec"><button data-pay="현금">현금·다른 카드로 냈어요</button></div>`;
   el.querySelectorAll("[data-pay]").forEach(b=>b.onclick=()=>pay(b.dataset.pay));
-  el.querySelectorAll("[data-split]").forEach(b=>b.onclick=()=>paySplit());
+  el.querySelectorAll("[data-split]").forEach(b=>b.onclick=()=>paySplit(b.dataset.split));
   el.querySelectorAll("[data-brand]").forEach(b=>b.onclick=()=>{ const t=`${b.dataset.brand} ${res.amount}원`; $("q").value=t; run(t); });
   el.querySelectorAll("[data-carrier]").forEach(b=>b.onclick=()=>{ S.carrier=b.dataset.carrier; changed(); });
   revealPay(el);
@@ -209,19 +209,24 @@ function pay(cardName, quiet){
   $("q").value=""; syncClr();
 }
 
-// ✂️ 나눠 결제 (recommend.js splitPlan): 접힌 한 줄 "나눠 내면 ○원 (+○원)", 펼치면 카드별 금액과 "나눠서 결제했어요" 버튼.
-//   1위 추천은 그대로 두고 "이렇게도 돼요"로만 보여줘요 (계산대에서 나눠 결제가 안 될 수도 있어서)
+// ✂️ 나눠 결제 (recommend.js splitPlan): 접힌 한 줄 "나눠 내기 ○가지 · 최대 ○원", 펼치면 카드 묶음마다
+//   카드별 금액·혜택·합계·한 장 대비 차이(+/−)와 "이렇게 냈어요" 버튼. 경우의 수를 모두 보여줘요 (2026-11 사용자 결정).
+//   1위 추천은 그대로 두고 접힌 목록으로만 보여줘요 (계산대에서 나눠 결제가 안 될 수도 있어서)
 function splitHtml(res){
-  const sp=res.split; if(!sp) return "";
-  const rows=sp.parts.map(p=>`<div><span>${esc(p.card.short)} ${man(p.amount)}</span><span>${won(p.value)}원</span></div>`).join("");
-  return `<details class="fold split"><summary>✂️ 나눠 내면 ${won(sp.total)}원 (+${won(sp.gain)}원)</summary>`+
-    `<div class="payout">${rows}</div><p class="muted sm">계산대에서 나눠 결제가 되는지 확인 필요</p>`+
-    `<button type="button" class="pay2" data-split>나눠서 결제했어요</button></details>`;
+  const sp=res.split; if(!sp || !sp.options.length) return "";
+  const top=sp.options[0];
+  const head = top.gain>0 ? `최대 ${won(top.total)}원 (+${won(top.gain)}원)` : `한 장이 더 많아요`;
+  const diff = g => g>0 ? `<b class="up">+${won(g)}원</b>` : g<0 ? `<span class="down">−${won(-g)}원</span>` : `<span>같음</span>`;
+  const rows=sp.options.map((o,i)=>`<div class="splitopt${o.gain>0?" better":""}">`+
+    `<div class="payout">${o.parts.map(p=>`<div><span>${esc(p.card.short)} ${man(p.amount)}</span><span>${won(p.value)}원</span></div>`).join("")}</div>`+
+    `<div class="splitsum"><span>합계 ${won(o.total)}원 · 한 장 대비 ${diff(o.gain)}</span><button type="button" class="ddlink" data-split="${i}">이렇게 냈어요</button></div></div>`).join("");
+  return `<details class="fold split"><summary>✂️ 나눠 내기 ${sp.options.length}가지 · ${head}</summary>${rows}`+
+    `<p class="muted sm">계산대에서 나눠 결제가 되는지 확인 필요</p></details>`;
 }
-// 나눠 결제 기록: 카드마다 한 건씩 (금액은 splitPlan이 나눈 그대로). 혜택은 recalcAll이 다시 계산해요
-function paySplit(){
+// 나눠 결제 기록: 고른 묶음(i번째)의 카드마다 한 건씩 (금액은 splitPlan이 나눈 그대로). 혜택은 recalcAll이 다시 계산해요
+function paySplit(i){
   if(!last || !last.split) return;
-  const sp=last.split, top=last.rank[0];
+  const sp=last.split.options[+i||0], top=last.rank[0]; if(!sp) return;
   const recInfo = top ? {card:top.card.name, total:top.total, form: top.combo[0]?formOf(top.combo[0].b):null, mode:S.scoreMode||"value", alts: choiceSet(last.rank), split:true} : null;
   const ids=[];
   for(const p of sp.parts){ const id=newId(); ids.push(id);
