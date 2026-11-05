@@ -1040,3 +1040,6 @@ h1{letter-spacing:0}
 .pxleft{font-size:13px;color:var(--muted);margin:10px 2px 0;line-height:1.6}
 .pxleft span{color:var(--ink);white-space:nowrap}
 .pxleft span.done{color:var(--muted);text-decoration:line-through}
+/* 📲 결제 알림 받은 함 한 줄 (sms.js renderNotiInbox): 카드 추천 탭 맨 위, 알림이 있을 때만 */
+.notiinbox{margin:6px 0 2px}
+.notibar{display:flex;justify-content:space-between;align-items:center;width:100%;padding:12px 14px;border:none;border-radius:var(--radius,16px);background:var(--surface);color:var(--ink);box-shadow:var(--shadow);font:inherit;font-size:15px}

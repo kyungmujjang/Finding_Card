@@ -85,9 +85,28 @@ npm run sync        # = node ../tools/build_site.js (dist/ 만들기) + npx cap 
 `capacitor.config.json`의 `appId`(지금 `kr.matuim.app`)는 스토어에 올리기 **전에만** 바꿀 수 있어요 (올린 뒤엔 못 바꿔요).
 바꾸면 `android/`·`ios/` 폴더를 지우고 `npx cap add android`·`npx cap add ios`로 다시 만든 뒤, 위 위젯 파일들을 다시 넣어야 해요.
 
+## 📲 결제 알림 자동 기록 (2026-11)
+
+결제 알림을 받아서 카드 추천 탭 맨 위 "📲 결제 알림 n건"에 모아 둬요. 사용자가 확인하고 고른 것만 기록해요. 읽는 규칙은 웹앱 `js/sms.js`(`smsParse`)가 하고, 네이티브는 글을 받아 모아 두기만 해요. 서버로 보내는 건 없어요.
+
+**안드로이드** (`PayNotiService.java` · `PayNotiPlugin.java`, `AndroidManifest.xml`의 `<service>`)
+- 앱 ⚙️ 설정 탭 → 💳 내 카드 → "📲 결제 알림 자동 기록 · 알림 접근 켜기" → 안드로이드 설정에서 맞후임을 켜요
+- 카드사 앱 알림과 **문자 앱 알림**(카드사 문자 내용)을 둘 다 받아요. 문자 읽기 권한(`READ_SMS`)은 Google Play가 가계부 앱에 허락하지 않아서 안 써요
+- "카드사 이름 + 승인/결제/사용 + ○○원"이 함께 있는 알림만 모으고(결제 예정·청구 금액·명세서·광고는 빼요), 나머지는 바로 버려요
+- 확인할 것: 실제 폰에서 신한 SOL페이·하나Pay·KB Pay·페이북(IBK, BC카드 망) 알림과 문자 알림이 들어오는지. 못 읽은 알림은 미리 보기의 "못 읽은 알림"에 원문이 보여요 → 그 글로 `smsParse`를 고쳐요
+- Google Play: 알림 접근을 쓰는 이유(결제 기록)를 앱 안과 스토어 등록 정보에 적어요. 앱 안에서는 사용자가 직접 켜기 전엔 아무것도 읽지 않아요
+
+**아이폰** (`SceneDelegate.swift`의 `PayNotiPlugin`, `Info.plist`의 `CFBundleURLTypes` → `matuim://`)
+- iOS는 다른 앱의 알림·문자를 읽을 수 없어요. 사용자가 단축어 앱에서 한 번 만들어요:
+  1. 단축어 → 자동화 → 새로운 자동화 → **메시지**
+  2. 메시지에 포함: `승인` · **즉시 실행**
+  3. 동작: **URL 인코딩**(입력: 단축어 입력/메시지) → **URL 열기**: `matuim://sms?text=` 뒤에 URL 인코딩 결과
+- 그러면 카드사 문자가 올 때 앱이 열리며 받은 함에 들어가요. 웹에서는 `https://<사이트>/?sms=문자내용`도 같아요
+
 ## 스토어에 올리기 전에 (2026-11 검토)
 
 - 개인정보처리방침 주소: `https://<사이트>/privacy` · 이용약관: `https://<사이트>/terms` (배포하면 저절로 생겨요, `tools/build_site.js`)
 - 스토어 설명에 **"국방부·병무청·카드사와 관계없는 개인이 만든 앱"**과 정보 출처를 꼭 적어요. 앱 이름·부제목에 카드사 이름과 "공식"은 쓰지 않아요
 - 약관·개인정보 안내의 `[이름]`·`[이메일]`을 채워요 (`js/legal.js`, `js/contact.js CONTACT_EMAIL`)
+- 안드로이드: 알림 접근(`NotificationListenerService`)을 쓰는 앱이라 Play Console 데이터 보안 양식·앱 설명에 "결제 알림을 기기 안에서만 읽음"을 적어요 (위 📲 결제 알림)
 - iOS: 앱에서 🎤 음성 입력을 쓰려면 `ios/App/App/Info.plist`에 마이크·음성 인식 권한 문구(`NSMicrophoneUsageDescription`·`NSSpeechRecognitionUsageDescription`)가 필요해요. iOS 앱 화면(웹뷰)에서 음성 인식이 되는지 먼저 확인해요

@@ -119,6 +119,24 @@ function serve() {
     ok("콘솔 오류 없음 (입력 문장)", !p.errs.length, p.errs);
     await p.context().close();
   }
+  // ---------- 5-1. 결제 문자를 주소로 받기 (?sms=, 아이폰 단축어·웹) → 📲 결제 알림 미리 보기 → 저장 ----------
+  {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: "Asia/Seoul", serviceWorkers: "block" });
+    const p = await ctx.newPage(); p.errs = [];
+    p.on("pageerror", e => p.errs.push(e.message));
+    await p.clock.install({ time: new Date("2026-11-05T12:00:00+09:00") });
+    await p.goto(URL);
+    await p.evaluate(s => localStorage.setItem("card-reco", JSON.stringify(s)), { ...base, myCards: ["신한 나라사랑", "하나 나라사랑", "KB국민 나라사랑", "IBK 나라사랑"] });
+    await p.goto(URL + "?sms=" + encodeURIComponent("[Web발신] 신한체크승인 김*수 3,000원 11/05 13:22 CU"));
+    await p.waitForFunction(() => typeof S !== "undefined" && document.getElementById("result").innerText.length > 0, null, { timeout: 15000 });
+    ok("?sms= 주소 → 결제 알림 미리 보기", /결제 알림 1건/.test(await txt(p, "#result")));
+    ok("주소에서 ?sms=를 지워요 (새로고침해도 또 안 들어가게)", !(await p.evaluate(() => location.search)).includes("sms"));
+    await p.click("#smsSave"); await p.waitForTimeout(200);
+    const st = await p.evaluate(() => [S.usage.length, (S.notiInbox || []).length, !!document.getElementById("notiInbox").hidden]);
+    ok("저장하면 기록 1건 · 받은 함 비움 · 알림 줄 숨김", JSON.stringify(st) === "[1,0,true]", st);
+    ok("콘솔 오류 없음 (결제 알림)", !p.errs.length, p.errs);
+    await ctx.close();
+  }
   // ---------- 6. 다른 사람 D-day · 백업 알림 · 좁은 화면 ----------
   {
     const usage = Array.from({ length: 25 }, (_, i) => ({ id: "u" + i, date: "2027-01-" + String(1 + i).padStart(2, "0"), place: "PX", cat: "PX", card: "신한 나라사랑", amount: 10000 }));

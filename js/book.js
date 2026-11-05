@@ -234,6 +234,7 @@ function renderSettings(){
       <label>카드<select id="apCard">${[...myCards().map(c=>c.name),"현금"].map(n=>`<option value="${esc(n)}" ${(S.autopay||{}).card===n?"selected":""}>${esc(payName(n))}</option>`).join("")}</select></label>
       <button type="button" class="ddok" id="apSave">저장</button></div>
     <label>쓰는 통신사<select id="stCarrier">${[["","잘 모름"],...CARRIERS.map(([n])=>[n,n])].map(([v,l])=>`<option value="${v}" ${(S.carrier||"")===v?"selected":""}>${l}</option>`).join("")}</select></label>
+    ${typeof payNotiSettingsHtml==="function" ? payNotiSettingsHtml() : ""}
     <label>실적 모을 카드<select id="stMain">${[["","앱이 고르기"],...myCards().map(c=>[c.name,c.short])].map(([v,l])=>`<option value="${esc(v)}" ${(S.mainCard||"")===v?"selected":""}>${esc(l)}</option>`).join("")}</select></label>
 `) +
   sec("st-perf","📊 지난달 실적", lastIn?`<em class="warnc">입력 전 ${lastIn}장</em>`:"", `
@@ -266,6 +267,7 @@ function renderSettings(){
   $("stCarrier").onchange=e=>{ S.carrier=e.target.value; changed(); };
   // 실적 모을 카드(S.mainCard, 2026-11): 혜택이 같거나 없는 결제를 어느 카드 실적에 쌓을지. 비우면 앱이 다음 실적 조건에 가까운 카드로 (recommend.js byPerf)
   $("stMain").onchange=e=>{ S.mainCard=e.target.value; changed(); };
+  if(typeof bindPayNotiSettings==="function") bindPayNotiSettings();   // 📲 결제 알림 자동 기록 (앱에서만, sms.js)
   // 통신비 자동납부: "저장"을 눌러야 저장해요 (칸마다 저장하면 다시 그려져서 다음 칸을 못 눌러요)
   $("apSave").onclick=()=>{ const day=+$("apDay").value;
     S.autopay = day ? {day, amount:Math.max(0,+$("apAmt").value||0), card:$("apCard").value} : null; save(); renderAll(); hint(day?`매달 ${day}일 통신비 자동납부를 달력에 넣었어요.`:"통신비 자동납부를 뺐어요."); };

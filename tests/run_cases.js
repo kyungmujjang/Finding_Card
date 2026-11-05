@@ -182,6 +182,15 @@ const shx = vm.runInContext(`(()=>{ const kt=S.testDate; S.myCards=["신한 나�
   S.usage=[]; recalcAll(); S.testDate=kt; S.myCards=CARDS.map(c=>c.name); return out; })()`, ctx);
 const shxok = JSON.stringify(shx)===JSON.stringify([[1000,"SH-01",1000,"SH-08"],[1000,"SH-02",1000,"SH-08"]]); if(!shxok) fail++;
 console.log(`${shxok?"✓":"✗"} 신한 슈퍼쏠저 예시: PX 1천원 받은 날 해군마트 6천원은 Life 편의점 20% 1천원 (${JSON.stringify(shx)})`);
+// 📲 결제 알림 받은 함 (sms.js, 2026-11): 같은 글은 한 번만, 못 읽은 알림은 따로, BC카드 알림은 IBK로
+const nb = vm.runInContext(`(()=>{ const keep=S.notiInbox; S.notiInbox=[];
+  const at=new Date("2026-11-05T12:00:00").getTime();
+  const a=notiInboxAdd([{text:"[Web발신] 신한체크승인 김*수 3,000원 11/05 13:22 CU", at}, {text:"[Web발신] 신한체크승인 김*수 3,000원 11/05 13:22 CU", at},
+    {text:"BC카드 승인 김*수 12,000원 11/04 19:02 군마트(PX)", at}, {text:"KB국민카드 결제 안내: 이번 달 결제 예정 금액을 확인하세요", at}, {text:"하나카드 오늘 승인 문자 안내: 김*수 ..", at}]);
+  const p=notiInboxParsed(); S.notiInbox=keep;
+  return [a, p.list.map(x=>x.issuer+" "+x.amount), p.raw.length]; })()`, ctx);
+const nbok = JSON.stringify(nb)===JSON.stringify([3,["신한카드 3000","IBK기업은행 12000"],1]);   // 결제 예정 안내는 아예 안 넣어요(3건), 못 읽은 건 '승인 문자 안내' 1건 if(!nbok) fail++;
+console.log(`${nbok?"✓":"✗"} 결제 알림 받은 함: 같은 알림 한 번만, 결제 예정 안내는 빼고, BC카드 → IBK, 못 읽은 알림 따로 (${JSON.stringify(nb)})`);
 // 기록 분류는 사전이 먼저: 다이소 → 생활 (예전엔 IBK 쿠폰 혜택 때문에 "쿠폰") (2026-11)
 const dcat = vm.runInContext(`inferCat("다이소")`, ctx);
 if(dcat!=="생활") fail++;
