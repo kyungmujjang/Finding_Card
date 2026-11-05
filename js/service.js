@@ -131,9 +131,10 @@ function svcStats(info, d){
 }
 // 실시간 복무율 (소수점 4자리): 입대일 0시 ~ 전역일 다음 날 0시 사이에서 지금 시각이 어디쯤인지
 //   d는 날짜(테스트 날짜일 수 있어요), 시각은 지금 시계에서 가져와요
-// 실시간 복무율을 소수점 몇 자리까지 보여줄지 (2026-11 사용자 요청: 4 → 7자리)
-//   18개월 복무는 약 470억 밀리초라 7번째 자리는 0.05초쯤마다 바뀌어요 → 그래서 밀리초까지 세고, 화면도 0.1초마다 다시 써요
-const SVC_LIVE_DIGITS = 7;
+// 실시간 복무율을 소수점 몇 자리까지 보여줄지 (2026-11 사용자 요청: 4 → 7 → 6자리)
+//   18개월 복무는 약 470억 밀리초라 6번째 자리는 0.5초쯤마다 바뀌어요 → 그래서 밀리초까지 세고, 화면은 0.1초마다 다시 써요
+//   (1초마다 쓰면 6번째 자리가 두 칸씩 건너뛰어 보여요)
+const SVC_LIVE_DIGITS = 6;
 const SVC_LIVE_MS = 100;
 function svcLivePct(info, d){
   const now=new Date(), t=new Date(d.getFullYear(), d.getMonth(), d.getDate(), now.getHours(), now.getMinutes(), now.getSeconds(), now.getMilliseconds());
