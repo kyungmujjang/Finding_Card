@@ -1,10 +1,12 @@
 /* =====================================================================
  * 맞후임 — 처음 켤 때 보이는 화면 (onboard.js)
  * ---------------------------------------------------------------------
- * 처음 쓰는 사람(또는 약관이 바뀐 뒤 처음 여는 사람)에게 아래 순서로 보여줘요.
+ * 처음 쓰는 사람에게 아래 순서로 보여줘요.
  *
- *   1. 시작 화면      앱 소개
- *   2. 동의           필수 동의 4개 (legal.js)
+ *   1. 시작 화면      앱 소개 + "시작하면 이용약관·개인정보 안내에 동의한 것으로 봐요" 한 줄 (링크로 문서 보기)
+ *      (2026-11 사용자 결정: 체크 4개짜리 동의 화면을 없앴어요. 기록을 운영자 서버로 모으지 않아서 개인정보 수집 동의를
+ *       받을 대상이 없고, 처음 쓰는 사람에게 벽만 됐어요. 약관이 바뀌어도 다시 동의 화면을 띄우지 않아요.
+ *       로그인·서버 저장·분석 도구를 붙이면 그때 동의를 받아요 — legal.js 설명 참고)
  *   2-1. 부를 이름   2-2. 입대일·군 종류 (2026-11: 앱에서 제일 중요한 값이라 처음에 물어봐요, 건너뛸 수 있어요)
  *   3. 내 카드        가진 나라사랑카드 고르기(4장을 한 화면에) → 카드마다 지난달 대략 얼마 썼는지(버튼 한 번)
  *                     → 군 급여 받는 은행·적금 (IBK 현역병은 체크칸 없이 입대일·전역일로 판단, calc.js soldierAt)
@@ -12,15 +14,14 @@
  *   5. 완료           유형 결과 보여주고 시작
  *
  * 화면은 index.html 의 <div id="onboard"> 하나에 단계별로 다시 그려요.
- * 이미 기록이 있는 사람은 2단계부터 시작하고, 지금 설정을 미리 채워 둬요.
+ * 한 번 "시작하기"를 누르면(S.started) 다시 안 떠요. 예전에 동의 화면을 거친 사람(S.consent)도 안 떠요 (obNeeded).
  *
  * 나중에 로그인을 붙이면 5단계 앞에 "계정 만들기(선택)" 단계를 넣을 자리예요.
  * ===================================================================== */
 
 // 진행 상태 (화면을 닫으면 사라지는 임시 값)
 const OB = {
-  step: "welcome",     // 지금 단계: welcome | consent | name | cards | done | docs
-  consent: {},         // 체크한 동의 항목 { age:true, ... }
+  step: "welcome",     // 지금 단계: welcome | name | svc | cards | done | docs
   mine: [],            // 고른 카드 이름들
   returning: false,    // 이미 기록이 있는 사용자인지
   // 카드 고르기 안의 화면: pick(나라사랑카드 4장 중 고르기) → info(실적·급여 계좌)
@@ -28,7 +29,7 @@ const OB = {
   only: false,         // 설정에서 "카드 고르기"만 열었을 때 true (끝나면 바로 닫기)
 };
 
-const OB_STEPS = ["consent","name","svc","cards","done"];   // 위쪽 진행 표시에 쓰는 순서
+const OB_STEPS = ["name","svc","cards","done"];   // 위쪽 진행 표시에 쓰는 순서
 
 // 처음 화면 "지난달 대략 얼마 썼어요?" 구간 [저장할 금액(구간 아래 끝), 버튼 글자]
 //   아래 끝으로 저장하는 이유: 나라사랑카드 실적 기준이 "10만·20만·30만·50만원 이상"이라
@@ -48,10 +49,9 @@ function openOnboard(startStep){
   OB.only = startStep==="cardsOnly";
   if(OB.only) startStep="cards";
   OB.pick = { view:"pick" };
-  OB.consent = {...((S.consent && S.consent.items) || {})};
   // 처음 쓰는 사람은 빈 상태에서 직접 고르고, 이미 쓰던 사람은 지금 카드가 골라진 상태로 시작
   OB.mine = OB.returning ? myCards().map(c=>c.name) : [];
-  OB.step = startStep || (OB.returning ? "consent" : "welcome");
+  OB.step = startStep || "welcome";
   $("onboard").hidden=false;
   document.body.classList.add("ob-open");   // 뒤쪽 화면이 스크롤되지 않게
   renderOnboard();
@@ -62,8 +62,9 @@ function closeOnboard(){
   renderAll();
 }
 
-// 이미 쓰던 사람이 약관 다시 동의한 뒤 물어볼 다음 단계: 입대일이 없으면 입대일, 카드를 안 골랐으면 카드, 다 있으면 null(닫기)
-function obReturnNext(){ return !svcState().start ? "svc" : !S.myCards ? "cards" : null; }
+// 처음 화면을 띄울지: 한 번도 "시작하기"를 누른 적 없는 사람만. 예전 동의 화면을 거친 사람(S.consent, 버전 상관없이)·
+//   이미 기록이 있는 사람은 안 띄워요 (main.js가 앱을 켤 때 불러요)
+function obNeeded(){ return !S.started && !S.consent && !S.onboardedAt && !(S.usage||[]).length; }
 
 // ---------- 공통 틀 ----------
 // 위쪽 진행 표시(●●○○) + 뒤로 버튼 + 본문 + 아래 버튼
@@ -93,41 +94,13 @@ function renderOnboard(){
         <li>💳 지금 낼 가장 이득인 나라사랑카드</li>
         <li>🎖️ 전역일·휴가·월급·적금</li>
         <li>💸 놓치면 손해인 것 챙기기</li>
-      </ul>`,
+      </ul>
+      <p class="ob-agree">시작하면 <button type="button" class="link" data-obdoc="terms">이용약관</button>·<button type="button" class="link" data-obdoc="privacy">개인정보 안내</button>에 동의한 것으로 봐요. 카드사 공식 앱이 아니고, 추천은 참고용이에요.</p>`,
       `<button type="button" class="ob-main" id="ob-next">시작하기</button>`, {back:false});
-    $("ob-next").onclick=()=>{ OB.step="consent"; renderOnboard(); };
-    return;
-  }
-
-  // 2. 동의
-  if(s==="consent"){
-    const all = CONSENT_ITEMS.every(i=>OB.consent[i.id]);
-    const ok  = CONSENT_ITEMS.filter(i=>i.required).every(i=>OB.consent[i.id]);
-    el.innerHTML = obFrame(`
-      <h2>${OB.returning ? "새로 생긴 동의를 확인해 주세요" : "시작하기 전에 확인해 주세요"}</h2>
-      ${OB.returning ? `<p class="ob-sub">지금까지의 기록과 설정은 그대로예요.</p>` : ""}
-      <label class="ob-all"><input type="checkbox" id="ob-all" ${all?"checked":""}> 모두 동의해요</label>
-      <div class="ob-consent">
-        ${CONSENT_ITEMS.map(i=>`
-          <div class="ob-ci">
-            <label><input type="checkbox" data-c="${i.id}" ${OB.consent[i.id]?"checked":""}> <span>${i.required?"<em>[필수]</em> ":"[선택] "}${esc(i.text)}</span></label>
-            ${i.doc?`<details><summary>보기</summary><div class="ob-doc">${LEGAL_DOCS[i.doc].body}</div></details>`:""}
-          </div>`).join("")}
-      </div>`,
-      `<button type="button" class="ob-main" id="ob-next" ${ok?"":"disabled"}>동의하고 계속</button>`, {back:!OB.returning});
-    // 개별 체크
-    el.querySelectorAll("[data-c]").forEach(c=>c.onchange=()=>{ OB.consent[c.dataset.c]=c.checked; renderOnboard(); });
-    // 모두 동의
-    $("ob-all").onchange=e=>{ CONSENT_ITEMS.forEach(i=>OB.consent[i.id]=e.target.checked); renderOnboard(); };
-    if($("ob-back")) $("ob-back").onclick=()=>{ OB.step="welcome"; renderOnboard(); };
-    $("ob-next").onclick=()=>{
-      // 동의 기록 저장: 버전, 시각, 항목 (나중에 "언제 무엇에 동의했는지" 확인용)
-      S.consent = { version:LEGAL_VERSION, at:new Date().toISOString(), items:{...OB.consent} };
-      // 이미 쓰던 사람: 닉네임을 넣은 적 있으면 건너뛰고, 입대일이 없으면 입대일부터
-      //   예전엔 이미 카드를 고른 사람도 카드 고르기·지난달 사용액을 처음부터 다시 물어봤어요 (2026-11 테스트에서 발견:
-      //   약관만 바뀌었는데 다 넣은 걸 또 물어봄). 빠진 것만 묻고, 다 있으면 바로 닫아요 (obReturnNext)
-      save(); if(OB.returning && S.nick!=null){ const n=obReturnNext(); if(!n){ closeOnboard(); return; } OB.step=n; } else OB.step="name"; renderOnboard();
-    };
+    // 문서 보기: 시작 화면 위에 약관 문서를 띄웠다가 "닫기"로 시작 화면으로 돌아와요
+    el.querySelectorAll("[data-obdoc]").forEach(b=>b.onclick=()=>{ OB.docBack="welcome"; OB.step="docs"; renderOnboard(); });
+    // 어떤 약관을 보고 시작했는지만 남겨요 (S.started). 동의 체크는 없어요
+    $("ob-next").onclick=()=>{ S.started={version:LEGAL_VERSION, at:new Date().toISOString()}; save(); OB.step="name"; renderOnboard(); };
     return;
   }
 
@@ -138,7 +111,7 @@ function renderOnboard(){
       <p class="ob-sub">계급과 같이 불러요. 예: 민수 상병님</p>
       <label class="ob-field">이름 (닉네임)<input id="ob-nick" maxlength="10" value="${esc(S.nick||"")}" placeholder="예: 민수" autocomplete="nickname"></label>`,
       `<button type="button" class="ob-main" id="ob-next">다음</button>`);
-    $("ob-back").onclick=()=>{ OB.step="consent"; renderOnboard(); };
+    $("ob-back").onclick=()=>{ OB.step="welcome"; renderOnboard(); };
     $("ob-next").onclick=()=>{ S.nick=$("ob-nick").value.trim(); save(); OB.step="svc"; renderOnboard(); };
     return;
   }
@@ -157,12 +130,11 @@ function renderOnboard(){
       `<button type="button" class="ob-main" id="ob-next">다음</button>
        <button type="button" class="ob-skip" id="ob-skip">나중에 넣을게요</button>`);
     $("ob-back").onclick=()=>{ OB.step="name"; renderOnboard(); };
-    $("ob-skip").onclick=()=>{ if(OB.returning && S.myCards){ closeOnboard(); return; } OB.step="cards"; renderOnboard(); };
+    $("ob-skip").onclick=()=>{ OB.step="cards"; renderOnboard(); };
     $("ob-next").onclick=()=>{
       const v=$("ob-start").value;
       if(!v){ $("ob-start").click(); return; }   // 날짜 칸이 비었으면 날짜 창을 열어요 (datepick.js)
       S.service={...sv, start:v, branch:$("ob-branch").value, hide:false}; save();
-      if(OB.returning && S.myCards){ closeOnboard(); return; }   // 이미 카드를 고른 사람은 여기서 끝 (obReturnNext)
       OB.step="cards"; renderOnboard();
     };
     return;
@@ -190,7 +162,7 @@ function renderOnboard(){
   if(s==="docs"){
     el.innerHTML = obFrame(Object.values(LEGAL_DOCS).map(d=>`<h2>${esc(d.title)}</h2><div class="ob-doc">${d.body}</div>`).join(""),
       `<button type="button" class="ob-main" id="ob-next">닫기</button>`, {back:false});
-    $("ob-next").onclick=closeOnboard;
+    $("ob-next").onclick=()=>{ if(OB.docBack){ OB.step=OB.docBack; OB.docBack=null; renderOnboard(); } else closeOnboard(); };
   }
 }
 

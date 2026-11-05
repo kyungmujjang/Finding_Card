@@ -91,5 +91,5 @@ checkRollover();
 recalcAll(); save();
 renderAll();
 // 약관 동의 전이면(처음 쓰는 사람, 또는 약관이 바뀐 뒤) 처음 화면을 띄워요
-if(!hasConsent()) openOnboard();
+if(obNeeded()) openOnboard();   // 처음 쓰는 사람만 (onboard.js obNeeded, 2026-11 동의 화면 없앰)
 connectDb();

@@ -989,3 +989,7 @@ h1{letter-spacing:0}
 .otside{display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;gap:6px}
 .otd{font-family:var(--display);font-size:24px;line-height:1;color:var(--mil,#4B5D2A)}
 .otbtn{display:flex;gap:6px}
+
+/* 처음 화면 "시작하면 이용약관·개인정보 안내에 동의한 것으로 봐요" 한 줄 (2026-11, 동의 체크 화면 대신) */
+.ob-agree{margin:6px 0 0;font-size:13px;line-height:1.6;color:var(--muted,#6b6b6b)}
+.ob-agree .link{padding:0;border:0;background:none;color:inherit;font:inherit;text-decoration:underline;cursor:pointer}
