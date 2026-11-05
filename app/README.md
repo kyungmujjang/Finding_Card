@@ -1,18 +1,21 @@
 # 맞후임 앱 (iOS · 안드로이드)
 
 웹앱(레포 맨 위 `index.html`·`js/`·`css/`…)을 [Capacitor](https://capacitorjs.com) 8로 감싼 앱이에요.
-화면은 웹앱과 똑같고, 앱에만 있는 건 **바탕화면 D-day 위젯**이에요.
+화면은 웹앱과 똑같고, 앱에만 있는 건 **바탕화면 D-day 위젯**과 **📲 결제 알림 자동 기록**이에요.
 
 ```
 app/
 ├─ package.json · capacitor.config.json   앱 이름 "맞후임", 앱 id "kr.matuim.app", 화면 = ../dist (tools/build_site.js가 만들어요)
 ├─ android/                                안드로이드 프로젝트 (Android Studio로 열어요)
 │   └─ app/src/main/java/kr/matuim/app/
-│       ├─ MainActivity.java               WidgetBridge 플러그인 등록
+│       ├─ MainActivity.java               WidgetBridge·PayNoti 플러그인 등록
 │       ├─ WidgetBridgePlugin.java         웹 → 위젯으로 날짜 넘기기 (SharedPreferences)
-│       └─ DdayWidget.java                 바탕화면 위젯 (res/layout/widget_dday.xml, res/xml/widget_dday_info.xml)
+│       ├─ DdayWidget.java                 바탕화면 위젯 (res/layout/widget_dday.xml, res/xml/widget_dday_info.xml)
+│       ├─ PayNotiService.java             결제 알림 읽기 (알림 접근, AndroidManifest.xml의 <service>)
+│       └─ PayNotiPlugin.java              웹 ↔ 결제 알림 (status·openSettings·drain)
 ├─ ios/                                    iOS 프로젝트 (Mac의 Xcode로 열어요)
-│   └─ App/App/SceneDelegate.swift         WidgetBridge 플러그인 (App Group 저장소) — 맨 아래에 있어요
+│   ├─ App/App/SceneDelegate.swift         WidgetBridge·PayNoti 플러그인 — 맨 아래에 있어요
+│   └─ App/App/Info.plist                  matuim:// 주소 (단축어가 결제 문자를 넘길 때)
 └─ ios-widget/MatuimWidget.swift           iOS 위젯 코드 (Xcode에서 위젯 타깃을 만든 뒤 넣어요, 아래 설명)
 ```
 

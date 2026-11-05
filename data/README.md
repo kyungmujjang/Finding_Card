@@ -10,7 +10,6 @@ data/
   dictionary.json                사용자가 말하는 단어 → 분류(categories), 줄임말 → 가맹점(aliases)
   schema.sql                     SQL로 옮길 때의 표 설계도 (자동 생성)
   나라사랑카드_혜택데이터.xlsx      사람이 훑어보는 엑셀 (자동 생성)
-  엑셀_변경이력.txt               예전 엑셀 "안내" 시트 내용 (보관용)
 ```
 
 카드사 폴더 이름: `shinhan` `hana` `kb` `ibk` (새 카드사는 영어 소문자로 추가)

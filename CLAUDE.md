@@ -36,9 +36,9 @@
 - **PR은 하나씩, 순서대로 Merge.** 앞 PR을 합치기 전에 뒤 PR을 만들면 꼬여요. 이전 PR이 열려 있으면 먼저 알려 주세요.
 - main에 합치는 순간 Cloudflare(Workers)로 실제 사이트에 배포돼요. PR 댓글에 달리는 미리보기 주소에서 먼저 확인해요.
 - 사이트에 새 파일·폴더를 추가하면 `tools/build_site.js`의 `SITE_FILES`에도 넣어요. 안 넣으면 배포된 사이트에서 404가 나요.
-- 변경 이력은 `python3 tools/changelog.py`로 만들어요 (`docs/CHANGELOG.md`, `docs/변경이력.xlsx`). 손으로 고친 내용은 이 도구를 돌리면 덮어써져요.
+- 변경 이력은 git 기록과 PR 설명으로 봐요. 예전 `docs/CHANGELOG.md`·`docs/변경이력.xlsx`·`tools/changelog.py`(fork·팀 시절, PR #20에서 멈춤)는 2026-11에 지웠어요 (git 기록에 남아 있어요).
 - 내보내는 기록 파일 이름은 `matuim-날짜.csv/json`(`backup.js backupName`, 한글 이름은 브라우저가 "download"로 바꿔서 영문). 파일 안 `app:"card-for-me"`는 예전 백업 호환이라 그대로
-- 한글 파일 이름(`data/나라사랑카드_혜택데이터.xlsx`, `docs/변경이력.xlsx`)이 깨지지 않았는지 커밋 전에 확인해요. 압축·전송 중에 `#U1102…`처럼 바뀐 적이 있어요.
+- 한글 파일 이름(`data/나라사랑카드_혜택데이터.xlsx`)이 깨지지 않았는지 커밋 전에 확인해요. 압축·전송 중에 `#U1102…`처럼 바뀐 적이 있어요.
 
 ## 3. 파일 구조와 불러오는 순서
 
