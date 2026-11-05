@@ -95,7 +95,7 @@ function renderOnboard(){
         <li>🎖️ 전역일·휴가·월급·적금</li>
         <li>💸 놓치면 손해인 것 챙기기</li>
       </ul>
-      <p class="ob-agree">시작하면 <button type="button" class="link" data-obdoc="terms">이용약관</button>·<button type="button" class="link" data-obdoc="privacy">개인정보 안내</button>에 동의한 것으로 봐요. 카드사 공식 앱이 아니고, 추천은 참고용이에요.</p>`,
+      <p class="ob-agree">시작하면 <button type="button" class="link" data-obdoc="terms">이용약관</button>·<button type="button" class="link" data-obdoc="privacy">개인정보 안내</button>에 동의한 것으로 봐요. 국방부·병무청·카드사의 공식 앱이 아니고, 추천은 참고용이에요.</p>`,
       `<button type="button" class="ob-main" id="ob-next">시작하기</button>`, {back:false});
     // 문서 보기: 시작 화면 위에 약관 문서를 띄웠다가 "닫기"로 시작 화면으로 돌아와요
     el.querySelectorAll("[data-obdoc]").forEach(b=>b.onclick=()=>{ OB.docBack="welcome"; OB.step="docs"; renderOnboard(); });
