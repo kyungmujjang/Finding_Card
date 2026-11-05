@@ -136,3 +136,50 @@ npm run sync        # = node ../tools/build_site.js (dist/ 만들기) + npx cap 
 - 약관·개인정보 안내의 `[이름]`·`[이메일]`을 채워요 (`js/legal.js`, `js/contact.js CONTACT_EMAIL`)
 - 안드로이드: 알림 접근(`NotificationListenerService`)을 쓰는 앱이라 Play Console 데이터 보안 양식·앱 설명에 "결제 알림을 기기 안에서만 읽음"을 적어요 (위 📲 결제 알림)
 - iOS: 앱에서 🎤 음성 입력을 쓰려면 `ios/App/App/Info.plist`에 마이크·음성 인식 권한 문구(`NSMicrophoneUsageDescription`·`NSSpeechRecognitionUsageDescription`)가 필요해요. iOS 앱 화면(웹뷰)에서 음성 인식이 되는지 먼저 확인해요
+
+## 🚀 스토어 출시·업데이트 방법 (2026-11)
+
+### 무엇을 바꾸면 스토어 업데이트가 필요한가요
+
+앱은 화면 파일(`dist/`)을 **앱 안에 통째로 넣어** 두고, 데이터만 서버(`js/boot.js APP_SERVER_URL`)에서 받아요. 그래서:
+
+| 바꾼 것 | 앱에 반영되는 방법 |
+|---|---|
+| 카드 혜택 데이터 (`data/cards/`) | **main에 합치면 끝.** 앱이 켜질 때 서버 `/api/data`에서 새로 받아요 (GitHub Actions "D1 데이터 올리기") |
+| 장병 할인업소 데이터 (`data/discounts/`) | **main에 합치면 끝.** 앱이 서버의 `js/discounts_data.js`를 먼저 받아요 (`js/discounts.js`) |
+| 화면·기능 코드 (`js/`, `css/`, `index.html`, `fonts/`, `icons/`) | **스토어 업데이트 필요.** 웹사이트에는 바로 배포되지만 앱 안의 파일은 그대로예요 |
+| 네이티브 코드 (`app/android`, `app/ios`: 위젯·결제 알림) | **스토어 업데이트 필요** |
+
+인터넷이 안 되면 앱은 앱 안에 넣어 둔 예전 데이터(`js/data.js`)를 써요. 서버 주소(`APP_SERVER_URL`)를 바꾸면 이미 깔린 앱은 옛 주소를 계속 부르니, 주소는 되도록 바꾸지 않아요.
+
+### 처음 올릴 때 준비
+
+| | 애플 App Store | 구글 Play |
+|---|---|---|
+| 개발자 등록 | Apple Developer Program (연회비 있음) | Google Play Console (한 번 등록비) |
+| 빌드 장비 | **Mac + Xcode가 꼭 필요해요.** Mac이 없으면 macOS를 빌려 주는 클라우드 빌드 서비스나 GitHub Actions macOS 러너를 써요 | Windows·Mac·Linux 다 돼요 (Android Studio) |
+| 서명 | Xcode가 인증서·프로비저닝 프로필을 자동으로 관리하게 둬요 | 업로드 키(keystore)를 만들고 **잃어버리지 않게 따로 보관**해요 (레포에 올리지 않아요) |
+| 처음 심사 전 | 앱 개인정보 라벨("수집 없음"), 개인정보처리방침 주소 `/privacy`, 심사 메모 (위 "✅ 사람이 직접 해야 할 일" 3번) | 데이터 보안 양식, 콘텐츠 등급, 대상 연령, 개인정보처리방침 주소 `/privacy` |
+| 조심할 것 | 웹사이트를 그냥 감싼 앱은 거절될 수 있어요(가이드라인 4.2). 위젯·결제 알림처럼 앱만의 기능이 있다는 걸 심사 메모에 적어요 | 새 개인 개발자 계정은 정식 출시 전에 **비공개 테스트**(정해진 인원·기간)를 먼저 거쳐야 해요. 조건이 바뀌기도 해서 Play Console 안내를 확인해요 |
+
+등록비·비공개 테스트 조건 같은 숫자는 자주 바뀌어서 여기 적지 않았어요. 올릴 때 각 스토어의 안내를 확인해요.
+
+### 업데이트 내는 순서
+
+1. **버전 올리기** (올릴 때마다 꼭)
+   - 안드로이드: `app/android/app/build.gradle`의 `versionCode`는 **1씩 올리고**(1 → 2 → 3…, 같은 숫자는 다시 못 올려요), `versionName`은 사람이 보는 이름("1.0" → "1.1")
+   - iOS: Xcode → App 타깃 → General의 **Version**(`MARKETING_VERSION`, "1.1")과 **Build**(`CURRENT_PROJECT_VERSION`, 1씩 올리기)
+   - 두 앱의 `versionName`·Version은 같은 숫자로 맞춰요
+2. **웹앱을 앱에 넣기**: `cd app && npm run sync` (= `dist/` 다시 만들기 + 앱 프로젝트에 복사)
+3. **빌드·올리기**
+   - 안드로이드: Android Studio → Build → Generate Signed App Bundle(`.aab`) → Play Console → 테스트 트랙(내부 테스트)에 먼저 올려 확인 → 프로덕션으로 승격
+   - iOS: Xcode → Product → Archive → Distribute App → App Store Connect → TestFlight로 먼저 확인 → 심사 제출
+4. **심사 기다리기**: 애플은 보통 하루~이틀, 구글은 몇 시간~며칠. 거절되면 사유를 Claude에게 그대로 보여 줘요
+5. **업데이트 소식**(선택): 스토어의 "새로운 기능" 칸에 사용자가 보는 변경점만 짧게 (예: "나눠 결제 경우의 수를 보여줘요")
+
+### 화면 수정을 심사 없이 내보내려면 (나중에, 선택)
+
+"라이브 업데이트" 서비스(Capacitor용 Capgo 등)를 붙이면 JS·CSS·HTML 수정은 스토어 심사 없이 이미 깔린 앱에 바로 보낼 수 있어요. 애플도 앱의 주된 목적을 바꾸지 않는 스크립트 수정은 허용해요.
+- 좋은 점: 화면 버그를 몇 분 안에 고쳐 보낼 수 있어요
+- 생각할 점: 외부 서비스가 하나 늘어요(비용, 앱이 그 서버에 접속 → 개인정보 안내·스토어 라벨에 적어야 해요). 네이티브 코드(위젯·결제 알림)를 바꾼 건 여전히 스토어 업데이트가 필요해요
+- 지금은 붙이지 않았어요. 업데이트가 잦아지면 그때 정해요
