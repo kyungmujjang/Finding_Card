@@ -155,6 +155,11 @@ function serve() {
     ok("카드 추천 탭: TIP이 떠 있어도 위아래 스크롤 없음 (390×844)", await p.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1), await p.evaluate(() => document.documentElement.scrollHeight - innerHeight));
     await p.mouse.click(200, 800); await p.waitForTimeout(100);
     ok("빈 곳을 누르면 TIP 창이 닫혀요", await p.locator("#tip").isHidden());
+    await p.click("#t-svc"); await p.waitForTimeout(250);
+    ok("군 생활 탭에 날짜 고치기 칸이 없어요 (설정 탭 군 복무로)", await p.locator('#svc [data-key="sec-svedit"]').count() === 0 && await p.locator("#svEditGo").count() === 1);
+    await p.locator("#svc .ddmore summary").click(); await p.locator("#svEditGo").click(); await p.waitForTimeout(300);
+    ok("'설정 탭 군 복무'를 누르면 설정 탭 군 복무 칸이 펼쳐져요", await p.locator("#tab-set").isVisible() && await p.locator('#setform [data-key="st-svc"]').evaluate(d => d.open));
+    await p.click("#t-reco"); await p.waitForTimeout(200);
     await p.setViewportSize({ width: 375, height: 667 }); await p.waitForTimeout(200);
     ok("카드 추천 탭: 작은 폰(375×667)도 스크롤 없음", await p.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1), await p.evaluate(() => document.documentElement.scrollHeight - innerHeight));
     await p.context().close();

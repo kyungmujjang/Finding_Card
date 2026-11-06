@@ -1093,3 +1093,6 @@ details.svfold:not([open]){padding-top:9px;padding-bottom:9px}
 .svsec,details.svfold{margin-bottom:9px}
 details.stfold{margin-bottom:7px}
 main{padding-bottom:16px}
+/* 글 속 버튼 (진급 일정 아래 "설정 탭 군 복무"): 밑줄 글자처럼 */
+.linkbtn{border:none;background:none;padding:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.svsec.hero .linkbtn{color:var(--sand)}
