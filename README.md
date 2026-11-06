@@ -35,7 +35,7 @@
 
 **📅 달력·가계부**
 - 한 달력에 쓴 돈, 혜택 날, 캐시백 입금일, 💵 월급날, 🎖️ 진급, 🎉 전역, 휴가(종류를 고르고 날짜를 눌러 칠하기)
-- 💵 월급(계급별 봉급 − 적금) · 💰 장병내일준비적금 만기 예상 · 🎯 전역 때 목돈 예상
+- 💵 월급(계급별 봉급 − 적금) · 💰 장병내일준비적금 (지금까지 모인 돈 · 만기 예상)
 - 분류·카드별 합계, 예산(직접 넣었을 때만)
 
 **🏷️ 할인업소**: 장병 할인업소(경기 파주시·포천시, 전국 제휴) 지역 → 분류 → 검색, 전화·지도·"낼 카드". 원본은 data.go.kr 공개 데이터
@@ -51,8 +51,8 @@
 | `js/data.js` | 카드 혜택 데이터 (자동 생성, 원본 `data/cards/`) |
 | `js/parse.js` · `calc.js` · `score.js` · `model.js` · `recommend.js` | 입력 해석 · 혜택 계산 · 체감 가치 점수 · 내 기록으로 예측(지금은 관찰만) · 카드 순위·나눠 결제 |
 | `js/ui.js` · `explain.js` · `cards.js` · `plan.js` · `alerts.js` · `rollover.js` | 추천 결과 화면 · 기록 설명 · 내 카드·혜택 모아 보기 · 이번 달 챙길 혜택 · 경고·팁 · 새 달 실적 넘기기 |
-| `js/book.js` · `voice.js` · `backup.js` · `sms.js` | 달력·가계부·설정 탭·입력 나누기(`run()`) · 음성 · 백업 · 결제 문자·알림 |
-| `js/service.js` · `savings.js` · `pay.js` · `goal.js` · `leave.js` · `checklist.js` · `quests.js` · `miss.js` · `guide.js` · `others.js` | 군 생활: D-day·진급 · 적금 · 월급 · 목돈 · 휴가 · 전역 준비 · 퀘스트 · 놓치면 손해 · 처음 시작하기 · 다른 사람 D-day |
+| `js/book.js` · `voice.js` · `sms.js` | 달력·가계부·설정 탭·입력 나누기(`run()`) · 음성("카드 추천" 탭 꾹 누르기) · 결제 문자·알림 |
+| `js/service.js` · `savings.js` · `pay.js` · `leave.js` · `checklist.js` · `quests.js` · `miss.js` · `guide.js` · `others.js` | 군 생활: D-day·진급 · 적금 · 월급 · 휴가 · 전역 준비 · 퀘스트 · 놓치면 손해 · 처음 시작하기 · 다른 사람 D-day |
 | `js/discounts.js` · `discounts_data.js` | 장병 할인업소 / 그 데이터(자동 생성, 원본 `data/discounts/`) |
 | `js/onboard.js` · `legal.js` · `contact.js` · `tone.js` · `datepick.js` · `widget.js` · `state.js` · `util.js` · `main.js` | 처음 화면 · 약관·개인정보 안내 · 문의하기 · 말투 · 날짜 고르기 · 위젯 연결 · 저장 · 공용 함수 · 버튼 연결(항상 마지막) |
 | `data/` | 카드 혜택 원본(`cards/`), 사전, 할인업소 원본, 자동 생성 엑셀 |

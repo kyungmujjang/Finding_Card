@@ -32,12 +32,7 @@ h1{font-family:var(--display);font-weight:400;font-size:40px;line-height:1.1;mar
 .clr{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:34px;height:34px;border:none;border-radius:50%;background:var(--line);color:var(--ink);font-size:22px;line-height:1;display:grid;place-items:center;padding:0}
 .clr[hidden]{display:none}
 .ask input{padding-right:48px !important;flex:1;min-width:0;border:2px solid var(--ink);background:var(--surface);border-radius:12px;padding:14px 14px;font-size:18px}
-.mic{width:64px;flex:none;border:none;border-radius:12px;background:var(--ink);color:var(--bg);display:grid;place-items:center;position:relative}
-.mic svg{width:28px;height:28px}
-.mic.on{background:#D7263D;color:#fff}
-.mic.on::after{content:"";position:absolute;inset:-6px;border-radius:16px;border:3px solid #D7263D;animation:pulse 1.2s ease-out infinite}
 @keyframes pulse{from{opacity:.9;transform:scale(.96)}to{opacity:0;transform:scale(1.12)}}
-@media (prefers-reduced-motion:reduce){.mic.on::after{animation:none}}
 .hint{min-height:22px;font-size:14px;color:var(--muted);margin:8px 2px 0}
 .hint.err{color:#C0392B}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 4px;scrollbar-width:none}
@@ -89,8 +84,6 @@ h1{font-family:var(--display);font-weight:400;font-size:40px;line-height:1.1;mar
 .dock .chips.ex{padding:0 0 10px}
 .dock .chips.ex button{opacity:1;color:var(--ink);background:var(--surface);border-color:var(--line);font-weight:500}
 .dock .ask input{background:var(--dock);border-width:2px;transition:box-shadow .15s;padding:19px 16px;font-size:20px;border-radius:14px}   /* 엄지로 누르기 쉽게 조금 크게 (글자 18→20px, 높이 약 73px) */
-.dock .mic{width:72px;border-radius:14px}
-.dock .mic svg{width:30px;height:30px}
 .dock .ask input::placeholder{color:var(--muted);opacity:1}
 .dock .ask input:focus{outline:none;box-shadow:0 0 0 4px color-mix(in srgb, var(--ink) 18%, transparent)}
 /* 처음 열었을 때 입력 칸이 어디인지 알 수 있게 테두리를 두 번 살짝 반짝여요 (움직임 줄이기 설정이면 안 해요) */
@@ -733,6 +726,13 @@ main:has(> #tab-reco:not([hidden])){padding-bottom:0}
 input.dpin{cursor:pointer;caret-color:transparent}
 .dpdlg{width:min(360px,94vw);padding:16px}
 .dpt{margin:0 0 8px;font-weight:600;font-size:15px}
+/* 숫자로 바로 치는 칸 (2026-11 "입대일 고를 때 클릭을 너무 많이 해야 해요") */
+.dptype{display:flex;align-items:center;gap:8px;margin:0 0 4px}
+.dptype span{flex:none;font-size:13px;color:var(--muted)}
+.dptype input{flex:1;min-width:0;font:inherit;font-size:18px;letter-spacing:.5px;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.dptype input:focus{outline:none;border-color:var(--mil)}
+.dperr{margin:0 0 6px;min-height:16px;font-size:12px;color:var(--warn)}
+.dperr:empty{min-height:0;margin:0 0 6px}
 .dph{display:flex;align-items:center;gap:6px;margin-bottom:10px}
 .dph select{flex:1;min-width:0;font:inherit;font-size:16px;font-weight:600;padding:8px 6px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 .dpnav{flex:none;width:40px;height:40px;border:none;border-radius:10px;background:var(--bg);color:var(--ink);font-size:22px;line-height:1}
@@ -953,7 +953,6 @@ h1{letter-spacing:0}
 /* 혜택이 없을 때 결과 카드: 한 줄로 짧게 (js/ui.js renderResult, 2026-11) */
 .slab.none.compact{padding:12px 16px;min-height:0}
 .slab.none.compact .name{font-size:15px;margin:0}
-.lvbrush .lvopen{font-weight:600}
 /* 결과 위 "쓰는 통신사" 고르기 줄 (js/ui.js, 2026-11) */
 .chips.carrier{align-items:center;padding-top:4px}
 .chips.carrier .muted{flex:none;font-size:13px}
@@ -1016,8 +1015,8 @@ h1{letter-spacing:0}
 
 /* ✂️ 나눠 결제 (ui.js splitHtml, 2026-11): 결제 버튼 아래 접힌 한 줄 */
 .fold.split{margin-top:10px}
-.fold.split .payout{margin-top:8px}
-.fold.split .sm{font-size:13px;margin:6px 2px 0}
+.fold.split .payout,.rsfold.split .payout{margin-top:8px}
+.fold.split .sm,.rsfold.split .sm{font-size:13px;margin:6px 2px 0}
 /* 나눠 내기 경우의 수 (ui.js splitHtml): 묶음마다 카드별 금액 + 합계 줄. 한 장보다 더 받는 묶음만 진하게 */
 .splitopt{margin-top:10px;opacity:.7}
 .splitopt.better{opacity:1}
@@ -1087,6 +1086,11 @@ summary{font-family:var(--body);font-weight:400}
    ===================================================================== */
 .tipcard{position:fixed;left:12px;right:12px;max-width:520px;margin:0 auto;z-index:30;
   box-shadow:0 10px 30px rgba(20,28,12,.22),0 0 0 1px var(--line)}
+/* 닫기 × 크게 (2026-11 "TIP 닫는 버튼이 너무 작아요"): 엄지로 누르기 쉬운 44px 동그라미. 창을 밀어도 닫혀요(alerts.js tipDrag) */
+.tipx{flex:none;width:44px;height:44px;margin:-6px -4px -6px 0;border:none;border-radius:50%;background:var(--bg);color:var(--ink);
+  font-size:26px;line-height:1;display:grid;place-items:center;cursor:pointer}
+.tipx:active{background:var(--line)}
+.tipcard{touch-action:none;user-select:none;-webkit-user-select:none;transition:opacity .15s}
 html,body{overscroll-behavior-y:none}
 /* 접힌 칸은 한 줄 높이만 (배지 34px + 위아래 9px). 칸 사이도 조금 좁게 → 군 생활·설정 탭이 한 화면에 더 많이 들어와요 */
 details.svfold:not([open]){padding-top:9px;padding-bottom:9px}
@@ -1121,3 +1125,116 @@ details.bbfold[open]>summary{grid-template-columns:none}
 html.pageopen,html.pageopen body{overflow:hidden}
 /* 접지 않는 칸(놓치면 손해) 머리줄 숫자도 다른 칸과 같게 */
 .svsec[data-sec]>.ddh .ddd{font-family:var(--body);font-weight:500;font-size:16px;letter-spacing:0;color:var(--mil)}
+
+/* =====================================================================
+   군 종류 큰 버튼 (service.js svcBranchPickHtml, 2026-11 "군 종류 고르는 칸이 너무 작아요")
+   처음 화면·입대일 넣기·설정 군 복무·다른 사람 D-day가 같이 써요. 320px에서도 한 줄 3개씩 넉넉하게
+   ===================================================================== */
+.brfield{display:flex;flex-direction:column;gap:6px;flex:1 1 100%;min-width:0;font-size:12px;color:var(--muted)}
+.ob-field.brfield{font-size:14px;color:var(--ink)}
+.brpick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.brpick button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:50px;padding:8px 4px;
+  border:1.5px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-size:15px;font-weight:600;word-break:keep-all}
+.brpick button small{font-size:11.5px;font-weight:400;color:var(--muted)}
+.brpick button.on{background:var(--mil);border-color:var(--mil);color:#fff}
+.brpick button.on small{color:rgba(255,255,255,.8)}
+/* 사회복무요원은 글자가 길어서 두 칸 */
+.brpick button[data-br="social"]{grid-column:span 2}
+
+/* =====================================================================
+   달력·가계부 탭 맨 위 [가계부] [휴가 칠하기] (leave.js bookModeHtml, 2026-11)
+   "휴가 칠하기 버튼이 너무 작고 눈에 안 띄어요. 둘 다 메인 기능이라 대등해야 해요" → 같은 크기 큰 버튼 두 개
+   ===================================================================== */
+.bkmode{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:5px;margin:2px 0 12px;background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow)}
+.bkmode button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border:none;border-radius:12px;background:transparent;
+  color:var(--muted);font:inherit;font-size:16.5px;font-weight:600}
+.bkmode button .ib{margin:0}
+.bkmode button.on{background:var(--mil);color:#fff}
+.bkmode button.on .ib{background:rgba(255,255,255,.18);color:#fff}
+#tab-book.lvmode .bkonly{display:none}
+#tab-book.lvmode .bkday{margin-bottom:6px}
+/* 휴가 칠하기 모드의 종류 버튼: 조금 크게 */
+#tab-book.lvmode .lvbrush button{padding:8px 11px;font-size:14px}
+#tab-book.lvmode .lvbrush i{width:14px;height:14px}
+
+/* =====================================================================
+   카드 추천 탭: 움직이는 곳 없애기 (2026-11 "아직도 위아래로 스크롤돼요, 버튼들도 양옆으로 돌아가요,
+   한 화면에서 움직이는 게 없었으면 좋겠어요")
+   - 분야 버튼·예시 버튼: 옆으로 미는 줄 대신 한 줄에 들어가는 만큼만 (cards.js chipFit). 나머지 분야는 "더 보기" 창
+   - 결과가 나오면 이번 달 챙길 혜택·내 카드 상자를 숨기고 결과만 (자세한 내용은 "자세히" 새 창, ui.js renderResult)
+   ===================================================================== */
+#bschips,#chips{overflow:hidden;flex-wrap:nowrap}
+.chips button[hidden]{display:none !important}
+.chips button.bsmore{color:var(--mil)}
+#tab-reco:has(#result .slab, #result .bshead) :is(#bk-benefits,#perfask,#mycards,#rollover,#notiInbox,.mcard-h){display:none !important}
+.bsdlg{width:min(400px,94vw);padding:18px}
+.bsdlg h3{margin:0 0 12px;font-family:var(--body);font-weight:600;font-size:17px}
+.bsgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.bsgrid button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px;border:1px solid var(--line);border-radius:12px;
+  background:var(--surface);color:var(--ink);font:inherit;font-size:13.5px;word-break:keep-all}
+.bsdlg .btns{display:flex;justify-content:flex-end;margin-top:14px}
+.bsdlg .btns button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:9px 16px;font:inherit}
+/* 입력 칸만 남았어요 (마이크 버튼은 뺐어요) */
+.dock .ask .field{flex:1}
+
+/* 말하기 창 (voice.js): "카드 추천" 탭 이름을 꾹 누르면 */
+.tabs button.holding{opacity:.6}
+#t-reco{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+.vdlg{width:min(340px,90vw);padding:26px 20px 18px;text-align:center;border:none;border-radius:20px}
+.vmic{width:96px;height:96px;border:none;border-radius:50%;background:var(--mil);color:#fff;display:grid;place-items:center;margin:4px auto 14px;position:relative}
+.vmic svg{width:42px;height:42px}
+.vdlg.on .vmic{background:#D7263D}
+.vdlg.on .vmic::after{content:"";position:absolute;inset:-8px;border-radius:50%;border:3px solid #D7263D;animation:pulse 1.2s ease-out infinite}
+@media (prefers-reduced-motion:reduce){.vdlg.on .vmic::after{animation:none}}
+.vst{margin:0;font-size:15px;line-height:1.5;color:var(--muted)}
+.vst.err{color:var(--warn)}
+.vtx{margin:8px 0 0;min-height:28px;font-family:var(--display);font-size:22px;color:var(--ink);word-break:keep-all}
+.vdlg .btns{display:flex;justify-content:center;margin-top:14px}
+.vdlg .btns button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:10px 26px;font:inherit;font-size:15px}
+/* 결과 아래 버튼 줄: [나눠 내기 ›] [자세히 ›] [현금·다른 카드] — 누르면 새 창 (닫혀 있을 땐 작은 버튼) */
+.rsrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+details.rsfold:not([open]){flex:1 1 auto;margin:0}
+details.rsfold>summary{list-style:none;cursor:pointer}
+details.rsfold>summary::-webkit-details-marker{display:none}
+details.rsfold:not([open])>summary,.rsalt{display:flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:6px 12px;
+  border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-size:14px;white-space:nowrap}
+details.rsfold:not([open])>summary b{font-weight:500}
+details.rsfold:not([open])>summary .stv{font-size:12.5px;color:var(--mil)}
+details.rsfold:not([open])>summary::after{content:"›";font-size:18px;color:var(--muted);line-height:1}
+.rsalt{flex:0 1 auto;color:var(--muted)}
+#result>details.rsfold:not([open]){margin-top:8px}
+details.rsfold[open]{position:fixed;inset:0;z-index:40;margin:0;border-radius:0;background:var(--surface);overflow-y:auto;overscroll-behavior:contain;
+  padding:0 16px calc(28px + env(safe-area-inset-bottom));animation:pagein .18s ease-out;text-align:left}
+details.rsfold[open]>summary{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:12px;margin:0 -16px 14px;
+  padding:calc(10px + env(safe-area-inset-top)) 16px 10px;min-height:56px;background:var(--surface);border-bottom:1px solid var(--line)}
+details.rsfold[open]>summary::before{content:"";flex:none;width:11px;height:11px;margin:0 2px 0 6px;border:solid var(--ink);border-width:0 0 2.5px 2.5px;transform:rotate(45deg)}
+details.rsfold[open]>summary b{font-size:18px;font-weight:500}
+details.rsfold[open]>summary .stv{margin-left:auto;color:var(--mil)}
+@media (prefers-reduced-motion:reduce){details.rsfold[open]{animation:none}}
+.rsh{font-family:var(--body);font-weight:600;font-size:15px;margin:18px 0 6px}
+/* 결과가 있는 동안: 분야 버튼 줄도 숨기고(결과 맨 윗줄에 사용처·금액이 있어요), 카드 상자는 낮게 (카드 비율 대신 내용 높이) */
+#tab-reco:has(#result .slab) #bschips{display:none}
+#tab-reco #result .query{margin-bottom:6px}
+#tab-reco #result .pick{margin:0 2px 6px;font-size:14px}
+#tab-reco #result .slab:not(.none){aspect-ratio:auto;padding:14px 18px 14px;gap:2px}
+#tab-reco #result .slab:not(.none)::before{top:14px;width:34px;height:26px}
+#tab-reco #result .slab .amt{font-size:46px;margin-top:10px}
+#tab-reco #result .slab .amt small{font-size:20px}
+#tab-reco #result .pay{margin-top:10px;padding:14px}
+#tab-reco #result .alert{margin-top:8px}
+details.rsfold:not([open])>summary::after{content:"›";border:none;width:auto;height:auto;transform:none;margin-left:2px;font-size:18px;color:var(--muted);line-height:1}
+#tab-reco:has(#result .slab) #result{margin-top:10px}
+/* 키 작은 폰은 결과가 있는 동안 "어디서 쓰세요?" 제목도 숨겨요 (결과 맨 윗줄이 사용처·금액이라 겹쳐요) */
+@media (max-height:740px){ #tab-reco:has(#result .slab) > h1{display:none} #tab-reco:has(#result .slab) #result{margin-top:4px} }
+.rsrow>details.rsfold:not([open]){margin:0;padding:0;border:none;background:none;box-shadow:none}
+.rsrow>details.rsfold:not([open])>summary{height:100%;box-sizing:border-box}
+details.rsfold[open]{border:none}
+/* 금액 없는 검색의 카드별 한 줄 미리 보기 (cards.js renderSearch) */
+.bsprev{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.bsprev>div{display:flex;align-items:center;gap:8px;background:var(--surface);border-radius:12px;padding:10px 12px;box-shadow:var(--shadow);font-size:14px;min-width:0}
+.bsprev>div.off{opacity:.55}
+.bsprev .mcsw{flex:none;width:6px;height:20px;border-radius:3px}
+.bsprev b{flex:none;font-weight:600}
+.bsprev span:not(.mcsw){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
+.bsprev small{flex:none;color:var(--muted);font-size:12px}
+details.rsfold[open]>summary::after{content:none}

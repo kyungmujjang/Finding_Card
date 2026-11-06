@@ -6,6 +6,7 @@
  *
  *   - savingsCalc(p)      : 계산만 (화면·저장과 상관없는 순수 함수, tests/check_service.js가 검사해요)
  *   - savingsInfo(d)      : 내 설정(S.savings) + 전역일(service.js)로 savingsCalc를 불러요
+ *   - savingsNow(s, d)    : 그중 오늘까지 넣은 달만 센 "지금까지 모인 돈" (2026-11, 아래 설명)
  *   - savingsHtml() / bindSavings() : 가계부 탭의 적금 칸 (입력 + 계산 결과, service.js renderMoneyParts가 불러요)
  *   - savingsEvents(ym)   : 달력에 넣을 날 (직접 넣어야 하는 달, 매칭지원금 입금 예정일)
  *
@@ -100,6 +101,24 @@ function savingsInfo(d){
   return {...r, from, to, last, payDay:info.end, matchDay};
 }
 
+// ---------- 지금까지 모인 돈 (2026-11 사용자 의견 "적금이 무조건 2,300만원으로 나와요") ----------
+// 예전엔 칸 머리줄에 만기 금액(다 넣었을 때)만 보여서, 입대한 날이나 전역 직전이나 늘 같은 숫자였어요.
+// 이제는 오늘까지 넣은 달 수로 센 금액을 크게 보여주고, 만기 금액은 아래 한 줄로 보여줘요. 한 달 넣을 때마다 숫자가 올라가요.
+//   - 넣은 달: 처음 넣은 달부터 오늘까지. 이번 달은 월급날(pay.js PAY_DAY, 10일 — 적금이 월급에서 빠지는 날)이 지나야 세요
+//   - 은행 이자: 다 채운 달만큼만 (첫 달 돈은 넣은 달 수 − 1달, 마지막에 넣은 돈은 0달) = 한 달 납입액 × 금리/12 × n(n−1)/2
+//   - 매칭지원금: 넣은 달마다 그해 비율만큼 쌓여요 (실제로는 만기 해지한 다음 달에 한꺼번에 들어와요)
+// s: savingsInfo 결과, d: 오늘. 돌려주는 값: {n(넣은 달), principal, interest, match, total}
+function savingsNow(s, d){
+  if(!s) return null;
+  const day = typeof PAY_DAY==="number" ? PAY_DAY : 10, cur=iso(d).slice(0,7);
+  let n = cur<s.from ? 0 : ymCount(s.from, cur) - (d.getDate()>=day ? 0 : 1);
+  n = Math.max(0, Math.min(n, s.n));
+  const sv=savingsState(), rate=(sv.rate??5)/100;
+  const r = savingsCalc({from:s.from, n, a1:sv.a1, a2:sv.a2, rate});
+  const interest = Math.round(r.monthly*rate/12*n*Math.max(0,n-1)/2);
+  return {n, principal:r.principal, interest, match:r.match, total:r.principal+interest+r.match};
+}
+
 // ---------- 가계부 탭의 적금 칸 ----------
 function savingsHtml(){
   const sv=savingsState(), info=svcInfo(today()), s=savingsInfo(today());
@@ -118,14 +137,18 @@ function savingsHtml(){
     <p class="ddsub">${monthly?"전역 때 받을 돈은 입대일을 넣으면 계산돼요.":"한 달 납입액을 넣어 주세요."}</p>${form}`;
   if(!s) return `<div class="ddh"><b>장병내일준비적금</b></div>
     <p class="ddsub">한 달 납입액을 넣으면 전역 때 받을 돈을 계산해요.</p>${form}`;
-  // 머리줄은 🎯 목돈 칸과 같은 "2,019만원" 모양(manRound, service.js). man()은 "2019.2만원"처럼 나와서 칸마다 달라 보였어요
-  return `<div class="ddh"><b>장병내일준비적금</b><span class="ddd sm">${manRound(s.total)}</span></div>
-    <p class="ddsub">전역할 때 받을 돈 (예상)</p>
+  // 머리줄은 "지금까지 모인 돈"(savingsNow). 넣은 달 수만큼 올라가요. 만기 금액은 아래 줄에 (2026-11)
+  //   금액 모양은 "1,210만원"(manRound, service.js). man()은 "1210.3만원"처럼 소수점이 나와요
+  const now=savingsNow(s, today());
+  return `<div class="ddh"><b>장병내일준비적금</b><span class="ddd sm">${now.n?manRound(now.total):"0원"}</span></div>
+    <p class="ddsub">${now.n?`지금까지 ${now.n}달 넣었어요`:"아직 넣은 달이 없어요"} · ${s.n}달 다 넣으면 <b>${manRound(s.total)}</b></p>
+    <div class="bar ddbar"><i style="width:${s.n?now.n/s.n*100:0}%"></i></div>
     <div class="ddlist">
-      <div><span>넣은 돈 (한 달 ${man(s.monthly)} × ${s.n}달, ${s.from.slice(2,4)}년 ${+s.from.slice(5)}월~${s.last.slice(2,4)}년 ${+s.last.slice(5)}월)</span><span>${won(s.principal)}원</span></div>
-      <div><span>은행 이자 (연 ${+(sv.rate??5)}%, 비과세)</span><span>${won(s.interest)}원</span></div>
-      <div><span>매칭지원금 (나라에서 더 주는 돈)</span><span>${won(s.match)}원</span></div>
-      <div><b>합계</b><b>${won(s.total)}원</b></div>
+      <div><span>넣은 돈 (한 달 ${man(s.monthly)} × ${now.n}달)</span><span>${won(now.principal)}원</span></div>
+      <div><span>은행 이자 (연 ${+(sv.rate??5)}%, 비과세)</span><span>${won(now.interest)}원</span></div>
+      <div><span>매칭지원금 (나라에서 더 주는 돈)</span><span>${won(now.match)}원</span></div>
+      <div><b>지금까지</b><b>${won(now.total)}원</b></div>
+      <div class="past"><span>만기 (${s.from.slice(2,4)}년 ${+s.from.slice(5)}월~${s.last.slice(2,4)}년 ${+s.last.slice(5)}월, ${s.n}달)</span><span>${won(s.total)}원</span></div>
     </div>
     <p class="ddnote">원금·이자 ${md(s.payDay)}~ 해지할 때 · 매칭지원금 ${md(s.matchDay)} 예정</p>
     ${s.warn.length?warnTag("입력 확인", s.warn.map(esc).join("<br>")):""}${s.check.length?warnTag("확인 필요", s.check.map(esc).join("<br>")):""}

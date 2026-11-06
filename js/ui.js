@@ -106,16 +106,22 @@ function renderResult(res){
   // 한 화면에 경고 1줄 + 확인 1줄만 (alerts.js). 나머지 설명은 "자세히"에 접어 둬요.
   const al=resultAlerts(res);
   const alerts=(al.warn?warnTag(esc(al.warnTag||"주의"), esc(al.warn)):"")+(al.ok?`<div class="alert ok"><span aria-hidden="true">✓</span> ${esc(al.ok)}</div>`:"");
-  const more=(tie||notes.length)?`<details class="fold"><summary>자세히</summary>${tie}${notes.length?`<ul class="notes">${notes.map(n=>`<li class="${n.warn?"warn":""}">${esc(n.t)}</li>`).join("")}</ul>`:""}</details>`:"";
+  const noteList=`${tie}${notes.length?`<ul class="notes">${notes.map(n=>`<li class="${n.warn?"warn":""}">${esc(n.t)}</li>`).join("")}</ul>`:""}`;
   // 이 사용처에서 내 카드들이 주는 혜택 조건 전체 (예전 "내 카드" 탭의 혜택 찾기)
   const sr=searchBenefits(res.label), sh=sr?searchHTML(sr):{n:0};
-  const all = sh.n ? `<details class="fold"><summary>${esc(sr.label)} 혜택 조건 모두 보기 (내 카드 ${sh.n}장)</summary>${sh.html}</details>` : "";
-  // 결제 버튼은 카드 상자·경고 스티커 바로 아래, 입금 안내(payout)보다 위에 둬요 (2026-11). 예전엔 입금 안내 아래라
-  //   390×844 화면에서도 아래 입력 칸에 가려져 기록하려면 스크롤해야 했어요. 경고 스티커(한 줄)는 결제 전에 봐야 해서 위에 둬요
+  const all = sh.n ? `<h3 class="rsh">${esc(sr.label)} 혜택 조건 (내 카드 ${sh.n}장)</h3>${sh.html}` : "";
+  // 한 화면에 다 들어가게 (2026-11 "카드 추천 탭이 아직도 위아래로 스크롤돼요, 한 화면에서 움직이는 게 없었으면"):
+  //   결과 화면엔 카드 상자 · 경고 스티커 · 결제 버튼 · [나눠 내기 ›] [자세히 ›] [현금·다른 카드]만 두고,
+  //   입금 안내·PX 남은 혜택·이유·다른 카드·혜택 조건은 "자세히"를 누르면 화면 전체 창(새 창 + 뒤로가기, main.js)으로 봐요.
+  //   결과가 있는 동안 이번 달 챙길 혜택·내 카드 상자는 숨겨요 (css "카드 추천 탭: 움직이는 곳 없애기")
+  const detail = `<details class="rsfold" data-key="rs-more"><summary><b>자세히</b></summary>${payout}${res.top>0 && res.cat==="PX"?pxLeftHtml(res.d):""}${noteList}
+    <h3 class="rsh">다른 카드</h3><div class="others">${others}</div>${all}</details>`;
+  const rowBtns = `<div class="rsrow">${splitHtml(res)}${detail}<button type="button" class="rsalt" data-pay="현금">현금·다른 카드</button></div>`;
+  // 결제 버튼은 카드 상자·경고 스티커 바로 아래 (경고 스티커(한 줄)는 결제 전에 봐야 해서 위에 둬요)
   if(res.top>0) el.innerHTML = q+slab+switchWhy(res)+alerts+
-    `<button class="pay" data-pay="${c.name}">${c.short} 카드로 결제했어요</button>`+splitHtml(res)+payout+(res.cat==="PX"?pxLeftHtml(res.d):"")+`${more}<div class="others">${others}</div>${all}<div class="rec"><button data-pay="현금">현금·다른 카드로 냈어요</button></div>`;
+    `<button class="pay" data-pay="${c.name}">${c.short} 카드로 결제했어요</button>`+rowBtns;
   else el.innerHTML = q+slab+brandPick+switchWhy(res)+
-    `<button class="pay" data-pay="${c.name}">${c.short} 카드로 결제했어요</button><details class="fold"><summary>자세히</summary>${tie}${notes.length?`<ul class="notes">${notes.map(n=>`<li class="${n.warn?"warn":""}">${esc(n.t)}</li>`).join("")}</ul>`:""}<div class="others">${others}</div></details>${all}<div class="rec"><button data-pay="현금">현금·다른 카드로 냈어요</button></div>`;
+    `<button class="pay" data-pay="${c.name}">${c.short} 카드로 결제했어요</button>`+rowBtns;
   el.querySelectorAll("[data-pay]").forEach(b=>b.onclick=()=>pay(b.dataset.pay));
   el.querySelectorAll("[data-split]").forEach(b=>b.onclick=()=>paySplit(b.dataset.split));
   el.querySelectorAll("[data-brand]").forEach(b=>b.onclick=()=>{ const t=`${b.dataset.brand} ${res.amount}원`; $("q").value=t; run(t); });
@@ -215,12 +221,13 @@ function pay(cardName, quiet){
 function splitHtml(res){
   const sp=res.split; if(!sp || !sp.options.length) return "";
   const top=sp.options[0];
-  const head = top.gain>0 ? `최대 ${won(top.total)}원 (+${won(top.gain)}원)` : `한 장이 더 많아요`;
+  const head = top.gain>0 ? `+${won(top.gain)}원` : ``;   // 결과 아래 작은 버튼이라 짧게 (최대 금액은 창 안 줄마다 있어요)
   const diff = g => g>0 ? `<b class="up">+${won(g)}원</b>` : g<0 ? `<span class="down">−${won(-g)}원</span>` : `<span>같음</span>`;
   const rows=sp.options.map((o,i)=>`<div class="splitopt${o.gain>0?" better":""}">`+
     `<div class="payout">${o.parts.map(p=>`<div><span>${esc(p.card.short)} ${man(p.amount)}</span><span>${won(p.value)}원</span></div>`).join("")}</div>`+
     `<div class="splitsum"><span>합계 ${won(o.total)}원 · 한 장 대비 ${diff(o.gain)}</span><button type="button" class="ddlink" data-split="${i}">이렇게 냈어요</button></div></div>`).join("");
-  return `<details class="fold split"><summary>나눠 내기 ${sp.options.length}가지 · ${head}</summary>${rows}`+
+  // 결과 화면을 한 화면에 맞추려고 이것도 "새 창"이에요 (rsfold, 2026-11)
+  return `<details class="rsfold split" data-key="rs-split"><summary><b>나눠 내기</b>${head?`<span class="stv">${head}</span>`:""}</summary>${rows}`+
     `<p class="muted sm">계산대에서 나눠 결제가 되는지 확인 필요</p></details>`;
 }
 // 나눠 결제 기록: 고른 묶음(i번째)의 카드마다 한 건씩 (금액은 splitPlan이 나눈 그대로). 혜택은 recalcAll이 다시 계산해요

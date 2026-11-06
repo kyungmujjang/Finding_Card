@@ -15,6 +15,9 @@
  *   - min·max가 있으면 그 밖의 날은 못 골라요.
  *   - 칸을 누르면 아래 창(#dpdlg)이 떠요: ‹ [년 ▾][월 ▾] › / 날짜 칸 / 오늘·지우기·닫기
  *     달 칸(type="month")은 날짜 대신 1~12월 칸이 나와요.
+ *   - 창 맨 위에 "숫자로 입력" 칸이 있어요 (2026-11 사용자 의견 "입대일 고를 때 클릭을 너무 많이 해야 해요").
+ *     입대일처럼 몇 년 전 날짜는 년·월을 여러 번 넘겨야 했어요. 20250414·250414·2025.4.14처럼 치면
+ *     다 친 순간 바로 골라져요(dpParse). 년·월까지만 쳐도 아래 달력이 그 달로 넘어가요.
  * ===================================================================== */
 
 const DP = { input:null, mode:"date", y:2026, m:0 };   // 지금 고르는 칸, 보이는 년·월(m: 0~11)
@@ -48,6 +51,28 @@ function dpYears(i){
   const lo=i.min ? +i.min.slice(0,4) : ty-10, hi=i.max ? +i.max.slice(0,4) : ty+5;
   return [Math.min(lo, DP.y), Math.max(hi, DP.y)];
 }
+// 숫자로 친 날짜 읽기 (순수 함수): "20250414"·"250414"·"2025.4.14"·"2025-04-14"·"25 4 14" → "2025-04-14"
+//   달 칸(mode "month")은 "202504"·"2504"·"2025.4" → "2025-04". 다 못 쳤거나 없는 날이면 null
+//   두 자리 년도는 2000년대로 봐요 (장병 입대일·휴가 날짜라 1900년대는 없어요)
+function dpParse(t, mode){
+  const s=String(t||"").trim(); if(!s) return null;
+  let y, m, d;
+  const parts=s.split(/[^0-9]+/).filter(Boolean);
+  if(parts.length>=2){ [y,m,d]=parts; }
+  else {
+    const n=parts[0]||"";
+    if(mode==="month"){ if(n.length===6){ y=n.slice(0,4); m=n.slice(4); } else if(n.length===4){ y=n.slice(0,2); m=n.slice(2); } else return null; }
+    else if(n.length===8){ y=n.slice(0,4); m=n.slice(4,6); d=n.slice(6); }
+    else if(n.length===6){ y=n.slice(0,2); m=n.slice(2,4); d=n.slice(4); }
+    else return null;
+  }
+  if(!y || !m || (mode!=="month" && !d)) return null;
+  y=+y; m=+m; if(y<100) y+=2000;
+  if(y<1900 || y>2100 || m<1 || m>12) return null;
+  if(mode==="month") return `${y}-${dpPad(m)}`;
+  d=+d; if(d<1 || d>new Date(y, m, 0).getDate()) return null;
+  return `${y}-${dpPad(m)}-${dpPad(d)}`;
+}
 function dpOk(v){ const i=DP.input; return (!i.min || v>=i.min.slice(0,v.length)) && (!i.max || v<=i.max.slice(0,v.length)); }
 
 function dpRender(){
@@ -74,9 +99,30 @@ function dpRender(){
   }
   const label=(i.closest("label")||{}).firstChild;
   const title=label && label.nodeType===3 ? label.textContent.trim() : "";
-  d.innerHTML=`${title?`<p class="dpt">${esc(title)}</p>`:""}${head}${grid}
+  const typed=$("dpType") ? $("dpType").value : "";
+  d.innerHTML=`${title?`<p class="dpt">${esc(title)}</p>`:""}
+    <label class="dptype"><span>숫자로 입력</span><input id="dpType" inputmode="numeric" autocomplete="off" enterkeyhint="done" maxlength="10"
+      placeholder="${DP.mode==="month"?"예: 202504":"예: 20250414"}" value="${esc(typed)}"></label>
+    <p class="dperr" id="dpErr" aria-live="polite"></p>${head}${grid}
     <div class="dpf"><button type="button" id="dpToday">${DP.mode==="month"?"이번 달":"오늘"}</button>
     <button type="button" id="dpClear">지우기</button><button type="button" class="ok" id="dpClose">닫기</button></div>`;
+  // 숫자로 치기: 다 치면 바로 골라요. 년·월까지만 쳤으면 아래 달력을 그 달로 넘겨요(칸에 친 글자는 그대로 둬요)
+  const ti=$("dpType");
+  const tryType=final=>{
+    const v=dpParse(ti.value, DP.mode), err=$("dpErr");
+    if(v){ if(dpOk(v)){ dpPick(v); return; } err.textContent="고를 수 없는 날이에요"; return; }
+    const digits=ti.value.replace(/[^0-9]/g,"");
+    if(DP.mode==="date" && digits.length===6 && /^(19|20)\d{4}$/.test(digits) && +digits.slice(4)>=1 && +digits.slice(4)<=12){
+      // "202504"까지 쳤으면 2025년 4월 달력으로 (8자리를 마저 치면 그날로)
+      const y=+digits.slice(0,4), m=+digits.slice(4)-1;
+      if(y!==DP.y || m!==DP.m){ DP.y=y; DP.m=m; const pos=ti.selectionStart; dpRender(); const n=$("dpType"); n.focus(); n.setSelectionRange(pos,pos); }
+      return;
+    }
+    err.textContent = final && ti.value.trim() ? (DP.mode==="month"?"202504처럼 6자리로 쳐 주세요":"20250414처럼 8자리로 쳐 주세요") : "";
+  };
+  ti.oninput=()=>tryType(false);
+  ti.onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); tryType(true); } };
+  ti.onblur=()=>{ if(ti.isConnected) tryType(true); };
   $("dpY").onchange=e=>{ DP.y=+e.target.value; dpRender(); };
   if($("dpM")) $("dpM").onchange=e=>{ DP.m=+e.target.value; dpRender(); };
   d.querySelectorAll("[data-dpmv]").forEach(b=>b.onclick=()=>{
@@ -98,6 +144,7 @@ function dpPick(v){
   i.dispatchEvent(new Event("change", {bubbles:true}));
 }
 function dpOpen(i){
+  if($("dpType")) $("dpType").value="";   // 지난번에 친 글자는 지우고 열어요
   DP.input=i; DP.mode=i.dataset.dp==="month"?"month":"date";
   const v=i.value || (i.max && i.max<iso(today()) ? i.max : i.min && i.min>iso(today()) ? i.min : iso(today()));
   DP.y=+v.slice(0,4); DP.m=(+v.slice(5,7)||1)-1;

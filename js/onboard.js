@@ -126,7 +126,7 @@ function renderOnboard(){
       <h2>언제 입대했어요?</h2>
       <p class="ob-sub">전역일·진급일·월급을 계산해요.</p>
       <label class="ob-field">입대일<input type="date" id="ob-start" value="${esc(sv.start||"")}"></label>
-      <label class="ob-field">군 종류<select id="ob-branch">${SVC_BRANCHES.map(b=>`<option value="${b.id}" ${svcBranch().id===b.id?"selected":""}>${b.label}</option>`).join("")}</select></label>`,
+      <div class="ob-field brfield"><span>군 종류</span>${svcBranchPickHtml("ob-branch", svcBranch().id)}</div>`,
       `<button type="button" class="ob-main" id="ob-next">다음</button>
        <button type="button" class="ob-skip" id="ob-skip">나중에 넣을게요</button>`);
     $("ob-back").onclick=()=>{ OB.step="name"; renderOnboard(); };
@@ -148,9 +148,9 @@ function renderOnboard(){
     el.innerHTML = obFrame(`
       <div class="ob-hero"><h2>준비 끝!</h2></div>
       <ul class="ob-list">
-        <li>🗣️ "스벅 만오천원"처럼 말하면 카드를 골라 드려요</li>
+        <li>🗣️ "스벅 만오천원"처럼 치면 카드를 골라 드려요 · 말로 하려면 "카드 추천" 탭 이름을 꾹</li>
         ${svcState().start?"":`<li>🎖️ 군 생활 탭에서 입대일부터 넣어 주세요</li>`}
-        <li>💾 기록은 이 기기에만 있어요. 가끔 백업해 주세요</li>
+        <li>🔒 기록은 이 폰에만 있어요. 폰을 바꾸면 다시 넣어요</li>
       </ul>`,
       `<button type="button" class="ob-main" id="ob-next">시작하기</button>`);
     $("ob-back").onclick=()=>{ OB.step="cards"; renderOnboard(); };

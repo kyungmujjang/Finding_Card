@@ -236,9 +236,43 @@ function renderMyCards(){
   // 빠른 검색 칩: 내 카드들의 테마 (많이 나오는 순서). 누르면 금액 없이 혜택 모아 보기
   const cnt=new Map(); mine.forEach(c=>cardThemes(c).forEach(t=>cnt.set(t,(cnt.get(t)||0)+1)));
   const chips=[...cnt.entries()].sort((a,b)=>b[1]-a[1]).map(([t])=>t).filter(t=>t.id!=="전 가맹점");
+  //   (2026-11 "버튼들이 양옆으로 돌아가요, 한 화면에서 움직이는 게 없었으면"): 옆으로 미는 줄 대신 한 줄에 들어가는 만큼만
+  //   보여주고, 못 들어간 분야는 맨 끝 "더 보기" 버튼 → 모든 분야가 한눈에 보이는 창 (chipFit, bsAllOpen)
   const bc=$("bschips");
-  if(bc){ bc.innerHTML=chips.map(t=>`<button type="button" class="ibchip" data-bs="${esc(t.id)}">${ico(t.ico)}${esc(t.id)}</button>`).join("");
-    bc.querySelectorAll("[data-bs]").forEach(b=>b.onclick=()=>{ $("q").value=b.dataset.bs; syncClr(); hint(""); run(b.dataset.bs,false); }); }
+  if(bc){ const pick=id=>{ $("q").value=id; syncClr(); hint(""); run(id,false); };
+    bc.innerHTML=chips.map(t=>`<button type="button" class="ibchip" data-bs="${esc(t.id)}">${ico(t.ico)}${esc(t.id)}</button>`).join("")
+      +`<button type="button" class="ibchip bsmore" id="bsMore">${ico("list")}더 보기</button>`;
+    bc.querySelectorAll("[data-bs]").forEach(b=>b.onclick=()=>pick(b.dataset.bs));
+    $("bsMore").onclick=()=>bsAllOpen(chips, pick);
+    chipFit(bc, $("bsMore")); }
+}
+// 한 줄 버튼 줄 맞추기: 줄(row)에 다 안 들어가는 버튼은 숨기고, more(있으면)는 늘 맨 끝에 보이게. 다 들어가면 more를 숨겨요
+//   줄이 아직 안 보일 때(숨은 탭)는 폭이 0이라 못 재요 → ResizeObserver가 보일 때(폭이 생길 때) 다시 맞춰요
+function chipFit(row, more){
+  if(!row) return;
+  const fit=()=>{
+    const btns=[...row.children].filter(b=>b!==more);
+    btns.forEach(b=>b.hidden=false); if(more) more.hidden=true;
+    const W=row.clientWidth; if(!W) return;
+    const over=()=>{ const last=[...row.children].filter(b=>!b.hidden).pop(); return last && last.offsetLeft+last.offsetWidth > W+1; };
+    if(!over()) return;
+    if(more) more.hidden=false;
+    for(let i=btns.length-1; i>=0 && over(); i--) btns[i].hidden=true;
+  };
+  fit();
+  if(typeof ResizeObserver!=="undefined" && !row.__fitObs){ let w=row.clientWidth; row.__fitObs=new ResizeObserver(()=>{ if(row.clientWidth!==w){ w=row.clientWidth; row.__fit(); } }); row.__fitObs.observe(row); }
+  row.__fit=fit;
+}
+// 모든 분야 창 (더 보기)
+function bsAllOpen(chips, pick){
+  let d=$("bsdlg");
+  if(!d){ d=document.createElement("dialog"); d.id="bsdlg"; d.className="bsdlg"; document.body.appendChild(d);
+    d.addEventListener("click", e=>{ if(e.target===d) d.close(); }); }
+  d.innerHTML=`<h3>어떤 분야예요?</h3><div class="bsgrid">${chips.map(t=>`<button type="button" data-bsall="${esc(t.id)}">${ico(t.ico)}<span>${esc(t.id)}</span></button>`).join("")}</div>
+    <div class="btns"><button type="button" id="bsdlgClose">닫기</button></div>`;
+  d.querySelectorAll("[data-bsall]").forEach(b=>b.onclick=()=>{ d.close(); pick(b.dataset.bsall); });
+  $("bsdlgClose").onclick=()=>d.close();
+  if(!d.open) d.showModal();
 }
 // ---------- 카드 줄 밀어서 빼기 ----------
 // 휴대폰 앱에서 흔한 방식이에요: 카드 줄을 왼쪽으로 밀면 오른쪽에 빨간 "빼기" 버튼이 나오고, 그걸 눌러야 빠져요.
@@ -402,10 +436,18 @@ function renderSearch(q, el){
   // 가게·업종 이름이면 금액 버튼 (테마 묶음 "여행"·"쇼핑"은 가게가 여러 곳이라 금액 계산 대신 목록만)
   const amts = !r.theme && !r.unknown ? `<div class="amtq"><span>얼마 쓰세요? 금액을 고르면 한도까지 계산해서 한 장 골라 드려요</span>
       <div class="chips">${[5000,10000,20000,50000].map(a=>`<button type="button" data-amt="${a}">${man(a)}</button>`).join("")}</div></div>` : "";
+  // 카드 추천 탭(#result)에선 혜택 목록을 "새 창"(rsfold)에 넣어서 한 화면에 맞춰요 (2026-11 "한 화면에서 움직이는 게 없었으면")
+  const inReco = el.id==="result";
+  const wrap=(title, html)=> inReco ? `<details class="rsfold" data-key="rs-search"><summary><b>${title}</b></summary>${html}</details>` : html;
+  // 카드마다 한 줄 미리 보기 (카드 이름 · 받을 수 있는 혜택 하나 · 외 ○개). 전체 조건은 "모두 보기" 창에서
+  const preview = !inReco || !body.n ? "" : `<div class="bsprev">${r.cards.map(x=>{
+      const g=x.groups.find(vs=>vs.some(b=>stateOf(b).ok)) || x.groups[0], b=g[0];
+      const what=String(b.merch||"").replace(/\(.*?\)/g,"").split(/[,·]/)[0].trim();
+      return `<div class="${x.live?"":"off"}"><span class="mcsw" style="background:${x.c.color}"></span><b>${esc(x.c.short)}</b><span>${esc(what)} ${esc(valueText(g))}</span>${x.groups.length>1?`<small>외 ${x.groups.length-1}개</small>`:""}</div>`; }).join("")}</div>`;
   if(!body.n){
-    el.innerHTML=`<p class="bshead">"${esc(q)}"에서 내 카드로 받는 전용 혜택은 없어요</p>${body.html}${amts}`;
+    el.innerHTML=`<p class="bshead">"${esc(q)}"에서 내 카드로 받는 전용 혜택은 없어요</p>${body.html?wrap("혜택 보기", body.html):""}${amts}`;
   } else {
-    el.innerHTML=`<p class="bshead"><b>${esc(r.label)}</b> 혜택 · 내 카드 ${body.n}장</p>${r.label==="PX"?pxLeftHtml():""}${amts}${body.html}
+    el.innerHTML=`<p class="bshead"><b>${esc(r.label)}</b> 혜택 · 내 카드 ${body.n}장</p>${preview}${amts}${wrap(`${esc(r.label)} 혜택 모두 보기`, (r.label==="PX"?pxLeftHtml():"")+body.html)}
 `;
   }
   el.querySelectorAll("[data-amt]").forEach(b=>b.onclick=()=>{ const t=`${r.label} ${b.dataset.amt}원`; $("q").value=t; syncClr(); hint(""); run(t,false); });

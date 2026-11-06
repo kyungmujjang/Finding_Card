@@ -127,7 +127,14 @@ function renderBookCal(m, list){
     cells+=`<button type="button" class="${cls}${lv?" lv":""}${blk?" blk":""}" data-bday="${day}"${lv?` style="--lv:${leaveColor(lv)}"`:""} aria-label="${mo}월 ${dd}일${lv?`, ${lv}`:""}${blk?", 휴가 못 쓰는 날":""}${spent?`, ${won(spent)}원 씀`:""}${es.length?`, 일정 ${es.length}개`:""}">
       <span>${dd}</span><em>${spent?shortWon(spent):""}</em><i>${[...new Set(es.filter(e=>e.cell!==false).map(e=>e.icon))].join("")}</i></button>`;
   }
-  // 달력 위 휴가 붓 줄(입대일이 있을 때만) + 달력
+  // 맨 위 [가계부] [휴가 칠하기] (leave.js bookModeHtml). 휴가 칠하기 모드면 아래 가계부 칸을 숨기고 휴가 정리 표
+  if(typeof bookModeHtml==="function"){
+    const mb=$("bk-mode"); mb.innerHTML=bookModeHtml();
+    mb.querySelectorAll("[data-bkmode]").forEach(b=>b.onclick=()=>{ leaveMode(b.dataset.bkmode==="leave"); renderBookCal(m, list); });
+    $("tab-book").classList.toggle("lvmode", !!lvOpen);
+    const bl=$("bk-leave"); bl.hidden=!lvOpen; bl.innerHTML=lvOpen ? bookLeaveHtml() : "";
+  }
+  // 달력 위 휴가 종류 버튼(휴가 칠하기 모드일 때만) + 달력
   $("bk-cal").innerHTML=(typeof leaveBrushHtml==="function"?leaveBrushHtml():"")+`<div class="cal">${"일월화수목금토".split("").map(w=>`<span class="wd">${w}</span>`).join("")}${cells}</div>
     <p class="legend">🎯 혜택 · 💰 입금 · ⏳ 끝남${typeof svcInfo==="function"&&svcInfo(today())?" · 💵 월급 · 🎖️ 진급 · 🎉 전역 · 빨간 빗금: 휴가 못 쓰는 날":""}</p>`;
   $("bk-cal").querySelectorAll("[data-bday]").forEach(b=>b.onclick=()=>{ bkDay = bkDay===b.dataset.bday ? null : b.dataset.bday; renderBookCal(m, list); });
@@ -200,7 +207,7 @@ $("f-del").onclick=()=>{ if(editing && confirm("이 기록을 지울까요?")){ 
 // ---------- 설정 탭 (2026-11) ----------
 // 예전엔 화면 맨 아래 접힌 "내 정보 설정" 하나에 다 있었어요. 이제 탭 하나로 빼고, 성격대로 칸을 나눴어요.
 //   💳 내 카드 · 🏦 군 급여 계좌 · 🎖️ 군 복무 · 🎯 추천 방식 · 🖥️ 화면·소리   ← 여기(#setform)에 그려요
-//   💾 기록 백업 · ℹ️ 앱 정보(약관·기록 지우기·테스트 날짜)                     ← index.html에 그대로 있어요
+//   ✉️ 문의하기 · ℹ️ 앱 정보(약관·기록 지우기·테스트 날짜)                     ← index.html에 그대로 있어요
 // 칸 모양은 군 생활 탭과 같은 흰 카드(.svsec)예요. 머리줄은 .sth
 const THEMES_UI=[["auto","폰 설정 따라가기"],["light","밝게"],["dark","어둡게"]];
 // 설정 "군 급여 받는 은행" 아래 한 줄: 이번 달 들어오는 돈 = 봉급 − 적금 (pay.js payInfo)
@@ -294,7 +301,7 @@ function renderSettings(){
   // 아래 "앱 정보" 칸(index.html에 그대로 있는 칸)의 값
   $("testDate").value=S.testDate||"";
   // "홈 화면에 추가" 안내(예전 install.js)는 2026-11에 없앴어요. 카드 추천 탭 맨 위를 크게 차지해서
-  // 추천 결과가 입력 칸 뒤로 가려졌거든요. 기록이 지워질 걱정은 💾 기록 백업 칸으로 챙겨요.
+  // 추천 결과가 입력 칸 뒤로 가려졌거든요. 
 }
 function changed(){ recalcAll(); save(); renderAll(); if(last) run(last.text,false); else if(lastSearch) renderSearch(lastSearch); }
 // 보이는 탭만 그려요 (2026-11 성능 점검): 예전엔 기록 한 번에 안 보이는 달력·가계부·설정·군 생활 탭까지 다 다시 그려서
@@ -304,7 +311,7 @@ function renderAll(){
   if(tabShown("book")) renderBook();
   const d=today(); const sp=SPECIAL.includes(iso(d).slice(5));
   $("today").textContent=`${d.getMonth()+1}월 ${d.getDate()}일${S.testDate?" (테스트 날짜)":""}${sp?" · 기념일 혜택일":""}`;
-  applyTheme(); if(tabShown("set")) renderSettings(); renderMyCards(); renderBackup(); renderRollover(); renderPerfAsk();
+  applyTheme(); if(tabShown("set")) renderSettings(); renderMyCards(); renderRollover(); renderPerfAsk();
   if(typeof renderSvcTab==="function" && tabShown("svc")) renderSvcTab();     // 군 생활 탭 (service.js)
   if(typeof renderBookBenefits==="function") renderBookBenefits(ymOf(today()));   // 카드 추천 탭의 "이번 달 챙길 혜택" (plan.js)
   updateTipButton();

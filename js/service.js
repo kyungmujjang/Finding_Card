@@ -60,6 +60,24 @@ function svcEndOf(start, n){
   return day>last ? new Date(y, m, last, 12) : new Date(y, m, day-1, 12);   // day-1이 0이면 앞 달 마지막 날 (1일 입대)
 }
 function svcState(){ return S.service || {}; }
+
+// 군 종류 고르기: 작은 고르기 상자(<select>) 대신 큰 버튼 줄 (2026-11 사용자 의견 "군 종류 고르는 칸이 너무 작아요")
+//   값은 숨은 칸(<input type="hidden" id=...>)에 있어서, 다른 코드는 예전처럼 $(id).value로 읽고 onchange로 받아요.
+//   버튼을 누르면 숨은 칸 값을 바꾸고 change 이벤트를 보내요 (아래 document 클릭 하나로 모든 버튼 줄을 처리해요).
+//   주의: 이 줄을 <label>로 감싸면 글자를 누를 때 첫 버튼(육군)이 눌려요 → <div class="brfield">로 감싸요
+//   months: 버튼 아래 "18개월"을 같이 (설정 탭)
+function svcBranchPickHtml(id, val, {months=false}={}){
+  const cur=SVC_BRANCHES.some(b=>b.id===val) ? val : SVC_BRANCHES[0].id;
+  return `<input type="hidden" id="${id}" value="${cur}"><div class="brpick" role="radiogroup" aria-label="군 종류" data-brfor="${id}">${SVC_BRANCHES.map(b=>
+    `<button type="button" role="radio" aria-checked="${b.id===cur}" class="${b.id===cur?"on":""}" data-br="${b.id}">${b.label}${months?`<small>${b.months}개월</small>`:""}</button>`).join("")}</div>`;
+}
+if(typeof document!=="undefined") document.addEventListener("click", e=>{
+  const b=e.target.closest && e.target.closest("[data-brfor] [data-br]"); if(!b) return;
+  const row=b.closest("[data-brfor]"), inp=document.getElementById(row.dataset.brfor); if(!inp) return;
+  row.querySelectorAll("[data-br]").forEach(x=>{ const on=x===b; x.classList.toggle("on", on); x.setAttribute("aria-checked", on); });
+  if(inp.value===b.dataset.br) return;
+  inp.value=b.dataset.br; inp.dispatchEvent(new Event("change", {bubbles:true}));
+});
 function svcBranch(){ return SVC_BRANCHES.find(b=>b.id===svcState().branch) || SVC_BRANCHES[0]; }
 
 // ---------- 계산 ----------
@@ -195,7 +213,7 @@ function svcChanged(){
 function svcFormHtml(p){
   return `<div class="ddform">
     <label>입대일<input type="date" id="${p}Start"></label>
-    <label>군 종류<select id="${p}Branch">${SVC_BRANCHES.map(b=>`<option value="${b.id}" ${svcBranch().id===b.id?"selected":""}>${b.label}</option>`).join("")}</select></label>
+    <div class="brfield"><span>군 종류</span>${svcBranchPickHtml(p+"Branch", svcBranch().id)}</div>
     <button type="button" class="ddok" id="${p}Save">계산하기</button></div>`;
 }
 function bindSvcForm(p){
@@ -290,17 +308,17 @@ const SVC_PARTS = [
 const MONEY_PARTS = [
   ["payHtml","bindPay","pay"],             // 월급 (pay.js) — 입대일이 있어야 계산돼요
   ["savingsHtml","bindSavings","save"],    // 적금 (savings.js) — 입대일이 있어야 계산돼요
-  ["goalHtml","bindGoal","goal"],          // 전역 때 목돈 예상 (goal.js) — 월급·적금을 모아서
 ];
+// 🎯 전역 때 목돈(goal.js)은 2026-11에 없앴어요 (사용자 의견 "왜 있는지 잘 모르겠어요"). git 기록에 남아 있어요
 // 입대일(svcInfo) 없이는 못 그리는 칸: 전역일이 있어야 계산되는 것만 (2026-11 사용자 의견 "입대일 안 넣어도 쓸 수 있게").
 //   월급은 계급을 직접 고르면(pay.js), 적금은 납입액·한도까지는(savings.js), 퀘스트·휴가는 입대일 없이도 돼요
-const NEED_SVC = new Set(["goal","ck","miss"]);
+const NEED_SVC = new Set(["ck","miss"]);
 
 // 칸 하나를 "접히는 상자"로: 맨 위 머리줄(<div class="ddh">…</div>, 제목 + 핵심 숫자)을 누르는 줄(summary)로 써요.
 // 그래서 접혀 있어도 "🏖️ 휴가 D-18", "💰 장병내일준비적금 2,019만원"처럼 한 줄 요약이 보여요.
 // 모든 칸의 Html()은 이 머리줄로 시작해요 (새 칸을 만들 때도 지켜 주세요).
 // 칸마다 제목 앞 아이콘 (util.js ICONS, 국방색 배지). 2026-11 사용자 결정 "B 모래색 네모 배지"
-const PART_ICON = {miss:"alert", quest:"flag", leave:"calendar", ck:"check", others:"users", pay:"wallet", save:"coins", goal:"target"};
+const PART_ICON = {miss:"alert", quest:"flag", leave:"calendar", ck:"check", others:"users", pay:"wallet", save:"coins"};
 // 접지 않고 늘 펼쳐 두는 칸: 💸 놓치면 손해 (진짜 중요한 것만 모아서, 눌러서 열 필요가 없게)
 //   2026-11부터 다른 칸은 누르면 화면 전체로 열리는 창(main.js "새 창 + 뒤로가기")이라, 놓치면 손해까지 창이면 안 보여서요
 const INLINE_PARTS = new Set(["miss"]);
@@ -339,7 +357,6 @@ function renderSvcTab(){
   const endWord=info.br.end, st=svcStats(info, today()), sv=svcState();
   const wd=d=>"일월화수목금토"[d.getDay()];   // 전역일 칸은 연도도 같이 "28.5.10 (수)" (2026-11, 1년 넘게 남으면 몇 년인지 헷갈려서)
   const L=typeof leaveSummary==="function" ? leaveSummary(today()) : null;
-  const goal=typeof goalInfo==="function" ? goalInfo(today()) : null;
   const tile=(k,v)=>`<div><span>${k}</span><b class="${String(v).replace(/<[^>]+>/g,"").length>7?"lg":""}">${v}</b></div>`;   // 긴 값("14개월 2일")은 글자를 줄여요   // 작은 설명 줄은 뺐어요 (2026-11)
   // 진급 축하 상자 (일병·상병·병장, 진급 뒤 처음 열면 한 번 — svcPromoNote)
   const head=(typeof guideHtml==="function"?guideHtml():"")+`<section class="svsec hero">${svcHeadHtml(info)}
@@ -352,7 +369,6 @@ function renderSvcTab(){
       ${tile("남은 밥", `${won(st.meals)}끼`, "하루 3끼")}
     </div>`:""}
     ${L && (L.now||L.next) ? `<p class="ddsub">🏖️ ${L.now?"지금 휴가 중이에요":`다음 휴가까지 <b>${svcD(L.next.inDays)}</b> (${esc(L.next.plan.type)} ${L.next.plan.days}일)`}</p>`:""}
-    ${goal && goal.total>0 ? `<p class="ddsub">💰 이대로면 ${endWord}할 때 약 <b>${manRound(goal.total)}</b>${goal.spend!=null?` <small>(한 달 ${man(goal.spend)} 쓰면)</small>`:` <small>(적금만)</small>`} <button type="button" class="ddlink" id="svGoGoal">자세히</button></p>`:""}
     ${info.promos.length?`<details class="fold ddmore" data-key="promo"><summary>진급 일정 보기</summary>
       <div class="ddlist">${[{rank:"이병 (입대)",date:info.start}, ...info.promos.map(p=>({...p, rank:p.rank+(p.fixed?" (직접 고침)":"")})), {rank:endWord+(sv.end?" (직접 고침)":""), date:info.end}]
         .map(p=>`<div class="${p.date<=today()?"past":""}"><span>${esc(p.rank)}</span><span>${svcMd(p.date)}</span></div>`).join("")}</div>
@@ -366,7 +382,6 @@ function renderSvcTab(){
   if(typeof bindGuide==="function") bindGuide();
   svcPromoShow(info);   // 진급 축하 창 (화면 가득, 위 svcPromoShow)
   if(typeof widgetSync==="function") widgetSync();   // 바탕화면 위젯에 날짜 넘기기 (앱일 때만, widget.js)
-  if($("svGoGoal")) $("svGoGoal").onclick=()=>{ showTab("book"); const m=document.querySelector('[data-key="sec-goal"]'); if(m){ m.open=true; m.scrollIntoView({block:"start"}); } };
   svcLiveTick();
 }
 
@@ -426,7 +441,7 @@ function svcSettingsHtml(p="sv"){
   ${info?`<label class="full">${br.end}일 <small class="muted">${sv.end?`직접 고친 날 · 계산한 날은 ${svcCalcEnd()}`:"계산한 날"}</small><input type="date" id="${p}End" value="${esc(sv.end||iso(info.end))}"></label>
   ${sv.end?`<div class="full"><button type="button" class="ddx sereset" id="${p}EndReset">↩ 계산한 날(${svcCalcEnd()})로 되돌리기</button></div>`:""}`:""}
   <label>입대일<input type="date" id="${p}Start" value="${esc(sv.start||"")}"></label>
-  <label>군 종류<select id="${p}Branch">${SVC_BRANCHES.map(b=>`<option value="${b.id}" ${br.id===b.id?"selected":""}>${b.label} (${b.months}개월)</option>`).join("")}</select></label>
+  <div class="full brfield"><span>군 종류</span>${svcBranchPickHtml(p+"Branch", br.id, {months:true})}</div>
   ${info && br.ranks?svcPromoRowsHtml(info, sv):""}`;
 }
 // 진급 줄 (2026-11): 계급마다 진급일 + [조기 −1달] [누락 +1달] 버튼.

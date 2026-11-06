@@ -305,17 +305,22 @@ function leaveEvents(ym){
 //   ① 달력 위 버튼에서 종류를 골라요 (모든 종류가 스크롤 없이 한눈에 보이게 여러 줄로)
 //   ② 고른 채로 날짜를 누르면 그 종류로 칠해요. 같은 종류로 칠한 날을 다시 누르면 지워져요
 //      🧽 지우개는 휴가와 통제·훈련 빗금을 다 지워요. "통제·훈련"은 휴가와 따로라 휴가 위에 겹쳐 칠해져요
-//   ③ 빈 곳(날짜·버튼·입력 칸이 아닌 곳)을 누르거나 고른 버튼을 다시 누르면 풀려요 → 날짜를 누르면 다시 그날 보기
+//   ③ 고른 버튼을 다시 누르면 풀려요 → 날짜를 누르면 그날 보기
 // (2026-11 사용자 결정: 꾹 누르기·5방향 고르기·끌어서 기간 칠하기는 없앴어요. 버튼 고르고 누르기만)
+//
+// 가계부 ↔ 휴가 칠하기 (2026-11 사용자 의견 "휴가 칠하기 버튼이 너무 작고 눈에 안 띄어요. 가계부와 휴가 칠하기 둘 다
+//   메인 기능이라 대등해야 해요"): 달력·가계부 탭 맨 위에 같은 크기 버튼 두 개 [가계부] [휴가 칠하기] (bookModeHtml).
+//   - 가계부: 예전 그대로 (날짜 누르기 = 그날 보기, 아래 쓴 돈·예산·월급·적금…)
+//   - 휴가 칠하기(lvOpen=true): 달력 위에 종류 버튼이 늘 펼쳐지고 처음엔 연가가 골라져 있어서 날짜를 누르면 바로 칠해요.
+//     아래쪽 가계부 칸(.bkonly)은 숨기고 📋 휴가 정리 표를 보여줘요 (#bk-leave)
+//   예전 "빈 곳을 누르면 풀림"은 없앴어요 — 이제 맨 위 버튼으로 무엇을 하는 중인지 늘 보여서요
 let lvRedraw = null;   // 고른 게 바뀌었을 때 달력을 다시 그리는 함수 (book.js가 넘겨줘요)
-// 종류 버튼 줄은 평소엔 "🏖️ 휴가 칠하기" 한 줄로 접어 둬요 (2026-11: 칠할 일이 없는 날에도 두 줄이 달력을 밀어내서).
-//   누르면 펼쳐지고, 빈 곳을 누르면 고른 것과 함께 다시 접혀요
-let lvOpen = false;
+let lvOpen = false;    // true = 휴가 칠하기 모드
 
 // 군 생활 탭 → 달력·가계부 탭의 그 달로 가기
 function leaveOpenCal(ym){
   if(typeof viewMonth!=="undefined") viewMonth=ym;
-  lvOpen=true;   // 칠하러 온 거라 종류 버튼을 펼쳐 둬요
+  leaveMode(true);   // 칠하러 온 거라 휴가 칠하기 모드로
   showTab("book"); if(typeof renderBook==="function") renderBook();
   const el=$("bk-cal"); if(el) el.scrollIntoView({block:"start"});
 }
@@ -327,12 +332,29 @@ function leaveBrushHtml(){
   const info=svcInfo(today());
   const kinds=leaveKindsFor(info, leaveState().days);
   if(lvBrush && lvBrush!=="erase" && lvBrush!=="block" && !kinds.some(k=>k.type===lvBrush)) lvBrush=null;
-  if(!lvOpen && !lvBrush) return `<div class="lvbrush"><button type="button" class="lvopen" data-lvopen-brush>휴가 칠하기</button></div>`;
+  if(!lvOpen) return "";
   const btn=(v, inner)=>`<button type="button" role="radio" aria-checked="${lvBrush===v}" class="${lvBrush===v?"on":""}" data-lvbrush="${esc(v)}">${inner}</button>`;
   return `<div class="lvbrush${lvBrush?" picked":""}" role="radiogroup" aria-label="칠할 휴가 종류">
       ${kinds.map(k=>btn(k.type, `<i style="background:${k.color}"></i>${esc(k.type.replace("휴가",""))}`)).join("")}
       ${btn("block", `<i class="lvblk"></i>휴가 못 쓰는 날`)}
       ${btn("erase", `지우개`)}</div>`;
+}
+
+// 모드 바꾸기: 휴가 칠하기로 들어가면 첫 종류(연가)를 골라 둬요 → 날짜를 누르면 바로 칠해져요
+function leaveMode(on){
+  lvOpen=!!on;
+  if(lvOpen && !lvBrush){ const k=leaveKindsFor(svcInfo(today()), leaveState().days)[0]; lvBrush=k ? k.type : null; }
+  if(!lvOpen) lvBrush=null;
+}
+// 달력·가계부 탭 맨 위 [가계부] [휴가 칠하기] — 같은 크기 버튼 두 개 (book.js renderBookCal이 #bk-mode에 그려요)
+function bookModeHtml(){
+  const b=(on, mode, icon, label)=>`<button type="button" role="tab" aria-selected="${on}" class="${on?"on":""}" data-bkmode="${mode}">${ico(icon)}<span>${label}</span></button>`;
+  return b(!lvOpen, "book", "wallet", "가계부")+b(lvOpen, "leave", "calendar", "휴가 칠하기");
+}
+// 휴가 칠하기 모드일 때 달력 아래: 종류별 받음·씀·계획·남음 표 (군 생활 탭 🏖️ 휴가 칸과 같은 표)
+function bookLeaveHtml(){
+  const L=leaveSummary(today()), info=svcInfo(today());
+  return `<h2>${ico("list")}휴가 정리</h2>${leaveTableHtml(L, info, leaveState().days)}`;
 }
 
 // 고른 종류로 그날 칠하기 (순수하게 days·blocks만 바꿔서 돌려줘요, 테스트 있어요)
@@ -350,7 +372,6 @@ function bindLeavePaint(root, redraw){
   const info=svcInfo(today()); if(!root) return;
   lvRedraw=redraw;
   root.querySelectorAll("[data-lvbrush]").forEach(b=>b.onclick=()=>{ lvBrush = lvBrush===b.dataset.lvbrush ? null : b.dataset.lvbrush; redraw(); });
-  root.querySelectorAll("[data-lvopen-brush]").forEach(b=>b.onclick=()=>{ lvOpen=true; redraw(); });
   const cal=root.querySelector(".cal"); if(!cal) return;
   cal.classList.toggle("painting", !!lvBrush);
   const s=info ? iso(info.start) : "0000", e=info ? iso(info.end) : "9999";   // 입대일이 없으면 기간 제한 없이
@@ -363,10 +384,3 @@ function bindLeavePaint(root, redraw){
     saveLeave(leavePaintDay(leaveState(), day, lvBrush)); svcChanged();
   }, true);
 }
-// 빈 곳을 누르면 고른 게 풀려요. 날짜·버튼·입력 칸·접는 줄·창 안을 누른 건 빼요 (달 넘기기 버튼을 눌러도 계속 칠할 수 있게)
-// (테스트는 화면 없이 이 파일을 읽어서 document가 있을 때만 붙여요)
-if(typeof document!=="undefined") document.addEventListener("click", ev=>{
-  if(!lvBrush && !lvOpen) return;
-  if(ev.target.closest("[data-bday], button, a, input, select, textarea, label, summary, dialog")) return;
-  lvBrush=null; lvOpen=false; if(lvRedraw) lvRedraw();
-});
