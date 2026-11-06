@@ -1096,3 +1096,28 @@ main{padding-bottom:16px}
 /* 글 속 버튼 (진급 일정 아래 "설정 탭 군 복무"): 밑줄 글자처럼 */
 .linkbtn{border:none;background:none;padding:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
 .svsec.hero .linkbtn{color:var(--sand)}
+
+/* =====================================================================
+   새 창 (2026-11 사용자 의견 "접이식 상자가 너무 많아요, 새 창 + 뒤로가기")
+   군 생활·가계부 칸, 설정 줄, 이번 달 챙길 혜택(<details>)이 열리면 화면 전체를 덮어요 (뒤로가기는 main.js)
+   - 닫혀 있을 땐 한 줄 메뉴: 오른쪽 꺾쇠가 "›" (아래로 펼쳐지는 게 아니라 들어가는 거라서)
+   - 열리면: 맨 위 줄이 "‹ 제목 값" 머리줄(위에 붙어 있음), 아래는 흰 바탕에 내용
+   ===================================================================== */
+details.svfold:not([open])>summary::after,details.bbfold:not([open])>summary::after{transform:translateY(0) rotate(-45deg)}
+details.svfold[open],details.bbfold[open]{position:fixed;inset:0;z-index:40;margin:0;border-radius:0;box-shadow:none;
+  background:var(--surface);overflow-y:auto;overscroll-behavior:contain;
+  padding:0 16px calc(28px + env(safe-area-inset-bottom));animation:pagein .18s ease-out}
+@keyframes pagein{from{transform:translateX(24px);opacity:.4}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){details.svfold[open],details.bbfold[open]{animation:none}}
+details.svfold[open]>summary,details.bbfold[open]>summary{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:12px;
+  margin:0 -16px 14px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;min-height:56px;background:var(--surface);border-bottom:1px solid var(--line)}
+details.svfold[open]>summary::after,details.bbfold[open]>summary::after{content:none}
+/* "‹" 뒤로 표시: 꺾쇠 하나를 돌려서 그려요 (그림 파일 없이) */
+details.svfold[open]>summary::before,details.bbfold[open]>summary::before{content:"";flex:none;width:11px;height:11px;margin:0 2px 0 6px;
+  border:solid var(--ink);border-width:0 0 2.5px 2.5px;transform:rotate(45deg)}
+details.svfold[open]>summary b,details.bbfold[open]>summary b{font-size:18px}
+details.bbfold[open]>summary{grid-template-columns:none}
+/* 창이 열린 동안 뒤 화면은 안 움직여요 */
+html.pageopen,html.pageopen body{overflow:hidden}
+/* 접지 않는 칸(놓치면 손해) 머리줄 숫자도 다른 칸과 같게 */
+.svsec[data-sec]>.ddh .ddd{font-family:var(--body);font-weight:500;font-size:16px;letter-spacing:0;color:var(--mil)}

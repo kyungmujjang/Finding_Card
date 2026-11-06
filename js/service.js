@@ -301,15 +301,19 @@ const NEED_SVC = new Set(["goal","ck","miss"]);
 // 모든 칸의 Html()은 이 머리줄로 시작해요 (새 칸을 만들 때도 지켜 주세요).
 // 칸마다 제목 앞 아이콘 (util.js ICONS, 국방색 배지). 2026-11 사용자 결정 "B 모래색 네모 배지"
 const PART_ICON = {miss:"alert", quest:"flag", leave:"calendar", ck:"check", others:"users", pay:"wallet", save:"coins", goal:"target"};
+// 접지 않고 늘 펼쳐 두는 칸: 💸 놓치면 손해 (진짜 중요한 것만 모아서, 눌러서 열 필요가 없게)
+//   2026-11부터 다른 칸은 누르면 화면 전체로 열리는 창(main.js "새 창 + 뒤로가기")이라, 놓치면 손해까지 창이면 안 보여서요
+const INLINE_PARTS = new Set(["miss"]);
 function foldPart(html, key){
   const m=html.match(/^\s*<div class="ddh">([\s\S]*?)<\/div>/);
   if(!m) return `<section class="svsec">${html}</section>`;
+  if(INLINE_PARTS.has(key)) return `<section class="svsec" data-sec="${key}"><div class="ddh">${ico(PART_ICON[key])}${m[1]}</div>${html.slice(m[0].length)}</section>`;
   return `<details class="svsec svfold" data-key="sec-${key}"><summary class="ddh">${ico(PART_ICON[key])}${m[1]}</summary>${html.slice(m[0].length)}</details>`;
 }
 // 여러 칸을 box에 그리기. 다시 그려도 사용자가 펼쳐 둔 칸(data-key가 있는 details)은 펼친 채로, 접어 둔 칸은 접은 채로 둬요
 //   (svFoldMemo: 탭을 오가도 기억하도록 앱이 켜져 있는 동안 펼침 상태를 모아 둬요. 저장은 안 해요)
 const svFoldMemo={};
-const FOLD_OPEN_DEFAULT = new Set(["sec-miss"]);   // 💸 놓치면 손해는 처음부터 펼쳐 둬요
+const FOLD_OPEN_DEFAULT = new Set();   // 처음부터 열어 둘 칸 (지금은 없어요: 놓치면 손해는 접지 않는 칸 INLINE_PARTS, 나머지는 누르면 창으로 열려요)
 function renderParts(box, parts, head, tail){
   box.querySelectorAll("details[data-key]").forEach(d=>{ svFoldMemo[d.dataset.key]=d.open; });
   const ok=parts.filter(([h])=>typeof window[h]==="function");

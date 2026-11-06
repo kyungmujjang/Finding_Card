@@ -85,7 +85,7 @@ function serve() {
     await p.context().close();
     p = await open("2026-11-04T09:00:00+09:00", { ...base, savings: { a1: 300000, a2: 250000 } });
     ok("입대 전엔 '입대까지 D-7'이 크게", (await txt(p, "#svc .hero .ddh")).includes("입대까지") && (await txt(p, "#svc .hero .ddd")) === "D-7");
-    ok("입대 전엔 💸 놓치면 손해가 안 보여요", (await p.locator('[data-key="sec-miss"]').count()) === 0);
+    ok("입대 전엔 💸 놓치면 손해가 안 보여요", (await p.locator('[data-sec="miss"]').count()) === 0);
     await p.context().close();
   }
   // ---------- 4. 기록이 600건을 넘어도 지워지지 않아요 (예전엔 말없이 잘랐어요) ----------
@@ -159,6 +159,9 @@ function serve() {
     ok("군 생활 탭에 날짜 고치기 칸이 없어요 (설정 탭 군 복무로)", await p.locator('#svc [data-key="sec-svedit"]').count() === 0 && await p.locator("#svEditGo").count() === 1);
     await p.locator("#svc .ddmore summary").click(); await p.locator("#svEditGo").click(); await p.waitForTimeout(300);
     ok("'설정 탭 군 복무'를 누르면 설정 탭 군 복무 칸이 펼쳐져요", await p.locator("#tab-set").isVisible() && await p.locator('#setform [data-key="st-svc"]').evaluate(d => d.open));
+    // 칸은 화면 전체를 덮는 창이라(main.js "새 창 + 뒤로가기") 뒤로가기로 닫고 탭을 바꿔요
+    await p.goBack(); await p.waitForTimeout(250);
+    ok("뒤로가기를 누르면 열린 창이 닫혀요", await p.evaluate(() => !pageOpenNow()));
     await p.click("#t-reco"); await p.waitForTimeout(200);
     await p.setViewportSize({ width: 375, height: 667 }); await p.waitForTimeout(200);
     ok("카드 추천 탭: 작은 폰(375×667)도 스크롤 없음", await p.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1), await p.evaluate(() => document.documentElement.scrollHeight - innerHeight));
@@ -185,7 +188,7 @@ function serve() {
     const usage = Array.from({ length: 25 }, (_, i) => ({ id: "u" + i, date: "2027-01-" + String(1 + i).padStart(2, "0"), place: "PX", cat: "PX", card: "신한 나라사랑", amount: 10000 }));
     const p = await open("2027-03-10T12:00:00+09:00", { ...base, promoSeen: "일병", usage, others: [{ id: "o1", name: "철수", start: "2026-05-12", branch: "army" }] }, 320);
     ok("다른 사람 D-day 보여요", (await txt(p, '[data-key="sec-others"]')).includes("철수"));
-    ok("한 번도 백업 안 했으면 💸 놓치면 손해에 백업", (await txt(p, '[data-key="sec-miss"]')).includes("이 폰에만"));
+    ok("한 번도 백업 안 했으면 💸 놓치면 손해에 백업", (await txt(p, '[data-sec="miss"]')).includes("이 폰에만"));
     for (const t of ["svc", "reco", "book", "dc", "set"]) { await p.click("#t-" + t); await p.waitForTimeout(250); }
     await p.click("#t-svc"); await p.evaluate(() => document.querySelectorAll("#svc details").forEach(d => d.open = true)); await p.waitForTimeout(200);
     const w = await p.evaluate(() => document.documentElement.scrollWidth);
