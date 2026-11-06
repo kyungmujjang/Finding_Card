@@ -85,7 +85,7 @@ function serve() {
     await p.context().close();
     p = await open("2026-11-04T09:00:00+09:00", { ...base, savings: { a1: 300000, a2: 250000 } });
     ok("입대 전엔 '입대까지 D-7'이 크게", (await txt(p, "#svc .hero .ddh")).includes("입대까지") && (await txt(p, "#svc .hero .ddd")) === "D-7");
-    ok("입대 전엔 💸 놓치면 손해가 안 보여요", (await p.locator('[data-key="sec-miss"]').count()) === 0);
+    ok("입대 전엔 💸 놓치면 손해가 안 보여요", (await p.locator('[data-sec="miss"]').count()) === 0);
     await p.context().close();
   }
   // ---------- 4. 기록이 600건을 넘어도 지워지지 않아요 (예전엔 말없이 잘랐어요) ----------
@@ -141,12 +141,54 @@ function serve() {
     ok("콘솔 오류 없음 (결제 알림)", !p.errs.length, p.errs);
     await ctx.close();
   }
+  // ---------- 5-1. 카드 추천 탭은 스크롤 없이 한 화면 (2026-11 "탭에서 위아래로 자꾸 스크롤 돼요") ----------
+  //   예전엔 앱을 켤 때 뜨는 TIP 카드가 탭 내용을 230px 밀어서 입력 칸이 화면 밖으로 나갔어요. 이제 TIP은 떠 있는 창이에요
+  {
+    const p = await open("2026-11-12T12:00:00+09:00", { ...base, service: { start: "2025-08-04", branch: "army" }, promoSeen: "병장",
+      myCards: ["신한 나라사랑", "하나 나라사랑", "KB국민 나라사랑", "IBK 나라사랑"], last: { "신한 나라사랑": 150000, "하나 나라사랑": 320000, "KB국민 나라사랑": 40000, "IBK 나라사랑": 90000 },
+      lastSrc: { "신한 나라사랑": "user", "하나 나라사랑": "user", "KB국민 나라사랑": "user", "IBK 나라사랑": "user" }, perfMonth: "2026-11", baseMonth: "2026-11", guideHide: true });
+    await p.evaluate(() => showTip(0)); await p.waitForTimeout(100);
+    ok("TIP 창이 떠 있어도 탭 줄은 안 가려요", await p.evaluate(() => document.getElementById("tip").getBoundingClientRect().top >= document.querySelector(".tabs").getBoundingClientRect().bottom));
+    await p.click("#t-reco"); await p.waitForTimeout(250);
+    ok("탭을 바꾸면 TIP 창이 닫혀요", await p.locator("#tip").isHidden());
+    await p.evaluate(() => showTip(0)); await p.waitForTimeout(100);
+    ok("카드 추천 탭: TIP이 떠 있어도 위아래 스크롤 없음 (390×844)", await p.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1), await p.evaluate(() => document.documentElement.scrollHeight - innerHeight));
+    await p.mouse.click(200, 800); await p.waitForTimeout(100);
+    ok("빈 곳을 누르면 TIP 창이 닫혀요", await p.locator("#tip").isHidden());
+    await p.click("#t-svc"); await p.waitForTimeout(250);
+    ok("군 생활 탭에 날짜 고치기 칸이 없어요 (설정 탭 군 복무로)", await p.locator('#svc [data-key="sec-svedit"]').count() === 0 && await p.locator("#svEditGo").count() === 1);
+    await p.locator("#svc .ddmore summary").click(); await p.locator("#svEditGo").click(); await p.waitForTimeout(300);
+    ok("'설정 탭 군 복무'를 누르면 설정 탭 군 복무 칸이 펼쳐져요", await p.locator("#tab-set").isVisible() && await p.locator('#setform [data-key="st-svc"]').evaluate(d => d.open));
+    // 칸은 화면 전체를 덮는 창이라(main.js "새 창 + 뒤로가기") 뒤로가기로 닫고 탭을 바꿔요
+    await p.goBack(); await p.waitForTimeout(250);
+    ok("뒤로가기를 누르면 열린 창이 닫혀요", await p.evaluate(() => !pageOpenNow()));
+    await p.click("#t-reco"); await p.waitForTimeout(200);
+    await p.setViewportSize({ width: 375, height: 667 }); await p.waitForTimeout(200);
+    ok("카드 추천 탭: 작은 폰(375×667)도 스크롤 없음", await p.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1), await p.evaluate(() => document.documentElement.scrollHeight - innerHeight));
+    await p.context().close();
+  }
+  // ---------- 5-2. 입대일 없이 쓰기 (2026-11 사용자 의견 "입대일 안 넣어도 쓸 수 있게") ----------
+  {
+    const p = await open("2026-11-06T12:00:00+09:00", { started: { v: 1 }, nick: "민수" });
+    ok("입대일 없이: 군 생활 탭에 퀘스트·휴가가 보여요", (await p.locator('[data-key="sec-quest"]').count()) === 1 && (await p.locator('[data-key="sec-leave"]').count()) === 1);
+    ok("입대일 없이: 전역일이 필요한 전역 준비는 안 보여요", (await p.locator('[data-key="sec-ck"]').count()) === 0);
+    await p.click("#t-book"); await p.waitForTimeout(250);
+    ok("입대일 없이: 달력에 휴가 칠하기 버튼", (await p.locator("[data-lvopen-brush]").count()) === 1);
+    await p.evaluate(() => { const d = document.querySelector('[data-key="sec-pay"]'); if (d) d.open = true; });
+    await p.selectOption("#payRank", "일병"); await p.waitForTimeout(250);
+    ok("입대일 없이: 계급을 고르면 월급 계산", /쓸 수 있는 돈/.test(await txt(p, '[data-key="sec-pay"]')));
+    // 메뉴 아이콘은 이모지가 아니라 같은 모양의 선 아이콘 배지(.ib, util.js ICONS)예요 (2026-11 "B 모래색 네모 배지")
+    ok("메뉴 이름 앞엔 이모지 대신 아이콘 배지 (설정·분야 버튼·TIP)", !/\p{Extended_Pictographic}/u.test((await txt(p, "#setform")) + (await txt(p, "#bschips")) + (await txt(p, "#tipBtn")))
+      && await p.locator("#tab-set summary .ib svg").count() >= 3 && await p.locator("#tipBtn .ib svg").count() === 1 && await p.locator("#tab-set [data-ico]").count() === 0);
+    ok("콘솔 오류 없음 (입대일 없이)", !p.errs.length, p.errs);
+    await p.context().close();
+  }
   // ---------- 6. 다른 사람 D-day · 백업 알림 · 좁은 화면 ----------
   {
     const usage = Array.from({ length: 25 }, (_, i) => ({ id: "u" + i, date: "2027-01-" + String(1 + i).padStart(2, "0"), place: "PX", cat: "PX", card: "신한 나라사랑", amount: 10000 }));
     const p = await open("2027-03-10T12:00:00+09:00", { ...base, promoSeen: "일병", usage, others: [{ id: "o1", name: "철수", start: "2026-05-12", branch: "army" }] }, 320);
     ok("다른 사람 D-day 보여요", (await txt(p, '[data-key="sec-others"]')).includes("철수"));
-    ok("한 번도 백업 안 했으면 💸 놓치면 손해에 백업", (await txt(p, '[data-key="sec-miss"]')).includes("이 폰에만"));
+    ok("한 번도 백업 안 했으면 💸 놓치면 손해에 백업", (await txt(p, '[data-sec="miss"]')).includes("이 폰에만"));
     for (const t of ["svc", "reco", "book", "dc", "set"]) { await p.click("#t-" + t); await p.waitForTimeout(250); }
     await p.click("#t-svc"); await p.evaluate(() => document.querySelectorAll("#svc details").forEach(d => d.open = true)); await p.waitForTimeout(200);
     const w = await p.evaluate(() => document.documentElement.scrollWidth);

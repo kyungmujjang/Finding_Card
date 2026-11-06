@@ -214,14 +214,14 @@ function svcHeadHtml(info){
   if(info.before) return svcHeadPreHtml(info);
   const rankLine = info.next ? `${esc(info.rank)} → ${info.next.rank} ${svcD(info.next.left)}` : esc(info.rank);
   const addr = typeof toneAddr==="function" ? toneAddr() : "";   // "민수 상병님" / "민수 일병" / "" (tone.js)
-  return `<div class="ddh"><b>🎖️ ${addr?esc(addr)+" ":""}${endWord}까지</b><span class="ddd">${svcD(info.left)}</span></div>
+  return `<div class="ddh"><b>${addr?esc(addr)+" ":""}${endWord}까지</b><span class="ddd">${svcD(info.left)}</span></div>
     <div class="bar ddbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${info.pct.toFixed(1)}" aria-label="복무한 비율"><i style="width:${info.pct.toFixed(1)}%"></i></div>
     <p class="ddsub ddline"><span>${rankLine}</span><b id="ddLive" class="flipnum" aria-label="복무율 ${(info.before?0:svcLivePct(info,today())).toFixed(SVC_LIVE_DIGITS)}%">${svcLiveHtml((info.before?0:svcLivePct(info,today())).toFixed(SVC_LIVE_DIGITS)+"%")}</b></p>`;
 }
 
 function svcHeadPreHtml(info){
   const addr = typeof toneAddr==="function" ? toneAddr() : "";
-  return `<div class="ddh"><b>🎖️ ${addr?esc(addr)+" ":""}입대까지</b><span class="ddd">${svcD(svcDays(today(),info.start))}</span></div>
+  return `<div class="ddh"><b>${addr?esc(addr)+" ":""}입대까지</b><span class="ddd">${svcD(svcDays(today(),info.start))}</span></div>
     <div class="bar ddbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="복무한 비율"><i style="width:0%"></i></div>
     <p class="ddsub ddline"><span>${info.br.end}까지 ${svcD(info.left)}</span><b id="ddLive" class="flipnum">${svcLiveHtml((0).toFixed(SVC_LIVE_DIGITS)+"%")}</b></p>`;
 }
@@ -292,20 +292,28 @@ const MONEY_PARTS = [
   ["savingsHtml","bindSavings","save"],    // 적금 (savings.js) — 입대일이 있어야 계산돼요
   ["goalHtml","bindGoal","goal"],          // 전역 때 목돈 예상 (goal.js) — 월급·적금을 모아서
 ];
-const NEED_SVC = new Set(["pay","save","goal"]);    // 입대일(svcInfo) 없이는 못 그리는 칸
+// 입대일(svcInfo) 없이는 못 그리는 칸: 전역일이 있어야 계산되는 것만 (2026-11 사용자 의견 "입대일 안 넣어도 쓸 수 있게").
+//   월급은 계급을 직접 고르면(pay.js), 적금은 납입액·한도까지는(savings.js), 퀘스트·휴가는 입대일 없이도 돼요
+const NEED_SVC = new Set(["goal","ck","miss"]);
 
 // 칸 하나를 "접히는 상자"로: 맨 위 머리줄(<div class="ddh">…</div>, 제목 + 핵심 숫자)을 누르는 줄(summary)로 써요.
 // 그래서 접혀 있어도 "🏖️ 휴가 D-18", "💰 장병내일준비적금 2,019만원"처럼 한 줄 요약이 보여요.
 // 모든 칸의 Html()은 이 머리줄로 시작해요 (새 칸을 만들 때도 지켜 주세요).
+// 칸마다 제목 앞 아이콘 (util.js ICONS, 국방색 배지). 2026-11 사용자 결정 "B 모래색 네모 배지"
+const PART_ICON = {miss:"alert", quest:"flag", leave:"calendar", ck:"check", others:"users", pay:"wallet", save:"coins", goal:"target"};
+// 접지 않고 늘 펼쳐 두는 칸: 💸 놓치면 손해 (진짜 중요한 것만 모아서, 눌러서 열 필요가 없게)
+//   2026-11부터 다른 칸은 누르면 화면 전체로 열리는 창(main.js "새 창 + 뒤로가기")이라, 놓치면 손해까지 창이면 안 보여서요
+const INLINE_PARTS = new Set(["miss"]);
 function foldPart(html, key){
   const m=html.match(/^\s*<div class="ddh">([\s\S]*?)<\/div>/);
   if(!m) return `<section class="svsec">${html}</section>`;
-  return `<details class="svsec svfold" data-key="sec-${key}"><summary class="ddh">${m[1]}</summary>${html.slice(m[0].length)}</details>`;
+  if(INLINE_PARTS.has(key)) return `<section class="svsec" data-sec="${key}"><div class="ddh">${ico(PART_ICON[key])}${m[1]}</div>${html.slice(m[0].length)}</section>`;
+  return `<details class="svsec svfold" data-key="sec-${key}"><summary class="ddh">${ico(PART_ICON[key])}${m[1]}</summary>${html.slice(m[0].length)}</details>`;
 }
 // 여러 칸을 box에 그리기. 다시 그려도 사용자가 펼쳐 둔 칸(data-key가 있는 details)은 펼친 채로, 접어 둔 칸은 접은 채로 둬요
 //   (svFoldMemo: 탭을 오가도 기억하도록 앱이 켜져 있는 동안 펼침 상태를 모아 둬요. 저장은 안 해요)
 const svFoldMemo={};
-const FOLD_OPEN_DEFAULT = new Set(["sec-miss"]);   // 💸 놓치면 손해는 처음부터 펼쳐 둬요
+const FOLD_OPEN_DEFAULT = new Set();   // 처음부터 열어 둘 칸 (지금은 없어요: 놓치면 손해는 접지 않는 칸 INLINE_PARTS, 나머지는 누르면 창으로 열려요)
 function renderParts(box, parts, head, tail){
   box.querySelectorAll("details[data-key]").forEach(d=>{ svFoldMemo[d.dataset.key]=d.open; });
   const ok=parts.filter(([h])=>typeof window[h]==="function");
@@ -321,9 +329,11 @@ function renderSvcTab(){
   const box=$("svc"); if(!box) return;
   const info=svcInfo(today());
   if(!info){
-    // 입대일이 없어도(기다리는 가족 등) 👥 다른 사람 D-day는 쓸 수 있게 아래에 같이 그려요 (others.js)
-    renderParts(box, [["othersHtml","bindOthers","others"]], (typeof guideHtml==="function"?guideHtml():"")+`<section class="svsec"><div class="ddh"><b>🎖️ 입대일부터 넣어 주세요</b></div>
-      <p class="ddsub">입대일을 넣으면 전역일·휴가·퀘스트를 챙겨 드려요.</p>${svcFormHtml("sx")}</section>`);
+    // 입대일이 없어도 퀘스트·휴가·다른 사람 D-day는 그대로 써요 (2026-11 사용자 의견 "입대일 안 넣어도 쓸 수 있게").
+    //   전역일이 있어야 하는 칸(전역 준비·놓치면 손해)만 빼고(NEED_SVC), 맨 위엔 입대일 넣는 칸 하나만 둬요
+    //   (예전엔 이 칸과 다른 사람 D-day만 있어서 입대일을 넣기 전엔 군 생활 탭을 거의 못 썼어요)
+    renderParts(box, SVC_PARTS.filter(([,,key])=>!NEED_SVC.has(key)), (typeof guideHtml==="function"?guideHtml():"")+`<section class="svsec"><div class="ddh">${ico("calendar")}<b>입대일 넣기</b><span class="ddd sm">전역일 D-day</span></div>
+      ${svcFormHtml("sx")}</section>`);
     bindSvcForm("sx"); if(typeof bindGuide==="function") bindGuide(); return;
   }
   const endWord=info.br.end, st=svcStats(info, today()), sv=svcState();
@@ -346,13 +356,13 @@ function renderSvcTab(){
     ${info.promos.length?`<details class="fold ddmore" data-key="promo"><summary>진급 일정 보기</summary>
       <div class="ddlist">${[{rank:"이병 (입대)",date:info.start}, ...info.promos.map(p=>({...p, rank:p.rank+(p.fixed?" (직접 고침)":"")})), {rank:endWord+(sv.end?" (직접 고침)":""), date:info.end}]
         .map(p=>`<div class="${p.date<=today()?"past":""}"><span>${esc(p.rank)}</span><span>${svcMd(p.date)}</span></div>`).join("")}</div>
-      <p class="ddnote">실제와 다르면 맨 아래 ✏️에서 조기 진급·누락을 눌러 주세요.</p></details>`:""}
+      <p class="ddnote">실제와 다르면 <button type="button" class="linkbtn" id="svEditGo">설정 탭 군 복무</button>에서 조기 진급·누락을 눌러 주세요.</p></details>`:""}
 </section>`;
-  // 날짜 고치기는 자주 안 쓰니까 맨 아래에 (💸 놓치면 손해·퀘스트·휴가가 먼저 보이게)
-  const tail=`<details class="svsec svfold" data-key="sec-svedit"><summary class="ddh"><b>✏️ ${endWord}일·입대일·진급일 고치기</b></summary>
-      <div class="set svedit">${svcSettingsHtml("se")}</div></details>`;
-  renderParts(box, SVC_PARTS, head, tail);
-  bindSvcSettings(box, "se");
+  // 전역일·입대일·진급일 고치기 칸은 2026-11에 군 생활 탭에서 뺐어요 (사용자 의견 "탭이 자꾸 스크롤 돼요").
+  //   설정 탭 "군 복무"(svcSettingsHtml("sv"))와 똑같은 칸이 두 군데 있었어요. 자주 안 쓰는 칸이라 설정 탭에만 두고,
+  //   진급 일정 아래 "설정 탭 군 복무" 버튼으로 바로 가게 했어요. 다시 군 생활 탭에 넣지 마세요
+  renderParts(box, SVC_PARTS, head, "");
+  const eg=$("svEditGo"); if(eg) eg.onclick=()=>guideOpen("set", '[data-key="st-svc"]');
   if(typeof bindGuide==="function") bindGuide();
   svcPromoShow(info);   // 진급 축하 창 (화면 가득, 위 svcPromoShow)
   if(typeof widgetSync==="function") widgetSync();   // 바탕화면 위젯에 날짜 넘기기 (앱일 때만, widget.js)
@@ -382,7 +392,7 @@ function renderMoneyParts(){
   const box=$("bk-money"); if(!box) return;
   const has=!!svcInfo(today());
   const parts=MONEY_PARTS.filter(([,,key])=>has || !NEED_SVC.has(key));
-  const head = has ? "" : `<p class="ddsub">군 생활 탭에서 입대일을 넣으면 월급·적금도 계산해요.</p>`;
+  const head = "";   // 입대일이 없어도 월급(계급 직접 고르기)·적금은 그려요. 목돈만 빠져요 (NEED_SVC)
   renderParts(box, parts, head);
 }
 
@@ -406,8 +416,8 @@ function serviceEvents(ym){
   return out;
 }
 
-// ---------- "군 복무" 입력 칸 (설정 탭 + 군 생활 탭 "✏️ 날짜 고치기") ----------
-// p: id 앞 글자. 두 탭에 같은 칸이 동시에 그려져서 id가 겹치지 않게 나눠요 (설정 탭 "sv", 군 생활 탭 "se")
+// ---------- "군 복무" 입력 칸 (설정 탭) ----------
+// p: id 앞 글자. 예전엔 군 생활 탭에도 같은 칸("se")이 있어서 id가 겹치지 않게 나눴어요. 지금은 설정 탭 "sv"만 써요
 // 전역일을 맨 위에 둬요: 휴가 반납·조기 전역·연장처럼 실제 전역일이 계산과 다를 때 본인이 바로 고치게
 function svcSettingsHtml(p="sv"){
   const sv=svcState(), br=svcBranch(), info=svcInfo(today());

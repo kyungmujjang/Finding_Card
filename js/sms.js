@@ -90,7 +90,7 @@ function smsPreview(list, el, opts={}){
       `<span><b>${esc(s.place)}</b> · ${won(s.amount)}원<br><small>${md(s.date)} · ${esc(card?payName(card):(s.issuer||"카드사 모름"))}${why?` · ${esc(why)}`:""}</small></span></label>`;
   }).join("");
   const rawHtml = raw.length ? `<details class="fold"><summary>못 읽은 알림 ${raw.length}건</summary><ul class="notes">${raw.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></details>` : "";
-  el.innerHTML=`<div class="smsbox"><div class="ddh"><b>📋 ${esc(title)} ${list.length}건</b></div>${rows}${rawHtml}`+
+  el.innerHTML=`<div class="smsbox"><div class="ddh"><b>${esc(title)} ${list.length}건</b></div>${rows}${rawHtml}`+
     `<button type="button" class="pay" id="smsSave">${list.length?"고른 기록 저장":"확인"}</button></div>`;
   const pick=()=>[...el.querySelectorAll("[data-sms]")].filter(x=>x.checked && !x.disabled).map(x=>list[+x.dataset.sms]);
   const btn=el.querySelector("#smsSave");
@@ -157,7 +157,7 @@ function renderNotiInbox(){
   const el=$("notiInbox"); if(!el) return;
   const n=(S.notiInbox||[]).length;
   el.hidden=!n; if(!n){ el.innerHTML=""; return; }
-  el.innerHTML=`<button type="button" class="notibar" id="notiOpen"><span>📲 결제 알림 <b>${n}건</b></span><span class="ddlink">확인</span></button>`;
+  el.innerHTML=`<button type="button" class="notibar" id="notiOpen"><span>결제 알림 <b>${n}건</b></span><span class="ddlink">확인</span></button>`;
   $("notiOpen").onclick=notiInboxOpen;
 }
 function notiInboxOpen(){
@@ -196,7 +196,7 @@ function payNotiInit(){
 // 설정 탭 💳 내 카드의 "📲 결제 알림 자동 기록" 줄 (앱에서만). 안드로이드는 켜짐/꺼짐 + 켜러 가기, 아이폰은 단축어 안내
 function payNotiSettingsHtml(){
   if(!payNotiPlugin()) return "";
-  return `<div class="full apay" id="pnSet"><b>📲 결제 알림 자동 기록</b><span class="muted" id="pnState">확인 중…</span></div>`;
+  return `<div class="full apay" id="pnSet"><b>결제 알림 자동 기록</b><span class="muted" id="pnState">확인 중…</span></div>`;
 }
 async function bindPayNotiSettings(){
   const P=payNotiPlugin(), box=$("pnSet"); if(!P || !box) return;

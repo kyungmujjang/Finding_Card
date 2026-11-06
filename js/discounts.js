@@ -106,9 +106,9 @@ function dcRow(p, i){
     <p class="dcd">${esc(p.d)}</p>
     ${who||p.m?`<p class="ddnote">${esc([who, p.m?`주메뉴: ${p.m}`:""].filter(Boolean).join(" · "))}</p>`:""}
     ${p.to?`<p class="ddnote">${esc(p.to)}까지</p>`:""}
-    <div class="svbtns">${tel?`<a class="ddx" href="tel:${tel}" data-ext>📞 전화</a>`:""}
-      ${p.url?`<a class="ddx" href="${esc(p.url)}" target="_blank" rel="noopener" data-ext>🔗 안내 페이지</a>`:`<button type="button" class="ddx" data-dcmap="${i}">🗺️ 지도</button>`}
-      ${word?`<button type="button" class="ddx" data-dccard="${esc(word)}">💳 낼 카드</button>`:""}</div></div>`;
+    <div class="svbtns">${tel?`<a class="ddx" href="tel:${tel}" data-ext>전화</a>`:""}
+      ${p.url?`<a class="ddx" href="${esc(p.url)}" target="_blank" rel="noopener" data-ext>🔗 안내 페이지</a>`:`<button type="button" class="ddx" data-dcmap="${i}">지도</button>`}
+      ${word?`<button type="button" class="ddx" data-dccard="${esc(word)}">낼 카드</button>`:""}</div></div>`;
 }
 function dcListHtml(r){
   if(!r.list.length) return `<p class="ddsub">${dcQuery?`"${esc(dcQuery)}"(으)로 찾은 가게가 없어요.`:"이 분류에는 가게가 없어요."}</p>`;
@@ -117,7 +117,7 @@ function dcListHtml(r){
     + (r.list.length>dcShow ? `<button type="button" class="ddlink" id="dcMore">${r.list.length-dcShow}곳 더 보기</button>` : "");
 }
 function discountsHtml(){
-  const head=`<div class="ddh"><b>🏷️ 장병 할인업소</b></div>`;
+  const head=`<div class="ddh"><b>장병 할인업소</b></div>`;
   if(!window.DISCOUNTS){ loadDiscounts(); return head+`<div id="dcList"><p class="ddsub">목록을 불러오는 중이에요…</p></div>`; }
   const D=window.DISCOUNTS, st=discountState();
   const src=D.sources.find(s=>s.id===st.src) || D.sources[0];

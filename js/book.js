@@ -30,7 +30,9 @@ function renderBook(){
   // 다음 달: 예전엔 이번 달까지만 볼 수 있었어요. 휴가를 이 달력에서 미리 칠하게 되면서(2026-11)
   //   입대일이 있으면 전역하는 달까지 넘겨 볼 수 있게 했어요 (앞으로의 월급날·진급·전역도 같이 보여요)
   const si=typeof svcInfo==="function" ? svcInfo(today()) : null;
-  const maxM = si && iso(si.end).slice(0,7)>cur ? iso(si.end).slice(0,7) : cur;
+  //   입대일이 없으면 12달 뒤까지 (입대일 없이도 휴가를 미리 칠할 수 있게, 2026-11)
+  const ahead=(()=>{ const [yy,mm]=cur.split("-").map(Number); const x=new Date(yy, mm-1+12, 1, 12); return iso(x).slice(0,7); })();
+  const maxM = si ? (iso(si.end).slice(0,7)>cur ? iso(si.end).slice(0,7) : cur) : ahead;
   $("mnext").disabled = m>=maxM;
   const list=S.usage.filter(u=>u.date.startsWith(m)).reverse().sort((a,b)=>b.date.localeCompare(a.date));
   const spent=list.reduce((t,u)=>t+u.amount,0), saved=list.reduce((t,u)=>t+(u.value||0),0);
@@ -142,7 +144,7 @@ function renderBookDay(ev){
   box.innerHTML=`<div class="bdh"><b>${dt.getMonth()+1}월 ${dt.getDate()}일 (${DOW[dt.getDay()]})</b>${recs.length?`<span>${won(sum)}원 · 혜택 ${won(saved)}원</span>`:""}</div>
     ${es.length?`<div class="bdev">${es.map(e=>`<div>${e.icon} ${esc(e.text)}</div>`).join("")}</div>`:""}
     <div class="bdlist">${recs.length?recs.map(entryRow).join(""):`<p class="empty">이 날은 기록이 없어요.</p>`}</div>
-    ${autopayDay(bkDay.slice(0,7))===bkDay && bkDay<=iso(today()) && !autopayDone(bkDay) ? `<button type="button" class="add" id="bk-autopay">📱 통신비 ${won(+S.autopay.amount||10000)}원 기록하기</button>` : ""}
+    ${autopayDay(bkDay.slice(0,7))===bkDay && bkDay<=iso(today()) && !autopayDone(bkDay) ? `<button type="button" class="add" id="bk-autopay">통신비 ${won(+S.autopay.amount||10000)}원 기록하기</button>` : ""}
     <button type="button" class="add" id="bk-add">+ 이 날 기록 추가</button>`;
   bindEdit(box);
   $("bk-add").onclick=()=>openEntry(null, bkDay);
@@ -220,15 +222,17 @@ function renderSettings(){
   //   right: 접힌 줄 오른쪽에 보일 지금 값 (예: "신한은행", "2027.7.11 전역")
   //   다시 그려도 펼친 칸은 펼친 채로 둬요 (아래 open 기억)
   const open={}; f.querySelectorAll("details[data-key]").forEach(d=>open[d.dataset.key]=d.open);
-  const sec=(key,title,right,body)=>`<details class="svsec svfold stfold" data-key="${key}"${open[key]?" open":""}><summary class="ddh"><b>${title}</b>${right?`<span class="stv">${right}</span>`:""}</summary><div class="set">${body}</div></details>`;
+  // 줄 앞 아이콘 (util.js ICONS, 모래색 배지, 2026-11 "B 모래색 네모 배지")
+  const SET_ICON={"st-cards":"card","st-perf":"chart","st-sal":"bank","st-svc":"star","st-reco":"sliders","st-view":"contrast"};
+  const sec=(key,title,right,body)=>`<details class="svsec svfold stfold" data-key="${key}"${open[key]?" open":""}><summary class="ddh">${ico(SET_ICON[key])}<b>${title}</b>${right?`<span class="stv">${right}</span>`:""}</summary><div class="set">${body}</div></details>`;
   const lastIn=myCards().filter(c=>lastBadge(c.name)==="입력 전").length;
   const banks=typeof salaryBanks==="function" ? salaryBanks().map(salaryBankLabel) : [];
   const si=typeof svcInfo==="function" ? svcInfo(today()) : null;
   const themeL=(THEMES_UI.find(([v])=>v===(S.theme||"auto"))||THEMES_UI[0])[1];
   f.innerHTML =
-  sec("st-cards","💳 내 카드", `${mine.length}장`, `
+  sec("st-cards","내 카드", `${mine.length}장`, `
     <div class="full mycards">${myCards().map(c=>`<span>${esc(c.short)}</span>`).join("")}<button type="button" id="pickCards">카드 고르기</button></div>
-    <div class="full apay"><b>📱 통신비 자동납부</b>
+    <div class="full apay"><b>통신비 자동납부</b>
       <label>매달<select id="apDay"><option value="">안 함</option>${Array.from({length:31},(_,i)=>`<option value="${i+1}" ${+(S.autopay||{}).day===i+1?"selected":""}>${i+1}일</option>`).join("")}</select></label>
       <label>금액 (원)<input type="number" inputmode="numeric" step="1000" min="0" id="apAmt" value="${(S.autopay||{}).amount||""}" placeholder="예: 30000"></label>
       <label>카드<select id="apCard">${[...myCards().map(c=>c.name),"현금"].map(n=>`<option value="${esc(n)}" ${(S.autopay||{}).card===n?"selected":""}>${esc(payName(n))}</option>`).join("")}</select></label>
@@ -237,7 +241,7 @@ function renderSettings(){
     ${typeof payNotiSettingsHtml==="function" ? payNotiSettingsHtml() : ""}
     <label>실적 모을 카드<select id="stMain">${[["","앱이 고르기"],...myCards().map(c=>[c.name,c.short])].map(([v,l])=>`<option value="${esc(v)}" ${(S.mainCard||"")===v?"selected":""}>${esc(l)}</option>`).join("")}</select></label>
 `) +
-  sec("st-perf","📊 지난달 실적", lastIn?`<em class="warnc">입력 전 ${lastIn}장</em>`:"", `
+  sec("st-perf","지난달 실적", lastIn?`<em class="warnc">입력 전 ${lastIn}장</em>`:"", `
     ${myCards().map(c=>`<label>${c.short}<input type="number" inputmode="numeric" step="10000" data-last="${c.name}" value="${S.last[c.name]||0}"></label>`).join("")}
     <details class="fold full" data-key="st-perf-more"><summary>더 고치기</summary><div class="set">
       <div class="head">이번 달 기록 전에 쓴 금액</div>
@@ -246,14 +250,14 @@ function renderSettings(){
         <option value="unknown" ${S.shinhanPay==="unknown"?"selected":""}>모름</option>
         <option value="3biz" ${S.shinhanPay==="3biz"?"selected":""}>결제 후 3영업일 안</option>
         <option value="next20" ${S.shinhanPay==="next20"?"selected":""}>다음 달 20일</option></select></label>`:""}</div></details>`) +
-  sec("st-sal","🏦 군 급여 받는 은행", banks.length?esc(banks.join("·")):`<em class="warnc">입력 전</em>`,
+  sec("st-sal","군 급여 받는 은행", banks.length?esc(banks.join("·")):`<em class="warnc">입력 전</em>`,
       `<div class="full">${salaryFormHtml("st")}${salaryIncomeLine()}<button type="button" class="ddok stsave" id="salSave">저장</button></div>`) +
-  (typeof svcSettingsHtml==="function" ? sec("st-svc","🎖️ 군 복무", si?`${esc(si.br.label)} · ${si.end.getFullYear()%100}.${si.end.getMonth()+1}.${si.end.getDate()} ${si.br.end}`:`<em class="warnc">입대일 입력 전</em>`, svcSettingsHtml("sv")) : "") +
-  sec("st-reco","🎯 추천 방식", esc(S.scoreMode==="amount"?"금액만":"체감 가치"), `
+  (typeof svcSettingsHtml==="function" ? sec("st-svc","군 복무", si?`${esc(si.br.label)} · ${si.end.getFullYear()%100}.${si.end.getMonth()+1}.${si.end.getDate()} ${si.br.end}`:`<em class="warnc">입대일 입력 전</em>`, svcSettingsHtml("sv")) : "") +
+  sec("st-reco","추천 방식", esc(S.scoreMode==="amount"?"금액만":"체감 가치"), `
     <label class="full">추천 기준<select id="scoreMode"><option value="value" ${S.scoreMode!=="amount"?"selected":""}>체감 가치</option><option value="amount" ${S.scoreMode==="amount"?"selected":""}>금액만</option></select></label>
     <label class="full chk"><span><input type="checkbox" id="noPoints" ${S.noPoints?"checked":""}> 포인트는 잘 안 써요</span></label>
     <label class="full chk"><span><input type="checkbox" id="useModel" ${S.useModel!==false?"checked":""}> 내 기록으로 추천 조정 (시험 중)</span></label>`) +
-  sec("st-view","🖥️ 화면·소리", esc(themeL), `
+  sec("st-view","화면·소리", esc(themeL), `
     <label class="full">화면 색<select id="stTheme">${THEMES_UI.map(([v,l])=>`<option value="${v}" ${(S.theme||"auto")===v?"selected":""}>${l}</option>`).join("")}</select></label>
     ${typeof MAP_APPS!=="undefined"?`<label class="full">지도 앱<select id="stMapApp">${MAP_APPS.map(([v,l])=>`<option value="${v}" ${(S.mapApp||"naver")===v?"selected":""}>${l}</option>`).join("")}</select></label>`:""}
     <label class="full">말투<select id="stTone"><option value="rank" ${S.toneMode!=="plain"?"selected":""}>후임 말투 (다나까)</option><option value="plain" ${S.toneMode==="plain"?"selected":""}>해요체</option></select></label>

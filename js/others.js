@@ -50,7 +50,7 @@ function othersHtml(){
       <label>전역일<input type="date" id="otEnd" value="${esc(e&&e.end?e.end:"")}" placeholder="비우면 계산"></label>
       <button type="button" class="ddok" id="otSave">${e?"저장":"넣기"}</button>${e?`<button type="button" class="ghost" id="otCancel">취소</button>`:""}
       <p class="ddnote" id="otMsg" hidden></p></div>`;
-  return `<div class="ddh"><b>👥 다른 사람 D-day</b><span class="ddd sm">${head}</span></div>
+  return `<div class="ddh"><b>다른 사람 D-day</b><span class="ddd sm">${head}</span></div>
     ${items?`<div class="otlist">${items}</div>`:""}
     ${e?`<p class="ddsub"><b>${esc(e.name)}</b> 고치는 중</p>`:""}${form}`;
 }

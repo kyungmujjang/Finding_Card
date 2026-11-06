@@ -19,7 +19,7 @@
 <!-- 처음 켤 때 보이는 화면 (js/onboard.js가 단계별로 그려요) -->
 <div class="onboard" id="onboard" hidden></div>
 <main>
-  <div class="top"><span class="topl"><b class="appname" id="appname">맞후임</b><span id="today"></span></span><span class="topr"><button type="button" class="tipbtn" id="tipBtn">💡 TIP</button></span></div>
+  <div class="top"><span class="topl"><b class="appname" id="appname">맞후임</b><span id="today"></span></span><span class="topr"><button type="button" class="tipbtn" id="tipBtn">TIP</button></span></div>
   <nav class="tabs" role="tablist">
     <!-- 군 생활 탭이 맨 앞이고, 앱을 켜면 이 탭부터 보여요 (2026-11) -->
     <button role="tab" id="t-svc" aria-controls="tab-svc" aria-selected="true">군 생활</button>
@@ -50,7 +50,7 @@
   <section class="stsec" id="perfask" hidden></section>
 
   <!-- 내 카드: 실적·남은 한도·지난달 실적 + 카드별 혜택 전체 (js/cards.js) -->
-  <h2>내 카드</h2>
+  <h2><span data-ico="card"></span>내 카드</h2>
   <div id="mycards"></div>
 
   <!-- 입력창은 화면 아래에 붙어 있어요 (계산대 앞에서 엄지로 바로 누르게). 내용이 길어도 스크롤하면 따라와요 -->
@@ -91,16 +91,16 @@
     <!-- 돈 관련 군 생활 칸: 💵 월급 · 💰 적금 (service.js renderMoneyParts). 누르면 펼쳐져요 -->
     <div class="svparts" id="bk-money"></div>
     <div class="grid4" id="grid4"></div>
-    <h2>들어올 돈</h2>
+    <h2><span data-ico="inbox"></span>들어올 돈</h2>
     <div class="up" id="upcoming"></div>
-    <h2>어디에 썼나</h2>
+    <h2><span data-ico="pie"></span>어디에 썼나</h2>
     <div id="cats"></div>
     <div class="cardsum" id="cardsum"></div>
     <p class="remind" id="b-remind" hidden></p>
-    <details class="alllist"><summary>이 달 전체 내역 보기</summary><div id="list"></div></details>
+    <details class="alllist"><summary><span data-ico="list"></span>이 달 전체 내역 보기</summary><div id="list"></div></details>
     <button type="button" class="add" id="addEntry">직접 기록하기 (현금·다른 카드도 가능)</button>
     <!-- 카드사 결제 문자를 붙여넣어 한 번에 기록 (js/sms.js). 이 기기 안에서만 읽어요 -->
-    <details class="stfold smsfold"><summary>📋 결제 문자로 기록</summary>
+    <details class="stfold smsfold"><summary><span data-ico="message"></span>결제 문자로 기록</summary>
       <textarea id="sms-text" rows="4" placeholder="카드사 결제 문자를 복사해서 붙여넣기 (여러 개 가능)"></textarea>
       <div id="sms-out" aria-live="polite"></div>
     </details>
@@ -113,7 +113,7 @@
     <h1 class="sr">설정</h1>
     <div id="setform"></div>
     <!-- 💾 기록 백업 · ℹ️ 앱 정보: 위 칸들과 같은 "한 줄로 접힌 칸" 모양 (오른쪽 값은 backup.js renderBackup이 #b-sum에 넣어요) -->
-    <details class="svsec svfold stfold backup" data-key="st-backup"><summary class="ddh"><b>💾 기록 백업</b><span class="stv" id="b-sum"></span></summary>
+    <details class="svsec svfold stfold backup" data-key="st-backup"><summary class="ddh"><span data-ico="save"></span><b>기록 백업</b><span class="stv" id="b-sum"></span></summary>
       <p class="bs" id="b-status"></p>
       <div class="btns">
         <button type="button" id="b-export">백업 파일 저장</button>
@@ -124,7 +124,7 @@
       <input type="file" id="b-file" accept=".json,application/json,text/plain" hidden>
     </details>
     <!-- ✉️ 문의하기 (contact.js): 폰 메일 앱을 받는 사람·제목·내용이 채워진 채로 열어요. 서버로 보내지 않아요 -->
-    <details class="svsec svfold stfold" data-key="st-contact"><summary class="ddh"><b>✉️ 문의하기</b></summary>
+    <details class="svsec svfold stfold" data-key="st-contact"><summary class="ddh"><span data-ico="mail"></span><b>문의하기</b></summary>
       <div class="set">
         <label class="full">종류<select id="ct-kind"></select></label>
         <label class="full">내용<textarea id="ct-text" rows="4" placeholder="어떤 화면에서 무엇이 이상했는지 적어 주세요"></textarea></label>
@@ -136,7 +136,7 @@
         <button type="button" id="ct-copy">내용 복사</button>
       </div>
     </details>
-    <details class="svsec svfold stfold" data-key="st-info"><summary class="ddh"><b>ℹ️ 앱 정보</b></summary>
+    <details class="svsec svfold stfold" data-key="st-info"><summary class="ddh"><span data-ico="info"></span><b>앱 정보</b></summary>
       <p class="bs"><b>🔒 로그인 없이 이 기기에만 저장돼요.</b> 폰을 바꾸기 전엔 백업해 주세요.</p>
       <!-- 정부·카드사와 관계없다는 것과 정보 출처 (2026-11 스토어 대비: Google Play는 정부 정보를 보여주는 앱에 출처·관계를 밝히라고 해요) -->
       <p class="bs"><b>국방부·병무청·카드사와 관계없는 개인이 만든 앱이에요.</b> 추천과 계산은 참고용이에요.</p>
@@ -147,7 +147,7 @@
         <li>카드 혜택: 각 카드사 상품설명서 (2026년 10월 기준)</li>
       </ul>
       <div class="btns">
-        <button type="button" id="guideShow">👋 시작하기 다시 보기</button>
+        <button type="button" id="guideShow">시작하기 다시 보기</button>
         <button type="button" id="legalBtn">약관·개인정보 안내</button>
         <button type="button" class="danger" id="reset">기록 모두 지우기</button>
       </div>
@@ -157,7 +157,7 @@
     </details>
   </section>
   <dialog id="tipdlg">
-    <h3>💡 TIP 전체</h3>
+    <h3>TIP 전체</h3>
     <div id="tiplist"></div>
     <div class="btns"><button type="button" id="tipdlgClose">닫기</button></div>
   </dialog>

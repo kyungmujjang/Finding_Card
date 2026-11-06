@@ -220,7 +220,7 @@ function splitHtml(res){
   const rows=sp.options.map((o,i)=>`<div class="splitopt${o.gain>0?" better":""}">`+
     `<div class="payout">${o.parts.map(p=>`<div><span>${esc(p.card.short)} ${man(p.amount)}</span><span>${won(p.value)}원</span></div>`).join("")}</div>`+
     `<div class="splitsum"><span>합계 ${won(o.total)}원 · 한 장 대비 ${diff(o.gain)}</span><button type="button" class="ddlink" data-split="${i}">이렇게 냈어요</button></div></div>`).join("");
-  return `<details class="fold split"><summary>✂️ 나눠 내기 ${sp.options.length}가지 · ${head}</summary>${rows}`+
+  return `<details class="fold split"><summary>나눠 내기 ${sp.options.length}가지 · ${head}</summary>${rows}`+
     `<p class="muted sm">계산대에서 나눠 결제가 되는지 확인 필요</p></details>`;
 }
 // 나눠 결제 기록: 고른 묶음(i번째)의 카드마다 한 건씩 (금액은 splitPlan이 나눈 그대로). 혜택은 recalcAll이 다시 계산해요
