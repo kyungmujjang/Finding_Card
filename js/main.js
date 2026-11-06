@@ -17,6 +17,7 @@ function showTab(n){
   if(n==="cards" || n==="plan") n="reco";   // 예전 탭 이름으로 불러도 카드 추천 탭으로
   if(n==="near") n="dc";                     // 예전 근처 가게 → 할인업소
   if(n==="settings") n="set";                // 설정 탭
+  if(typeof tipHide==="function") tipHide();   // 떠 있는 TIP 창은 탭을 바꾸면 닫아요 (alerts.js tipPlace)
   TABS.forEach(k=>{ $("tab-"+k).hidden = k!==n; $("t-"+k).setAttribute("aria-selected", String(k===n)); });
   if(n==="book") renderBook();
   if(n==="set") renderSettings();   // 안 보일 땐 안 그려서(book.js renderAll) 열 때 그려요

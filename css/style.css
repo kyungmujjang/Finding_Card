@@ -720,7 +720,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 .stsave{display:block;margin-top:10px}
 /* 높이 맞추기: 탭 내용 위쪽(날짜 줄·탭 줄)이 약 122px. 카드 추천 탭에선 main 아래 여백(48px)도 빼서
    입력 칸이 화면 맨 아래에 딱 붙고, 내용이 짧으면 스크롤이 안 생기게 해요 */
-#tab-reco:not([hidden]){min-height:calc(100vh - 122px);min-height:calc(100dvh - 122px)}
+#tab-reco:not([hidden]){min-height:calc(100vh - 126px);min-height:calc(100dvh - 126px)}
 main:has(> #tab-reco:not([hidden])){padding-bottom:0}
 /* 키가 작은 폰(아이폰 SE 크기): 입력 칸 위 예시 버튼 줄만 숨겨요 (입력창 안의 예시 글씨로 충분해요)
    (2026-11 카드 추천 탭에서 D-day 상자를 빼서 자리가 남아, 제목·분야 칩은 다시 보여요) */
@@ -1079,3 +1079,17 @@ h2:has(.ib),.alllist>summary:has(.ib),.smsfold>summary:has(.ib){display:flex;ali
 h2{font-family:var(--body);font-weight:400;font-size:19px}
 summary{font-family:var(--body);font-weight:400}
 .alllist summary,.smsfold>summary{font-size:16px;font-weight:400}
+
+/* =====================================================================
+   스크롤 줄이기 (2026-11 사용자 의견 "탭에서 위아래로 자꾸 스크롤 돼요, 할 필요도 없게")
+   - TIP 카드는 탭 내용을 밀지 않고 TIP 버튼 아래에 떠요 (alerts.js tipPlace, 위치 top은 JS가 정해요)
+   - 화면 끝에서 고무줄처럼 늘어나는 튕김(iOS·안드로이드)을 막아요. 내용이 화면보다 짧으면 아예 안 움직여요
+   ===================================================================== */
+.tipcard{position:fixed;left:12px;right:12px;max-width:520px;margin:0 auto;z-index:30;
+  box-shadow:0 10px 30px rgba(20,28,12,.22),0 0 0 1px var(--line)}
+html,body{overscroll-behavior-y:none}
+/* 접힌 칸은 한 줄 높이만 (배지 34px + 위아래 9px). 칸 사이도 조금 좁게 → 군 생활·설정 탭이 한 화면에 더 많이 들어와요 */
+details.svfold:not([open]){padding-top:9px;padding-bottom:9px}
+.svsec,details.svfold{margin-bottom:9px}
+details.stfold{margin-bottom:7px}
+main{padding-bottom:16px}

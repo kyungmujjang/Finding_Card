@@ -141,6 +141,24 @@ function serve() {
     ok("콘솔 오류 없음 (결제 알림)", !p.errs.length, p.errs);
     await ctx.close();
   }
+  // ---------- 5-1. 카드 추천 탭은 스크롤 없이 한 화면 (2026-11 "탭에서 위아래로 자꾸 스크롤 돼요") ----------
+  //   예전엔 앱을 켤 때 뜨는 TIP 카드가 탭 내용을 230px 밀어서 입력 칸이 화면 밖으로 나갔어요. 이제 TIP은 떠 있는 창이에요
+  {
+    const p = await open("2026-11-12T12:00:00+09:00", { ...base, service: { start: "2025-08-04", branch: "army" }, promoSeen: "병장",
+      myCards: ["신한 나라사랑", "하나 나라사랑", "KB국민 나라사랑", "IBK 나라사랑"], last: { "신한 나라사랑": 150000, "하나 나라사랑": 320000, "KB국민 나라사랑": 40000, "IBK 나라사랑": 90000 },
+      lastSrc: { "신한 나라사랑": "user", "하나 나라사랑": "user", "KB국민 나라사랑": "user", "IBK 나라사랑": "user" }, perfMonth: "2026-11", baseMonth: "2026-11", guideHide: true });
+    await p.evaluate(() => showTip(0)); await p.waitForTimeout(100);
+    ok("TIP 창이 떠 있어도 탭 줄은 안 가려요", await p.evaluate(() => document.getElementById("tip").getBoundingClientRect().top >= document.querySelector(".tabs").getBoundingClientRect().bottom));
+    await p.click("#t-reco"); await p.waitForTimeout(250);
+    ok("탭을 바꾸면 TIP 창이 닫혀요", await p.locator("#tip").isHidden());
+    await p.evaluate(() => showTip(0)); await p.waitForTimeout(100);
+    ok("카드 추천 탭: TIP이 떠 있어도 위아래 스크롤 없음 (390×844)", await p.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1), await p.evaluate(() => document.documentElement.scrollHeight - innerHeight));
+    await p.mouse.click(200, 800); await p.waitForTimeout(100);
+    ok("빈 곳을 누르면 TIP 창이 닫혀요", await p.locator("#tip").isHidden());
+    await p.setViewportSize({ width: 375, height: 667 }); await p.waitForTimeout(200);
+    ok("카드 추천 탭: 작은 폰(375×667)도 스크롤 없음", await p.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1), await p.evaluate(() => document.documentElement.scrollHeight - innerHeight));
+    await p.context().close();
+  }
   // ---------- 5-2. 입대일 없이 쓰기 (2026-11 사용자 의견 "입대일 안 넣어도 쓸 수 있게") ----------
   {
     const p = await open("2026-11-06T12:00:00+09:00", { started: { v: 1 }, nick: "민수" });

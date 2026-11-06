@@ -319,7 +319,7 @@ function showTip(i){
     const st=guideSteps(), n=st.filter(x=>x.done).length;
     el.hidden=false;
     el.innerHTML=`<span class="tipt">👋 처음 시작하기 ${n}/${st.length}</span><button type="button" class="tipb tipguide" id="tipGuide">다시 보기</button><button type="button" class="tipb" id="tipClose" aria-label="닫기">×</button>`;
-    bindTip(); return; }
+    tipPlace(); bindTip(); return; }
   tipIdx=((i%T.length)+T.length)%T.length; const x=T[tipIdx];
   el.hidden=false;
   el.innerHTML=`<span class="lv ${x.level[2]}">${x.level[1]}</span>
@@ -327,8 +327,24 @@ function showTip(i){
     <span class="tipnav">${tipGuideBtn()}<button type="button" class="tipb" id="tipNext" aria-label="다음 팁">${tipIdx+1}/${T.length} ›</button>
     <button type="button" class="tipb" id="tipAll">전체 보기</button></span>
     <button type="button" class="tipb" id="tipClose" aria-label="닫기">×</button>`;
-  bindTip();
+  tipPlace(); bindTip();
 }
+// TIP 카드는 화면 위에 "떠 있는" 작은 창이에요 (2026-11 사용자 의견 "탭에서 위아래로 자꾸 스크롤 돼요").
+//   예전엔 탭 내용 위에 끼어들어서 모든 탭을 230px쯤 아래로 밀었어요. 그래서 한 화면에 맞춰 둔 카드 추천 탭도
+//   입력 칸이 화면 밖으로 밀려 스크롤이 생겼어요. 이제는 TIP 버튼 바로 아래에 떠서 내용을 밀지 않고,
+//   다른 곳을 누르거나 탭을 바꾸면 저절로 닫혀요 (아래 pointerdown, main.js showTab)
+function tipPlace(){
+  // 탭 줄(맨 위에 붙어 있음) 바로 아래에 띄워요. 탭 줄을 가리면 탭을 누를 때 창만 닫히고 탭은 안 바뀌어서요
+  const el=$("tip"), t=document.querySelector(".tabs"); if(!el || el.hidden) return;
+  el.style.top = Math.max(8, t ? t.getBoundingClientRect().bottom+8 : 8)+"px";
+}
+function tipHide(){ const el=$("tip"); if(el) el.hidden=true; }
+document.addEventListener("pointerdown", e=>{
+  const el=$("tip"); if(!el || el.hidden) return;
+  // TIP 창 안, TIP 버튼(다음 팁), 팁 전체 보기 창을 누른 건 빼요
+  if(e.target.closest("#tip,#tipBtn,#tipdlg")) return;
+  tipHide();
+}, true);
 function bindTip(){
   if($("tipNext")) $("tipNext").onclick=()=>showTip(tipAdvance());
   if($("tipAll")) $("tipAll").onclick=openTipList;
