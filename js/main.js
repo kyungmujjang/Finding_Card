@@ -5,9 +5,11 @@
 ["PX 2만원","CU 5천원","스벅 1만5천원","넷플릭스 13500원","택시 1만원","어제 편의점 4천원 현금으로 썼어"].forEach(t=>{
   const b=document.createElement("button"); b.type="button"; b.textContent=t; b.onclick=()=>{ $("q").value=t; syncClr(); hint(""); run(t,false); }; $("chips").appendChild(b);
 });
+// 옆으로 밀리는 줄 대신 한 줄에 들어가는 만큼만 (2026-11 "한 화면에서 움직이는 게 없었으면", cards.js chipFit)
+chipFit($("chips"));
 // 탭 5개 (2026-11, 이 순서대로 화면에 놓이고 스와이프도 이 순서예요):
 //   svc(군 생활: D-day·퀘스트·휴가·전역 준비 — 맨 앞, 앱을 켜면 이 탭부터) · reco(카드 추천 + 이번 달 챙길 혜택)
-//   · book(가계부 + 월급·적금) · dc(장병 할인업소) · set(설정·백업·앱 정보)
+//   · book(가계부 + 월급·적금) · dc(장병 할인업소) · set(설정·문의·앱 정보)
 // 켤 때 보이는 탭은 index.html에서 정해요 (tab-svc만 hidden이 없고, t-svc가 aria-selected="true")
 // 설정은 예전에 화면 맨 아래 접힌 칸이었는데, 탭마다 밑에 길게 붙어서 따로 뺐어요.
 // 예전 "근처 가게" 탭(지도·위치)은 없앴어요. 할인업소 탭이 "외출 때 어디 갈까"를 맡아요.
@@ -65,7 +67,7 @@ document.querySelector("main").addEventListener("touchend", e=>{
 //   - 창 안의 작은 접는 줄(진급 일정 보기·더 보기 등)은 그대로 접혀요. 창 안에 창은 없어요
 //   - 뒤로가기: 창을 열 때 방문 기록(history)에 한 칸 쌓아서, 안드로이드 뒤로 버튼·브라우저 뒤로·아이폰 왼쪽 끝에서 밀기로 닫혀요
 //     탭도 같아요: 군 생활이 아닌 탭에서 뒤로가기를 누르면 군 생활 탭으로 돌아오고, 군 생활 탭에서 누르면 앱이 닫혀요(안드로이드)
-const PAGE_SEL = "details.svfold, details.bbfold";
+const PAGE_SEL = "details.svfold, details.bbfold, details.rsfold";   // rsfold: 카드 추천 결과의 "자세히"·"나눠 내기" (ui.js)
 const curTab = () => TABS.find(k=>$("t-"+k).getAttribute("aria-selected")==="true") || "svc";
 const pageKey = d => d.dataset.key || "page";
 // 보이는 탭 안에 열린 창 (숨은 탭 안의 열린 칸은 화면에 안 보여서 빼요)

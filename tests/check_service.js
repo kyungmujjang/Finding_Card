@@ -1,5 +1,5 @@
 // 군 생활 기능 테스트 — 전역일·진급일(service.js), 장병내일준비적금(savings.js), 월급(pay.js), 휴가(leave.js),
-//   전역 준비(checklist.js), 전역 때 목돈(goal.js), 놓치면 손해(miss.js) 계산이 맞는지 확인해요. (자기개발비 칸은 2026-11에 뺐어요)
+//   전역 준비(checklist.js), 놓치면 손해(miss.js) 계산이 맞는지 확인해요. (자기개발비 칸은 2026-11에 뺐어요)
 // 실행: node tests/check_service.js   (GitHub Actions가 PR마다 실행해요)
 // 화면 없이 계산 함수만 써요. 기대값은 법·국방부 자료에 있는 예시로 정했어요.
 const fs = require("fs"), path = require("path"), vm = require("vm");
@@ -13,7 +13,7 @@ ctx.newId = () => Math.random().toString(36).slice(2);
 ctx.myCards = () => ctx.S.__mine || [];
 ctx.salaryAcctsOf = () => ctx.S.salaryAccts || [];
 ctx.salaryBanks = () => ctx.salaryAcctsOf().map(a => a.bank);
-for (const f of ["util", "service", "savings", "pay", "goal", "leave", "checklist", "quests", "miss", "discounts", "discounts_data", "tone", "contact", "others", "widget"]) {
+for (const f of ["util", "service", "savings", "pay", "leave", "checklist", "quests", "miss", "discounts", "discounts_data", "tone", "contact", "others", "widget"]) {
   // const/let은 vm 전역에 안 남아서 var로 바꿔 읽어요 (테스트에서만)
   const src = fs.readFileSync(path.join(ROOT, "js", f + ".js"), "utf8").replace(/^(const|let) /gm, "var ");
   vm.runInContext(src, ctx, { filename: f + ".js" });
@@ -74,6 +74,15 @@ eq("2027년 이후 납입분이 있으면 '확인 필요'", y27.check.length, 1)
 eq("2027년 이후도 원금의 100%로 가정", y27.match, 550000 * 18);
 // 2023년 이전 납입분은 계산 방식이 달라서(원리금 기준) 빼요
 eq("2023년 납입분은 매칭에서 빼고 안내", calc({ from: "2023-07", n: 18, a1: 200000, a2: 0, rate: 0.05 }).match, 200000 * 12);
+
+// 지금까지 모인 돈 (2026-11 "적금이 무조건 2,300만원으로 나와요"): 넣은 달 수만큼 올라가요
+//   2026-01-15 입대·1월부터 55만원: 11월 2일엔 1~10월 10달(11월은 월급날 10일 전), 11월 15일엔 11달
+run(`S.service={start:"2026-01-15",branch:"army"}; S.savings={a1:300000,a2:250000}; S.pay={};`);
+eq("적금 지금까지: 11/2 → 10달 · 원금 550만 + 이자 103,125 + 매칭 550만", run(`(()=>{ const n=savingsNow(savingsInfo(svcDate("2026-11-02")), svcDate("2026-11-02")); return [n.n, n.principal, n.interest, n.match, n.total]; })()`),
+  [10, 5500000, 103125, 5500000, 11103125]);
+eq("적금 지금까지: 월급날이 지나면 이번 달도 세요 (11/15 → 11달)", run(`savingsNow(savingsInfo(svcDate("2026-11-15")), svcDate("2026-11-15")).n`), 11);
+eq("적금 지금까지: 전역 뒤엔 만기 금액과 같은 원금 (18달)", run(`(()=>{ const s=savingsInfo(svcDate("2027-09-01")), n=savingsNow(s, svcDate("2027-09-01")); return [n.n, n.principal===s.principal]; })()`), [18, true]);
+eq("적금 지금까지: 넣기 전이면 0달", run(`savingsNow(savingsInfo(svcDate("2025-12-20")), svcDate("2025-12-20")).n`), 0);
 
 // ---------- 월급 ----------
 // 육군 2026-01-15 입대: 2026-11은 상병(10/1 진급), 2027-04부터 병장. 적금 55만원이면 남는 돈 = 봉급 − 55만
@@ -173,25 +182,6 @@ eq("남은 날·기간·월급날·밥 (11/3~7/14)", run(`(()=>{ const s=svcStat
   [254, 8, 12, 9, 762, 36, 72]);
 eq("직접 고친 전역일로 계산 (8월 5일로 늦춤)", run(`(()=>{ S.service={start:"2026-01-15",branch:"army",end:"2027-08-05"}; const i=svcInfo(svcDate("2026-11-02")); S.service={start:"2026-01-15",branch:"army"}; return iso(i.end); })()`), "2027-08-05");
 eq("실시간 복무율은 0~100 사이", run(`(()=>{ const v=svcLivePct(svcInfo(svcDate("2026-11-02")), svcDate("2026-11-02")); return v>0 && v<100; })()`), true);
-
-// ---------- 전역 때 목돈 (goal.js) ----------
-// 적금: 1월부터 18달 × 55만 → 원금 990만 + 이자 391,875 + 매칭 990만 = 20,191,875
-// 월급: 11월~7월 9달 (상병 120만 5달, 병장 150만 4달) − 적금 55만 = 65만×5 + 95만×4 = 705만, 한 달 30만씩 쓰면 270만 빠져서 435만
-run(`S.pay={}; S.salaryAccts=[]; S.savings={a1:300000,a2:250000}; S.usage=[]; S.budget=0; S.goal={now:1000000, spend:300000};`);
-const G = run(`(()=>{ const g=goalInfo(svcDate("2026-11-02")); return [g.savings, g.months.length, g.fromPay, g.now, g.total, g.spendFrom]; })()`);
-eq("목돈 = 적금 만기 + 남은 월급에서 남는 돈 + 모아 둔 돈", G, [20191875, 9, 4350000, 1000000, 25541875, "user"]);
-run(`S.goal={}; S.usage=[{date:"2026-09-03",amount:100000},{date:"2026-10-03",amount:300000},{date:"2026-11-01",amount:999999}]`);
-eq("한 달 쓰는 돈을 안 넣으면 지난 달 기록 평균 (이번 달은 빼요)", run(`(()=>{ const g=goalInfo(svcDate("2026-11-02")); return [g.spend, g.spendFrom]; })()`), [200000, "record"]);
-run(`S.usage=[]`);
-eq("쓰는 돈을 모르면 월급 부분은 빼고 적금만", run(`(()=>{ const g=goalInfo(svcDate("2026-11-02")); return [g.spend, g.fromPay, g.total]; })()`), [null, 0, 20191875]);
-// 모자라는 달은 남는 달에서 빼요: 상병(120만) − 적금 55만 = 65만, 병장(150만) − 55만 = 95만. 한 달 80만원 쓰면
-//   상병 5달(11~3월) × −15만 + 병장 4달(4~7월) × +15만 = −15만 → 합계가 0보다 작아서 0 (예전엔 달마다 0으로 잘라서 +60만)
-run(`S.goal={spend:800000}; S.usage=[]`);
-eq("목돈: 모자라는 달(−)도 같이 더해요 (합계만 0 아래면 0)", run(`goalInfo(svcDate("2026-11-02")).fromPay`), 0);
-run(`S.goal={spend:700000}`);
-eq("목돈: 한 달 70만원 → 상병 5달 × −5만 + 병장 4달 × +25만 = 75만", run(`goalInfo(svcDate("2026-11-02")).fromPay`), 750000);
-run(`S.goal={}; S.usage=[{date:"2026-09-03",amount:100000},{date:"2026-10-03",amount:300000},{date:"2026-11-01",amount:999999}]`);
-eq("월급날(10일)이 지났으면 이번 달은 빼요", run(`goalInfo(svcDate("2026-11-15")).months[0].ym`), "2026-12");
 
 // ---------- 놓치면 손해 (자기개발비·휴가비, miss.js) ----------
 run(`S.quests={selfdev:{year:2026,limit:100000,claimed:30000}}`);

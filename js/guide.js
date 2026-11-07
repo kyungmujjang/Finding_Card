@@ -1,9 +1,10 @@
 /* =====================================================================
  * 맞후임 — 👋 처음 시작하기 (guide.js)
  * ---------------------------------------------------------------------
- * 처음 쓰는 사람이 "뭘 먼저 해야 하지?"에서 막히지 않게, 군 생활 탭 맨 위에 할 일 5개를 순서대로 보여줘요.
+ * 처음 쓰는 사람이 "뭘 먼저 해야 하지?"에서 막히지 않게, 군 생활 탭 맨 위에 할 일 3개를 순서대로 보여줘요.
+ * (2026-11 사용자 결정: "받은 휴가 넣기"·"기록 백업"은 뺐어요. 백업 기능은 통째로 없앴어요 — 폰을 바꾸면 다시 넣어요)
  * 설명 글을 화면 곳곳에 까는 대신(2026-11 "설명이 너무 많아요"), 할 일 목록 하나로 이끌어요.
- *   - 앱이 알 수 있는 건 저절로 ✓ (입대일·지난달 실적·받은 휴가·카드 추천 기록·백업)
+ *   - 앱이 알 수 있는 건 저절로 ✓ (입대일·지난달 실적·카드 추천 기록)
  *   - 줄을 누르면 그 일을 하는 곳으로 바로 가요 (탭 이동 + 그 칸 펼치기)
  *   - 다 하면 저절로 사라지고, "숨기기"로 먼저 닫을 수도 있어요
  *     (다시 보기: 오른쪽 위 💡 TIP 카드의 "👋 시작하기" 버튼, 또는 ⚙️ 설정 → 앱 정보)
@@ -22,7 +23,6 @@ function guideOpen(tab, selector){
 
 function guideSteps(){
   const info=typeof svcInfo==="function" ? svcInfo(today()) : null;
-  const L=typeof leaveSummary==="function" && info ? leaveSummary(today()) : null;
   const lastOk=myCards().length>0 && myCards().every(c=>lastBadge(c.name)!=="입력 전");
   // 줄 앞에는 그림 대신 ✓(한 것)·○(안 한 것)만 보여줘요 (2026-11 사용자 의견 "메뉴 이름 앞 그림이 별로예요")
   return [
@@ -31,11 +31,8 @@ function guideSteps(){
         // 탭을 다시 그린 직후엔 날짜 칸이 아직 앱 날짜 칸(datepick.js)으로 안 바뀌었어요 → 조금 기다렸다가 눌러요
         setTimeout(()=>{ const i=$("sxStart"); if(i) i.click(); }, 60); }},
     {id:"perf",  icon:"📊", text:"지난달 카드 사용액 넣기",   done:lastOk,     go:()=>guideOpen("set", '[data-key="st-perf"]')},
-    {id:"leave", icon:"🏖️", text:"받은 휴가 넣기",            done:!!(L && L.granted),   // 입대일이 없어도 휴가는 써요 (2026-11)
-      go:()=>{ svFoldMemo["sec-leave"]=true; svFoldMemo["lg-form"]=true; guideOpen("svc", '[data-key="sec-leave"]'); }},
     {id:"reco",  icon:"💳", text:'카드 추천 써 보기 ("PX 2만원")', done:S.usage.length>0 || !!S.guideReco,   // 한 번 눌러 보면 ✓ (기록까지 안 해도)
       go:()=>{ S.guideReco=true; save(); showTab("reco"); window.scrollTo(0,0); $("q").value="PX 2만원"; if(typeof syncClr==="function") syncClr(); run("PX 2만원", false); }},
-    {id:"backup",icon:"💾", text:"기록 백업 한 번 하기",       done:!!S.lastBackup, go:()=>guideOpen("set", '[data-key="st-backup"]')},
   ].filter(s=>s.need!==false);
 }
 

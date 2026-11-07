@@ -196,7 +196,7 @@ function tipsList(withHidden){
 //   why: "카드로 자동납부할 때만 · 지난달 10만원 이상 · 월 1회 · 매월 첫 거래 1건만 · 다음 달 20일쯤 입금"
 // ---------- 군 생활 일정 팁 (2026-11) ----------
 // 💸 놓치면 손해보다 덜 급한 것들: 날짜가 다가오면 나오고, 지나면 저절로 빠져요
-//   월급날 3일 전~당일 · 진급 7일 전~당일 · 휴가 7일 전~휴가 중(쓸 만한 카드) · 내일만 있는 카드 혜택 · 오늘 들어오는 캐시백 · 백업 2주 넘음
+//   월급날 3일 전~당일 · 진급 7일 전~당일 · 휴가 7일 전~휴가 중(쓸 만한 카드) · 내일만 있는 카드 혜택 · 오늘 들어오는 캐시백
 function lifeTips(d, mine){
   const out=[], info=typeof svcInfo==="function" ? svcInfo(d) : null, dd=n=>n===0?"오늘":`D-${n}`;
   if(info && !info.done){
@@ -231,9 +231,6 @@ function lifeTips(d, mine){
   const today_=iso(d), byCard={};
   S.usage.forEach(u=>breakdown(entryParts(u),u.date).cash.forEach(x=>{ if(x.eta===today_) byCard[u.card]=(byCard[u.card]||0)+x.value; }));
   Object.entries(byCard).forEach(([card,v])=>{ if(v>0) out.push({k:"life:in:"+card+":"+today_, t:`오늘 ${payName(card)} 혜택 약 ${won(v)}원 들어오는 날`, why:"카드사 앱·통장에서 확인해요"}); });
-  // 백업: 기록이 10건 넘었는데 2주 넘게 백업 안 함. 한 달 넘으면 💸 놓치면 손해로 올라가서 여기선 빠져요 (backup.js backupDue)
-  if(typeof backupDue==="function" && backupDue()==="tip")
-    out.push({k:"life:backup", t:`기록 ${S.usage.length}건이 이 폰에만 있어요 · 백업해 두기`, why: S.lastBackup ? `마지막 백업 ${daysSince(S.lastBackup)}일 전 · ⚙️ 설정 탭 💾 기록 백업` : "⚙️ 설정 탭 💾 기록 백업"});
   return out;
 }
 
@@ -246,7 +243,7 @@ function refTips(d, mine){
   const salBen=DATA.benefits.some(b=>mine.some(c=>c.name===b.card) && (/급여/.test(String(b.perf||"")) || b.perf_sal_free || Object.keys(b).some(k=>/_sal$/.test(k))));
   if(salBen && typeof salaryBanks==="function" && !salaryBanks().length) out.push({k:"ref:salary", t:"군 급여 받는 은행을 넣으면 급여이체 혜택도 계산해요", why:"⚙️ 설정 탭 🏦 군 급여 받는 은행"});
   if(!S.carrier && DATA.benefits.some(b=>b.cat==="통신" && mine.some(c=>c.name===b.card))) out.push({k:"ref:carrier", t:"쓰는 통신사를 고르면 통신비 추천이 정확해져요", why:"⚙️ 설정 탭 💳 내 카드"});
-  if(!S.voiceUsed) out.push({k:"ref:voice", t:"🎤 누르고 \"스벅 만오천원\"처럼 말해도 돼요", why:"카드 추천 탭 입력 칸 옆"});
+  if(!S.voiceUsed) out.push({k:"ref:voice", t:"🎤 \"카드 추천\" 탭 이름을 꾹 누르고 \"스벅 만오천원\"처럼 말해도 돼요", why:"어느 탭에서든 꾹 누르면 바로 들어요"});
   if(info && !Object.keys(((typeof leaveState==="function") ? leaveState().days : {})||{}).length) out.push({k:"ref:leave", t:"휴가는 달력에 칠해 두면 D-day·휴가 때 쓸 카드를 알려줘요", why:"달력·가계부 탭 → 🏖️ 휴가 칠하기"});
   if(!S.dcSeen) out.push({k:"ref:dc", t:"부대 근처 장병 할인 가게를 볼 수 있어요", why:"할인업소 탭"});
   return out;
@@ -318,7 +315,7 @@ function showTip(i){
     if(!(typeof guideCanReopen==="function" && guideCanReopen())){ el.hidden=true; return; }
     const st=guideSteps(), n=st.filter(x=>x.done).length;
     el.hidden=false;
-    el.innerHTML=`<span class="tipt">👋 처음 시작하기 ${n}/${st.length}</span><button type="button" class="tipb tipguide" id="tipGuide">다시 보기</button><button type="button" class="tipb" id="tipClose" aria-label="닫기">×</button>`;
+    el.innerHTML=`<span class="tipt">👋 처음 시작하기 ${n}/${st.length}</span><button type="button" class="tipb tipguide" id="tipGuide">다시 보기</button><button type="button" class="tipx" id="tipClose" aria-label="닫기">×</button>`;
     tipPlace(); bindTip(); return; }
   tipIdx=((i%T.length)+T.length)%T.length; const x=T[tipIdx];
   el.hidden=false;
@@ -326,7 +323,7 @@ function showTip(i){
     <span class="tipt">${esc(x.t)}<small>${esc(x.why)}</small></span>
     <span class="tipnav">${tipGuideBtn()}<button type="button" class="tipb" id="tipNext" aria-label="다음 팁">${tipIdx+1}/${T.length} ›</button>
     <button type="button" class="tipb" id="tipAll">전체 보기</button></span>
-    <button type="button" class="tipb" id="tipClose" aria-label="닫기">×</button>`;
+    <button type="button" class="tipx" id="tipClose" aria-label="닫기">×</button>`;
   tipPlace(); bindTip();
 }
 // TIP 카드는 화면 위에 "떠 있는" 작은 창이에요 (2026-11 사용자 의견 "탭에서 위아래로 자꾸 스크롤 돼요").
@@ -338,7 +335,20 @@ function tipPlace(){
   const el=$("tip"), t=document.querySelector(".tabs"); if(!el || el.hidden) return;
   el.style.top = Math.max(8, t ? t.getBoundingClientRect().bottom+8 : 8)+"px";
 }
-function tipHide(){ const el=$("tip"); if(el) el.hidden=true; }
+function tipHide(){ const el=$("tip"); if(el){ el.hidden=true; el.style.transform=el.style.opacity=""; } }
+// 쉽게 닫기 (2026-11 사용자 의견 "TIP 닫는 버튼이 너무 작아요"):
+//   ① 오른쪽 위 × 버튼을 크게(44px, css .tipx) ② TIP 창을 위·옆으로 밀면 닫혀요(알림 창 치우듯)
+//   ③ 바깥 아무 데나 누르면 닫혀요(아래 pointerdown) ④ 탭을 바꾸면 닫혀요(main.js showTab)
+let tipDrag=null;
+if(typeof document!=="undefined"){
+  document.addEventListener("pointerdown", e=>{ const el=e.target.closest && e.target.closest("#tip"); if(!el || e.target.closest("button")) return;
+    tipDrag={x:e.clientX, y:e.clientY, id:e.pointerId}; });
+  document.addEventListener("pointermove", e=>{ if(!tipDrag || e.pointerId!==tipDrag.id) return; const el=$("tip"), dx=e.clientX-tipDrag.x, dy=Math.min(0, e.clientY-tipDrag.y);
+    el.style.transform=`translate(${dx}px,${dy}px)`; el.style.opacity=String(Math.max(.3, 1-(Math.abs(dx)+Math.abs(dy))/200)); });
+  const end=e=>{ if(!tipDrag || e.pointerId!==tipDrag.id) return; const el=$("tip"), dx=e.clientX-tipDrag.x, dy=e.clientY-tipDrag.y; tipDrag=null;
+    if(Math.abs(dx)>60 || dy<-40) tipHide(); else { el.style.transform=el.style.opacity=""; } };
+  document.addEventListener("pointerup", end); document.addEventListener("pointercancel", end);
+}
 document.addEventListener("pointerdown", e=>{
   const el=$("tip"); if(!el || el.hidden) return;
   // TIP 창 안, TIP 버튼(다음 팁), 팁 전체 보기 창을 누른 건 빼요
@@ -348,7 +358,7 @@ document.addEventListener("pointerdown", e=>{
 function bindTip(){
   if($("tipNext")) $("tipNext").onclick=()=>showTip(tipAdvance());
   if($("tipAll")) $("tipAll").onclick=openTipList;
-  $("tipClose").onclick=()=>{ $("tip").hidden=true; };
+  $("tipClose").onclick=tipHide;
   if($("tipGuide")) $("tipGuide").onclick=()=>{ $("tip").hidden=true; guideReopen(); };
 }
 function openTipList(){

@@ -81,6 +81,6 @@ function ico(name){
   const d=ICONS[name]; if(!d) return "";
   return `<span class="ib" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg></span>`;
 }
-// index.html에 그대로 적힌 칸(기록 백업·문의하기·앱 정보 등)은 <span data-ico="save"></span> 자리에 그려 넣어요
+// index.html에 그대로 적힌 칸(문의하기·앱 정보 등)은 <span data-ico="save"></span> 자리에 그려 넣어요
 function icoFill(root=document){ root.querySelectorAll("[data-ico]").forEach(el=>{ if(!el.firstChild) el.outerHTML=ico(el.dataset.ico); }); }
 if(typeof document!=="undefined" && document.querySelectorAll) icoFill();

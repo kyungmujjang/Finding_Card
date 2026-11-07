@@ -50,7 +50,7 @@
   <section class="stsec" id="perfask" hidden></section>
 
   <!-- 내 카드: 실적·남은 한도·지난달 실적 + 카드별 혜택 전체 (js/cards.js) -->
-  <h2><span data-ico="card"></span>내 카드</h2>
+  <h2 class="mcard-h"><span data-ico="card"></span>내 카드</h2>
   <div id="mycards"></div>
 
   <!-- 입력창은 화면 아래에 붙어 있어요 (계산대 앞에서 엄지로 바로 누르게). 내용이 길어도 스크롤하면 따라와요 -->
@@ -60,11 +60,10 @@
   <form class="ask" id="ask" autocomplete="off">
     <label class="sr" for="q">사용처와 금액</label>
     <span class="field"><input id="q" placeholder="예: 스벅 1만5천원, 카페" enterkeyhint="search"><button type="button" class="clr" id="clr" aria-label="입력 지우기" hidden>×</button></span>
-    <button type="button" class="mic" id="mic" aria-label="말로 입력하기">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
-    </button>
+    <!-- 🎤 마이크 버튼은 2026-11에 뺐어요 (사용자 의견 "음성 입력 칸 없애고, 버튼 하나를 꾹 누르면 창이 뜨게").
+         이제 맨 위 "카드 추천" 탭 이름을 꾹 누르면 말하기 창이 떠요 (voice.js) -->
   </form>
-  <p class="hint" id="hint" aria-live="polite">"스벅 1만원"처럼 말하면 카드를 골라 드려요.</p>
+  <p class="hint" id="hint" aria-live="polite"></p>
   </div>
   </section>
 
@@ -81,10 +80,16 @@
   </section>
 
   <section id="tab-book" role="tabpanel" aria-labelledby="t-book" hidden>
+    <!-- [가계부] [휴가 칠하기] 같은 크기 버튼 두 개 (leave.js bookModeHtml, 2026-11 "둘 다 메인 기능이라 대등해야 해요") -->
+    <div class="bkmode" id="bk-mode" role="tablist" aria-label="달력으로 할 일"></div>
     <div class="mnav"><button type="button" id="mprev" aria-label="이전 달">‹</button><b id="mlabel"></b><button type="button" id="mnext" aria-label="다음 달">›</button></div>
     <!-- 가계부 달력: 날짜를 누르면 아래에 그날 기록과 혜택이 나와요 (js/book.js) -->
     <div id="bk-cal"></div>
     <div class="bkday" id="bk-day"></div>
+    <!-- 휴가 칠하기 모드일 때만: 📋 휴가 정리 표 (leave.js bookLeaveHtml) -->
+    <div id="bk-leave" hidden></div>
+    <!-- 여기부터 가계부 모드일 때만 보여요 (휴가 칠하기 모드에선 #tab-book.lvmode로 숨겨요) -->
+    <div class="bkonly">
     <div class="big" id="spent"></div>
     <p class="saved" id="saved"></p>
     <div class="budget" id="budget"></div>
@@ -104,25 +109,17 @@
       <textarea id="sms-text" rows="4" placeholder="카드사 결제 문자를 복사해서 붙여넣기 (여러 개 가능)"></textarea>
       <div id="sms-out" aria-live="polite"></div>
     </details>
+    </div>
   </section>
 
 
   <!-- 설정 탭 (2026-11, 예전엔 화면 맨 아래 접힌 "내 정보 설정")
-       위쪽 칸들은 book.js renderSettings가 #setform에 그려요. 백업·앱 정보는 여기 그대로 있어요. 칸마다 한 줄로 접혀 있다가 누르면 펼쳐져요 -->
+       위쪽 칸들은 book.js renderSettings가 #setform에 그려요. 문의하기·앱 정보는 여기 그대로 있어요. 칸마다 한 줄로 접혀 있다가 누르면 펼쳐져요 -->
   <section id="tab-set" role="tabpanel" aria-labelledby="t-set" hidden>
     <h1 class="sr">설정</h1>
     <div id="setform"></div>
-    <!-- 💾 기록 백업 · ℹ️ 앱 정보: 위 칸들과 같은 "한 줄로 접힌 칸" 모양 (오른쪽 값은 backup.js renderBackup이 #b-sum에 넣어요) -->
-    <details class="svsec svfold stfold backup" data-key="st-backup"><summary class="ddh"><span data-ico="save"></span><b>기록 백업</b><span class="stv" id="b-sum"></span></summary>
-      <p class="bs" id="b-status"></p>
-      <div class="btns">
-        <button type="button" id="b-export">백업 파일 저장</button>
-        <button type="button" id="b-import">백업 불러오기</button>
-        <button type="button" id="b-copy">텍스트로 복사</button>
-        <button type="button" id="b-csv">엑셀(CSV)로 저장</button>
-      </div>
-      <input type="file" id="b-file" accept=".json,application/json,text/plain" hidden>
-    </details>
+    <!-- ✉️ 문의하기 · ℹ️ 앱 정보: 위 칸들과 같은 "한 줄로 접힌 칸" 모양.
+         💾 기록 백업은 2026-11에 없앴어요 (사용자 결정: 앱을 지우거나 폰을 바꾸면 그냥 다시 넣어요) -->
     <!-- ✉️ 문의하기 (contact.js): 폰 메일 앱을 받는 사람·제목·내용이 채워진 채로 열어요. 서버로 보내지 않아요 -->
     <details class="svsec svfold stfold" data-key="st-contact"><summary class="ddh"><span data-ico="mail"></span><b>문의하기</b></summary>
       <div class="set">
@@ -137,7 +134,7 @@
       </div>
     </details>
     <details class="svsec svfold stfold" data-key="st-info"><summary class="ddh"><span data-ico="info"></span><b>앱 정보</b></summary>
-      <p class="bs"><b>🔒 로그인 없이 이 기기에만 저장돼요.</b> 폰을 바꾸기 전엔 백업해 주세요.</p>
+      <p class="bs"><b>🔒 로그인 없이 이 기기에만 저장돼요.</b> 앱을 지우거나 폰을 바꾸면 다시 넣어야 해요.</p>
       <!-- 정부·카드사와 관계없다는 것과 정보 출처 (2026-11 스토어 대비: Google Play는 정부 정보를 보여주는 앱에 출처·관계를 밝히라고 해요) -->
       <p class="bs"><b>국방부·병무청·카드사와 관계없는 개인이 만든 앱이에요.</b> 추천과 계산은 참고용이에요.</p>
       <ul class="srclist">
@@ -160,19 +157,6 @@
     <h3>TIP 전체</h3>
     <div id="tiplist"></div>
     <div class="btns"><button type="button" id="tipdlgClose">닫기</button></div>
-  </dialog>
-  <dialog id="bdlg">
-    <h3>백업 불러오기</h3>
-    <p class="bs">백업 파일을 고르거나, 복사해 둔 백업 텍스트를 붙여넣어 주세요.</p>
-    <button type="button" id="b-pick">백업 파일 고르기</button>
-    <textarea id="b-text" rows="4" placeholder="또는 여기에 백업 텍스트 붙여넣기"></textarea>
-    <p class="bs" id="b-preview" aria-live="polite"></p>
-    <div class="btns">
-      <button type="button" id="b-merge" disabled>합치기</button>
-      <button type="button" id="b-replace" disabled>덮어쓰기</button>
-      <button type="button" id="b-cancel">취소</button>
-    </div>
-    <p class="bs"><b>합치기</b>: 지금 기록은 두고 없는 기록만 더해요. <b>덮어쓰기</b>: 기록과 설정을 백업 내용으로 바꿔요.</p>
   </dialog>
   <dialog id="dlg">
     <form id="dform">
