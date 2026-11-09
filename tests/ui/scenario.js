@@ -178,12 +178,27 @@ function serve() {
     ok("TIP 닫기 버튼이 44px 이상", await p.evaluate(() => { const r = document.getElementById("tipClose").getBoundingClientRect(); return r.width >= 44 && r.height >= 44; }));
     { const r = await p.locator("#tip .tipt").boundingBox(); await p.mouse.move(r.x + 20, r.y + 10); await p.mouse.down(); await p.mouse.move(r.x + 140, r.y + 10, { steps: 5 }); await p.mouse.up(); await p.waitForTimeout(100); }
     ok("TIP 창을 옆으로 밀면 닫혀요", await p.locator("#tip").isHidden());
-    // 음성: 마이크 버튼 없이 "카드 추천" 탭 이름을 꾹 누르면 말하기 창 (2026-11)
-    ok("입력 칸 옆 마이크 버튼이 없어요", await p.locator("#mic").count() === 0);
-    await p.click("#t-svc"); await p.waitForTimeout(150);
-    { const r = await p.locator("#t-reco").boundingBox(); await p.mouse.move(r.x + 10, r.y + 10); await p.mouse.down(); await p.waitForTimeout(700); await p.mouse.up(); await p.waitForTimeout(150); }
-    ok("'카드 추천' 탭을 꾹 누르면 말하기 창 (탭은 안 바뀌어요)", await p.evaluate(() => document.getElementById("vdlg").open && curTab() === "svc"));
+    // 음성: 입력 칸 안 작은 🎤 (글자가 있으면 그 자리에 ×). 누르면 말하기 창 (2026-11, 탭 꾹 누르기는 없앴어요)
+    await p.click("#clr"); await p.waitForTimeout(100);
+    ok("입력 칸이 비면 🎤, 글자가 있으면 ×", await p.locator("#mic").isVisible() && await p.locator("#clr").isHidden());
+    await p.click("#mic"); await p.waitForTimeout(150);
+    ok("🎤를 누르면 말하기 창", await p.evaluate(() => document.getElementById("vdlg").open));
     await p.evaluate(() => voiceClose());
+    // 내 카드 한 장을 누르면 새 창 (2026-11 "접힌 상자 말고 뒤로가기 있는 새 창")
+    await p.evaluate(() => renderResult(null)); await p.waitForTimeout(100);   // 결과가 있으면 내 카드 상자는 숨어요
+    await p.locator("#mycards details.mcpage summary").first().click(); await p.waitForTimeout(200);
+    ok("카드를 누르면 화면 전체 새 창 (혜택 목록이 바로 보여요)", await p.evaluate(() => { const d = document.querySelector("#mycards details.mcpage[open]"); if (!d) return false; const r = d.getBoundingClientRect(); return r.top === 0 && r.height >= innerHeight - 1 && d.querySelectorAll(".bens .brow").length > 0; }));
+    ok("카드 창이 아래 입력 칸보다 위에 떠요", await p.evaluate(() => { const e = document.elementFromPoint(innerWidth / 2, innerHeight - 30); return !!(e && e.closest("details.mcpage")); }));
+    await p.goBack(); await p.waitForTimeout(200);
+    ok("뒤로가기로 카드 창이 닫혀요", await p.evaluate(() => !document.querySelector("#mycards details.mcpage[open]")));
+    await p.context().close();
+  }
+  // ---------- 5-1b. 지난달 실적을 안 넣었으면 4장 모두 "입력 전" (2026-11 "똑같이 안 넣었는데 IBK만 0원이라고 나와요") ----------
+  {
+    const p = await open("2026-11-07T12:00:00+09:00", { ...base, myCards: ["신한 나라사랑", "하나 나라사랑", "KB국민 나라사랑", "IBK 나라사랑"], guideHide: true });
+    await p.click("#t-reco"); await p.waitForTimeout(200);
+    const st = await p.evaluate(() => [...document.querySelectorAll("#mycards .mcst")].map(e => e.textContent.trim()));
+    ok("지난달 실적 안 넣은 카드는 모두 '입력 전'", st.length === 4 && st.every(t => /입력 전/.test(t)), st);
     await p.context().close();
   }
   // ---------- 5-2. 입대일 없이 쓰기 (2026-11 사용자 의견 "입대일 안 넣어도 쓸 수 있게") ----------

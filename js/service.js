@@ -234,14 +234,14 @@ function svcHeadHtml(info){
   const addr = typeof toneAddr==="function" ? toneAddr() : "";   // "민수 상병님" / "민수 일병" / "" (tone.js)
   return `<div class="ddh"><b>${addr?esc(addr)+" ":""}${endWord}까지</b><span class="ddd">${svcD(info.left)}</span></div>
     <div class="bar ddbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${info.pct.toFixed(1)}" aria-label="복무한 비율"><i style="width:${info.pct.toFixed(1)}%"></i></div>
-    <p class="ddsub ddline"><span>${rankLine}</span><b id="ddLive" class="flipnum" aria-label="복무율 ${(info.before?0:svcLivePct(info,today())).toFixed(SVC_LIVE_DIGITS)}%">${svcLiveHtml((info.before?0:svcLivePct(info,today())).toFixed(SVC_LIVE_DIGITS)+"%")}</b></p>`;
+    <p class="ddsub ddline"><span>${rankLine}</span><b id="ddLive" class="flipnum" data-notone aria-label="복무율 ${(info.before?0:svcLivePct(info,today())).toFixed(SVC_LIVE_DIGITS)}%">${svcLiveHtml((info.before?0:svcLivePct(info,today())).toFixed(SVC_LIVE_DIGITS)+"%")}</b></p>`;
 }
 
 function svcHeadPreHtml(info){
   const addr = typeof toneAddr==="function" ? toneAddr() : "";
   return `<div class="ddh"><b>${addr?esc(addr)+" ":""}입대까지</b><span class="ddd">${svcD(svcDays(today(),info.start))}</span></div>
     <div class="bar ddbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="복무한 비율"><i style="width:0%"></i></div>
-    <p class="ddsub ddline"><span>${info.br.end}까지 ${svcD(info.left)}</span><b id="ddLive" class="flipnum">${svcLiveHtml((0).toFixed(SVC_LIVE_DIGITS)+"%")}</b></p>`;
+    <p class="ddsub ddline"><span>${info.br.end}까지 ${svcD(info.left)}</span><b id="ddLive" class="flipnum" data-notone>${svcLiveHtml((0).toFixed(SVC_LIVE_DIGITS)+"%")}</b></p>`;
 }
 
 // ---------- 진급 축하 상자 (2026-11) ----------
@@ -390,12 +390,16 @@ const manRound = v => `${won(Math.round(v/10000))}만원`;
 
 // 실시간 복무율: 군 생활 탭이 보일 때만 1초마다 숫자를 바꿔요 (안 보이면 아무것도 안 해요)
 let svcLiveTimer=null;
+let svcScrollAt=0;   // 마지막으로 스크롤한 시각 (아래 svcLiveTick)
+if(typeof window!=="undefined" && window.addEventListener) window.addEventListener("scroll", ()=>{ svcScrollAt=performance.now(); }, {passive:true});
 function svcLiveTick(){
   clearInterval(svcLiveTimer);
   // 0.1초마다 다시 쓰니까 svcInfo(진급일 계산 등)는 날이 바뀔 때만 다시 해요
   let infoDay="", info=null;
   svcLiveTimer=setInterval(()=>{
     const el=$("ddLive"); if(!el || $("tab-svc").hidden || document.hidden) return;
+    // 스크롤하는 동안은 숫자를 안 넘겨요 (2026-11 "스크롤할 때 너무 버벅거려요": 0.25초마다 글자를 바꾸면 폰이 스크롤 중에도 화면을 다시 그렸어요)
+    if(performance.now()-svcScrollAt < 400) return;
     const d=today(), k=iso(d);
     if(k!==infoDay){ info=svcInfo(d); infoDay=k; }
     if(info && !info.before) svcLiveSet(el, svcLivePct(info, d).toFixed(SVC_LIVE_DIGITS)+"%");
