@@ -119,7 +119,7 @@ function serve() {
       await p.evaluate(k => { S.last["신한 나라사랑"] = k; }, save); }
     await ask("영화 15000원"); ok("'영화 15000원' → 혜택 있는 가맹점 버튼 [CGV]", /CGV/.test(await txt(p, "#result .brandpick")));
     ok("'PX 3만원' → ✂️ 나눠 내기 경우의 수 (새 창 안에 여러 가지)", /나눠 내기/.test(await ask("PX 3만원")) && await p.locator("#result .rsfold.split .splitopt").count() > 1);
-    ok("결제 버튼이 입력 칸에 안 가려져요", await p.evaluate(() => { const b = document.querySelector("#result button.pay").getBoundingClientRect(), d = document.querySelector("#tab-reco .dock").getBoundingClientRect(); return b.bottom <= d.top; }));
+    ok("결제 버튼이 화면 안에 보여요 (PX 3만원)", await p.evaluate(() => document.querySelector("#result button.pay").getBoundingClientRect().bottom <= innerHeight));
     ok("결제 문자 붙여넣기 → 기록 미리 보기", /결제 문자 1건/.test(await ask("[Web발신]신한체크승인 김*수 3,000원 12/05 13:22 CU")));
     ok("콘솔 오류 없음 (입력 문장)", !p.errs.length, p.errs);
     await p.context().close();
@@ -166,15 +166,12 @@ function serve() {
     await p.click("#t-reco"); await p.waitForTimeout(200);
     await p.setViewportSize({ width: 375, height: 667 }); await p.waitForTimeout(200);
     ok("카드 추천 탭: 작은 폰(375×667)도 스크롤 없음", await p.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1), await p.evaluate(() => document.documentElement.scrollHeight - innerHeight));
-    // 위쪽 줄이 더 높아도(아이패드처럼 글자가 크게 보일 때) 입력 칸이 화면 안에 (2026-11 "왜 아래로 스크롤해야 입력 칸이 보여요?").
-    //   예전엔 css가 위쪽 높이를 118px로 어림잡아서 그보다 높으면 입력 칸이 화면 밖으로 밀렸어요 → recoFit이 실제로 재요
-    await p.evaluate(() => { document.querySelector(".top").style.paddingBottom = "60px"; recoFit(); }); await p.waitForTimeout(100);
-    ok("위쪽 줄이 높아도 스크롤 없이 입력 칸이 화면 안에 보여요", await p.evaluate(() => { const d = document.querySelector("#tab-reco .dock").getBoundingClientRect(); return scrollY === 0 && d.top >= 0 && d.bottom <= innerHeight + 1; }), await p.evaluate(() => [scrollY, document.querySelector("#tab-reco .dock").getBoundingClientRect().bottom, innerHeight]));
-    await p.evaluate(() => { document.querySelector(".top").style.paddingBottom = ""; recoFit(); });
+    // 입력 칸은 탭 맨 위 (2026-11 "입력 칸이 맨 위, 카드 목록이 그 다음"). 예전엔 화면 아래에 붙여서 아이패드에서 화면 밖으로 밀렸어요
+    ok("입력 칸이 카드 목록보다 위에, 화면 안에", await p.evaluate(() => { const q = document.getElementById("q").getBoundingClientRect(), m = document.getElementById("mycards").getBoundingClientRect(); return q.top >= 0 && q.bottom <= innerHeight && q.bottom <= m.top; }));
     // 결과가 나와도 스크롤 없음 (2026-11 "아직도 위아래로 스크롤돼요"): 자세한 건 "자세히" 새 창으로
     await p.fill("#q", "PX 2만원"); await p.press("#q", "Enter"); await p.waitForTimeout(250);
     ok("카드 추천 결과도 스크롤 없음 (375×667)", await p.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1), await p.evaluate(() => document.documentElement.scrollHeight - innerHeight));
-    ok("결제 버튼이 입력 칸 위에 보여요", await p.evaluate(() => document.querySelector("#result button.pay").getBoundingClientRect().bottom <= document.querySelector("#tab-reco .dock").getBoundingClientRect().top));
+    ok("결제 버튼이 화면 안에 보여요", await p.evaluate(() => document.querySelector("#result button.pay").getBoundingClientRect().bottom <= innerHeight));
     ok("분야·예시 버튼 줄은 옆으로 안 밀려요", await p.evaluate(() => ["bschips", "chips"].every(id => { const e = document.getElementById(id); return e.scrollWidth <= e.clientWidth + 1; })));
     await p.click('[data-key="rs-more"] summary'); await p.waitForTimeout(150);
     ok("'자세히'는 새 창으로 열리고 뒤로가기로 닫혀요", await p.evaluate(() => !!pageOpenNow()) && (await p.goBack(), await p.waitForTimeout(200), await p.evaluate(() => !pageOpenNow())));
@@ -208,6 +205,13 @@ function serve() {
     await p.evaluate(() => { CARDS.forEach(c => setLast(c.name, 0, "user")); renderMyCards(); });
     const st2 = await p.evaluate(() => [...document.querySelectorAll("#mycards .mcst")].map(e => e.textContent.trim()));
     ok("지난달 실적 0원이면 4장 모두 '부족'", st2.length === 4 && st2.every(t => /부족/.test(t)), st2);
+    await p.context().close();
+  }
+  // ---------- 5-1c. 바로가기 주소 ?q= (아이폰 단축어·안드로이드 아이콘 메뉴, 2026-11) ----------
+  {
+    const p = await open("2026-11-07T12:00:00+09:00", { ...base, myCards: ["신한 나라사랑", "하나 나라사랑", "KB국민 나라사랑", "IBK 나라사랑"], guideHide: true });
+    await p.goto(p.url().split("?")[0] + "?q=" + encodeURIComponent("PX 2만원")); await p.waitForTimeout(800);
+    ok("?q=PX 2만원 → 카드 추천 탭에서 바로 결과, 주소에선 지워요", await p.evaluate(() => curTab() === "reco" && !!document.querySelector("#result .slab") && !location.search.includes("q=")));
     await p.context().close();
   }
   // ---------- 5-2. 입대일 없이 쓰기 (2026-11 사용자 의견 "입대일 안 넣어도 쓸 수 있게") ----------

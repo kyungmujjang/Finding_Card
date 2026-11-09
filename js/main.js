@@ -28,27 +28,7 @@ function showTab(n, fromHist){
   if(n==="set") renderSettings();   // 안 보일 땐 안 그려서(book.js renderAll) 열 때 그려요
   if(n==="svc") renderSvcTab();
   if(n==="dc") renderDcTab();   // 할인업소 목록은 이 탭을 처음 열 때 불러와요 (discounts.js)
-  if(n==="reco") recoFit();
 }
-// 카드 추천 탭 높이를 "지금 실제로 보이는 화면"에 맞추기 (2026-11 "왜 아래로 스크롤해야 입력 칸이 보여요?", 아이패드 사파리)
-//   예전엔 css로 "화면 높이(100svh) − 118px"를 썼어요. 그런데
-//   ① 위쪽 앱 이름 줄 + 탭 줄 높이를 118px로 어림잡았는데, 아이패드처럼 글자가 크게 보이면 그보다 높았고
-//   ② 아이패드 사파리는 아래 도구 막대(뒤로·앞으로 줄)가 화면 위에 덮여서, 100svh가 실제로 보이는 높이보다 컸어요
-//   그래서 입력 칸이 화면 아래 밖으로 밀려 스크롤해야 보였어요. 이제 JS가 탭이 실제로 시작하는 곳(top)과
-//   실제로 보이는 높이(innerHeight: 도구 막대를 뺀 높이)를 재서 그만큼만 늘려요. css 값은 JS가 못 돌 때 예비로 남겨 둬요
-function recoFit(){
-  const t=$("tab-reco"); if(!t || t.hidden) return;
-  const top=t.getBoundingClientRect().top + window.scrollY;
-  const pad=parseFloat(getComputedStyle(document.querySelector("main")).paddingBottom)||0;
-  // 보이는 높이: innerHeight와 visualViewport(실제로 보이는 부분) 중 작은 것. 키보드가 떠 있을 땐 안 재요(줄었다 다시 늘어서)
-  const vv=window.visualViewport, kb=document.activeElement && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName);
-  const h=Math.min(window.innerHeight, vv && !kb ? vv.height : Infinity);
-  t.style.minHeight=Math.max(0, Math.floor(h - top - pad))+"px";
-}
-// 화면 크기가 바뀔 때(가로·세로 돌리기, 아이패드 화면 나누기, 주소창 크기) 다시 맞춰요. 스크롤 중엔 안 불러요(끝난 뒤 한 번)
-let recoFitT=null;
-window.addEventListener("resize", ()=>{ clearTimeout(recoFitT); recoFitT=setTimeout(recoFit, 120); });
-if(document.fonts && document.fonts.ready) document.fonts.ready.then(()=>recoFit());   // 글꼴이 늦게 와서 위 줄 높이가 바뀌면
 TABS.forEach(k=>{ $("t-"+k).onclick=()=>showTab(k); });
 
 // ---------- 탭 사이 스와이프 ----------
@@ -175,4 +155,23 @@ renderAll();
 // 약관 동의 전이면(처음 쓰는 사람, 또는 약관이 바뀐 뒤) 처음 화면을 띄워요
 if(obNeeded()) openOnboard();   // 처음 쓰는 사람만 (onboard.js obNeeded, 2026-11 동의 화면 없앰)
 if(typeof payNotiInit==="function") payNotiInit();   // 📲 결제 알림 받은 함: 앱이 모아 둔 알림·?sms= 주소 (sms.js)
+if(!obNeeded()) quickFromUrl();
+
+// ---------- 바로가기 주소 (2026-11 "앱을 켜지 않은 상태에서도 단축키로 입력할 방법") ----------
+// 아이폰 단축어("텍스트 요청" → "URL 열기")·안드로이드 홈 화면 아이콘 꾹 누르기 메뉴(manifest.webmanifest shortcuts)가
+// 이 주소로 앱을 열면, 카드 추천 탭에서 바로 시작해요. 처리한 뒤엔 주소에서 지워요(새로고침해도 또 안 하게)
+//   ?q=스벅 1만원      → 그 문장으로 바로 추천 ("…썼어"면 입력창에 말한 것처럼 기록까지, run과 같아요)
+//   ?voice=1          → 말하기 창 (브라우저가 손가락으로 누르지 않은 마이크를 막으면 창 가운데 🎤를 누르면 돼요)
+//   ?tab=reco         → 카드 추천 탭 + 입력 칸에 커서
+function quickFromUrl(){
+  let u; try{ u=new URL(location.href); }catch(e){ return; }
+  const q=(u.searchParams.get("q")||"").trim(), voice=u.searchParams.has("voice"), tab=u.searchParams.get("tab");
+  if(!q && !voice && tab!=="reco") return;
+  ["q","voice","tab"].forEach(k=>u.searchParams.delete(k));
+  history.replaceState(history.state, "", u.pathname+u.search+u.hash);
+  showTab("reco");
+  if(q){ $("q").value=q; syncClr(); hint(""); run(q, false); }
+  else if(voice) voiceOpen();
+  else setTimeout(()=>$("q").focus(), 60);
+}
 connectDb();

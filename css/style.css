@@ -1264,3 +1264,16 @@ details.mcpage[open]>summary .mcbar,details.mcpage[open]>summary .mcarr,details.
   background:var(--sand,#E9DFC0);color:var(--mil);display:grid;place-items:center;padding:0}
 .fmic svg{width:22px;height:22px}
 .fmic[hidden]{display:none}
+
+/* =====================================================================
+   카드 추천 탭: 입력 칸을 맨 위로 (2026-11 사용자 결정 "입력 칸이 맨 위, 카드 목록이 그 다음")
+   예전 "입력 칸을 화면 아래에 붙이기"(sticky + 탭 높이를 화면 높이로)는 아이패드 사파리에서 화면 높이를 잘못 재서
+   입력 칸이 화면 밖으로 밀렸어요. 위에 두면 화면 높이와 상관없이 늘 보여요 → 높이 계산(min-height)도 필요 없어요
+   ===================================================================== */
+#tab-reco:not([hidden]){display:block;min-height:0}
+main:has(> #tab-reco:not([hidden])){padding-bottom:16px}
+#tab-reco .dock{position:static;margin:0 0 4px;padding:0;background:none;box-shadow:none;border-radius:0}
+#tab-reco .dock .ask input{background:var(--surface)}
+#tab-reco .dock .chips.ex{padding:8px 0 2px}
+#tab-reco .dock .hint:empty{display:none}
+#tab-reco #bschips{padding-top:8px}
