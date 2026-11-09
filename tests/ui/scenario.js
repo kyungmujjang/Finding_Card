@@ -207,13 +207,6 @@ function serve() {
     ok("지난달 실적 0원이면 4장 모두 '부족'", st2.length === 4 && st2.every(t => /부족/.test(t)), st2);
     await p.context().close();
   }
-  // ---------- 5-1c. 바로가기 주소 ?q= (아이폰 단축어·안드로이드 아이콘 메뉴, 2026-11) ----------
-  {
-    const p = await open("2026-11-07T12:00:00+09:00", { ...base, myCards: ["신한 나라사랑", "하나 나라사랑", "KB국민 나라사랑", "IBK 나라사랑"], guideHide: true });
-    await p.goto(p.url().split("?")[0] + "?q=" + encodeURIComponent("PX 2만원")); await p.waitForTimeout(800);
-    ok("?q=PX 2만원 → 카드 추천 탭에서 바로 결과, 주소에선 지워요", await p.evaluate(() => curTab() === "reco" && !!document.querySelector("#result .slab") && !location.search.includes("q=")));
-    await p.context().close();
-  }
   // ---------- 5-2. 입대일 없이 쓰기 (2026-11 사용자 의견 "입대일 안 넣어도 쓸 수 있게") ----------
   {
     const p = await open("2026-11-06T12:00:00+09:00", { started: { v: 1 }, nick: "민수" });

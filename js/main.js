@@ -155,23 +155,5 @@ renderAll();
 // 약관 동의 전이면(처음 쓰는 사람, 또는 약관이 바뀐 뒤) 처음 화면을 띄워요
 if(obNeeded()) openOnboard();   // 처음 쓰는 사람만 (onboard.js obNeeded, 2026-11 동의 화면 없앰)
 if(typeof payNotiInit==="function") payNotiInit();   // 📲 결제 알림 받은 함: 앱이 모아 둔 알림·?sms= 주소 (sms.js)
-if(!obNeeded()) quickFromUrl();
 
-// ---------- 바로가기 주소 (2026-11 "앱을 켜지 않은 상태에서도 단축키로 입력할 방법") ----------
-// 아이폰 단축어("텍스트 요청" → "URL 열기")·안드로이드 홈 화면 아이콘 꾹 누르기 메뉴(manifest.webmanifest shortcuts)가
-// 이 주소로 앱을 열면, 카드 추천 탭에서 바로 시작해요. 처리한 뒤엔 주소에서 지워요(새로고침해도 또 안 하게)
-//   ?q=스벅 1만원      → 그 문장으로 바로 추천 ("…썼어"면 입력창에 말한 것처럼 기록까지, run과 같아요)
-//   ?voice=1          → 말하기 창 (브라우저가 손가락으로 누르지 않은 마이크를 막으면 창 가운데 🎤를 누르면 돼요)
-//   ?tab=reco         → 카드 추천 탭 + 입력 칸에 커서
-function quickFromUrl(){
-  let u; try{ u=new URL(location.href); }catch(e){ return; }
-  const q=(u.searchParams.get("q")||"").trim(), voice=u.searchParams.has("voice"), tab=u.searchParams.get("tab");
-  if(!q && !voice && tab!=="reco") return;
-  ["q","voice","tab"].forEach(k=>u.searchParams.delete(k));
-  history.replaceState(history.state, "", u.pathname+u.search+u.hash);
-  showTab("reco");
-  if(q){ $("q").value=q; syncClr(); hint(""); run(q, false); }
-  else if(voice) voiceOpen();
-  else setTimeout(()=>$("q").focus(), 60);
-}
 connectDb();
