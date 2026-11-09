@@ -166,6 +166,11 @@ function serve() {
     await p.click("#t-reco"); await p.waitForTimeout(200);
     await p.setViewportSize({ width: 375, height: 667 }); await p.waitForTimeout(200);
     ok("카드 추천 탭: 작은 폰(375×667)도 스크롤 없음", await p.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1), await p.evaluate(() => document.documentElement.scrollHeight - innerHeight));
+    // 위쪽 줄이 더 높아도(아이패드처럼 글자가 크게 보일 때) 입력 칸이 화면 안에 (2026-11 "왜 아래로 스크롤해야 입력 칸이 보여요?").
+    //   예전엔 css가 위쪽 높이를 118px로 어림잡아서 그보다 높으면 입력 칸이 화면 밖으로 밀렸어요 → recoFit이 실제로 재요
+    await p.evaluate(() => { document.querySelector(".top").style.paddingBottom = "60px"; recoFit(); }); await p.waitForTimeout(100);
+    ok("위쪽 줄이 높아도 스크롤 없이 입력 칸이 화면 안에 보여요", await p.evaluate(() => { const d = document.querySelector("#tab-reco .dock").getBoundingClientRect(); return scrollY === 0 && d.top >= 0 && d.bottom <= innerHeight + 1; }), await p.evaluate(() => [scrollY, document.querySelector("#tab-reco .dock").getBoundingClientRect().bottom, innerHeight]));
+    await p.evaluate(() => { document.querySelector(".top").style.paddingBottom = ""; recoFit(); });
     // 결과가 나와도 스크롤 없음 (2026-11 "아직도 위아래로 스크롤돼요"): 자세한 건 "자세히" 새 창으로
     await p.fill("#q", "PX 2만원"); await p.press("#q", "Enter"); await p.waitForTimeout(250);
     ok("카드 추천 결과도 스크롤 없음 (375×667)", await p.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1), await p.evaluate(() => document.documentElement.scrollHeight - innerHeight));
@@ -199,6 +204,10 @@ function serve() {
     await p.click("#t-reco"); await p.waitForTimeout(200);
     const st = await p.evaluate(() => [...document.querySelectorAll("#mycards .mcst")].map(e => e.textContent.trim()));
     ok("지난달 실적 안 넣은 카드는 모두 '입력 전'", st.length === 4 && st.every(t => /입력 전/.test(t)), st);
+    // 0원으로 넣었으면 4장 모두 "부족" (IBK만 "실적 0원 / 8만원"으로 나왔어요)
+    await p.evaluate(() => { CARDS.forEach(c => setLast(c.name, 0, "user")); renderMyCards(); });
+    const st2 = await p.evaluate(() => [...document.querySelectorAll("#mycards .mcst")].map(e => e.textContent.trim()));
+    ok("지난달 실적 0원이면 4장 모두 '부족'", st2.length === 4 && st2.every(t => /부족/.test(t)), st2);
     await p.context().close();
   }
   // ---------- 5-2. 입대일 없이 쓰기 (2026-11 사용자 의견 "입대일 안 넣어도 쓸 수 있게") ----------
