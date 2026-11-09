@@ -155,5 +155,4 @@ renderAll();
 // 약관 동의 전이면(처음 쓰는 사람, 또는 약관이 바뀐 뒤) 처음 화면을 띄워요
 if(obNeeded()) openOnboard();   // 처음 쓰는 사람만 (onboard.js obNeeded, 2026-11 동의 화면 없앰)
 if(typeof payNotiInit==="function") payNotiInit();   // 📲 결제 알림 받은 함: 앱이 모아 둔 알림·?sms= 주소 (sms.js)
-
 connectDb();
