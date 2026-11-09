@@ -189,18 +189,22 @@ function renderMyCards(){
   el.innerHTML = mine.map(c=>{
     const th=cardThemes(c), perf=cardPerfOf(c);
     const have=S.last[c.name]||0, need=perf?+perf.match(/(\d+)만원/)[1]*10000:0;
+    // 지난달 실적을 아직 안 넣었으면 카드마다 똑같이 "입력 전" (2026-11 "똑같이 안 넣었는데 IBK만 0원이라고 나와요").
+    //   예전엔 카드 전체 실적 조건(cardPerfOf: 가장 많은 혜택이 쓰는 조건)이 있을 때만 경고해서, 실적 조건 없는 혜택이 더 많은
+    //   IBK는 경고 없이 "실적 0원 / 8만원"이 나왔어요. 이제 실적 구간이 하나라도 있는 카드면 입력 전을 똑같이 보여줘요
+    const before = lastBadge(c.name)==="입력 전" && perfThresholds(c.name).length>0;
+    const lack = before || (perf && have<need);
     // 이번 달 실적 막대 하나 (기록 기준 추정이라 "약"). 지난달 실적은 부족할 때만 한 줄.
     const ps=perfStatus(c.name,d);
     const perfLine = (ps ? `<div class="pbar" aria-hidden="true"><i style="width:${Math.min(100,ps.spend/(ps.next||ps.max)*100)}%;background:${c.color}"></i></div>
       <span>${ps.done ? `이번 달 실적 ✓ 다 채웠어요 (약 ${man(ps.spend)})` : `이번 달 실적 약 ${man(ps.spend)} / ${man(ps.next)} · <b>${man(ps.gap)} 남음</b>`}</span>` : `<span>실적 조건 없는 카드예요 · 이번 달 기록 ${man(monthSpend(c.name,d))}</span>`)
-      + (perf && have<need ? warnTag(lastBadge(c.name)==="입력 전"?"지난달 실적 입력 전":"지난달 실적 부족", "지난달 실적이 기준보다 낮아서 이번 달에 못 받는 혜택이 있어요. 실제 실적이 더 많다면 아래에서 고쳐 주세요.") : "");
+      + (lack ? warnTag(before?"지난달 실적 입력 전":"지난달 실적 부족", "지난달 실적이 기준보다 낮아서 이번 달에 못 받는 혜택이 있어요. 실제 실적이 더 많다면 아래에서 고쳐 주세요.") : "");
     let poolLine="";
     if(c.pool){ const lim=poolLimit(c.pool,have), used=usedOf("pool",c.pool,"month",d)[0];
       poolLine = lim ? `<span>이번 달 남은 혜택 한도 <b>${won(Math.max(lim-used,0))}원</b> / ${won(lim)}원</span>` : ""; }
     const lastRow = `<div class="lastrow" data-lastrow="${esc(c.name)}">지난달 실적 <b>${won(have)}원</b>
         <span class="badge ${lastConfirmed(c.name)?"ok":"est"}">${lastBadge(c.name)}</span>
         <button type="button" class="link" data-editlast="${esc(c.name)}">고치기</button></div>`;
-    const open=MC.open.has(c.name);
     const groups=groupBenefits(DATA.benefits.filter(b=>b.card===c.name));
     // 테마 순서대로 줄 정렬: 카드의 대표 테마 먼저, "기타"는 맨 뒤
     const order=t=>{ if(t===THEME_ETC) return 99; const i=th.indexOf(t); return i<0 ? 10+THEMES.indexOf(t) : i; };
@@ -210,27 +214,27 @@ function renderMyCards(){
     const short = ps ? (ps.done ? "실적 ✓" : `실적 ${man(ps.spend)} / ${man(ps.next)}`) : "실적 조건 없음";
     const bar = ps ? `<span class="mcbar" aria-hidden="true"><i style="width:${Math.min(100,ps.spend/(ps.next||ps.max)*100)}%;background:${c.color}"></i></span>` : "";
     // 지난달 실적이 모자라면 접힌 줄에서도 경고. 아직 안 넣은 거면 "입력 전"이라고 (부족한 게 아닐 수 있어서)
-    const lack = perf && have<need;
+    // 카드 줄을 누르면 접힌 상자가 아니라 화면 전체 창(뒤로가기로 닫혀요)이에요 (2026-11 사용자 의견, main.js PAGE_SEL "details.mcpage").
+    //   열렸는지는 MC.exp에 기억해서, 창 안에서 실적을 고쳐 다시 그려도 창이 그대로 열려 있어요
     const ex = MC.exp.get(c.name)===true;
-    const head = `<button type="button" class="mch" data-mcexp="${esc(c.name)}" aria-expanded="${ex}">
+    const head = `<summary class="mch">
         <span class="mcsw" style="background:${c.color}"></span><b>${esc(c.short)}</b><span class="mck">${esc(c.kind||"")}</span>
-        <span class="mcst">${lack?`<em class="warnc">⚠ ${lastBadge(c.name)==="입력 전"?"지난달 실적 입력 전":"지난달 실적 부족"}</em>`:esc(short)}</span><span class="mcarr" aria-hidden="true">${ex?"▴":"▾"}</span>
-        ${ex?"":bar}</button>`;   // 펼치면 아래에 큰 실적 막대가 있어서 얇은 막대는 빼요
+        <span class="mcst">${lack?`<em class="warnc">⚠ ${before?"지난달 실적 입력 전":"지난달 실적 부족"}</em>`:esc(short)}</span><span class="mcarr" aria-hidden="true">›</span>
+        ${bar}</summary>`;
     // 카드 줄을 왼쪽으로 밀면(스와이프) 뒤에 숨어 있던 빨간 "빼기" 버튼이 보여요 (bindSwipeRemove)
     const del = `<button type="button" class="mcdel" data-mcdel="${esc(c.name)}" aria-label="${esc(c.short)} 카드를 내 카드에서 빼기">빼기</button>`;
-    if(!ex) return `<div class="mcwrap">${del}<article class="mc fold">${head}</article></div>`;
-    return `<div class="mcwrap">${del}<article class="mc">
-      ${head}
+    return `<div class="mcwrap">${del}<article class="mc fold"><details class="mcpage" data-key="mc:${esc(c.name)}" data-mcname="${esc(c.name)}"${ex?" open":""}>${head}
+      <div class="mcbody">
       <div class="themes">${th.length?th.map(t=>`<span class="theme">${esc(t.id)}</span>`).join(""):`<span class="theme">기타</span>`}</div>
       <div class="mcs">${perfLine}${poolLine}</div>
       ${lastRow}
       ${typeof perfTiersHtml==="function" ? perfTiersHtml(c.name, have, ps ? ps.spend : null) : ""}
-      <button type="button" class="mcopen" data-mcopen="${esc(c.name)}" aria-expanded="${open}">${open?"혜택 접기":`혜택 모두 보기 (${groups.length})`}</button>
-      ${open?`<div class="bens">${groups.map(g=>benefitRow(g, perf)).join("")}${note}</div>`:""}
-    </article></div>`;
+      <h3 class="rsh">혜택 ${groups.length}개</h3>
+      <div class="bens">${groups.map(g=>benefitRow(g, perf)).join("")}${note}</div>
+      </div></details></article></div>`;
   }).join("") || `<p class="empty">아직 고른 카드가 없어요. 설정에서 카드를 골라 주세요.</p>`;
-  el.querySelectorAll("[data-mcopen]").forEach(b=>b.onclick=()=>{ const n=b.dataset.mcopen; MC.open.has(n)?MC.open.delete(n):MC.open.add(n); renderMyCards(); });
-  el.querySelectorAll("[data-mcexp]").forEach(b=>b.onclick=()=>{ const n=b.dataset.mcexp; MC.exp.set(n, b.getAttribute("aria-expanded")!=="true"); renderMyCards(); });
+  // 창이 열리고 닫히는 걸 기억 (뒤로가기로 닫혀도 toggle이 와요)
+  el.querySelectorAll("details.mcpage").forEach(d=>d.addEventListener("toggle", ()=>MC.exp.set(d.dataset.mcname, d.open)));
   bindLastEdit(el);
   bindSwipeRemove(el);
   // 빠른 검색 칩: 내 카드들의 테마 (많이 나오는 순서). 누르면 금액 없이 혜택 모아 보기

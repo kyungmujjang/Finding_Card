@@ -148,7 +148,7 @@ function renderOnboard(){
     el.innerHTML = obFrame(`
       <div class="ob-hero"><h2>준비 끝!</h2></div>
       <ul class="ob-list">
-        <li>🗣️ "스벅 만오천원"처럼 치면 카드를 골라 드려요 · 말로 하려면 "카드 추천" 탭 이름을 꾹</li>
+        <li>🗣️ "스벅 만오천원"처럼 치면 카드를 골라 드려요 · 🎤로 말해도 돼요</li>
         ${svcState().start?"":`<li>🎖️ 군 생활 탭에서 입대일부터 넣어 주세요</li>`}
         <li>🔒 기록은 이 폰에만 있어요. 폰을 바꾸면 다시 넣어요</li>
       </ul>`,

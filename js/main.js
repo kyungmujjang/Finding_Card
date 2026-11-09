@@ -67,7 +67,7 @@ document.querySelector("main").addEventListener("touchend", e=>{
 //   - 창 안의 작은 접는 줄(진급 일정 보기·더 보기 등)은 그대로 접혀요. 창 안에 창은 없어요
 //   - 뒤로가기: 창을 열 때 방문 기록(history)에 한 칸 쌓아서, 안드로이드 뒤로 버튼·브라우저 뒤로·아이폰 왼쪽 끝에서 밀기로 닫혀요
 //     탭도 같아요: 군 생활이 아닌 탭에서 뒤로가기를 누르면 군 생활 탭으로 돌아오고, 군 생활 탭에서 누르면 앱이 닫혀요(안드로이드)
-const PAGE_SEL = "details.svfold, details.bbfold, details.rsfold";   // rsfold: 카드 추천 결과의 "자세히"·"나눠 내기" (ui.js)
+const PAGE_SEL = "details.svfold, details.bbfold, details.rsfold, details.mcpage";   // rsfold: 카드 추천 결과의 "자세히"·"나눠 내기" (ui.js), mcpage: 내 카드 한 장 (cards.js)
 const curTab = () => TABS.find(k=>$("t-"+k).getAttribute("aria-selected")==="true") || "svc";
 const pageKey = d => d.dataset.key || "page";
 // 보이는 탭 안에 열린 창 (숨은 탭 안의 열린 칸은 화면에 안 보여서 빼요)

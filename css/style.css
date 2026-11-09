@@ -692,8 +692,8 @@ body{word-break:keep-all;overflow-wrap:break-word}
 /* 카드 추천 탭: 스크롤 없이 한 화면에 (카드가 많아야 4장이라 다 들어가요)
    - 탭 내용을 화면 높이만큼 늘이고, 아래 입력 칸(dock)은 margin-top:auto로 맨 아래에 붙여요
      (내용이 짧아도 입력 칸이 화면 가운데에 떠 있지 않게)
-   - 100dvh: 폰 주소창이 줄었다 늘었다 해도 맞는 화면 높이. 118px ≈ 위쪽 날짜 줄 + 탭 줄 */
-#tab-reco:not([hidden]){display:flex;flex-direction:column;min-height:calc(100vh - 118px);min-height:calc(100dvh - 118px)}
+   - 100svh: 주소창이 펼쳐졌을 때의 화면 높이(고정). 예전 100dvh는 스크롤할 때 아이폰 주소창이 줄었다 늘었다 하면서 매 순간 높이가 바뀌어 화면을 다시 계산해서 버벅였어요 (2026-11). 118px ≈ 위쪽 날짜 줄 + 탭 줄 */
+#tab-reco:not([hidden]){display:flex;flex-direction:column;min-height:calc(100vh - 118px);min-height:calc(100svh - 118px)}
 #tab-reco .dock{margin-top:auto}
 #tab-reco h1{font-size:27px;margin:2px 0 8px}
 #tab-reco h2{font-size:18px;margin:16px 2px 6px}
@@ -713,7 +713,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 .stsave{display:block;margin-top:10px}
 /* 높이 맞추기: 탭 내용 위쪽(날짜 줄·탭 줄)이 약 122px. 카드 추천 탭에선 main 아래 여백(48px)도 빼서
    입력 칸이 화면 맨 아래에 딱 붙고, 내용이 짧으면 스크롤이 안 생기게 해요 */
-#tab-reco:not([hidden]){min-height:calc(100vh - 126px);min-height:calc(100dvh - 126px)}
+#tab-reco:not([hidden]){min-height:calc(100vh - 126px);min-height:calc(100svh - 126px)}
 main:has(> #tab-reco:not([hidden])){padding-bottom:0}
 /* 키가 작은 폰(아이폰 SE 크기): 입력 칸 위 예시 버튼 줄만 숨겨요 (입력창 안의 예시 글씨로 충분해요)
    (2026-11 카드 추천 탭에서 D-day 상자를 빼서 자리가 남아, 제목·분야 칩은 다시 보여요) */
@@ -1177,9 +1177,7 @@ html.pageopen,html.pageopen body{overflow:hidden}
 /* 입력 칸만 남았어요 (마이크 버튼은 뺐어요) */
 .dock .ask .field{flex:1}
 
-/* 말하기 창 (voice.js): "카드 추천" 탭 이름을 꾹 누르면 */
-.tabs button.holding{opacity:.6}
-#t-reco{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+/* 말하기 창 (voice.js): 입력 칸 안 🎤를 누르면 */
 .vdlg{width:min(340px,90vw);padding:26px 20px 18px;text-align:center;border:none;border-radius:20px}
 .vmic{width:96px;height:96px;border:none;border-radius:50%;background:var(--mil);color:#fff;display:grid;place-items:center;margin:4px auto 14px;position:relative}
 .vmic svg{width:42px;height:42px}
@@ -1238,3 +1236,31 @@ details.rsfold[open]{border:none}
 .bsprev span:not(.mcsw){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
 .bsprev small{flex:none;color:var(--muted);font-size:12px}
 details.rsfold[open]>summary::after{content:none}
+.flipnum{contain:layout paint}   /* 넘어가는 숫자가 바뀌어도 바깥 칸은 다시 계산하지 않게 (2026-11 스크롤 버벅임) */
+
+/* =====================================================================
+   내 카드 한 장 = 새 창 (cards.js renderMyCards, 2026-11 "카드를 눌렀을 때 접힌 상자 말고 뒤로가기 있는 새 창")
+   닫혀 있을 땐 예전과 같은 한 줄(이름 · 상태 · 얇은 막대), 누르면 화면 전체 창
+   ===================================================================== */
+details.mcpage{margin:0;border:none;padding:0}
+details.mcpage>summary{list-style:none}
+details.mcpage>summary::-webkit-details-marker{display:none}
+details.mcpage>summary::after{content:none}
+.mch .mcarr{font-size:18px;line-height:1}
+/* 창이 열린 동안엔 카드 줄의 겹침 순서(z-index)·밀기(transform)를 풀어요 — 안 그러면 창이 아래 입력 칸 뒤에 깔려요 */
+.mcwrap:has(details.mcpage[open])>.mc{z-index:auto;transform:none !important}
+.mcwrap:has(details.mcpage[open]){overflow:visible}
+details.mcpage[open]{position:fixed;inset:0;z-index:40;margin:0;background:var(--surface);overflow-y:auto;overscroll-behavior:contain;
+  padding:0 16px calc(28px + env(safe-area-inset-bottom));animation:pagein .18s ease-out;text-align:left}
+details.mcpage[open]>summary{position:sticky;top:0;z-index:3;display:flex;flex-wrap:nowrap;align-items:center;gap:10px;margin:0 -16px 14px;
+  padding:calc(10px + env(safe-area-inset-top)) 16px 10px;min-height:56px;background:var(--surface);border-bottom:1px solid var(--line)}
+details.mcpage[open]>summary::before{content:"";flex:none;width:11px;height:11px;margin:0 2px 0 6px;border:solid var(--ink);border-width:0 0 2.5px 2.5px;transform:rotate(45deg)}
+details.mcpage[open]>summary b{font-size:18px}
+details.mcpage[open]>summary .mcbar,details.mcpage[open]>summary .mcarr,details.mcpage[open]>summary .mcst{display:none}
+@media (prefers-reduced-motion:reduce){details.mcpage[open]{animation:none}}
+.mcbody .themes{margin-top:0}
+/* 입력 칸 안 오른쪽 작은 마이크 (× 지우기와 같은 자리, 글자가 있으면 ×) */
+.fmic{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:40px;height:40px;border:none;border-radius:50%;
+  background:var(--sand,#E9DFC0);color:var(--mil);display:grid;place-items:center;padding:0}
+.fmic svg{width:22px;height:22px}
+.fmic[hidden]{display:none}

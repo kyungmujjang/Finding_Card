@@ -59,9 +59,10 @@
   <div class="chips ex" id="chips" aria-label="예시"></div>
   <form class="ask" id="ask" autocomplete="off">
     <label class="sr" for="q">사용처와 금액</label>
-    <span class="field"><input id="q" placeholder="예: 스벅 1만5천원, 카페" enterkeyhint="search"><button type="button" class="clr" id="clr" aria-label="입력 지우기" hidden>×</button></span>
-    <!-- 🎤 마이크 버튼은 2026-11에 뺐어요 (사용자 의견 "음성 입력 칸 없애고, 버튼 하나를 꾹 누르면 창이 뜨게").
-         이제 맨 위 "카드 추천" 탭 이름을 꾹 누르면 말하기 창이 떠요 (voice.js) -->
+    <span class="field"><input id="q" placeholder="예: 스벅 1만5천원, 카페" enterkeyhint="search"><button type="button" class="clr" id="clr" aria-label="입력 지우기" hidden>×</button>
+      <!-- 🎤 입력 칸 안 오른쪽 작은 마이크 (2026-11): 예전 큰 마이크 칸은 "음성 입력 칸 없애자"로 빼고, 잠깐 "카드 추천 탭 꾹 누르기"로
+           했다가 "너무 별로"라서 여기로 왔어요. 글자가 있으면 그 자리에 × 지우기가 나와요(syncClr). 누르면 말하기 창 (voice.js) -->
+      <button type="button" class="fmic" id="mic" aria-label="말로 입력하기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></span>
   </form>
   <p class="hint" id="hint" aria-live="polite"></p>
   </div>
