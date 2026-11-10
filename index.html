@@ -31,8 +31,22 @@
   <!-- 💡 TIP 버튼을 누르면 중요도 순서로 한 개씩 (js/alerts.js) -->
   <div class="tipcard" id="tip" role="status" hidden></div>
   <section id="tab-reco" role="tabpanel" aria-labelledby="t-reco" hidden>
-  <div class="install roll" id="rollover" hidden></div>
   <h1>어디서 쓰세요?</h1>
+  <!-- 입력창은 탭 맨 위에 있어요 (2026-11 사용자 결정 "입력 칸이 맨 위, 카드 목록이 그 다음").
+       예전엔 화면 아래에 붙여 뒀는데, 아이패드 사파리처럼 화면 높이를 잘못 재는 곳에서 화면 밖으로 밀려 스크롤해야 보였어요 -->
+  <div class="dock">
+  <form class="ask" id="ask" autocomplete="off">
+    <label class="sr" for="q">사용처와 금액</label>
+    <span class="field"><input id="q" placeholder="예: 스벅 1만5천원, 카페" enterkeyhint="search"><button type="button" class="clr" id="clr" aria-label="입력 지우기" hidden>×</button>
+      <!-- 🎤 입력 칸 안 오른쪽 작은 마이크 (2026-11): 예전 큰 마이크 칸은 "음성 입력 칸 없애자"로 빼고, 잠깐 "카드 추천 탭 꾹 누르기"로
+           했다가 "너무 별로"라서 여기로 왔어요. 글자가 있으면 그 자리에 × 지우기가 나와요(syncClr). 누르면 말하기 창 (voice.js) -->
+      <button type="button" class="fmic" id="mic" aria-label="말로 입력하기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></span>
+  </form>
+  <p class="hint" id="hint" aria-live="polite"></p>
+  <!-- 금액까지 넣은 예시 (한 줄에 들어가는 만큼만, cards.js chipFit) -->
+  <div class="chips ex" id="chips" aria-label="예시"></div>
+  </div>
+  <div class="install roll" id="rollover" hidden></div>
 
   <!-- 혜택 모아 보기: 내 카드들의 테마 (js/cards.js) -->
   <div class="chips" id="bschips" aria-label="분야별 혜택 모아 보기"></div>
@@ -53,19 +67,6 @@
   <h2 class="mcard-h"><span data-ico="card"></span>내 카드</h2>
   <div id="mycards"></div>
 
-  <!-- 입력창은 화면 아래에 붙어 있어요 (계산대 앞에서 엄지로 바로 누르게). 내용이 길어도 스크롤하면 따라와요 -->
-  <div class="dock">
-  <!-- 금액까지 넣은 예시 -->
-  <div class="chips ex" id="chips" aria-label="예시"></div>
-  <form class="ask" id="ask" autocomplete="off">
-    <label class="sr" for="q">사용처와 금액</label>
-    <span class="field"><input id="q" placeholder="예: 스벅 1만5천원, 카페" enterkeyhint="search"><button type="button" class="clr" id="clr" aria-label="입력 지우기" hidden>×</button>
-      <!-- 🎤 입력 칸 안 오른쪽 작은 마이크 (2026-11): 예전 큰 마이크 칸은 "음성 입력 칸 없애자"로 빼고, 잠깐 "카드 추천 탭 꾹 누르기"로
-           했다가 "너무 별로"라서 여기로 왔어요. 글자가 있으면 그 자리에 × 지우기가 나와요(syncClr). 누르면 말하기 창 (voice.js) -->
-      <button type="button" class="fmic" id="mic" aria-label="말로 입력하기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></span>
-  </form>
-  <p class="hint" id="hint" aria-live="polite"></p>
-  </div>
   </section>
 
   <!-- 군 생활 탭: D-day·진급, 퀘스트, 휴가, 전역 준비 (js/service.js renderSvcTab) -->

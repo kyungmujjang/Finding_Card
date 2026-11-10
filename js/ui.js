@@ -131,12 +131,14 @@ function renderResult(res){
 // "○○ 카드로 결제했어요" 버튼이 아래 입력 칸(.dock, 화면 아래에 붙어 있어요)에 가려지면 그만큼만 살짝 올려요 (2026-11).
 //   카드 상자·경고가 길면 버튼이 입력 칸 뒤로 숨어서, 기록하려면 직접 스크롤해야 했어요 (390×844 화면에서 확인).
 //   단, 결과 맨 윗줄(사용처·금액)이 탭 줄 아래로 사라질 만큼은 올리지 않아요
+//   (2026-11) 입력 칸이 탭 맨 위로 올라가서, 이제는 결제 버튼이 화면 아래 끝(또는 폰 키보드) 밖으로 나갈 때만 올려요
 function revealPay(el){
-  const btn=el.querySelector("button.pay"), dock=document.querySelector("#tab-reco .dock");
-  if(!btn || !dock || !dock.getBoundingClientRect || el.closest("[hidden]")) return;
+  const btn=el.querySelector("button.pay");
+  if(!btn || !btn.getBoundingClientRect || el.closest("[hidden]")) return;
   requestAnimationFrame(()=>{
-    const b=btn.getBoundingClientRect(), d=dock.getBoundingClientRect(), top=el.getBoundingClientRect().top;
-    const need=b.bottom-(d.top-10), room=top-70;   // 70px: 위에 붙은 탭 줄 높이쯤 (결과 맨 윗줄이 안 가려지게)
+    const b=btn.getBoundingClientRect(), top=el.getBoundingClientRect().top;
+    const vh=window.visualViewport ? window.visualViewport.height : window.innerHeight;
+    const need=b.bottom-(vh-10), room=top-70;   // 70px: 위에 붙은 탭 줄 높이쯤 (결과 맨 윗줄이 안 가려지게)
     if(need>0 && room>0) window.scrollBy({top:Math.min(need, room), behavior:"smooth"});
   });
 }

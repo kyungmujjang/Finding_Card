@@ -192,8 +192,11 @@ function renderMyCards(){
     // 지난달 실적을 아직 안 넣었으면 카드마다 똑같이 "입력 전" (2026-11 "똑같이 안 넣었는데 IBK만 0원이라고 나와요").
     //   예전엔 카드 전체 실적 조건(cardPerfOf: 가장 많은 혜택이 쓰는 조건)이 있을 때만 경고해서, 실적 조건 없는 혜택이 더 많은
     //   IBK는 경고 없이 "실적 0원 / 8만원"이 나왔어요. 이제 실적 구간이 하나라도 있는 카드면 입력 전을 똑같이 보여줘요
-    const before = lastBadge(c.name)==="입력 전" && perfThresholds(c.name).length>0;
-    const lack = before || (perf && have<need);
+    const th0 = perfThresholds(c.name)[0];
+    const before = lastBadge(c.name)==="입력 전" && th0!=null;
+    //   "부족"도 같은 기준으로: 지난달 실적이 가장 낮은 실적 구간보다 적으면 (2026-11 실적을 0원으로 넣었는데 IBK만 "실적 0원 / 8만원"으로 나왔어요.
+    //   카드 전체 실적 조건(perf)만 봐서, 실적 조건 없는 혜택이 더 많은 IBK는 부족 경고가 안 떴어요)
+    const lack = before || (th0!=null && have<th0) || (perf && have<need);
     // 이번 달 실적 막대 하나 (기록 기준 추정이라 "약"). 지난달 실적은 부족할 때만 한 줄.
     const ps=perfStatus(c.name,d);
     const perfLine = (ps ? `<div class="pbar" aria-hidden="true"><i style="width:${Math.min(100,ps.spend/(ps.next||ps.max)*100)}%;background:${c.color}"></i></div>
