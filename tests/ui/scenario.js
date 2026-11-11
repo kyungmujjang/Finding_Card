@@ -276,7 +276,7 @@ function serve() {
   // ---------- 5-1d. 사용 후기 3: 가계부·기록 지우기·직접 기록 (2026-11) ----------
   {
     const p = await open("2026-11-11T12:00:00+09:00", { ...base, myCards: ["신한 나라사랑", "하나 나라사랑"] });
-    ok("달력 칸 금액: 9,800원은 '1만' ('10천' 아님)", await p.evaluate(() => [shortWon(9800), shortWon(9400), shortWon(12000)].join()) === "1만,9천,1.2만");
+    ok("달력 칸 금액: 반올림 없이 정확한 금액 (9,800 · 6,500 · 125,000)", await p.evaluate(() => [calWon(9800), calWon(6500), calWon(125000)].join("|")) === "9,800|6,500|125,000");
     await p.click("#t-book"); await p.waitForTimeout(200);
     await p.click("#addEntry"); await p.waitForTimeout(150);
     await p.fill("#f-amount", "7000"); await p.fill("#f-place", "부대 앞 분식");
