@@ -213,7 +213,7 @@ function pxNowHtml(){
   if(typeof recommend!=="function") return "";
   const r=recommend(PX_NOW_Q), w=r && r.rank && r.rank[0];
   if(!w || !(r.top>0)) return "";
-  return `<div class="pxnow" role="button" tabindex="0" data-pxnow><span>PX 할인은 지난달 실적 없이 받아요</span><b>2만원이면 ${esc(w.card.short)} ${won(r.top)}원 ›</b></div>`;
+  return `<div class="pxnow" role="button" tabindex="0" data-pxnow><span>PX 할인은 지난달 실적 없이 받아요</span><b>PX 2만원이면 ${esc(w.card.short)} ${won(r.top)}원 ›</b></div>`;
 }
 function renderPerfAsk(){
   const box=$("perfask"); if(!box) return;

@@ -225,6 +225,17 @@ function serve() {
     await p.setViewportSize({ width: 375, height: 667 }); await p.waitForTimeout(250);
     { const o = await p.evaluate(() => document.scrollingElement.scrollHeight - innerHeight);
       ok("실적 입력 전: PX 줄이 생겨도 카드 추천 탭 스크롤 없음 (375×667)", o <= 0, o); }
+    // 1세대 iPhone SE(320×568)도 탭·결과 모두 스크롤 없이 (2026-11: 실적 넣기 상자가 있으면 144px 넘쳤어요)
+    await p.setViewportSize({ width: 320, height: 568 }); await p.waitForTimeout(250);
+    { const o = await p.evaluate(() => document.scrollingElement.scrollHeight - innerHeight);
+      ok("실적 입력 전: 320×568에서도 카드 추천 탭 스크롤 없음", o <= 0, o); }
+    for (const q of ["PX 2만원", "스벅"]) {
+      await p.fill("#q", q); await p.press("#q", "Enter"); await p.waitForTimeout(250);
+      const o = await p.evaluate(() => document.scrollingElement.scrollHeight - innerHeight);
+      ok(`320×568: '${q}' 결과도 스크롤 없음`, o <= 0, o);
+    }
+    await p.fill("#q", ""); await p.evaluate(() => renderResult(null));
+    await p.setViewportSize({ width: 375, height: 667 }); await p.waitForTimeout(250);
     await p.click("[data-pxnow]"); await p.waitForTimeout(250);
     ok("PX 줄을 누르면 PX 2만원 결과", /PX 20,000원/.test(await txt(p, "#result")) && await p.locator("#result .slab:not(.none)").count() === 1);
     await p.fill("#q", "CGV 1만5천원"); await p.press("#q", "Enter"); await p.waitForTimeout(250);

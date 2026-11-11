@@ -10,7 +10,8 @@ function renderResult(res){
   // "통신비"처럼 통신사를 말하지 않았고 설정에도 없으면, 결과 위에서 한 번 고르게 해요 (parse.js carrierOK, 2026-11)
   //   고르면 S.carrier에 저장하고 다시 계산해요(changed → run). ⚙️ 설정 탭 💳 내 카드에서도 바꿀 수 있어요
   const askCarrier = res.cat==="통신" && !S.carrier && typeof carriersIn==="function" && !carriersIn(res.label).length;
-  const q=`<div class="query">${iso(res.d)!==iso(today())?md(iso(res.d))+" · ":""}${esc(res.label)} ${won(res.amount)}원${res.assumed?" (금액을 못 들어서 1만원으로 계산)":""}</div>`
+  // 날짜를 말했거나 금액을 못 들은 경우(.dated)는 키 작은 폰에서도 이 줄을 남겨요 (css 높이 600px 이하)
+  const q=`<div class="query${iso(res.d)!==iso(today())||res.assumed?" dated":""}">${iso(res.d)!==iso(today())?md(iso(res.d))+" · ":""}${esc(res.label)} ${won(res.amount)}원${res.assumed?" (금액을 못 들어서 1만원으로 계산)":""}</div>`
     + (askCarrier ? `<div class="chips carrier"><span class="muted">쓰는 통신사</span>${CARRIERS.map(([n])=>`<button type="button" data-carrier="${esc(n)}">${esc(n)}</button>`).join("")}</div>` : "");
   // 목록에 없는 곳이라도 "모든 가맹점" 기본 혜택(all)을 주는 카드가 있으면 그대로 추천해요 (지금 나라사랑카드 4장엔 없어요)
   if(res.unknown && !(res.rank && res.top>0)){
