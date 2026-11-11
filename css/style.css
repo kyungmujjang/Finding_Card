@@ -793,6 +793,11 @@ b.over{color:#C0392B}
 .ob-safe span{font-size:14px;color:var(--muted);line-height:1.5}
 #perfask .paf{margin:0}
 #perfask .paf>summary b{font-size:15px}
+/* 실적 넣기 상자 맨 위 "PX 할인은 지난달 실적 없이 받아요 · 2만원이면 ○○ ○원 ›" (rollover.js pxNowHtml, 2026-11) */
+#perfask .pxnow{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 14px;margin:0 0 8px;
+  background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);cursor:pointer;font-size:14px}
+#perfask .pxnow b{color:var(--mil);font-weight:600;white-space:nowrap}
+#perfask .wtd .ddok,.wtd .ddok{margin-top:8px}
 
 /* ===== 실적 구간별 혜택 (rollover.js perfTiersHtml) — 내 카드 상자 안 ===== */
 .ptiers{margin:8px 0 0}

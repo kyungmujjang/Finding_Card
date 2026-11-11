@@ -217,6 +217,23 @@ function serve() {
     ok("지난달 실적 0원이면 4장 모두 '부족'", st2.length === 4 && st2.every(t => /부족/.test(t)), st2);
     await p.context().close();
   }
+  // ---------- 5-1b. 지난달 실적 "모르겠어요"(입력 전): PX는 실적 없이 먼저, 혜택 없음엔 까닭 스티커 (2026-11 사용 후기 2) ----------
+  {
+    const p = await open("2026-11-11T12:00:00+09:00", { ...base, service: { start: "2026-06-02", branch: "air" }, promoSeen: "일병", myCards: ["KB국민 나라사랑", "IBK 나라사랑"] }, 375);
+    await p.click("#t-reco"); await p.waitForTimeout(250);
+    ok("실적 입력 전: 실적 넣기 상자 맨 위에 'PX 할인은 지난달 실적 없이' 한 줄", /PX 할인은 지난달 실적 없이/.test(await txt(p, "#perfask")) && /2만원이면 .+원/.test(await txt(p, "#perfask")), await txt(p, "#perfask"));
+    await p.setViewportSize({ width: 375, height: 667 }); await p.waitForTimeout(250);
+    { const o = await p.evaluate(() => document.scrollingElement.scrollHeight - innerHeight);
+      ok("실적 입력 전: PX 줄이 생겨도 카드 추천 탭 스크롤 없음 (375×667)", o <= 0, o); }
+    await p.click("[data-pxnow]"); await p.waitForTimeout(250);
+    ok("PX 줄을 누르면 PX 2만원 결과", /PX 20,000원/.test(await txt(p, "#result")) && await p.locator("#result .slab:not(.none)").count() === 1);
+    await p.fill("#q", "CGV 1만5천원"); await p.press("#q", "Enter"); await p.waitForTimeout(250);
+    ok("혜택 없음이 실적 입력 전 때문이면 '⚠ 지난달 실적 입력 전' 스티커", /지난달 실적 입력 전/.test(await txt(p, "#result .wtags")) && /10만원 이상부터/.test(await p.locator("#result .wtags").textContent()));
+    await p.locator("#result .wtag summary", { hasText: "실적 입력 전" }).click(); await p.click("[data-perfgo]"); await p.waitForTimeout(250);
+    ok("스티커의 '지난달 실적 넣기' → 결과 닫고 실적 넣기 상자가 펼쳐져요", (await p.locator("#result .slab").count()) === 0 && await p.locator("#perfask details[open]").count() === 1);
+    ok("콘솔 오류 없음 (실적 입력 전)", !p.errs.length, p.errs);
+    await p.context().close();
+  }
   // ---------- 5-2. 입대일 없이 쓰기 (2026-11 사용자 의견 "입대일 안 넣어도 쓸 수 있게") ----------
   {
     const p = await open("2026-11-06T12:00:00+09:00", { started: { v: 1 }, onboardedAt: "2026-11-01", nick: "민수" });
