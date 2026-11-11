@@ -246,6 +246,8 @@ body.ob-open{overflow:hidden}
 .ob-list{list-style:none;padding:0;margin:14px 0;font-size:15px;line-height:1.5}
 .ob-list li{padding:10px 12px;background:var(--surface);border:1px solid var(--line);border-radius:10px;margin:8px 0}
 .ob-actions{margin-top:auto;padding-top:18px;display:flex;flex-direction:column;gap:8px}
+/* 아래 버튼은 화면 아래에 붙여요: 키 작은 폰에서 첫 화면 "시작하기"가 반쯤 잘려 보였어요 (2026-11 사용 후기) */
+.ob-actions{position:sticky;bottom:0;padding-bottom:6px;background:linear-gradient(to bottom,transparent,var(--bg) 18px)}
 .ob-main{background:var(--ink);color:var(--bg);border:none;border-radius:12px;padding:15px;font-size:17px;font-weight:600}
 .ob-main:disabled{opacity:.35}
 .ob-skip{background:none;border:none;color:var(--muted);font-size:15px;padding:10px}
@@ -810,6 +812,9 @@ b.over{color:#C0392B}
 /* ===== 경고 스티커 (util.js warnTag) =====
    평소엔 작은 노란 스티커만, 누르면 아래에 자세한 내용. 위쪽 기본 details 모양(굵은 줄·큰 글씨)을 덮어써요 */
 details.wtag{display:block;margin:8px 0 0;border:none;padding:0}
+/* 결과 화면 스티커 줄: 🔄 아닌 이유 · ⚠ 경고를 나란히, 펼친 것만 한 줄 전체 (ui.js renderResult, 2026-11) */
+.wtags{display:flex;flex-wrap:wrap;gap:0 6px;align-items:flex-start}
+.wtags>details.wtag[open]{flex-basis:100%}
 details.wtag>summary{display:inline-flex;align-items:center;gap:4px;font-family:var(--body);font-size:12.5px;font-weight:600;line-height:1.3;
   padding:4px 10px;border-radius:999px;background:var(--warnbg);color:var(--warn);cursor:pointer;list-style:none}
 details.wtag>summary::-webkit-details-marker{display:none}
@@ -1140,6 +1145,7 @@ html.pageopen,html.pageopen body{overflow:hidden}
 .brpick button.on small{color:rgba(255,255,255,.8)}
 /* 사회복무요원은 글자가 길어서 두 칸 */
 .brpick button[data-br="social"]{grid-column:span 2}
+.sallbl{font-size:13px;color:var(--muted);margin:0 0 6px}   /* 급여 은행 버튼 줄 제목 (state.js salaryFormHtml) */
 
 /* =====================================================================
    달력·가계부 탭 맨 위 [가계부] [휴가 칠하기] (leave.js bookModeHtml, 2026-11)

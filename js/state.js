@@ -109,8 +109,13 @@ function setSalaryAccts(list){
 function salaryFormHtml(p, opt={}){
   const bank=(salaryAcctsOf()[0]||{}).bank||"";
   const sv=S.savings||{}, sum=(+sv.a1||0)+(+sv.a2||0);
-  // 고르는 칸(option)은 말투가 안 바뀌어서(tone.js TONE_SKIP) "모르겠어요"로 두면 옆 버튼("안 넣습니다")과 말투가 섞여요 → 말투 없는 "잘 모름"
-  return `<div class="salrow one"><label>급여 받는 은행<select id="${p}Bank0"><option value="">잘 모름</option>${SALARY_BANKS.map(([v,l])=>`<option value="${v}" ${bank===v?"selected":""}>${l}</option>`).join("")}</select></label></div>
+  // 은행은 작은 고르기 상자 대신 군 종류처럼 큰 버튼 줄 (2026-11 사용 후기 "은행만 작은 상자라 따로 놀아요").
+  //   숨은 칸(${p}Bank0)에 값을 두고, 버튼 누르기는 service.js의 [data-brfor] 클릭 처리를 같이 써요(svcBranchPickHtml과 같은 모양).
+  //   <label>로 감싸지 않아요 (글자를 누르면 첫 버튼이 눌려요). "잘 모름"은 말투 없는 낱말이라 그대로
+  const opts=[["","잘 모름"], ...SALARY_BANKS];
+  return `<div class="salrow one"><div class="sallbl">급여 받는 은행</div><input type="hidden" id="${p}Bank0" value="${esc(bank)}">
+    <div class="brpick bankpick" role="radiogroup" aria-label="급여 받는 은행" data-brfor="${p}Bank0">${opts.map(([v,l])=>
+      `<button type="button" role="radio" aria-checked="${bank===v}" class="${bank===v?"on":""}" data-br="${esc(v)}">${l}</button>`).join("")}</div></div>
     ${opt.savings?`<div class="salsv"><b>장병내일준비적금 한 달에</b>
       <div class="chips salsvc">${[[0,"안 넣어요"],[550000,"55만원 (최대)"]].map(([v,l])=>`<button type="button" data-salsv="${v}" class="${sum===v&&(v||sv.a1!=null)?"on":""}">${l}</button>`).join("")}</div>
       <label class="ppki">직접 넣기 (원)<input type="number" inputmode="numeric" min="0" max="550000" step="50000" id="${p}Sv" value="${sum||""}" placeholder="5만원 단위"></label></div>`:""}`;

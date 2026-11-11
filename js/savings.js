@@ -146,7 +146,7 @@ function savingsHtml(){
     <div class="ddlist">
       <div><span>넣은 돈 (한 달 ${man(s.monthly)} × ${now.n}달)</span><span>${won(now.principal)}원</span></div>
       <div><span>은행 이자 (연 ${+(sv.rate??5)}%, 비과세)</span><span>${won(now.interest)}원</span></div>
-      <div><span>매칭지원금 (나라에서 더 주는 돈)</span><span>${won(now.match)}원</span></div>
+      <div><span>매칭지원금 (만기 때 나라에서 더 주는 돈)</span><span>${won(now.match)}원</span></div>
       <div><b>지금까지</b><b>${won(now.total)}원</b></div>
       <div class="past"><span>만기 (${s.from.slice(2,4)}년 ${+s.from.slice(5)}월~${s.last.slice(2,4)}년 ${+s.last.slice(5)}월, ${s.n}달)</span><span>${won(s.total)}원</span></div>
     </div>

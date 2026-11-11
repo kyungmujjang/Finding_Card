@@ -232,7 +232,9 @@ function svcHeadHtml(info){
   if(info.before) return svcHeadPreHtml(info);
   const rankLine = info.next ? `${esc(info.rank)} → ${info.next.rank} ${svcD(info.next.left)}` : esc(info.rank);
   const addr = typeof toneAddr==="function" ? toneAddr() : "";   // "민수 상병님" / "민수 일병" / "" (tone.js)
-  return `<div class="ddh"><b>${addr?esc(addr)+" ":""}${endWord}까지</b><span class="ddd">${svcD(info.left)}</span></div>
+  // 전역한 뒤엔 "전역까지 D+28"이 어색해서 "전역한 지 D+28"로 (2026-11 사용 후기)
+  const headWord = info.done ? `${endWord}한 지` : `${endWord}까지`;
+  return `<div class="ddh"><b>${addr?esc(addr)+" ":""}${headWord}</b><span class="ddd">${svcD(info.left)}</span></div>
     <div class="bar ddbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${info.pct.toFixed(1)}" aria-label="복무한 비율"><i style="width:${info.pct.toFixed(1)}%"></i></div>
     <p class="ddsub ddline"><span>${rankLine}</span><b id="ddLive" class="flipnum" data-notone aria-label="복무율 ${(info.before?0:svcLivePct(info,today())).toFixed(SVC_LIVE_DIGITS)}%">${svcLiveHtml((info.before?0:svcLivePct(info,today())).toFixed(SVC_LIVE_DIGITS)+"%")}</b></p>`;
 }
