@@ -1359,3 +1359,8 @@ main:has(> #tab-reco:not([hidden])){padding-bottom:16px}
   .rtour .rt-sec .slab{padding:14px 16px;margin-top:8px}
   .rtour .rt-sec .slab .amt{font-size:34px}
 }
+
+/* 달력 칸 정확한 금액 (book.js calWon, 2026-11): 자릿수가 많으면 글자를 줄여 칸 안에 (320px 폭 한 칸 약 37px) */
+.cal .cd em{white-space:nowrap;letter-spacing:-.3px;max-width:100%;overflow:hidden}
+.cal .cd em.n6{font-size:9.5px;letter-spacing:-.5px}
+.cal .cd em.n8{font-size:8px;letter-spacing:-.5px}

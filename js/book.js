@@ -105,13 +105,11 @@ function autopayRecord(day){
 
 // ---------- 가계부 달력 ----------
 let bkDay=null;   // 달력에서 고른 날 "YYYY-MM-DD"
-// 달력 칸에 짧게 쓰는 금액: 12,500 → "1.3만", 8,000 → "8천"
-function shortWon(n){
-  if(n>=10000) return (Math.round(n/1000)/10).toString().replace(/\.0$/,"")+"만";
-  // 9,500~9,999원은 반올림하면 10이라 "10천"이 됐어요 (2026-11 사용 후기 3) → 그땐 "1만"
-  if(n>=1000){ const k=Math.round(n/1000); return k>=10 ? "1만" : k+"천"; }
-  return String(n);
-}
+// 달력 칸 금액: 반올림 없이 정확한 금액 ("6,500", "125,000") — 2026-11 사용자 결정 "반올림하지 말고 정확한 금액으로".
+//   예전엔 "1.3만"·"7천"처럼 줄여서 6,500원이 "7천", 9,800원이 "10천"으로 보였어요.
+//   좁은 칸(320px 폭에서 한 칸 약 37px)에 들어가게 자릿수가 많으면 글자를 줄여요(css .cal .cd em.n6·.n8)
+function calWon(n){ return won(n); }
+function calWonCls(n){ const len=won(n).length; return len>=8 ? "n8" : len>=6 ? "n6" : ""; }
 function renderBookCal(m, list){
   const [y,mo]=m.split("-").map(Number), d=today();
   // 고른 날이 이 달이 아니면: 이번 달은 오늘, 지난 달은 선택 없음
@@ -128,7 +126,7 @@ function renderBookCal(m, list){
     // 휴가통제·훈련 기간은 빨간 빗금 (휴가 색 위에 겹쳐요, leave.js leaveBlockOn)
     const blk=typeof leaveBlockOn==="function" && leaveBlockOn(day);
     cells+=`<button type="button" class="${cls}${lv?" lv":""}${blk?" blk":""}" data-bday="${day}"${lv?` style="--lv:${leaveColor(lv)}"`:""} aria-label="${mo}월 ${dd}일${lv?`, ${lv}`:""}${blk?", 휴가 못 쓰는 날":""}${spent?`, ${won(spent)}원 씀`:""}${es.length?`, 일정 ${es.length}개`:""}">
-      <span>${dd}</span><em>${spent?shortWon(spent):""}</em><i>${[...new Set(es.filter(e=>e.cell!==false).map(e=>e.icon))].join("")}</i></button>`;
+      <span>${dd}</span><em${spent&&calWonCls(spent)?` class="${calWonCls(spent)}"`:""}>${spent?calWon(spent):""}</em><i>${[...new Set(es.filter(e=>e.cell!==false).map(e=>e.icon))].join("")}</i></button>`;
   }
   // 맨 위 [가계부] [휴가 칠하기] (leave.js bookModeHtml). 휴가 칠하기 모드면 아래 가계부 칸을 숨기고 휴가 정리 표
   if(typeof bookModeHtml==="function"){
