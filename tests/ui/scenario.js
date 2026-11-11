@@ -50,7 +50,7 @@ function serve() {
     return page;
   };
   const txt = async (p, sel) => (await p.locator(sel).first().innerText().catch(() => "")).replace(/\s+/g, " ");
-  const base = { started: { v: 1 }, nick: "민수", service: { start: "2026-11-11", branch: "army" }, promoSeen: "이병" };
+  const base = { started: { v: 1 }, onboardedAt: "2026-11-01", nick: "민수", service: { start: "2026-11-11", branch: "army" }, promoSeen: "이병" };
 
   // ---------- 1. 처음 쓰는 사람: 동의 체크 없이 시작 → 이름 → 입대일 건너뛰기 → 카드 → 실적 → 급여 → 끝 ----------
   {
@@ -64,6 +64,15 @@ function serve() {
     await p.reload(); await p.waitForTimeout(400);
     ok("다시 열면 처음 화면이 또 안 떠요", !(await p.locator("#onboard").isVisible()));
     ok("콘솔 오류 없음 (처음 쓰는 사람)", !p.errs.length, p.errs);
+    await p.context().close();
+  }
+  // ---------- 1-2. 처음 화면 도중(카드 고르기 전)에 앱을 끄면 이어서 다시 떠요 (2026-11 사용 후기) ----------
+  //   예전엔 첫 화면 "시작하기"만 눌러도 다시 안 떠서, 카드를 안 고른 채 4장 다 가진 것으로 시작됐어요
+  {
+    const p = await open("2026-11-04T09:00:00+09:00");
+    await p.click("#ob-next"); await p.fill("#ob-nick", "민수"); await p.click("#ob-next");
+    await p.reload(); await p.waitForTimeout(400);
+    ok("처음 화면 도중에 끄면 다시 떠요 (이름 칸부터, 이름은 그대로)", await p.locator("#onboard").isVisible() && (await p.inputValue("#ob-nick")) === "민수");
     await p.context().close();
   }
   // ---------- 2. 예전 동의(S.consent)를 거친 사람은 처음 화면이 안 떠요 ----------
@@ -108,7 +117,8 @@ function serve() {
     await p.click("#t-reco");
     const ask = async q => { await p.fill("#q", q); await p.press("#q", "Enter"); await p.waitForTimeout(150); return (await txt(p, "#result")) + " | " + (await txt(p, "#hint")); };
     for (const q of ["PX 2만원", "PX 3만원", "CU 5천원", "스벅 1만원", "스벅", "카페", "교통", "쿠팡 3만원", "배민 2만원", "넷플릭스 13500원", "택시 1만원", "해외 10만원", "동네 세탁소 3만원"]) await ask(q);
-    ok("'종로 김밥 5천원' → 사용처 '종로 김밥' (조사 은(는) 없이)", /"종로 김밥"은/.test(await ask("종로 김밥 5천원")));
+    { const t = await ask("종로 김밥 5천원");   // 목록에 없는 곳도 "동네 세탁소"처럼 한 줄 "혜택 없음" (2026-11 사용 후기)
+      ok("'종로 김밥 5천원' → 사용처 '종로 김밥' · 한 줄 '혜택 없음'", /종로 김밥 5,000원/.test(t) && /혜택 없음/.test(t) && !/종 김밥/.test(t), t); }
     ok("'어제 편의점 썼어' → 금액을 물어봐요", /얼마/.test(await ask("어제 편의점 썼어")));
     ok("'신한으로 스벅 1만원 썼어' → 바로 기록", /기록/.test(await ask("신한으로 스벅 1만원 썼어")));
     // 2026-11 카드 추천 리뷰: 분류만 말해서 0원이면 가맹점 버튼, 나눠 결제 한 줄, 결제 문자 붙여넣기
@@ -209,7 +219,7 @@ function serve() {
   }
   // ---------- 5-2. 입대일 없이 쓰기 (2026-11 사용자 의견 "입대일 안 넣어도 쓸 수 있게") ----------
   {
-    const p = await open("2026-11-06T12:00:00+09:00", { started: { v: 1 }, nick: "민수" });
+    const p = await open("2026-11-06T12:00:00+09:00", { started: { v: 1 }, onboardedAt: "2026-11-01", nick: "민수" });
     ok("입대일 없이: 군 생활 탭에 퀘스트·휴가가 보여요", (await p.locator('[data-key="sec-quest"]').count()) === 1 && (await p.locator('[data-key="sec-leave"]').count()) === 1);
     ok("입대일 없이: 전역일이 필요한 전역 준비는 안 보여요", (await p.locator('[data-key="sec-ck"]').count()) === 0);
     await p.click("#t-book"); await p.waitForTimeout(250);

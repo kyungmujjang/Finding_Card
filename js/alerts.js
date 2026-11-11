@@ -57,10 +57,11 @@ function resultAlerts(res){
   // 3) 이번 결제로 한도가 끝남
   //   스티커에 "오늘 한도 끝"·"이번 달 한도 끝"처럼 언제까지인지 적어요. 예전엔 모두 "이번 결제로 한도 끝"이라
   //   신한 PX(하루 1번)처럼 내일 다시 생기는 한도도 이번 달이 끝난 것처럼 보였어요 (2026-11)
+  //   앞에 "결제 후"를 붙여요: 그날 첫 결제에 "오늘 한도 끝"만 보이면 벌써 못 받는 줄 알았어요 (2026-11 사용 후기)
   if(res.limitEnd){ const L=res.limitEnd;
     warns.push(L.left>0
       ? {tag:"한도 거의 다 씀", t:`이번 결제 후 ${c.short} ${L.what} 혜택은 ${L.when} ${won(L.left)}원어치만 남아요${L.next?` · 다음엔 ${josa(L.next.short,"이","가")} 나아요`:""}`}
-      : {tag:`${L.when} 한도 끝`, t:`이번 결제로 ${c.short} ${L.what} 혜택이 ${L.when} 끝나요 (${md(iso(L.reset))} 다시)${L.next?` · 다음엔 ${L.next.short}`:""}`}); }
+      : {tag:`결제 후 ${L.when} 한도 끝`, t:`이번 결제로 ${c.short} ${L.what} 혜택이 ${L.when} 끝나요 (${md(iso(L.reset))} 다시)${L.next?` · 다음엔 ${L.next.short}`:""}`}); }
   // 4) 조건 확인 필요
   const chk=w.combo.find(x=>x.b.check); if(chk) warns.push({tag:"확인 필요", t:chk.b.check});
   // warn: 첫 번째 경고 글, warnTag: 스티커에 쓸 짧은 이름 (ui.js가 스티커로 보여주고 누르면 글이 펼쳐져요)

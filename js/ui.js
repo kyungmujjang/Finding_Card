@@ -14,7 +14,8 @@ function renderResult(res){
     + (askCarrier ? `<div class="chips carrier"><span class="muted">쓰는 통신사</span>${CARRIERS.map(([n])=>`<button type="button" data-carrier="${esc(n)}">${esc(n)}</button>`).join("")}</div>` : "");
   // 목록에 없는 곳이라도 "모든 가맹점" 기본 혜택(all)을 주는 카드가 있으면 그대로 추천해요 (지금 나라사랑카드 4장엔 없어요)
   if(res.unknown && !(res.rank && res.top>0)){
-    el.innerHTML=q+`<div class="slab none"><div class="name">"${esc(res.place)}"${josa(res.place,"은","는").slice(String(res.place).trim().length)} 혜택 목록에 없는 곳이에요</div><div class="amt">혜택 없음</div><div class="what">가진 카드 모두 할인이 없어요. 가계부에는 '기타'로 기록할 수 있어요.</div></div>
+    // "동네 세탁소"(분류는 아는 곳)와 같은 한 줄 모양으로 (2026-11 사용 후기 "혜택 없음 화면이 두 가지예요")
+    el.innerHTML=q+`<div class="slab none compact"><div class="name">혜택 없음 · 혜택 목록에 없는 곳</div></div>
       <!-- "신한 나라사랑으로"처럼 받침에 맞는 조사 (예전엔 "신한 나라사랑로 기록"으로 나왔어요, josa는 alerts.js) -->
       <div class="rec">${[...myCards().map(c=>c.name),"현금"].map(n=>`<button data-pay="${n}">${esc(josa(payName(n),"으로","로"))} 기록</button>`).join("")}</div>`;
     el.querySelectorAll("[data-pay]").forEach(b=>b.onclick=()=>pay(b.dataset.pay));
@@ -24,7 +25,9 @@ function renderResult(res){
   let slab, notes=[], tie="";
   if(res.top>0){
     // 1회 최대 금액에 걸리면 같이 적어요: "군마트 50% (최대 1,000원)" — 예전엔 "50%"만 보여서 1만원이면 5천원 받는 줄 알았어요 (2026-11)
-    const names=w.combo.map(x=>`${String(x.b.merch).replace(/\(.*?\)/g,"").trim()} ${benefitSizeText(x.b)}${x.b.rate&&x.b.per_max&&x.value>=x.b.per_max?` (최대 ${won(x.b.per_max)}원)`:""} ${x.b.typ}`).join(" + ");
+    //   하루·한 달 한도도 같아요: 쿠팡 3만원 "20%"인데 1,000원이면 "(하루 최대 1,000원)" (2026-11 사용 후기, capNote)
+    //   가격고정(CGV 6천원)은 몇 장인지 몰라 1장 기준으로 계산해서 "(1장 기준)"을 붙여요 (calc.js)
+    const names=w.combo.map(x=>`${String(x.b.merch).replace(/\(.*?\)/g,"").trim()} ${benefitSizeText(x.b)}${capNote(x)}${isPriceFixed(x.b)?" (1장 기준)":""} ${x.b.typ}`).join(" + ");
     // 카드 위에: 카드사·체크/신용 → 카드 이름 → (한도가 걸렸으면) 한도 상태 → 금액 → 혜택 이름
     const lim=limitedBy(w), isNew=lastSlabCard!==c.name; lastSlabCard=c.name;
     slab=`<div class="pick">지갑에서 이 카드를 꺼내세요</div><div class="slab${isNew?" new":""}" style="background:${c.color};color:${c.ink}"><div class="meta">${esc(c.issuer||"")}${c.kind?` · ${esc(c.kind)}`:""}</div><div class="name">${esc(c.short)}</div>${lim?`<div class="lim">${esc(limitText(lim,res.d))}</div>`:""}<div class="amt">${won(res.top)}<small>원 아껴요</small></div><div class="what">${esc(names)}</div></div>`;
@@ -105,7 +108,9 @@ function renderResult(res){
   { const seen=new Set(); notes=notes.filter(n=>!seen.has(n.t) && seen.add(n.t)); }   // 같은 안내 두 번 안 보이게
   // 한 화면에 경고 1줄 + 확인 1줄만 (alerts.js). 나머지 설명은 "자세히"에 접어 둬요.
   const al=resultAlerts(res);
-  const alerts=(al.warn?warnTag(esc(al.warnTag||"주의"), esc(al.warn)):"")+(al.ok?`<div class="alert ok"><span aria-hidden="true">✓</span> ${esc(al.ok)}</div>`:"");
+  // 스티커(아닌 이유 🔄 · 경고 ⚠)는 한 줄에 나란히 (.wtags). 펼친 스티커만 한 줄 전체를 써요 (css)
+  const sw=switchWhy(res), tagRow=[sw, al.warn?warnTag(esc(al.warnTag||"주의"), esc(al.warn)):""].join("");
+  const alerts=(tagRow?`<div class="wtags">${tagRow}</div>`:"")+(al.ok?`<div class="alert ok"><span aria-hidden="true">✓</span> ${esc(al.ok)}</div>`:"");
   const noteList=`${tie}${notes.length?`<ul class="notes">${notes.map(n=>`<li class="${n.warn?"warn":""}">${esc(n.t)}</li>`).join("")}</ul>`:""}`;
   // 이 사용처에서 내 카드들이 주는 혜택 조건 전체 (예전 "내 카드" 탭의 혜택 찾기)
   const sr=searchBenefits(res.label), sh=sr?searchHTML(sr):{n:0};
@@ -118,9 +123,9 @@ function renderResult(res){
     <h3 class="rsh">다른 카드</h3><div class="others">${others}</div>${all}</details>`;
   const rowBtns = `<div class="rsrow">${splitHtml(res)}${detail}<button type="button" class="rsalt" data-pay="현금">현금·다른 카드</button></div>`;
   // 결제 버튼은 카드 상자·경고 스티커 바로 아래 (경고 스티커(한 줄)는 결제 전에 봐야 해서 위에 둬요)
-  if(res.top>0) el.innerHTML = q+slab+switchWhy(res)+alerts+
+  if(res.top>0) el.innerHTML = q+slab+alerts+
     `<button class="pay" data-pay="${c.name}">${c.short} 카드로 결제했어요</button>`+rowBtns;
-  else el.innerHTML = q+slab+brandPick+switchWhy(res)+
+  else el.innerHTML = q+slab+brandPick+(sw?`<div class="wtags">${sw}</div>`:"")+
     `<button class="pay" data-pay="${c.name}">${c.short} 카드로 결제했어요</button>`+rowBtns;
   el.querySelectorAll("[data-pay]").forEach(b=>b.onclick=()=>pay(b.dataset.pay));
   el.querySelectorAll("[data-split]").forEach(b=>b.onclick=()=>paySplit(b.dataset.split));
@@ -173,7 +178,19 @@ function limitText(L, d){
 }
 // "왜 평소 카드가 아니죠?" — 한도·횟수만 아니면 1위였을 카드가 있으면, 그 이유를 결과 바로 아래에 보여줘요.
 // 예: 하나 PX 5천원 결제를 반복하면 하나 월 한도 5천원이 차서 신한이 1위가 돼요.
+// 할인율 혜택이 한도에 걸려 덜 받을 때 붙일 말 (renderResult 카드 그림의 혜택 이름 뒤)
+//   1회 최대(per_max) → 하루 한도(day_lim) → 한 달 한도(mon_lim) 순서로, 이번에 받는 금액이 그 한도와 같으면 붙여요.
+//   이미 받은 게 있어서 덜 받는 경우는 카드 그림 위 한도 상태 줄(limitText)이 따로 알려줘요
+function capNote(x){
+  const b=x.b; if(!b.rate || !(x.value>0)) return "";
+  if(b.per_max && x.value>=b.per_max) return ` (최대 ${won(b.per_max)}원)`;
+  if(b.day_lim && x.value>=b.day_lim) return ` (하루 최대 ${won(b.day_lim)}원)`;
+  if(b.mon_lim && x.value>=b.mon_lim) return ` (한 달 최대 ${won(b.mon_lim)}원)`;
+  return "";
+}
 function switchWhy(res){
+  // class는 "why"가 아니라 "swhy"예요. "why"는 혜택 원문 설명 칸(#f-why)이라 말투를 안 바꾸는 목록(tone.js TONE_SKIP)에 있어서,
+  //   이 상자만 해요체로 남았어요 (2026-11 사용 후기)
   const w=res.rank && res.rank[0]; if(!w) return "";
   const cand=res.rank.slice(1).map(r=>({r, L:limitedBy(r)})).filter(x=>x.L && (x.L.kind==="lim" ? Math.min(x.L.raw, x.L.lim) : x.L.raw)>w.total)
     .sort((a,b)=>b.L.raw-a.L.raw)[0];
@@ -184,8 +201,9 @@ function switchWhy(res){
   const rawShown = L.kind==="lim" ? Math.min(L.raw, L.lim) : L.raw;
   const used = L.kind==="cnt" ? `${when} ${L.label}를 이미 다 써서` : (L.used>=L.lim ? `${when} ${L.label}을 이미 다 받아서` : `${when} ${L.label} 중 ${won(L.used)}원을 이미 받아서`);
   const now = L.now>0 ? `지금은 ${won(L.now)}원만 받아요` : `지금은 못 받아요`;
-  return `<div class="alert why"><span aria-hidden="true">🔄</span><span><b>${esc(josa(r.card.short,"이","가"))} 아닌 이유</b><br>`+
-    `원래 ${won(rawShown)}원(${esc(what)})을 받는 카드지만, ${esc(used)} ${now}. ${again}부터 다시 받을 수 있어요.</span></div>`;
+  // 큰 상자 대신 경고처럼 작은 스티커 (누르면 펼쳐져요). 큰 상자가 끼면 결제 버튼·[자세히] 줄이 화면 밖으로 밀렸어요 (2026-11 사용 후기)
+  return `<details class="wtag info swhy"><summary><span aria-hidden="true">🔄</span> ${esc(josa(r.card.short,"이","가"))} 아닌 이유</summary>`+
+    `<div class="wtd">원래 ${won(rawShown)}원(${esc(what)})을 받는 카드지만, ${esc(used)} ${now}. ${again}부터 다시 받을 수 있어요.</div></details>`;
 }
 function esc(s){ return String(s).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m])); }
 

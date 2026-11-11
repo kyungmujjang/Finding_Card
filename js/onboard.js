@@ -14,7 +14,7 @@
  *   5. 완료           유형 결과 보여주고 시작
  *
  * 화면은 index.html 의 <div id="onboard"> 하나에 단계별로 다시 그려요.
- * 한 번 "시작하기"를 누르면(S.started) 다시 안 떠요. 예전에 동의 화면을 거친 사람(S.consent)도 안 떠요 (obNeeded).
+ * 카드 고르기(S.myCards)까지 끝내면 다시 안 떠요(도중에 끄면 이름 칸부터 다시). 예전에 동의 화면을 거친 사람(S.consent)도 안 떠요 (obNeeded).
  *
  * 나중에 로그인을 붙이면 5단계 앞에 "계정 만들기(선택)" 단계를 넣을 자리예요.
  * ===================================================================== */
@@ -64,7 +64,11 @@ function closeOnboard(){
 
 // 처음 화면을 띄울지: 한 번도 "시작하기"를 누른 적 없는 사람만. 예전 동의 화면을 거친 사람(S.consent, 버전 상관없이)·
 //   이미 기록이 있는 사람은 안 띄워요 (main.js가 앱을 켤 때 불러요)
-function obNeeded(){ return !S.started && !S.consent && !S.onboardedAt && !(S.usage||[]).length; }
+//   2026-11 사용 후기: 예전엔 첫 화면 "시작하기"(S.started)만 눌러도 다시 안 떠서, 카드 고르기 전에 앱을 끄면
+//   가진 카드를 안 고른 채(= 4장 다 가진 것으로) 시작됐어요. 그래서 카드를 고르는 단계(S.myCards 저장)까지 왔는지로 봐요.
+//   이름·입대일은 단계마다 바로 저장해서, 다시 열면 첫 화면은 건너뛰고 이름 칸부터(값이 채워진 채) 보여요 (obResume)
+function obNeeded(){ return !S.consent && !S.onboardedAt && !S.myCards && !(S.usage||[]).length; }
+function obResume(){ return S.started ? "name" : undefined; }
 
 // ---------- 공통 틀 ----------
 // 위쪽 진행 표시(●●○○) + 뒤로 버튼 + 본문 + 아래 버튼
