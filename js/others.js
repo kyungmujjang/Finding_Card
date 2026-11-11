@@ -60,8 +60,10 @@ function bindOthers(){
     setTimeout(()=>{ const i=$("otName"); if(i) i.scrollIntoView({block:"center"}); }, 60); });
   document.querySelectorAll("[data-otdel]").forEach(b=>b.onclick=()=>{
     const p=othersState().find(x=>x.id===b.dataset.otdel); if(!p) return;
-    if(!confirm(`${p.name}님을 지울까요?`)) return;
-    S.others=othersState().filter(x=>x.id!==p.id); if(othersEdit===p.id) othersEdit=null; redraw();
+    // 폰 기본 확인 창 대신 바로 지우고 "되돌리기" (util.js undoSnack, 2026-11)
+    const before=othersState();
+    S.others=before.filter(x=>x.id!==p.id); if(othersEdit===p.id) othersEdit=null; redraw();
+    undoSnack(`${p.name} 님을 지웠어요`, ()=>{ S.others=before; redraw(); });
   });
   if($("otCancel")) $("otCancel").onclick=()=>{ othersEdit=null; redraw(); };
   if($("otSave")) $("otSave").onclick=()=>{

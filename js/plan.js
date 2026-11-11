@@ -123,7 +123,9 @@ function planEvents(ym){
   S.usage.forEach(u=>breakdown(entryParts(u),u.date).cash.forEach(c=>{
     if(c.eta && c.eta.startsWith(ym)){ const k=c.eta+"|"+u.card; byDay[k]=(byDay[k]||0)+c.value; }
   }));
-  Object.entries(byDay).forEach(([k,v])=>{ const [day,card]=k.split("|"); add(day,"💰",`${payName(card)} 입금 예정 ${won(v)}원`); });
+  // 지난 날은 "입금", 오늘은 "오늘 입금", 앞으로는 "입금 예정" (기록 목록 ui.js entryStatus와 같은 말)
+  const tday=iso(today());
+  Object.entries(byDay).forEach(([k,v])=>{ const [day,card]=k.split("|"); add(day,"💰",`${payName(card)} ${day<tday?"입금":day===tday?"오늘 입금":"입금 예정"} ${won(v)}원`); });
   // ③ 혜택이 끝나는 날 (가진 카드만, 같은 날 끝나는 건 묶어서)
   const ends={};
   DATA.benefits.forEach(b=>{ if(b.until && b.until.startsWith(ym) && myCards().some(c=>c.name===b.card)) (ends[b.until]=ends[b.until]||[]).push(b); });

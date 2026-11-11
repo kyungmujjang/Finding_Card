@@ -308,6 +308,9 @@ function entryRow(u){
 }
 function entryStatus(u){
   const o=breakdown(entryParts(u), u.date), now=iso(today());
+  // 입금일이 오늘이면 들어왔는지 아직 몰라서 "오늘 입금"이라고 해요 (달력 그날 보기와 같은 말, 2026-11 사용 후기 3:
+  //   예전엔 목록은 "입금됨", 달력은 "입금 예정"으로 서로 달랐어요)
+  if(o.cash.some(c=>c.eta===now)) return " · 오늘 입금";
   const pend=o.cash.filter(c=>!c.eta || c.eta>now);
   if(pend.length) return " · "+(pend[0].eta? md(pend[0].eta)+" 입금 예정" : "입금 예정");
   if(o.cash.length) return " · 입금됨";

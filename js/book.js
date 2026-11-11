@@ -52,8 +52,10 @@ function renderBook(){
   const now=iso(today()); let inst=0, done=0, pend=0, pt=0, other=0;
   list.forEach(u=>{ const o=breakdown(entryParts(u),u.date); inst+=o.instant; pt+=o.point; other+=o.other;
     o.cash.forEach(c=>{ if(c.eta && c.eta<=now) done+=c.value; else pend+=c.value; }); });
-  $("grid4").innerHTML=`<div><span>결제 때 바로 할인</span><b>${won(inst)}원</b></div><div><span>계좌로 받은 돈 (예상)</span><b>${won(done+other)}원</b></div>
-    <div><span>입금 예정</span><b>${won(pend)}원</b></div><div><span>포인트 적립</span><b>${won(pt)}P</b></div>`;
+  // 위 네 칸은 "이 달에 결제한 것"의 혜택이에요. 아래 "앞으로 들어올 돈"은 지난달 결제분까지 모든 달이라
+  //   숫자가 달라요 → 이름으로 구분해요 (2026-11 사용 후기 3: "입금 예정 9,310원"과 "들어올 돈 30,310원"이 헷갈렸어요)
+  $("grid4").innerHTML=`<div><span>결제 때 바로 할인</span><b>${won(inst)}원</b></div><div><span>이 달 결제분 · 입금됨</span><b>${won(done+other)}원</b></div>
+    <div><span>이 달 결제분 · 입금 전</span><b>${won(pend)}원</b></div><div><span>포인트 적립</span><b>${won(pt)}P</b></div>`;
   const ups=[]; S.usage.forEach(u=>breakdown(entryParts(u),u.date).cash.forEach(c=>{ if(!c.eta || c.eta>now) ups.push({...c, card:u.card, place:u.place}); }));
   const byEta={}; ups.forEach(c=>{ const k=(c.eta||"미확인")+"|"+c.card; byEta[k]=byEta[k]||{eta:c.eta,card:c.card,v:0,n:0}; byEta[k].v+=c.value; byEta[k].n++; });
   const ul=Object.values(byEta).sort((a,b)=>(a.eta||"9").localeCompare(b.eta||"9"));
@@ -106,7 +108,8 @@ let bkDay=null;   // 달력에서 고른 날 "YYYY-MM-DD"
 // 달력 칸에 짧게 쓰는 금액: 12,500 → "1.3만", 8,000 → "8천"
 function shortWon(n){
   if(n>=10000) return (Math.round(n/1000)/10).toString().replace(/\.0$/,"")+"만";
-  if(n>=1000) return Math.round(n/1000)+"천";
+  // 9,500~9,999원은 반올림하면 10이라 "10천"이 됐어요 (2026-11 사용 후기 3) → 그땐 "1만"
+  if(n>=1000){ const k=Math.round(n/1000); return k>=10 ? "1만" : k+"천"; }
   return String(n);
 }
 function renderBookCal(m, list){
@@ -171,6 +174,7 @@ function openEntry(id, date){
   const lastCard=(S.usage[S.usage.length-1]||{}).card || "현금";
   const u = editing || {date:date||iso(today()), place:"", amount:"", cat:"기타", card:lastCard, value:0, memo:""};
   $("dtitle").textContent = editing ? "기록 고치기" : "직접 기록하기";
+  catPicked=false;
   $("f-date").value=u.date; $("f-amount").value=u.amount; $("f-place").value=u.place;
   const curCat=u.cat||inferCat(u.place), cats=CAT_LIST.includes(curCat) ? CAT_LIST : [curCat, ...CAT_LIST];   // 목록에 없는 예전 분류도 지워지지 않게
   $("f-cat").innerHTML=cats.map(c=>`<option ${c===curCat?"selected":""}>${esc(c)}</option>`).join("");
@@ -182,8 +186,11 @@ function openEntry(id, date){
   $("dlg").showModal();
 }
 function syncEv(){ $("f-ev-wrap").hidden = !(/cu|씨유|gs|지에스|이마트24|편의점/i.test($("f-place").value) || $("f-cat").value==="편의점"); }
-$("f-place").addEventListener("change",()=>{ if(!editing) $("f-cat").value=inferCat($("f-place").value); syncEv(); });
-$("f-cat").addEventListener("change",syncEv);
+// 새 기록: 사용처를 치는 동안 분류를 바로 맞춰요(inferCat). 예전엔 칸을 벗어날 때(change)만 바뀌어서
+//   사용처만 치고 바로 저장하면 "기타"로 남는 일이 있었어요 (2026-11 사용 후기 3). 분류를 직접 고르면 그 뒤로는 안 바꿔요
+let catPicked=false;
+$("f-place").addEventListener("input",()=>{ if(!editing && !catPicked){ const c=inferCat($("f-place").value); if([...$("f-cat").options].some(o=>o.value===c)) $("f-cat").value=c; } syncEv(); });
+$("f-cat").addEventListener("change",()=>{ catPicked=true; syncEv(); });
 $("dform").onsubmit=e=>{
   e.preventDefault();
   const v={date:$("f-date").value, amount:+$("f-amount").value||0, place:$("f-place").value.trim()||"기타", cat:$("f-cat").value, card:$("f-card").value, value:+$("f-value").value||0, memo:$("f-memo").value.trim()};
@@ -202,7 +209,15 @@ $("dform").onsubmit=e=>{
   recalcAll(); save(); $("dlg").close(); renderAll(); if(last) run(last.text,false);
 };
 $("f-cancel").onclick=()=>$("dlg").close();
-$("f-del").onclick=()=>{ if(editing && confirm("이 기록을 지울까요?")){ S.usage=S.usage.filter(u=>u!==editing); recalcAll(); save(); $("dlg").close(); renderAll(); if(last) run(last.text,false);} };
+// 지우기: 폰 기본 확인 창(confirm) 대신 바로 지우고 아래에 "되돌리기"를 잠깐 띄워요 (2026-11 사용 후기 3).
+//   confirm 창은 브라우저가 그려서 앱 말투(tone.js)가 안 먹고, 지운 뒤엔 되돌릴 수도 없었어요
+$("f-del").onclick=()=>{
+  if(!editing) return;
+  const gone=editing, at=S.usage.indexOf(gone);
+  const redo=()=>{ recalcAll(); save(); renderAll(); if(last) run(last.text,false); };
+  S.usage=S.usage.filter(u=>u!==gone); $("dlg").close(); redo();
+  undoSnack(`${gone.place} ${won(gone.amount)}원 기록을 지웠어요`, ()=>{ S.usage.splice(Math.min(at,S.usage.length),0,gone); redo(); });
+};
 
 // ---------- 설정 탭 (2026-11) ----------
 // 예전엔 화면 맨 아래 접힌 "내 정보 설정" 하나에 다 있었어요. 이제 탭 하나로 빼고, 성격대로 칸을 나눴어요.
@@ -248,7 +263,9 @@ function renderSettings(){
     ${typeof payNotiSettingsHtml==="function" ? payNotiSettingsHtml() : ""}
     <label>실적 모을 카드<select id="stMain">${[["","앱이 고르기"],...myCards().map(c=>[c.name,c.short])].map(([v,l])=>`<option value="${esc(v)}" ${(S.mainCard||"")===v?"selected":""}>${esc(l)}</option>`).join("")}</select></label>
 `) +
-  sec("st-perf","지난달 실적", lastIn?`<em class="warnc">입력 전 ${lastIn}장</em>`:"", `
+  // 오른쪽 값: 입력 전 카드가 있으면 "입력 전 n장", 다 넣었으면 카드 2장까지는 "신한 30만원 · 하나 30만원", 3장 이상은 "n장 입력" (2026-11 사용 후기 3)
+  sec("st-perf","지난달 실적", lastIn?`<em class="warnc">입력 전 ${lastIn}장</em>`
+    : myCards().length<=2 ? esc(myCards().map(c=>`${c.short.split(" ")[0]} ${man(S.last[c.name]||0)}`).join(" · ")) : `${myCards().length}장 입력`, `
     ${myCards().map(c=>`<label>${c.short}<input type="number" inputmode="numeric" step="10000" data-last="${c.name}" value="${S.last[c.name]||0}"></label>`).join("")}
     <details class="fold full" data-key="st-perf-more"><summary>더 고치기</summary><div class="set">
       <div class="head">이번 달 기록 전에 쓴 금액</div>
@@ -260,8 +277,9 @@ function renderSettings(){
   sec("st-sal","군 급여 받는 은행", banks.length?esc(banks.join("·")):`<em class="warnc">입력 전</em>`,
       `<div class="full">${salaryFormHtml("st")}${salaryIncomeLine()}<button type="button" class="ddok stsave" id="salSave">저장</button></div>`) +
   (typeof svcSettingsHtml==="function" ? sec("st-svc","군 복무", si?`${esc(si.br.label)} · ${si.end.getFullYear()%100}.${si.end.getMonth()+1}.${si.end.getDate()} ${si.br.end}`:`<em class="warnc">입대일 입력 전</em>`, svcSettingsHtml("sv")) : "") +
-  sec("st-reco","추천 방식", esc(S.scoreMode==="amount"?"금액만":"체감 가치"), `
-    <label class="full">추천 기준<select id="scoreMode"><option value="value" ${S.scoreMode!=="amount"?"selected":""}>체감 가치</option><option value="amount" ${S.scoreMode==="amount"?"selected":""}>금액만</option></select></label>
+  // 화면 이름은 쉬운 말로 (2026-11 사용 후기 3: "체감 가치"가 무슨 뜻인지 몰랐어요). 코드 값(value·amount)은 그대로
+  sec("st-reco","추천 방식", esc(S.scoreMode==="amount"?"금액 큰 순":"받기 쉬운 것 먼저"), `
+    <label class="full">추천 기준<select id="scoreMode"><option value="value" ${S.scoreMode!=="amount"?"selected":""}>받기 쉬운 것 먼저 (바로 할인·확실한 혜택)</option><option value="amount" ${S.scoreMode==="amount"?"selected":""}>금액 큰 순</option></select></label>
     <label class="full chk"><span><input type="checkbox" id="noPoints" ${S.noPoints?"checked":""}> 포인트는 잘 안 써요</span></label>
     <label class="full chk"><span><input type="checkbox" id="useModel" ${S.useModel!==false?"checked":""}> 내 기록으로 추천 조정 (시험 중)</span></label>`) +
   sec("st-view","화면·소리", esc(themeL), `

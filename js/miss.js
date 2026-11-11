@@ -41,7 +41,7 @@ function missItems(d){
   else if(sv && ym===sv.last && sv.last===sv.to) out.push({k:"svl", icon:"💰", text:"전역하는 달 적금은 직접 넣어야 해요", sub:"전역일 전까지 적금 계좌에 직접 넣어 주세요", go:"book"});
   // ④ 남은 휴가
   const L=typeof leaveSummary==="function" ? leaveSummary(d) : null;
-  if(L && L.granted && L.left>0 && info.left<=MISS_LEAVE_DAYS) out.push({k:"lvl", icon:"🏖️", text:`남은 휴가 ${L.left}일`, sub:`${info.br.end}까지 ${svcD(info.left)} · 전역 전에 다 쓸 수 있게 날짜를 잡아요`});
+  if(L && L.granted && L.left>0 && info.left<=MISS_LEAVE_DAYS) out.push({k:"lvl", icon:"🏖️", text:`남은 휴가 ${L.left}일`, sub:`${info.br.end}까지 ${svcD(info.left)} · 전역 전에 다 쓸 수 있게 날짜를 잡아 두세요`});
   // ⑤ 구직 청원휴가: 복무율 50%가 넘었는데 퀘스트를 아직 안 끝냈으면 (숨긴 퀘스트는 빼요)
   const qj=(typeof questState==="function" ? questState() : {})["job-leave"]||{};
   if(info.pct>=50 && !qj.done && !qj.hide) out.push({k:"job", icon:"💼", text:"구직 청원휴가를 받을 수 있어요 (최대 2일)", sub:"복무 50% 넘음 · 면접·시험 일정 증빙으로 인사담당에게 신청"});

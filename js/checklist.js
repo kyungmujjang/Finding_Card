@@ -25,7 +25,10 @@ function checklistItems(d){
   if(typeof leaveSummary==="function"){
     const L=leaveSummary(d);
     if(L.granted) items.push({id:"leave-last", when:ckBefore(end,60), text:"남은 휴가 계획 세우기",
-      sub: L.left>0 ? `남은 휴가 ${L.left}일. 전역 전에 다 쓸 수 있게 날짜를 잡아요.` : "남은 휴가를 다 계획했어요."});
+      sub: L.left>0 ? `남은 휴가 ${L.left}일. 전역 전에 다 쓸 수 있게 날짜를 잡아 두세요.` : "남은 휴가를 다 계획했어요."});
+    // 받은 휴가를 안 넣었으면 남은 날을 셀 수 없어서 "확인하기"로 (2026-11 사용 후기 3: 말년 병장에게 가장 중요한데 목록에 안 떴어요)
+    else items.push({id:"leave-last", when:ckBefore(end,60), text:"남은 휴가 확인하기",
+      sub:"🏖️ 휴가 칸에 받은 휴가를 넣으면 남은 날을 세요."});
   }
   // ② 적금 (savings.js)
   const s=typeof savingsInfo==="function" ? savingsInfo(d) : null;
