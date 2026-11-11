@@ -28,7 +28,7 @@ function renderResult(res){
     // 1회 최대 금액에 걸리면 같이 적어요: "군마트 50% (최대 1,000원)" — 예전엔 "50%"만 보여서 1만원이면 5천원 받는 줄 알았어요 (2026-11)
     //   하루·한 달 한도도 같아요: 쿠팡 3만원 "20%"인데 1,000원이면 "(하루 최대 1,000원)" (2026-11 사용 후기, capNote)
     //   가격고정(CGV 6천원)은 몇 장인지 몰라 1장 기준으로 계산해서 "(1장 기준)"을 붙여요 (calc.js)
-    const names=w.combo.map(x=>`${String(x.b.merch).replace(/\(.*?\)/g,"").trim()} ${benefitSizeText(x.b)}${capNote(x)}${isPriceFixed(x.b)?" (1장 기준)":""} ${x.b.typ}`).join(" + ");
+    const names=w.combo.map(x=>`${String(x.b.merch).replace(/\s*\(.*?\)/g,"").trim()} ${benefitSizeText(x.b)}${capNote(x)}${isPriceFixed(x.b)?" (1장 기준)":""} ${x.b.typ}`).join(" + ");
     // 카드 위에: 카드사·체크/신용 → 카드 이름 → (한도가 걸렸으면) 한도 상태 → 금액 → 혜택 이름
     const lim=limitedBy(w), isNew=lastSlabCard!==c.name; lastSlabCard=c.name;
     slab=`<div class="pick">지갑에서 이 카드를 꺼내세요</div><div class="slab${isNew?" new":""}" style="background:${c.color};color:${c.ink}"><div class="meta">${esc(c.issuer||"")}${c.kind?` · ${esc(c.kind)}`:""}</div><div class="name">${esc(c.short)}</div>${lim?`<div class="lim">${esc(limitText(lim,res.d))}</div>`:""}<div class="amt">${won(res.top)}<small>원 아껴요</small></div><div class="what">${esc(names)}</div></div>`;
@@ -64,7 +64,7 @@ function renderResult(res){
     tie=`<div class="tie">${msg}</div>`;
   }
   const otherRow=r=>{
-    let sub = r.total>0 ? r.combo.map(x=>`${String(x.b.merch).replace(/\(.*?\)/g,"").trim()} ${benefitSizeText(x.b)}`).join(" + ") : (r.why||"해당 혜택 없음");
+    let sub = r.total>0 ? r.combo.map(x=>`${String(x.b.merch).replace(/\s*\(.*?\)/g,"").trim()} ${benefitSizeText(x.b)}`).join(" + ") : (r.why||"해당 혜택 없음");
     // 한도·횟수 때문에 덜 받는 카드는 얼마나 썼는지, 언제 다시 생기는지 같이 보여줘요
     const L=limitedBy(r);
     if(L) sub=(r.total>0?sub+" · ":"")+limitText(L, res.d);
@@ -87,7 +87,7 @@ function renderResult(res){
   const others=res.rank.slice(1,3).map(otherRow).join("")+
     (rest.length?`<details class="fold"><summary>다른 카드 ${rest.length}장 더 보기</summary>${rest.map(otherRow).join("")}</details>`:"");
   if(res.branded && res.branded.length){
-    const names=[...new Set(res.branded.map(b=>`${(CARDS.find(c=>c.name===b.card)||{}).short} ${String(b.merch).replace(/\(.*?\)/g,"").split(/[,·]/)[0].trim()}${b.rate?" "+pct(b.rate):""}`))].slice(0,4);
+    const names=[...new Set(res.branded.map(b=>`${(CARDS.find(c=>c.name===b.card)||{}).short} ${String(b.merch).replace(/\s*\(.*?\)/g,"").split(/[,·]/)[0].trim()}${b.rate?" "+pct(b.rate):""}`))].slice(0,4);
     notes.push({t:`가맹점 이름을 말하면 혜택이 더 있을 수 있어요: ${names.join(", ")}`});
   }
   // "영화 1만5천원"처럼 분류만 말해서 0원이면, 혜택이 있는 가맹점을 버튼으로 바로 고르게 해요 (2026-11).
@@ -136,6 +136,8 @@ function renderResult(res){
   el.querySelectorAll("[data-pay]").forEach(b=>b.onclick=()=>pay(b.dataset.pay));
   el.querySelectorAll("[data-split]").forEach(b=>b.onclick=()=>paySplit(b.dataset.split));
   el.querySelectorAll("[data-perfgo]").forEach(b=>b.onclick=perfAskOpen);
+  // 실적을 "대략"으로 넣었는데 기준보다 낮으면: ⚙️ 설정 탭 "지난달 실적" 칸으로 (guide.js guideOpen)
+  el.querySelectorAll("[data-perffix]").forEach(b=>b.onclick=()=>guideOpen("set", '[data-key="st-perf"]'));
   el.querySelectorAll("[data-brand]").forEach(b=>b.onclick=()=>{ const t=`${b.dataset.brand} ${res.amount}원`; $("q").value=t; run(t); });
   el.querySelectorAll("[data-carrier]").forEach(b=>b.onclick=()=>{ S.carrier=b.dataset.carrier; changed(); });
   revealPay(el);
@@ -169,7 +171,7 @@ function brandChipsHtml(res){
   if(norm(res.place)!==norm(res.cat)) return "";
   let names=[];
   for(const b of res.branded){
-    const n=String(b.merch).replace(/\(.*?\)/g,"").split(/[,·]/)[0].trim();
+    const n=String(b.merch).replace(/\s*\(.*?\)/g,"").split(/[,·]/)[0].trim();
     if(!n || names.includes(n)) continue;
     if(calc(b, res.amount, res.d, false).value>0) names.push(n);
   }
@@ -188,15 +190,28 @@ function limitText(L, d){
 // 지난달 실적을 "입력 전"인 카드가, 실적 조건 때문에 이 결제에서 못 받은 혜택 → "⚠ 지난달 실적 입력 전" 스티커
 //   (calc.js checkPerf의 "지난달 실적 ○ (기준 ○)" 이유로 알아봐요. "대략"·"확인됨"처럼 사용자가 넣은 값이면 안 띄워요)
 function perfLockedTag(res){
-  const rows=[];
+  // 까닭별로 나눠 모아요 (2026-11 사용 후기 4: 입대 1주 전 사람이 6곳 모두 "혜택 없음"만 보고 까닭을 몰랐어요)
+  //   pre : 입대 전이라 못 받는 현역병 혜택 (calc.js soldierAt의 "입대 전이라 …" 이유)
+  //   none: 지난달 실적 "입력 전"이라 못 받는 혜택
+  //   low : 실적을 넣었는데("대략"·"확인됨") 기준보다 낮아서 못 받는 혜택 — "○원 더 쓰세요"는 쓰지 않아요 (소비를 부추기지 않게)
+  const pre=[], none=[], low=[];
+  const what=b=>`${esc(String(b.merch).replace(/\s*\(.*?\)/g,"").split(/[,·]/)[0].trim())} ${esc(benefitSizeText(b))}`;
   (res.rank||[]).forEach(r=>{
-    if(lastBadge(r.card.name)!=="입력 전") return;
-    const x=(r.results||[]).find(x=>/^지난달 실적 .*\(기준/.test(x.why||"")); if(!x) return;
-    const need=String(x.b.perf||"").match(/(\d+)만원 이상/);
-    rows.push(`${esc(r.card.short)} · ${esc(String(x.b.merch).replace(/\(.*?\)/g,"").split(/[,·]/)[0].trim())} ${esc(benefitSizeText(x.b))}${need?` · 지난달 ${need[1]}만원 이상부터`:""}`);
+    const results=r.results||[];
+    const p0=results.find(x=>/^입대 전이라/.test(x.why||""));
+    if(p0) pre.push(`${esc(r.card.short)} · ${what(p0.b)}`);
+    const x=results.find(x=>/^지난달 실적 .*\(기준/.test(x.why||"")); if(!x) return;
+    const need=String(x.b.perf||"").match(/(\d+)만원 이상/), badge=lastBadge(r.card.name);
+    const row=`${esc(r.card.short)} · ${what(x.b)}${need?` · 지난달 ${need[1]}만원 이상부터`:""}`;
+    if(badge==="입력 전") none.push(row);
+    else low.push({row:row+` (지금 ${badge==="대략"?"대략 ":""}${man(S.last[r.card.name]||0)})`, rough:badge!=="확인됨"});
   });
-  if(!rows.length) return "";
-  return warnTag("지난달 실적 입력 전", rows.join("<br>")+`<br><button type="button" class="ddok" data-perfgo>지난달 실적 넣기</button>`);
+  let out="";
+  if(pre.length){ const info=typeof svcInfo==="function" ? svcInfo(today()) : null;
+    out+=warnTag(`입대 후부터${info?` · ${info.start.getMonth()+1}/${info.start.getDate()}`:""}`, pre.join("<br>")+"<br>현역병만 받는 혜택이에요"); }
+  if(none.length) out+=warnTag("지난달 실적 입력 전", none.join("<br>")+`<br><button type="button" class="ddok" data-perfgo>지난달 실적 넣기</button>`);
+  else if(low.length) out+=warnTag("지난달 실적 부족", low.map(l=>l.row).join("<br>")+(low.some(l=>l.rough)?`<br><button type="button" class="ddok" data-perffix>지난달 실적 고치기</button>`:""));
+  return out;
 }
 // 결과를 닫고 카드 추천 탭의 "지난달 실적 넣기" 상자를 펼쳐요 (결과가 있는 동안엔 css가 그 상자를 숨겨서)
 function perfAskOpen(){
@@ -225,7 +240,7 @@ function switchWhy(res){
     .sort((a,b)=>b.L.raw-a.L.raw)[0];
   if(!cand) return "";
   const {r,L}=cand, b=L.r.b, when=PERIOD_WORD[L.period]||"이번 달", again=md(iso(resetDay(L.period, res.d)));
-  const what=`${String(b.merch).replace(/\(.*?\)/g,"").split(/[,·]/)[0].trim()} ${benefitSizeText(b)}`;
+  const what=`${String(b.merch).replace(/\s*\(.*?\)/g,"").split(/[,·]/)[0].trim()} ${benefitSizeText(b)}`;
   // 월 한도 5,000원짜리를 "원래 6,000원을 받는 카드"라고 하면 어색해서, 금액 한도에 걸린 거면 한도까지만 말해요 (2026-11)
   const rawShown = L.kind==="lim" ? Math.min(L.raw, L.lim) : L.raw;
   const used = L.kind==="cnt" ? `${when} ${L.label}를 이미 다 써서` : (L.used>=L.lim ? `${when} ${L.label}을 이미 다 받아서` : `${when} ${L.label} 중 ${won(L.used)}원을 이미 받아서`);

@@ -51,10 +51,11 @@ function keepCloseByAmount(rank, key=r=>r.sc){
 
 // ---------- 추천 ----------
 let last=null, lastFromVoice=false, _probe=false;   // _probe: "결제했다고 치고" 한 번 더 계산하는 중 (안에서 또 부르지 않게)
-function recommend(text){
+// opt.date: 이 날짜로 계산 (카드 추천 첫 안내 recotour.js가 입대 전 사람에게 "입대일에 쓰면"을 보여줄 때만 써요)
+function recommend(text, opt){
   text=fixSpeech(text);
   const pd=parseDate(text, today());
-  const d=pd.date;
+  const d=(opt && opt.date) || pd.date;
   const {place, amount:am} = parseQuery(pd.rest);
   const amount = am ?? 10000;
   const found = findBenefits(place);

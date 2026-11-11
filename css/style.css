@@ -1333,3 +1333,12 @@ main:has(> #tab-reco:not([hidden])){padding-bottom:16px}
   border-radius:12px;background:var(--ink);color:var(--bg);font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
 #snack[hidden]{display:none}
 #snack button{flex:none;border:none;background:none;color:var(--sand,#E9DFC0);font:inherit;font-weight:700;padding:6px 4px}
+
+/* 카드 추천 탭 첫 안내 (recotour.js, 2026-11): 처음 화면(.onboard)과 같은 틀 + 예시 입력 칸·카드 그림·결제 버튼 모양 */
+.rtour .ob-top .ob-skip{padding:8px 0 8px 12px}
+.rtour .rt-page{margin-top:6px}
+.rtour .rt-input{margin:22px 0 0;padding:16px 18px;border:2px solid var(--ink);border-radius:16px;background:var(--surface);font-size:20px}
+.rtour .slab{margin-top:18px;max-height:240px}
+.rtour .rt-mock{display:block;width:100%;margin-top:22px;pointer-events:none}
+.rtour .wtags{margin-top:14px}
+.rtour .wtags details.wtag>summary{font-size:15px;padding:8px 12px}

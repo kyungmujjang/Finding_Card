@@ -315,6 +315,7 @@ const MONEY_PARTS = [
 // 입대일(svcInfo) 없이는 못 그리는 칸: 전역일이 있어야 계산되는 것만 (2026-11 사용자 의견 "입대일 안 넣어도 쓸 수 있게").
 //   월급은 계급을 직접 고르면(pay.js), 적금은 납입액·한도까지는(savings.js), 퀘스트·휴가는 입대일 없이도 돼요
 const NEED_SVC = new Set(["ck","miss"]);
+const CK_SHOW_DAYS = 183;   // 전역 준비 칸을 보여주기 시작하는 때: 전역 6개월(약 183일) 전부터
 
 // 칸 하나를 "접히는 상자"로: 맨 위 머리줄(<div class="ddh">…</div>, 제목 + 핵심 숫자)을 누르는 줄(summary)로 써요.
 // 그래서 접혀 있어도 "🏖️ 휴가 D-18", "💰 장병내일준비적금 2,019만원"처럼 한 줄 요약이 보여요.
@@ -379,7 +380,9 @@ function renderSvcTab(){
   // 전역일·입대일·진급일 고치기 칸은 2026-11에 군 생활 탭에서 뺐어요 (사용자 의견 "탭이 자꾸 스크롤 돼요").
   //   설정 탭 "군 복무"(svcSettingsHtml("sv"))와 똑같은 칸이 두 군데 있었어요. 자주 안 쓰는 칸이라 설정 탭에만 두고,
   //   진급 일정 아래 "설정 탭 군 복무" 버튼으로 바로 가게 했어요. 다시 군 생활 탭에 넣지 마세요
-  renderParts(box, SVC_PARTS, head, "");
+  // 전역 준비는 전역 6개월(CK_SHOW_DAYS) 전부터 보여줘요 (2026-11 사용 후기 4, 사용자 결정).
+  //   입대 1주 전에 "남은 휴가 확인하기 (D-493)"처럼 1년 반 뒤 일이 떠서 군 생활 탭만 길어 보였어요. 체크해 둔 기록(S.checklist)은 그대로예요
+  renderParts(box, SVC_PARTS.filter(([,,key])=>key!=="ck" || info.left<=CK_SHOW_DAYS), head, "");
   const eg=$("svEditGo"); if(eg) eg.onclick=()=>guideOpen("set", '[data-key="st-svc"]');
   if(typeof bindGuide==="function") bindGuide();
   svcPromoShow(info);   // 진급 축하 창 (화면 가득, 위 svcPromoShow)

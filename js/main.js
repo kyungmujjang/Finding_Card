@@ -2,11 +2,20 @@
 // 버튼 연결과 앱 시작. 이 파일은 항상 마지막에 불러와야 해요.
 
 // 예시 버튼 (군 장병이 자주 쓰는 곳 위주: PX·편의점·커피·OTT·택시)
-["PX 2만원","CU 5천원","스벅 1만5천원","넷플릭스 13500원","택시 1만원","어제 편의점 4천원 현금으로 썼어"].forEach(t=>{
-  const b=document.createElement("button"); b.type="button"; b.textContent=t; b.onclick=()=>{ $("q").value=t; syncClr(); hint(""); run(t,false); }; $("chips").appendChild(b);
-});
-// 옆으로 밀리는 줄 대신 한 줄에 들어가는 만큼만 (2026-11 "한 화면에서 움직이는 게 없었으면", cards.js chipFit)
-chipFit($("chips"));
+//   입대 전엔 PX에 갈 수 없어서(현역병 혜택) "PX 2만원"을 맨 뒤로 보내요 → 한 줄에 들어가는 만큼만 보여서 사실상 안 보여요
+//   (2026-11 사용 후기 4). 입대일이 지나면 다시 맨 앞. 카드 추천 탭을 열 때마다 다시 그려요 (showTab)
+const EXAMPLE_CHIPS = ["PX 2만원","CU 5천원","스벅 1만5천원","넷플릭스 13500원","택시 1만원","어제 편의점 4천원 현금으로 썼어"];
+function renderExampleChips(){
+  const info=typeof svcInfo==="function" ? svcInfo(today()) : null;
+  const list = info && info.before ? [...EXAMPLE_CHIPS.filter(t=>!/^PX/.test(t)), ...EXAMPLE_CHIPS.filter(t=>/^PX/.test(t))] : EXAMPLE_CHIPS;
+  const box=$("chips"); box.innerHTML="";
+  list.forEach(t=>{
+    const b=document.createElement("button"); b.type="button"; b.textContent=t; b.onclick=()=>{ $("q").value=t; syncClr(); hint(""); run(t,false); }; box.appendChild(b);
+  });
+  // 옆으로 밀리는 줄 대신 한 줄에 들어가는 만큼만 (2026-11 "한 화면에서 움직이는 게 없었으면", cards.js chipFit)
+  chipFit(box);
+}
+renderExampleChips();
 // 탭 5개 (2026-11, 이 순서대로 화면에 놓이고 스와이프도 이 순서예요):
 //   svc(군 생활: D-day·퀘스트·휴가·전역 준비 — 맨 앞, 앱을 켜면 이 탭부터) · reco(카드 추천 + 이번 달 챙길 혜택)
 //   · book(가계부 + 월급·적금) · dc(장병 할인업소) · set(설정·문의·앱 정보)
@@ -28,6 +37,7 @@ function showTab(n, fromHist){
   if(n==="set") renderSettings();   // 안 보일 땐 안 그려서(book.js renderAll) 열 때 그려요
   if(n==="svc") renderSvcTab();
   if(n==="dc") renderDcTab();   // 할인업소 목록은 이 탭을 처음 열 때 불러와요 (discounts.js)
+  if(n==="reco"){ renderExampleChips(); if(typeof recoTourMaybe==="function") recoTourMaybe(); }   // 카드 추천 탭 첫 안내 (recotour.js)
 }
 TABS.forEach(k=>{ $("t-"+k).onclick=()=>showTab(k); });
 
