@@ -130,6 +130,11 @@ run(`S.leave={annual:{이병:3,일병:5,상병:4}, grants:[{id:"o",type:"연가"
 eq("연가 받음 = 계급별 3+5+4 + 예전 2 = 14일", run(`leaveSummary(svcDate("2026-11-02")).byType.find(t=>t.type==="연가").granted`), 14);
 eq("남은 휴가 합계: (14−1) + (2−1) = 14일", run(`leaveSummary(svcDate("2026-11-02")).left`), 14);
 eq("저장해도 계급별 연가·비고가 남아요", run(`(()=>{ saveLeave(leaveState()); return [S.leave.annual.일병, S.leave.grants[1].memo]; })()`), [5, "사격 1등"]);
+// 전역일 당일은 휴가가 아니에요 (2026-11 사용자 확인): 2026-01-15 육군 입대 → 2027-07-14 전역. 예전에 전역일까지 칠한 날은 빼고 세요
+eq("전역일 당일은 휴가로 안 세요 (7/12~7/14 칠함 → 2일)", run(`(()=>{ const t0=typeof today==="function"?today:null, keep=S.leave; today=()=>svcDate("2027-07-01");
+  S.service={start:"2026-01-15",branch:"army"}; S.leave={annual:{병장:10}, grants:[], days:{"2027-07-12":"연가","2027-07-13":"연가","2027-07-14":"연가"}};
+  const L=leaveSummary(svcDate("2027-07-01")), r=[L.byType[0].planned, L.left, Object.keys(leaveState().days).length];
+  if(t0) today=t0; else delete globalThis.today; S.leave=keep; return r; })()`), [2, 8, 2]);
 eq("연가 계급 칸: 육군은 이병~병장", run(`leaveAnnualKeys({br:{ranks:true}})`), ["이병","일병","상병","병장"]);
 eq("연가 계급 칸: 사회복무요원은 하나", run(`leaveAnnualKeys({br:{ranks:false}})`), ["전체"]);
 eq("포상·위로·청원은 비고가 꼭 필요해요", run(`["포상휴가","위로휴가","청원휴가","연가","기타"].map(t=>LEAVE_MEMO_NEED.has(t))`), [true,true,true,false,false]);
