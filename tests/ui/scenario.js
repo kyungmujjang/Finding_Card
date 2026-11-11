@@ -44,7 +44,8 @@ function serve() {
     page.on("dialog", d => d.accept());
     await page.clock.install({ time: new Date(time) });
     await page.goto(URL);
-    if (state) { await page.evaluate(s => localStorage.setItem("card-reco", JSON.stringify(s)), state); await page.reload(); }
+    // 저장된 상태로 여는 사람은 카드 추천 첫 안내(recotour.js)를 이미 본 사람으로 (안내를 보는 시나리오는 recoTourSeen:false를 직접 줘요)
+    if (state) { await page.evaluate(s => localStorage.setItem("card-reco", JSON.stringify({ recoTourSeen: true, ...s })), state); await page.reload(); }
     await page.waitForFunction(() => typeof S !== "undefined" && document.getElementById("svc").innerHTML.length > 0, null, { timeout: 15000 });
     await page.waitForTimeout(300);
     return page;
@@ -287,6 +288,27 @@ function serve() {
     await p.click("#snack button"); await p.waitForTimeout(200);
     ok("되돌리기를 누르면 기록이 돌아와요", await p.evaluate(() => S.usage.length) === n1);
     ok("콘솔 오류 없음 (사용 후기 3)", !p.errs.length, p.errs);
+    await p.context().close();
+  }
+  // ---------- 5-1e. 사용 후기 4: 입대 1주 전 (KB 한 장, 지난달 "10만원 안 됨") ----------
+  {
+    const p = await open("2026-11-11T12:00:00+09:00", { ...base, service: { start: "2026-11-18", branch: "army" }, promoSeen: null, myCards: ["KB국민 나라사랑"],
+      last: { "KB국민 나라사랑": 0 }, lastSrc: { "KB국민 나라사랑": "rough" }, perfMonth: "2026-11", recoTourSeen: false }, 375);
+    ok("입대 1주 전: 전역 준비 칸은 아직 안 보여요 (전역 6개월 전부터)", (await p.locator('[data-key="sec-ck"]').count()) === 0);
+    await p.click("#t-reco"); await p.waitForTimeout(250);
+    ok("카드 추천 탭 처음: 화면 가득 안내가 떠요", await p.locator("#rtour").isVisible());
+    ok("안내 첫 쪽: 설명 칸 두 개(입력 칸·카드 그림)", await p.locator("#rtour .rt-sec").count() === 2);
+    ok("안내 첫 쪽: 입대하면(11/18부터) 혜택이 나오는 예시를 실제 계산으로", /입대하면 \(11\/18부터\)/.test(await txt(p, "#rtour")) && /원 아/.test(await txt(p, "#rtour .slab")), await txt(p, "#rtour"));
+    while (await p.locator("#rt-next").count()) { await p.click("#rt-next"); await p.waitForTimeout(100); }
+    ok("입대 전 예시면 마지막 쪽에 [예시로 해 보기]가 없어요 (앞날짜 기록 방지)", await p.locator("#rt-try").count() === 0);
+    await p.click("#rt-close"); await p.waitForTimeout(200);
+    ok("안내를 닫으면 다시 안 떠요", !(await p.locator("#rtour").isVisible()) && await p.evaluate(() => S.recoTourSeen === true));
+    ok("입대 전엔 예시 버튼 맨 앞이 PX가 아니에요", !/^PX/.test(await p.locator("#chips button").first().innerText()));
+    const ask = async q => { await p.fill("#q", q); await p.press("#q", "Enter"); await p.waitForTimeout(200); return p.locator("#result .wtags").textContent().catch(() => ""); };
+    ok("입대 전 PX: '⚠ 입대 후부터 · 11/18' 스티커", /입대 후부터 · 11\/18/.test(await ask("PX 2만원")));
+    ok("실적을 넣었는데 모자라면: '⚠ 지난달 실적 부족' 스티커", /지난달 실적 부족/.test(await ask("스벅 1만원")));
+    ok("새 달 실적 확인 상자 설명은 한 줄", await p.evaluate(() => { S.testDate = "2027-01-01"; checkRollover(); changed(); return document.querySelectorAll("#rollover p").length; }) <= 1);
+    ok("콘솔 오류 없음 (사용 후기 4)", !p.errs.length, p.errs);
     await p.context().close();
   }
   // ---------- 5-2. 입대일 없이 쓰기 (2026-11 사용자 의견 "입대일 안 넣어도 쓸 수 있게") ----------

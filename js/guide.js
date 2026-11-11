@@ -31,8 +31,10 @@ function guideSteps(){
         // 탭을 다시 그린 직후엔 날짜 칸이 아직 앱 날짜 칸(datepick.js)으로 안 바뀌었어요 → 조금 기다렸다가 눌러요
         setTimeout(()=>{ const i=$("sxStart"); if(i) i.click(); }, 60); }},
     {id:"perf",  icon:"📊", text:"지난달 카드 사용액 넣기",   done:lastOk,     go:()=>guideOpen("set", '[data-key="st-perf"]')},
-    {id:"reco",  icon:"💳", text:'카드 추천 써 보기 ("PX 2만원")', done:S.usage.length>0 || !!S.guideReco,   // 한 번 눌러 보면 ✓ (기록까지 안 해도)
-      go:()=>{ S.guideReco=true; save(); showTab("reco"); window.scrollTo(0,0); $("q").value="PX 2만원"; if(typeof syncClr==="function") syncClr(); run("PX 2만원", false); }},
+    // 예전엔 바로 "PX 2만원"을 쳐 줬는데, 입대 전엔 "혜택 없음"이 첫 경험이었어요 (2026-11 사용 후기 4).
+    //   이제 카드 추천 첫 안내(recotour.js)를 열어요. 안내를 닫으면 ✓ (S.guideReco)
+    {id:"reco",  icon:"💳", text:"카드 추천 써 보기", done:S.usage.length>0 || !!S.guideReco,
+      go:()=>{ showTab("reco"); window.scrollTo(0,0); if($("rtour").hidden && typeof recoTourOpen==="function") recoTourOpen(); }},
   ].filter(s=>s.need!==false);
 }
 

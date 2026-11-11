@@ -32,7 +32,7 @@ const THEME_BY_MERCH = [[/PC방|노래방|홈경기|볼링|당구/, "문화·여
 function themeOf(b){
   if(b.all) return THEMES.find(t=>t.id==="전 가맹점");
   const m=String(b.merch||""), o=THEME_BY_MERCH.find(([re])=>re.test(m));
-  if(o && !/,/.test(m.replace(/\(.*?\)/g,""))) return THEMES.find(t=>t.id===o[1]);   // 가맹점이 그것 하나뿐일 때만
+  if(o && !/,/.test(m.replace(/\s*\(.*?\)/g,""))) return THEMES.find(t=>t.id===o[1]);   // 가맹점이 그것 하나뿐일 때만
   if(o && THEMES.find(t=>t.cats.includes(b.cat))?.id==="여행" && !/항공|호텔|여행|면세|해외|NOL|야놀자|숙박/.test(m)) return THEMES.find(t=>t.id===o[1]);
   return THEMES.find(t=>t.cats.includes(b.cat)) || THEME_ETC;
 }
@@ -43,7 +43,7 @@ const iconOf = b => b.all ? "💳" : (CAT_ICON[b.cat] || themeOf(b).icon);
 // 예: KB 나라사랑 PX 5%/10%/20%(금액 구간별) → "PX 5~20%"
 // 서비스 묶음(grp)이 다르면 나눠요. 예: IBK 카카오T "현역병 우대 50% 연 1회"와 "All in One 10%"는 다른 혜택이에요.
 // (단 "1구간·2구간"처럼 실적 구간만 다른 건 합쳐요.)
-const merchKey = m => norm(String(m||"").replace(/\(.*?\)/g,""));
+const merchKey = m => norm(String(m||"").replace(/\s*\(.*?\)/g,""));
 const grpKey = g => String(g||"").replace(/\s*\d+\s*구간/,"").trim();
 function groupBenefits(list){
   const map=new Map();
@@ -102,8 +102,8 @@ const perfShort = p => { const m=String(p).match(/(\d+)만원 이상/); return m
 //   예) IBK "PC방 업종, NOL(야놀자), 쏘카" 혜택을 "여행"으로 찾으면 "PC방 전체"가 아니라 "NOL·쏘카"로 보여줘요.
 //   PC방은 THEME_BY_MERCH 기준으로 "문화·여가"라서요. 줄을 누르면 원래 가맹점 목록이 다 나와요.
 function targetOf(b, theme){
-  if(b.all) return String(b.merch||"모든 가맹점").replace(/\(.*?\)/g,"").trim();   // "국내 전 가맹점", "국내 온라인 가맹점"
-  let items=String(b.merch||"").replace(/\(.*?\)/g,"").split(",").map(s=>s.trim()).filter(Boolean)
+  if(b.all) return String(b.merch||"모든 가맹점").replace(/\s*\(.*?\)/g,"").trim();   // "국내 전 가맹점", "국내 온라인 가맹점"
+  let items=String(b.merch||"").replace(/\s*\(.*?\)/g,"").split(",").map(s=>s.trim()).filter(Boolean)
     .map(s=>/업종/.test(s) ? s.replace(/\s*업종.*/,"")+" 전체" : s);
   if(theme){
     const other=s=>THEME_BY_MERCH.some(([re,id])=>re.test(s) && id!==theme.id);
@@ -449,7 +449,7 @@ function renderSearch(q, el){
   // 카드마다 한 줄 미리 보기 (카드 이름 · 받을 수 있는 혜택 하나 · 외 ○개). 전체 조건은 "모두 보기" 창에서
   const preview = !inReco || !body.n ? "" : `<div class="bsprev">${r.cards.map(x=>{
       const g=x.groups.find(vs=>vs.some(b=>stateOf(b).ok)) || x.groups[0], b=g[0];
-      const what=String(b.merch||"").replace(/\(.*?\)/g,"").split(/[,·]/)[0].trim();
+      const what=String(b.merch||"").replace(/\s*\(.*?\)/g,"").split(/[,·]/)[0].trim();
       return `<div class="${x.live?"":"off"}"><span class="mcsw" style="background:${x.c.color}"></span><b>${esc(x.c.short)}</b><span>${esc(what)} ${esc(valueText(g))}</span>${x.groups.length>1?`<small>외 ${x.groups.length-1}개</small>`:""}</div>`; }).join("")}</div>`;
   if(!body.n){
     el.innerHTML=`<p class="bshead">"${esc(q)}"에서 내 카드로 받는 전용 혜택은 없어요</p>${body.html?wrap("혜택 보기", body.html):""}${amts}`;

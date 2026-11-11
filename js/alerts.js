@@ -80,7 +80,7 @@ function resultAlerts(res){
     if(x) out.ok=`오늘은 ${dateLabel(x.b.date)} 혜택일이에요`; }
   return out;
 }
-const dateLabel = t => String(t).replace(/\(.*?\)/g,"").trim();
+const dateLabel = t => String(t).replace(/\s*\(.*?\)/g,"").trim();
 
 // ---------- 💡 팁: 중요도 계산 ----------
 // 중요도(0~100) = 금액 점수 × 긴급도 × 확실도
@@ -281,7 +281,7 @@ function telecomTips(mine){
       const p = payoutOf(b, iso(today()));
       const when = p.k!=="cash" ? "" : p.eta ? (S.shinhanPay==="next20" && c.issuer==="신한카드" ? "다음 달 20일쯤 입금" : "결제 후 3영업일쯤 입금") : "입금일 미확인";
       const why=["카드로 자동납부할 때만", perf, min, cnt, String(b.etc||"").split(/[.。]/)[0], when].filter(Boolean).join(" · ");
-      out.push({k:"tel:"+b.id, t:`${c.short} 통신비: ${String(b.merch).replace(/\(.*?\)/g,"").trim()} ${amt}${cap}`, why});
+      out.push({k:"tel:"+b.id, t:`${c.short} 통신비: ${String(b.merch).replace(/\s*\(.*?\)/g,"").trim()} ${amt}${cap}`, why});
     }
   }
   if(out.length && !S.autopay) out.push({k:"tel:autopay", t:"통신비 자동납부일을 넣어 두면 그날 달력에 표시돼요", why:"⚙️ 설정 탭 💳 내 카드 → 📱 통신비 자동납부"});

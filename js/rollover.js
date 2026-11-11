@@ -80,7 +80,9 @@ function renderRollover(){
     return `<label>${esc(c.short)}<input type="number" inputmode="numeric" min="0" step="1000" data-roll="${esc(c.name)}" value="${S.last[c.name]||0}">${note}</label>`;
   }).join("");
   box.innerHTML=`<b>${mo}월이 됐어요. ${pmo}월 실적을 확인해 주세요</b>
-    <p>이번 달 혜택과 혜택 한도는 <b>${pmo}월 실적</b>으로 정해져요. 카드사 앱에서 ${pmo}월 이용금액(실적)을 보고 넣어 주세요. 앱에 기록한 결제로 미리 채워 뒀지만, 기록하지 않은 결제가 있으면 실제보다 작아요.</p>
+    ${/* 설명은 한 줄만 (2026-11 사용 후기 4, "설명 문구는 최소로"). 예전엔 "앱에 기록한 결제로 미리 채워 뒀지만, 기록하지 않은 결제가
+         있으면 실제보다 작아요"까지 세 문장이었어요. 카드마다 "○월 기록 n건"·"기록 없음 · 지난 값 유지"가 이미 보여서 뺐어요 */""}
+    <p>이번 달 혜택은 <b>${pmo}월 실적</b>으로 정해져요. 카드사 앱 숫자로 확인해 주세요.</p>
     <div class="rgrid">${rows}</div>
     <div class="ib"><button type="button" id="roll-ok">확인했어요</button><button type="button" class="ghost" id="roll-later">나중에</button></div>`;
   box.hidden=false;
