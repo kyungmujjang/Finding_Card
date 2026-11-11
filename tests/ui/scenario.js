@@ -297,8 +297,8 @@ function serve() {
     ok("입대 1주 전: 전역 준비 칸은 아직 안 보여요 (전역 6개월 전부터)", (await p.locator('[data-key="sec-ck"]').count()) === 0);
     await p.click("#t-reco"); await p.waitForTimeout(250);
     ok("카드 추천 탭 처음: 화면 가득 안내가 떠요", await p.locator("#rtour").isVisible());
-    await p.click("#rt-next"); await p.waitForTimeout(150);
-    ok("안내 2쪽: 입대하면(11/18부터) 혜택이 나오는 예시를 실제 계산으로", /입대하면 \(11\/18부터\)/.test(await txt(p, "#rtour")) && /원 아/.test(await txt(p, "#rtour .slab")), await txt(p, "#rtour"));
+    ok("안내 첫 쪽: 설명 칸 두 개(입력 칸·카드 그림)", await p.locator("#rtour .rt-sec").count() === 2);
+    ok("안내 첫 쪽: 입대하면(11/18부터) 혜택이 나오는 예시를 실제 계산으로", /입대하면 \(11\/18부터\)/.test(await txt(p, "#rtour")) && /원 아/.test(await txt(p, "#rtour .slab")), await txt(p, "#rtour"));
     while (await p.locator("#rt-next").count()) { await p.click("#rt-next"); await p.waitForTimeout(100); }
     await p.click("#rt-close"); await p.waitForTimeout(200);
     ok("안내를 닫으면 다시 안 떠요", !(await p.locator("#rtour").isVisible()) && await p.evaluate(() => S.recoTourSeen === true));

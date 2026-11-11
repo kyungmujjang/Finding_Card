@@ -8,7 +8,8 @@
  *   ① 어디서 얼마 쓰는지 쳐요        (입력 칸 모양 + 예시)
  *   ② 가장 이득인 카드 한 장          (예시를 지금 내 카드로 실제 계산한 카드 그림)
  *   ③ 스티커를 누르면 조건이 나와요  (그 예시 결과에 경고 스티커가 있을 때만)
- *   ④ 결제했으면 눌러요              (결제 버튼 모양) → [예시로 해 보기]·[닫기]
+ *   ④ 결제했으면 눌러요              (결제 버튼 모양) → [예시로 해 보기]·[시작하기]
+ *   한 쪽에 두 칸씩 담아서 보통 2쪽이에요 (사용자 의견 "설명 사진을 한 페이지에 두 개 정도씩")
  *
  * - 예시는 지어내지 않아요: 후보(TOUR_EXAMPLES)를 지금 가진 카드로 recommend()해서 혜택이 나오는 첫 번째를 써요.
  *   입대 전이라 하나도 안 나오면 입대일 기준으로 다시 계산해서 "입대하면 (11/18부터)"라고 같이 적어요.
@@ -63,19 +64,25 @@ function rtSlab(res){
   const names=w.combo.map(x=>`${String(x.b.merch).replace(/\s*\(.*?\)/g,"").trim()} ${benefitSizeText(x.b)}${typeof capNote==="function"?capNote(x):""} ${x.b.typ}`).join(" + ");
   return `<div class="slab" style="background:${c.color};color:${c.ink}"><div class="meta">${esc(c.issuer||"")}${c.kind?` · ${esc(c.kind)}`:""}</div><div class="name">${esc(c.short)}</div><div class="amt">${won(res.top)}<small>원 아껴요</small></div><div class="what">${esc(names)}</div></div>`;
 }
-function rtPages(){
-  const ex=RT.ex, pages=[];
+// 설명 칸(사진 한 장 + 제목)을 만들고 한 쪽에 두 개씩 담아요 (2026-11 사용자 의견 "설명 사진을 한 페이지에 두 개 정도씩").
+//   칸: 입력 칸 · 카드 그림 · 스티커(그 예시 결과에 있을 때만) · 결제 버튼 → 보통 2쪽 (스티커가 없으면 2쪽째는 결제 칸 하나)
+function rtSections(){
+  const ex=RT.ex, secs=[];
   const whenTxt = ex && ex.when ? `입대하면 (${ex.when.getMonth()+1}/${ex.when.getDate()}부터) ` : "";
-  pages.push(`<h2>어디서 얼마 쓰는지 쳐 주세요</h2><p class="ob-sub">말로 해도 돼요 · 입력 칸 안 🎤</p>
-    <div class="rt-input">${esc(ex ? ex.q : "스벅 1만5천원")}</div>`);
-  pages.push(ex ? `<h2>가장 이득인 카드 한 장을 골라 드려요</h2><p class="ob-sub">${esc(whenTxt)}${esc(ex.res.label)} ${won(ex.res.amount)}원</p>${rtSlab(ex.res)}`
-    : `<h2>가장 이득인 카드 한 장을 골라 드려요</h2><p class="ob-sub">지금 가진 카드로는 받는 혜택이 없어요. 지난달 실적을 넣으면 열려요.</p>`);
+  const sec=(n, title, sub, body)=>`<section class="rt-sec"><h3><span class="rt-n">${n}</span>${title}</h3>${sub?`<p class="ob-sub">${sub}</p>`:""}${body}</section>`;
+  secs.push(t=>sec(t, "어디서 얼마 쓰는지 쳐 주세요", "말로 해도 돼요 · 입력 칸 안 🎤", `<div class="rt-input">${esc(ex ? ex.q : "스벅 1만5천원")}</div>`));
+  secs.push(t=>ex ? sec(t, "가장 이득인 카드 한 장을 골라 드려요", `${esc(whenTxt)}${esc(ex.res.label)} ${won(ex.res.amount)}원`, rtSlab(ex.res))
+    : sec(t, "가장 이득인 카드 한 장을 골라 드려요", "지금 가진 카드로는 받는 혜택이 없어요. 지난달 실적을 넣으면 열려요.", ""));
   const al = ex && typeof resultAlerts==="function" ? resultAlerts(ex.res) : null;
-  if(al && al.warn) pages.push(`<h2>스티커를 누르면 조건이 나와요</h2><p class="ob-sub">한도·실적처럼 결제 전에 알아 둘 것</p>
-    <div class="wtags">${warnTag(esc(al.warnTag||"주의"), esc(al.warn))}</div>`);
+  if(al && al.warn) secs.push(t=>sec(t, "스티커를 누르면 조건이 나와요", "한도·실적처럼 결제 전에 알아 둘 것", `<div class="wtags">${warnTag(esc(al.warnTag||"주의"), esc(al.warn))}</div>`));
   // 결제 버튼 모양: 진짜 결제 버튼처럼 <button>이라 말투가 사용자 말(반말)로 바뀌어요 (tone.js TONE_USER). 눌러도 아무 일 없어요
-  pages.push(`<h2>결제했으면 눌러 주세요</h2><p class="ob-sub">가계부에 기록되고 한도·실적도 같이 계산돼요</p>
-    <button type="button" class="pay rt-mock" tabindex="-1" aria-hidden="true">${esc(ex ? ex.res.rank[0].card.short : "카드")} 카드로 결제했어요</button>`);
+  secs.push(t=>sec(t, "결제했으면 눌러 주세요", "가계부에 기록되고 한도·실적도 같이 계산돼요",
+    `<button type="button" class="pay rt-mock" tabindex="-1" aria-hidden="true">${esc(ex ? ex.res.rank[0].card.short : "카드")} 카드로 결제했어요</button>`));
+  return secs.map((f,k)=>f(k+1));
+}
+function rtPages(){
+  const secs=rtSections(), pages=[];
+  for(let k=0;k<secs.length;k+=2) pages.push(secs.slice(k,k+2).join(""));
   return pages;
 }
 function rtRender(){
