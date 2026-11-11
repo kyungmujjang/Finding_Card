@@ -63,6 +63,10 @@ function leaveState(){
     if(!p.from) continue;
     for(let d=svcDate(p.from); iso(d)<=(p.to||p.from); d.setDate(d.getDate()+1)) if(!days[iso(d)]) days[iso(d)]=p.type||"기타";
   }
+  // 전역일(소집해제일) 당일부터는 휴가가 아니에요 (2026-11 사용자 확인 "전역일 당일은 휴가 아니야").
+  //   예전에 전역일까지 칠해 둔 날은 여기서 빼고 읽어요 → 받은·쓴·남은 휴가, 다음 휴가, 달력 색에 안 들어가요
+  const info=typeof svcInfo==="function" && typeof today==="function" ? svcInfo(today()) : null;
+  if(info){ const e=iso(info.end); Object.keys(days).forEach(k=>{ if(k>=e) delete days[k]; }); }
   return {annual:l.annual||{}, grants:l.grants||[], days, budget:+l.budget||0, blocks:{...(l.blocks||{})}};
 }
 // 저장할 때는 새 모양으로만 (plans는 버려요. 이미 days로 옮겼으니까요)
@@ -387,7 +391,7 @@ function bindLeavePaint(root, redraw){
     if(!lvBrush) return;
     const b=ev.target.closest("[data-bday]"); if(!b) return;
     ev.stopPropagation(); ev.preventDefault();
-    const day=b.dataset.bday; if(day<s || day>e) return;     // 복무 기간 밖은 안 칠해요
+    const day=b.dataset.bday; if(day<s || day>=e) return;    // 복무 기간 밖은 안 칠해요. 전역일 당일도 휴가가 아니라서 안 칠해요 (2026-11)
     saveLeave(leavePaintDay(leaveState(), day, lvBrush)); svcChanged();
   }, true);
 }

@@ -1326,3 +1326,10 @@ main:has(> #tab-reco:not([hidden])){padding-bottom:16px}
   .rsrow details.rsfold:not([open])>summary .stv{font-size:12px}
   .rsrow details.rsfold:not([open])>summary::after{display:none}
 }
+
+/* 화면 아래 "○○을 지웠어요 · 되돌리기" (util.js undoSnack, 2026-11) */
+#snack{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;
+  display:flex;align-items:center;gap:12px;max-width:calc(100% - 32px);box-sizing:border-box;padding:10px 12px 10px 16px;
+  border-radius:12px;background:var(--ink);color:var(--bg);font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+#snack[hidden]{display:none}
+#snack button{flex:none;border:none;background:none;color:var(--sand,#E9DFC0);font:inherit;font-weight:700;padding:6px 4px}

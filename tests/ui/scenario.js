@@ -272,6 +272,23 @@ function serve() {
     ok("콘솔 오류 없음 (사용 후기 2)", !p.errs.length, p.errs);
     await p.context().close();
   }
+  // ---------- 5-1d. 사용 후기 3: 가계부·기록 지우기·직접 기록 (2026-11) ----------
+  {
+    const p = await open("2026-11-11T12:00:00+09:00", { ...base, myCards: ["신한 나라사랑", "하나 나라사랑"] });
+    ok("달력 칸 금액: 9,800원은 '1만' ('10천' 아님)", await p.evaluate(() => [shortWon(9800), shortWon(9400), shortWon(12000)].join()) === "1만,9천,1.2만");
+    await p.click("#t-book"); await p.waitForTimeout(200);
+    await p.click("#addEntry"); await p.waitForTimeout(150);
+    await p.fill("#f-amount", "7000"); await p.fill("#f-place", "부대 앞 분식");
+    ok("직접 기록: 사용처를 치면 분류가 바로 맞춰져요 (분식 → 외식)", await p.inputValue("#f-cat") === "외식");
+    await p.locator("dialog[open] button", { hasText: "저장" }).click(); await p.waitForTimeout(200);
+    const n1 = await p.evaluate(() => S.usage.length); let native = false; p.on("dialog", d => { native = true; d.accept(); });
+    await p.evaluate(() => openEntry(S.usage[S.usage.length - 1].id)); await p.click("#f-del"); await p.waitForTimeout(200);
+    ok("기록 지우기: 폰 기본 창 없이 바로 지우고 '되돌리기' 줄", !native && await p.evaluate(() => S.usage.length) === n1 - 1 && await p.locator("#snack:not([hidden])").count() === 1);
+    await p.click("#snack button"); await p.waitForTimeout(200);
+    ok("되돌리기를 누르면 기록이 돌아와요", await p.evaluate(() => S.usage.length) === n1);
+    ok("콘솔 오류 없음 (사용 후기 3)", !p.errs.length, p.errs);
+    await p.context().close();
+  }
   // ---------- 5-2. 입대일 없이 쓰기 (2026-11 사용자 의견 "입대일 안 넣어도 쓸 수 있게") ----------
   {
     const p = await open("2026-11-06T12:00:00+09:00", { started: { v: 1 }, onboardedAt: "2026-11-01", nick: "민수" });

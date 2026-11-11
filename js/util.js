@@ -26,6 +26,16 @@ const $=id=>document.getElementById(id);  // $("q") = 화면에서 id가 q인 �
 //   kind   : "warn"(노란색, 기본) | "info"(회색)
 // 데이터의 check(확인할 일)가 "받는 방식"만 묻는지: 금액·조건엔 영향이 없어서 결과 화면 스티커 대신 [자세히]에만 적어요 (alerts.js·ui.js)
 function checkPayoutOnly(t){ return /방식|입금/.test(String(t||"")) && !/한도|실적|횟수|금액/.test(String(t||"")); }
+// 화면 아래에 잠깐 뜨는 "○○했어요 · 되돌리기" 줄 (6초 뒤 사라져요). 폰 기본 확인 창(confirm) 대신 써요 (2026-11)
+let _snackT=null;
+function undoSnack(text, onUndo){
+  let el=document.getElementById("snack");
+  if(!el){ el=document.createElement("div"); el.id="snack"; el.setAttribute("role","status"); document.body.appendChild(el); }
+  el.innerHTML=`<span></span><button type="button">되돌리기</button>`;
+  el.querySelector("span").textContent=text;
+  el.querySelector("button").onclick=()=>{ clearTimeout(_snackT); el.hidden=true; onUndo(); };
+  el.hidden=false; clearTimeout(_snackT); _snackT=setTimeout(()=>{ el.hidden=true; }, 6000);
+}
 function warnTag(tag, detail, kind="warn"){
   return `<details class="wtag ${kind}"><summary><span aria-hidden="true">⚠</span> ${tag}</summary><div class="wtd">${detail}</div></details>`;
 }
