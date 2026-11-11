@@ -8,7 +8,7 @@
  *   ① 어디서 얼마 쓰는지 쳐요        (입력 칸 모양 + 예시)
  *   ② 가장 이득인 카드 한 장          (예시를 지금 내 카드로 실제 계산한 카드 그림)
  *   ③ 스티커를 누르면 조건이 나와요  (그 예시 결과에 경고 스티커가 있을 때만)
- *   ④ 결제했으면 눌러요              (결제 버튼 모양) → [예시로 해 보기]·[시작하기]
+ *   ④ 결제했으면 눌러요              (결제 버튼 모양) → [예시로 해 보기](입대 전 예시면 빼요)·[시작하기]
  *   한 쪽에 두 칸씩 담아서 보통 2쪽이에요 (사용자 의견 "설명 사진을 한 페이지에 두 개 정도씩")
  *
  * - 예시는 지어내지 않아요: 후보(TOUR_EXAMPLES)를 지금 가진 카드로 recommend()해서 혜택이 나오는 첫 번째를 써요.
@@ -87,13 +87,16 @@ function rtPages(){
 }
 function rtRender(){
   const el=$("rtour"), pages=rtPages(), n=pages.length, i=Math.min(RT.i, n-1), last=i===n-1;
+  // [예시로 해 보기]는 오늘 날짜 예시일 때만. 입대 전("입대하면 11/18부터") 예시를 해 보면 입력 칸에 "11월 18일 PX 2만원"이 들어가서
+  //   결제 버튼까지 누르면 앞날짜 기록이 남아요 → 입대 전엔 [시작하기]만 (2026-11 사용자 결정)
+  const tryOk=!!(RT.ex && !RT.ex.when);
   el.innerHTML=`<div class="ob-in">
     <div class="ob-top">${i>0?`<button type="button" class="ob-back" id="rt-back" aria-label="뒤로">‹</button>`:"<span></span>"}
       <div class="ob-dots" aria-label="${i+1}/${n}">${pages.map((_,k)=>`<span class="${k<=i?"on":""}"></span>`).join("")}</div>
       <button type="button" class="ob-skip" id="rt-skip">건너뛰기</button></div>
     <div class="rt-page">${pages[i]}</div>
     <div class="ob-actions">${last
-      ? `${RT.ex?`<button type="button" class="ob-main" id="rt-try">예시로 해 보기</button>`:""}<button type="button" class="${RT.ex?"ob-main ghost":"ob-main"}" id="rt-close">시작하기</button>`
+      ? `${tryOk?`<button type="button" class="ob-main" id="rt-try">예시로 해 보기</button>`:""}<button type="button" class="${tryOk?"ob-main ghost":"ob-main"}" id="rt-close">시작하기</button>`
       : `<button type="button" class="ob-main" id="rt-next">다음</button>`}</div></div>`;
   const go=k=>{ RT.i=Math.max(0, Math.min(n-1, k)); rtRender(); };
   if($("rt-back")) $("rt-back").onclick=()=>go(i-1);

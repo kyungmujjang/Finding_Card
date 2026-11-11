@@ -300,6 +300,7 @@ function serve() {
     ok("안내 첫 쪽: 설명 칸 두 개(입력 칸·카드 그림)", await p.locator("#rtour .rt-sec").count() === 2);
     ok("안내 첫 쪽: 입대하면(11/18부터) 혜택이 나오는 예시를 실제 계산으로", /입대하면 \(11\/18부터\)/.test(await txt(p, "#rtour")) && /원 아/.test(await txt(p, "#rtour .slab")), await txt(p, "#rtour"));
     while (await p.locator("#rt-next").count()) { await p.click("#rt-next"); await p.waitForTimeout(100); }
+    ok("입대 전 예시면 마지막 쪽에 [예시로 해 보기]가 없어요 (앞날짜 기록 방지)", await p.locator("#rt-try").count() === 0);
     await p.click("#rt-close"); await p.waitForTimeout(200);
     ok("안내를 닫으면 다시 안 떠요", !(await p.locator("#rtour").isVisible()) && await p.evaluate(() => S.recoTourSeen === true));
     ok("입대 전엔 예시 버튼 맨 앞이 PX가 아니에요", !/^PX/.test(await p.locator("#chips button").first().innerText()));
