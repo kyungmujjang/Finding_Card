@@ -70,6 +70,8 @@ function bindOthers(){
     if(!name) return msg("이름을 넣어 주세요.");
     if(!start) return msg("입대일을 넣어 주세요.");
     if(end && end<start) return msg("전역일이 입대일보다 앞이에요.");
+    // 같은 이름·입대일을 두 번 넣지 않게 (2026-11 사용 후기 2: 저장을 두 번 눌러 같은 동기가 두 줄이 됐어요)
+    if(othersState().some(x=>x.id!==othersEdit && x.name===name && x.start===start)) return msg("이미 넣은 사람이에요.");
     // 고른 전역일이 규칙대로 계산한 날과 같으면 "직접 고침"으로 남기지 않아요 (내 전역일과 같은 방식)
     const calc=svcInfoOf({start, branch}, today()), keepEnd = end && !(calc && iso(calc.end)===end) ? end : "";
     const p={id: othersEdit || newId(), name, start, branch, ...(keepEnd?{end:keepEnd}:{})};

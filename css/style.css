@@ -1288,3 +1288,19 @@ main:has(> #tab-reco:not([hidden])){padding-bottom:16px}
 #tab-reco .dock .chips.ex{padding:8px 0 2px}
 #tab-reco .dock .hint:empty{display:none}
 #tab-reco #bschips{padding-top:8px}
+
+/* ---------- 사용 후기 2 (2026-11, 작은 폰·어두운 화면) ---------- */
+/* 금액 버튼 줄(얼마 쓰세요?)은 옆으로 밀리지 않고 감싸요: 320px에서 "5만원"이 잘렸어요 */
+.amtq .chips{flex-wrap:wrap;overflow:visible}
+/* 할인업소: 좁은 폰에선 지역·검색 칸을 한 줄씩 ("경기 포천시 (135"처럼 잘렸어요) */
+@media (max-width:360px){ .dcform{grid-template-columns:1fr} }
+/* D-day 칸 전역일 요일: 좁은 폰에선 값 대신 칸 제목 옆에 ("28.3.1"만 보이고 요일이 사라졌어요) */
+.ddtiles span .twd2{display:none;font-style:normal}
+@media (max-width:360px){ .ddtiles span .twd2{display:inline} }
+/* 키 작은 폰: 처음 시작하기에서 끝낸 줄(✓)은 숨겨서 D-day 상자가 첫 화면에 보이게 (진행 막대 n/3은 그대로) */
+@media (max-height:700px){ .gstep.done{display:none} }
+/* 받은 휴가 넣기로 가는 줄 (leave.js lvGrantGo) */
+.lvgrantgo{display:block;margin:4px 0 8px;font-size:15px;font-weight:600;color:var(--mil)}
+/* 어두운 화면: 주 버튼(.ddok)을 밝은 흰 덩어리 대신 국방색으로 ("달력에서 휴가 칠하기"만 튀어 보였어요) */
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ddok{background:var(--mil);color:var(--bg)}}
+:root[data-theme="dark"] .ddok{background:var(--mil);color:var(--bg)}

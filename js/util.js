@@ -24,6 +24,8 @@ const $=id=>document.getElementById(id);  // $("q") = 화면에서 id가 q인 �
 //   tag    : 스티커 글자 (짧게, "확인 필요"·"한도 끝남"·"입력 확인"처럼)
 //   detail : 펼쳤을 때 보일 내용 (HTML, 부르는 쪽에서 esc 해서 넘겨요)
 //   kind   : "warn"(노란색, 기본) | "info"(회색)
+// 데이터의 check(확인할 일)가 "받는 방식"만 묻는지: 금액·조건엔 영향이 없어서 결과 화면 스티커 대신 [자세히]에만 적어요 (alerts.js·ui.js)
+function checkPayoutOnly(t){ return /방식|입금/.test(String(t||"")) && !/한도|실적|횟수|금액/.test(String(t||"")); }
 function warnTag(tag, detail, kind="warn"){
   return `<details class="wtag ${kind}"><summary><span aria-hidden="true">⚠</span> ${tag}</summary><div class="wtd">${detail}</div></details>`;
 }

@@ -107,6 +107,7 @@ function renderResult(res){
   if(res.fillHint){ const h=res.fillHint;
     notes.push({t:`${josa(h.card.short,"은","는")} 기록상 이번 달 실적이 ${man(h.now)}이라, 이 결제로 ${man(h.level)}을 넘기면 다음 달 혜택이 살아날 수 있어요 (최근 기록 기준 한 달 약 ${won(h.raw)}원). `+
       `기록하지 않은 결제가 있으면 이미 넘었을 수 있어서 추천에는 넣지 않았어요. 지난달 실적을 카드사 앱 숫자로 넣어 두면(아래 내 카드 → 고치기) 기록이 얼마나 빠졌는지 알 수 있어서 다음부터 추천에 넣을 수 있어요.`}); }
+  if(w) w.combo.forEach(x=>{ if(x.b.check && checkPayoutOnly(x.b.check)) notes.push({t:`확인 필요: ${x.b.check}`}); });   // 받는 방식만 확인할 일 (alerts.js)
   if(res.unknown) notes.push({t:"혜택 목록에 없는 곳이라 모든 가맹점에 주는 기본 혜택만 계산했어요."});
   if(res.eventNote) notes.push({t:"행사상품이나 주요품목(간편식·음료·아이스크림)이면 추가 할인이 있어요. 기록한 뒤 가계부에서 그 기록을 눌러 체크하면 반영돼요."});
   { const seen=new Set(); notes=notes.filter(n=>!seen.has(n.t) && seen.add(n.t)); }   // 같은 안내 두 번 안 보이게
@@ -211,6 +212,8 @@ function capNote(x){
   if(b.per_max && x.value>=b.per_max) return ` (최대 ${won(b.per_max)}원)`;
   if(b.day_lim && x.value>=b.day_lim) return ` (하루 최대 ${won(b.day_lim)}원)`;
   if(b.mon_lim && x.value>=b.mon_lim) return ` (한 달 최대 ${won(b.mon_lim)}원)`;
+  // 카드 전체 혜택 한도(pool)에 걸린 경우: KB CGV 35%인데 15,000원에 5,000원 → "(이번 달 혜택 한도 남은 5,000원)" (2026-11 사용 후기 2)
+  if(b.pool && x.poolLeft!=null && x.value>=x.poolLeft) return ` (이번 달 혜택 한도 남은 ${won(x.poolLeft)}원)`;
   return "";
 }
 function switchWhy(res){

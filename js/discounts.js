@@ -49,10 +49,12 @@ function loadDiscounts(){
 function discountsFilter(D, opt){
   const q=String(opt.q||"").replace(/\s+/g,"").toLowerCase();
   const live=D.places.filter(p=>p.s===opt.src && (!p.to || p.to>=opt.today) && (!p.from || p.from<=opt.today));
-  const cats={}; live.forEach(p=>{ cats[p.c]=(cats[p.c]||0)+1; });
-  const list=live.filter(p=>(!opt.cat || opt.cat==="전체" || p.c===opt.cat)
-    && (!q || [p.n,p.m,p.area,p.a,p.d,p.k].join(" ").replace(/\s+/g,"").toLowerCase().includes(q)));
-  return {list, cats, total:live.length};
+  // 분류 숫자(cats·total)는 검색어로 거른 뒤에 세요 (분류로는 안 거른 수). 예전엔 검색 전 숫자라
+  //   "치킨"으로 3곳만 보이는데 "전체 135 · 음식점 101"이 나왔어요 (2026-11 사용 후기 2)
+  const hit=live.filter(p=>!q || [p.n,p.m,p.area,p.a,p.d,p.k].join(" ").replace(/\s+/g,"").toLowerCase().includes(q));
+  const cats={}; hit.forEach(p=>{ cats[p.c]=(cats[p.c]||0)+1; });
+  const list=hit.filter(p=>!opt.cat || opt.cat==="전체" || p.c===opt.cat);
+  return {list, cats, total:hit.length};
 }
 
 // ---------- 지도 앱으로 열기 ----------
@@ -97,6 +99,9 @@ function openMap(p){
 
 // ---------- 할인업소 탭 ----------
 let dcShown=[];   // 지금 목록에 보이는 가게들 (지도 버튼이 몇 번째 가게인지로 찾아요)
+// 현금으로 내야 할인되는 가게("5%할인(현금)")는 [낼 카드]를 안 보여줘요. 카드를 내면 그 할인을 못 받아서요
+//   ("카드 이용시 5% 할인"처럼 카드도 적혀 있으면 보여줘요) (2026-11 사용 후기 2)
+function dcCashOnly(p){ const d=String(p.d||""); return /현금/.test(d) && !/카드/.test(d); }
 function dcRow(p, i){
   const word=DC_CARD_WORD[p.c];
   const tel=(p.t||"").split("/")[0].replace(/[^0-9]/g,"");
@@ -108,13 +113,20 @@ function dcRow(p, i){
     ${p.to?`<p class="ddnote">${esc(p.to)}까지</p>`:""}
     <div class="svbtns">${tel?`<a class="ddx" href="tel:${tel}" data-ext>전화</a>`:""}
       ${p.url?`<a class="ddx" href="${esc(p.url)}" target="_blank" rel="noopener" data-ext>🔗 안내 페이지</a>`:`<button type="button" class="ddx" data-dcmap="${i}">지도</button>`}
-      ${word?`<button type="button" class="ddx" data-dccard="${esc(word)}">낼 카드</button>`:""}</div></div>`;
+      ${word && !dcCashOnly(p)?`<button type="button" class="ddx" data-dccard="${esc(p.n)}">낼 카드</button>`:""}</div></div>`;
 }
 function dcListHtml(r){
   if(!r.list.length) return `<p class="ddsub">${dcQuery?`"${esc(dcQuery)}"(으)로 찾은 가게가 없어요.`:"이 분류에는 가게가 없어요."}</p>`;
   dcShown=r.list.slice(0,dcShow);
   return dcShown.map((p,i)=>dcRow(p,i)).join("")
     + (r.list.length>dcShow ? `<button type="button" class="ddlink" id="dcMore">${r.list.length-dcShow}곳 더 보기</button>` : "");
+}
+// 분류 버튼 줄: 숫자는 검색어로 거른 뒤의 곳 수예요 (all = 검색어만 적용하고 분류는 "전체"로 거른 결과).
+//   예전엔 검색해도 "전체 135 · 음식점 101"이 그대로라 3곳만 보이는데 헷갈렸어요 (2026-11 사용 후기 2)
+function dcChipsHtml(all, cat){
+  const cats=Object.entries(all.cats).sort((a,b)=>b[1]-a[1]);
+  if(cat!=="전체" && !all.cats[cat]) cats.push([cat,0]);   // 고른 분류가 검색 결과에 없어도 버튼은 남겨요 (0곳)
+  return [["전체",all.total], ...cats].map(([c,n])=>`<button type="button" class="${c===cat?"on":""}" data-dccat="${esc(c)}">${esc(c)} ${n}</button>`).join("");
 }
 function discountsHtml(){
   const head=`<div class="ddh"><b>장병 할인업소</b></div>`;
@@ -125,10 +137,9 @@ function discountsHtml(){
   const all=discountsFilter(D, {src:src.id, cat:"전체", q:dcQuery, today:iso(today())});
   const cat = st.cat && all.cats[st.cat] ? st.cat : "전체";
   const r = cat==="전체" ? all : discountsFilter(D, {src:src.id, cat, q:dcQuery, today:iso(today())});
-  const cats=Object.entries(r.cats).sort((a,b)=>b[1]-a[1]);
-  return head+`<div class="svform"><label>지역<select id="dcSrc">${D.sources.map(s=>`<option value="${s.id}" ${s.id===src.id?"selected":""}>${esc(s.label)} (${s.count}곳)</option>`).join("")}</select></label>
+  return head+`<div class="svform dcform"><label>지역<select id="dcSrc">${D.sources.map(s=>`<option value="${s.id}" ${s.id===src.id?"selected":""}>${esc(s.label)} (${s.count}곳)</option>`).join("")}</select></label>
       <label>검색<input type="search" id="dcQ" value="${esc(dcQuery)}" placeholder="예: 짜장, 미용실, 문산" autocomplete="off"></label></div>
-    <div class="dcchips swipe-no">${[["전체",r.total], ...cats].map(([c,n])=>`<button type="button" class="${c===cat?"on":""}" data-dccat="${esc(c)}">${esc(c)} ${n}</button>`).join("")}</div>
+    <div class="dcchips swipe-no" id="dcChips">${dcChipsHtml(all, cat)}</div>
     <div id="dcList">${dcListHtml(r)}</div>
     <p class="ddnote">출처: ${esc(src.publisher)} (${esc(src.updated||"기준일 모름")} 기준) · 가기 전에 가게에 확인해 주세요</p>`;
 }
@@ -136,21 +147,29 @@ function bindDiscounts(){
   if(!window.DISCOUNTS) return;
   const upd=patch=>{ S.discount={...discountState(), ...patch}; dcShow=DC_PAGE; save(); renderDcTab(); };
   if($("dcSrc")) $("dcSrc").onchange=e=>{ dcQuery=""; upd({src:e.target.value, cat:"전체"}); };
-  document.querySelectorAll("[data-dccat]").forEach(b=>b.onclick=()=>upd({cat:b.dataset.dccat}));
+  const bindChips=()=>document.querySelectorAll("[data-dccat]").forEach(b=>b.onclick=()=>upd({cat:b.dataset.dccat}));
+  bindChips();
   // 검색: 글자를 칠 때마다 아래 목록만 다시 그려요 (칸 전체를 다시 그리면 키보드가 닫혀요)
   const drawList=()=>{
-    const D=window.DISCOUNTS, src=$("dcSrc").value, on=document.querySelector("[data-dccat].on");
-    $("dcList").innerHTML=dcListHtml(discountsFilter(D,{src, cat:on?on.dataset.dccat:"전체", q:dcQuery, today:iso(today())}));
+    const D=window.DISCOUNTS, src=$("dcSrc").value, on=document.querySelector("[data-dccat].on"), cat=on?on.dataset.dccat:"전체";
+    $("dcList").innerHTML=dcListHtml(discountsFilter(D,{src, cat, q:dcQuery, today:iso(today())}));
+    if($("dcChips")){ $("dcChips").innerHTML=dcChipsHtml(discountsFilter(D,{src, cat:"전체", q:dcQuery, today:iso(today())}), cat); bindChips(); }
     bindDcList();
   };
   if($("dcQ")) $("dcQ").oninput=e=>{ dcQuery=e.target.value; dcShow=DC_PAGE; drawList(); };
   const bindDcList=()=>{
     if($("dcMore")) $("dcMore").onclick=()=>{ dcShow+=DC_PAGE; drawList(); };
     document.querySelectorAll("[data-dcmap]").forEach(b=>b.onclick=()=>{ const p=dcShown[+b.dataset.dcmap]; if(p) openMap(p); });
-    // "낼 카드": 카드 추천 탭에서 그 분류의 내 카드 혜택을 보여줘요 (금액을 넣으면 한 장 골라 줘요)
+    // "낼 카드": 카드 추천 탭 입력 칸에 가게 이름을 넣고 금액만 붙이게 해요 ("두리치킨 2만원" → 한 장 추천)
+    //   예전엔 분류 낱말("식당")로 바로 검색해서, 그 동네 가게와 상관없는 "아웃백 20%"가 나왔어요 (2026-11 사용 후기 2).
+    //   대부분의 동네 가게는 카드 혜택이 없어서 "혜택 없음 · 실적은 ○○에 쌓기"가 나오는 게 맞는 답이에요
     document.querySelectorAll("[data-dccard]").forEach(b=>b.onclick=()=>{
       showTab("reco"); window.scrollTo(0,0);
-      $("q").value=b.dataset.dccard; if(typeof syncClr==="function") syncClr(); run(b.dataset.dccard,false);
+      const name=b.dataset.dccard;
+      $("q").value=name+" "; if(typeof syncClr==="function") syncClr();
+      if(typeof renderResult==="function") renderResult(null);
+      hint(`금액을 붙여 주세요. 예: ${name} 2만원`);
+      $("q").focus();
     });
   };
   bindDcList();
