@@ -217,6 +217,61 @@ function serve() {
     ok("지난달 실적 0원이면 4장 모두 '부족'", st2.length === 4 && st2.every(t => /부족/.test(t)), st2);
     await p.context().close();
   }
+  // ---------- 5-1b. 지난달 실적 "모르겠어요"(입력 전): PX는 실적 없이 먼저, 혜택 없음엔 까닭 스티커 (2026-11 사용 후기 2) ----------
+  {
+    const p = await open("2026-11-11T12:00:00+09:00", { ...base, service: { start: "2026-06-02", branch: "air" }, promoSeen: "일병", myCards: ["KB국민 나라사랑", "IBK 나라사랑"] }, 375);
+    await p.click("#t-reco"); await p.waitForTimeout(250);
+    ok("실적 입력 전: 실적 넣기 상자 맨 위에 'PX 할인은 지난달 실적 없이' 한 줄", /PX 할인은 지난달 실적 없이/.test(await txt(p, "#perfask")) && /2만원이면 .+원/.test(await txt(p, "#perfask")), await txt(p, "#perfask"));
+    await p.setViewportSize({ width: 375, height: 667 }); await p.waitForTimeout(250);
+    { const o = await p.evaluate(() => document.scrollingElement.scrollHeight - innerHeight);
+      ok("실적 입력 전: PX 줄이 생겨도 카드 추천 탭 스크롤 없음 (375×667)", o <= 0, o); }
+    // 1세대 iPhone SE(320×568)도 탭·결과 모두 스크롤 없이 (2026-11: 실적 넣기 상자가 있으면 144px 넘쳤어요)
+    await p.setViewportSize({ width: 320, height: 568 }); await p.waitForTimeout(250);
+    { const o = await p.evaluate(() => document.scrollingElement.scrollHeight - innerHeight);
+      ok("실적 입력 전: 320×568에서도 카드 추천 탭 스크롤 없음", o <= 0, o); }
+    for (const q of ["PX 2만원", "스벅"]) {
+      await p.fill("#q", q); await p.press("#q", "Enter"); await p.waitForTimeout(250);
+      const o = await p.evaluate(() => document.scrollingElement.scrollHeight - innerHeight);
+      ok(`320×568: '${q}' 결과도 스크롤 없음`, o <= 0, o);
+    }
+    await p.fill("#q", ""); await p.evaluate(() => renderResult(null));
+    await p.setViewportSize({ width: 375, height: 667 }); await p.waitForTimeout(250);
+    await p.click("[data-pxnow]"); await p.waitForTimeout(250);
+    ok("PX 줄을 누르면 PX 2만원 결과", /PX 20,000원/.test(await txt(p, "#result")) && await p.locator("#result .slab:not(.none)").count() === 1);
+    await p.fill("#q", "CGV 1만5천원"); await p.press("#q", "Enter"); await p.waitForTimeout(250);
+    ok("혜택 없음이 실적 입력 전 때문이면 '⚠ 지난달 실적 입력 전' 스티커", /지난달 실적 입력 전/.test(await txt(p, "#result .wtags")) && /10만원 이상부터/.test(await p.locator("#result .wtags").textContent()));
+    await p.locator("#result .wtag summary", { hasText: "실적 입력 전" }).click(); await p.click("[data-perfgo]"); await p.waitForTimeout(250);
+    ok("스티커의 '지난달 실적 넣기' → 결과 닫고 실적 넣기 상자가 펼쳐져요", (await p.locator("#result .slab").count()) === 0 && await p.locator("#perfask details[open]").count() === 1);
+    ok("콘솔 오류 없음 (실적 입력 전)", !p.errs.length, p.errs);
+    await p.context().close();
+  }
+  // ---------- 5-1c. 사용 후기 2: 할인업소·다른 사람·한도 표시·확인 필요 스티커 (2026-11) ----------
+  {
+    const p = await open("2026-11-11T12:00:00+09:00", { ...base, service: { start: "2026-06-02", branch: "air" }, promoSeen: "일병", myCards: ["KB국민 나라사랑", "IBK 나라사랑"],
+      last: { "KB국민 나라사랑": 100000, "IBK 나라사랑": 80000 }, lastSrc: { "KB국민 나라사랑": "user", "IBK 나라사랑": "user" }, perfMonth: "2026-11" });
+    await p.click("#t-reco"); await p.waitForTimeout(200);
+    const ask = async q => { await p.fill("#q", q); await p.press("#q", "Enter"); await p.waitForTimeout(200); return txt(p, "#result"); };
+    ok("혜택 한도에 걸리면 '(이번 달 혜택 한도 남은 ○원)'", /이번 달 혜택 한도 남은 5,000원/.test(await ask("CGV 1만5천원")));
+    { const t = await ask("PX 2만원");
+      ok("받는 방식만 확인할 일은 스티커 대신 [자세히]에", !/확인 필요/.test(await txt(p, "#result .wtags")) && /할인 방식/.test(await p.locator("#result .notes").textContent()), t); }
+    await p.click("#t-dc"); await p.waitForFunction(() => window.DISCOUNTS, null, { timeout: 10000 }); await p.waitForTimeout(200);
+    await p.fill("#dcQ", "치킨"); await p.waitForTimeout(200);
+    { const n = await p.locator(".dcrow").count(), chip = await txt(p, '#dcChips [data-dccat="전체"]');
+      ok("할인업소: 검색하면 분류 숫자도 검색 결과 수로", chip === `전체 ${n}`, [chip, n]); }
+    ok("할인업소: 현금만 할인되는 가게엔 [낼 카드]가 없어요", await p.evaluate(() => [...document.querySelectorAll(".dcrow")].every(r => !/현금/.test(r.querySelector(".dcd").textContent) || /카드/.test(r.querySelector(".dcd").textContent) || !r.querySelector("[data-dccard]"))));
+    { const name = await p.locator("[data-dccard]").first().getAttribute("data-dccard");
+      await p.locator("[data-dccard]").first().click(); await p.waitForTimeout(200);
+      ok("할인업소 [낼 카드] → 입력 칸에 가게 이름 + 금액을 붙이라는 안내", (await p.inputValue("#q")).trim() === name && /금액/.test(await txt(p, "#hint")), [await p.inputValue("#q"), await txt(p, "#hint")]); }
+    await p.click("#t-svc"); await p.waitForTimeout(200);
+    await p.evaluate(() => { S.others = [{ id: "a", name: "민호", start: "2026-03-10", branch: "army" }]; save(); renderSvcTab(); });
+    const oth = p.locator("details.svfold", { hasText: "다른 사람 D-day" }).first();
+    await oth.locator("summary").first().click(); await p.waitForTimeout(200);
+    await p.fill("#otName", "민호"); await p.evaluate(() => { const i = $("otStart"); i.value = "2026-03-10"; });
+    await p.click("#otSave"); await p.waitForTimeout(200);
+    ok("다른 사람: 같은 이름·입대일은 두 번 안 들어가요", await p.evaluate(() => S.others.length) === 1 && /이미/.test(await txt(p, "#otMsg")));
+    ok("콘솔 오류 없음 (사용 후기 2)", !p.errs.length, p.errs);
+    await p.context().close();
+  }
   // ---------- 5-2. 입대일 없이 쓰기 (2026-11 사용자 의견 "입대일 안 넣어도 쓸 수 있게") ----------
   {
     const p = await open("2026-11-06T12:00:00+09:00", { started: { v: 1 }, onboardedAt: "2026-11-01", nick: "민수" });

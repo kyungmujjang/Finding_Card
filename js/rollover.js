@@ -202,6 +202,19 @@ function bindPerfPick(root){
 }
 // 카드 추천 탭: 지난달 실적을 아직 안 넣은 카드가 있으면 "실적 넣기" 상자 (#perfask)
 //   "나중에"를 누르면 오늘은 안 보여요 (S.perfAskLater = 오늘 날짜)
+// 실적 넣기 전에도 바로 받는 혜택 = PX (2026-11 사용 후기 2, 사용자 의견 "군인 대상 앱이니까 PX 할인은 실적이 필요 없잖아, 먼저 보여주자")
+//   지난달 사용액을 "모르겠어요"로 넘긴 사람은 편의점·스벅·CGV… 거의 다 "혜택 없음"만 봐서 첫날 앱을 지울 수 있어요.
+//   나라사랑카드 4장의 PX 혜택은 모두 지난달 실적을 안 봐요(하나·신한 "없음", KB·IBK "현역병"만). 그래서 실적 넣기 상자
+//   맨 위에 "PX 2만원이면 ○○ ○원"을 실제 계산(recommend)으로 한 줄 보여주고, 누르면 그 결과로 가요.
+//   - 숫자는 지어내지 않고 지금 내 카드·한도·오늘 날짜로 계산한 값이에요 (오늘 PX 한도를 다 썼으면 0원이라 줄을 안 그려요)
+//   - <button>이 아니라 role="button"인 div예요: button 글자는 "사용자가 하는 말"이라 말투가 반대로 바뀌어서요 (tone.js TONE_USER)
+const PX_NOW_Q = "PX 2만원";
+function pxNowHtml(){
+  if(typeof recommend!=="function") return "";
+  const r=recommend(PX_NOW_Q), w=r && r.rank && r.rank[0];
+  if(!w || !(r.top>0)) return "";
+  return `<div class="pxnow" role="button" tabindex="0" data-pxnow><span>PX 할인은 지난달 실적 없이 받아요</span><b>PX 2만원이면 ${esc(w.card.short)} ${won(r.top)}원 ›</b></div>`;
+}
 function renderPerfAsk(){
   const box=$("perfask"); if(!box) return;
   const need=myCards().filter(c=>lastBadge(c.name)==="입력 전").map(c=>c.name);
@@ -209,11 +222,14 @@ function renderPerfAsk(){
   box.hidden=false;
   // 접힌 한 줄로 시작해요 (카드 추천 탭이 스크롤 없이 한 화면에 들어오게). 누르면 구간 버튼이 펼쳐져요
   const open=box.querySelector("details")?.open || false;
-  box.innerHTML=`<details class="svfold paf"${open?" open":""}><summary class="ddh"><b>지난달 실적을 넣어 주세요</b><span class="ddd sm">${need.length}장</span></summary>
+  box.innerHTML=pxNowHtml()+`<details class="svfold paf"${open?" open":""}><summary class="ddh"><b>지난달 실적을 넣어 주세요</b><span class="ddd sm">${need.length}장</span></summary>
     <p class="bs">넣기 전엔 실적 조건이 있는 혜택이 0원으로 나와요.</p>
     ${perfPickHtml(need)}
     <div class="svbtns"><button type="button" class="ddok" id="paSave">저장</button><button type="button" class="ddx" id="paLater">오늘은 그만 보기</button></div></details>`;
   bindPerfPick(box);
+  const px=box.querySelector("[data-pxnow]");
+  if(px){ const go=()=>{ $("q").value=PX_NOW_Q; syncClr(); hint(""); run(PX_NOW_Q,false); };
+    px.onclick=go; px.onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); go(); } }; }
   $("paSave").onclick=()=>{
     box.querySelectorAll("[data-last]").forEach(i=>{ if(i.value!=="") setLast(i.dataset.last, i.value, "user"); });
     changed();

@@ -10,7 +10,8 @@ function renderResult(res){
   // "통신비"처럼 통신사를 말하지 않았고 설정에도 없으면, 결과 위에서 한 번 고르게 해요 (parse.js carrierOK, 2026-11)
   //   고르면 S.carrier에 저장하고 다시 계산해요(changed → run). ⚙️ 설정 탭 💳 내 카드에서도 바꿀 수 있어요
   const askCarrier = res.cat==="통신" && !S.carrier && typeof carriersIn==="function" && !carriersIn(res.label).length;
-  const q=`<div class="query">${iso(res.d)!==iso(today())?md(iso(res.d))+" · ":""}${esc(res.label)} ${won(res.amount)}원${res.assumed?" (금액을 못 들어서 1만원으로 계산)":""}</div>`
+  // 날짜를 말했거나 금액을 못 들은 경우(.dated)는 키 작은 폰에서도 이 줄을 남겨요 (css 높이 600px 이하)
+  const q=`<div class="query${iso(res.d)!==iso(today())||res.assumed?" dated":""}">${iso(res.d)!==iso(today())?md(iso(res.d))+" · ":""}${esc(res.label)} ${won(res.amount)}원${res.assumed?" (금액을 못 들어서 1만원으로 계산)":""}</div>`
     + (askCarrier ? `<div class="chips carrier"><span class="muted">쓰는 통신사</span>${CARRIERS.map(([n])=>`<button type="button" data-carrier="${esc(n)}">${esc(n)}</button>`).join("")}</div>` : "");
   // 목록에 없는 곳이라도 "모든 가맹점" 기본 혜택(all)을 주는 카드가 있으면 그대로 추천해요 (지금 나라사랑카드 4장엔 없어요)
   if(res.unknown && !(res.rank && res.top>0)){
@@ -92,6 +93,10 @@ function renderResult(res){
   // "영화 1만5천원"처럼 분류만 말해서 0원이면, 혜택이 있는 가맹점을 버튼으로 바로 고르게 해요 (2026-11).
   //   예전엔 이 안내가 "자세히" 안 notes에만 있었는데, 0원 화면은 notes를 안 그려서 아예 안 보였어요
   const brandPick = res.top>0 ? "" : brandChipsHtml(res);
+  // "혜택 없음"인데 그 까닭이 "지난달 실적 입력 전"이면 결과 화면에 바로 스티커로 (2026-11 사용 후기 2).
+  //   예전엔 [자세히] 안에만 적혀서, 처음 화면에서 "모르겠어요"를 누른 사람은 어디서나 "혜택 없음"만 보고 까닭을 몰랐어요.
+  //   내용: 실적을 넣으면 받는 혜택(카드마다 하나) + "지난달 실적 넣기" (누르면 결과를 닫고 실적 넣기 상자를 펼쳐요)
+  const lockedHtml = res.top>0 ? "" : perfLockedTag(res);
   // 1위 카드의 혜택이 지난달 실적에 달려 있는데 실적이 확정 전(추정·미입력)이면 알려주기
   if(w && w.combo.some(x=>/\d+만원 이상/.test(String(x.b.perf||""))) && !lastConfirmed(w.card.name))
     notes.push({t:`${w.card.short} 지난달 실적(${won(S.last[w.card.name]||0)}원)이 ${lastBadge(w.card.name)} 값이에요. 카드사 앱 숫자로 고치면 추천이 더 정확해져요. (아래 내 카드 → 고치기)`, warn:true});
@@ -103,6 +108,7 @@ function renderResult(res){
   if(res.fillHint){ const h=res.fillHint;
     notes.push({t:`${josa(h.card.short,"은","는")} 기록상 이번 달 실적이 ${man(h.now)}이라, 이 결제로 ${man(h.level)}을 넘기면 다음 달 혜택이 살아날 수 있어요 (최근 기록 기준 한 달 약 ${won(h.raw)}원). `+
       `기록하지 않은 결제가 있으면 이미 넘었을 수 있어서 추천에는 넣지 않았어요. 지난달 실적을 카드사 앱 숫자로 넣어 두면(아래 내 카드 → 고치기) 기록이 얼마나 빠졌는지 알 수 있어서 다음부터 추천에 넣을 수 있어요.`}); }
+  if(w) w.combo.forEach(x=>{ if(x.b.check && checkPayoutOnly(x.b.check)) notes.push({t:`확인 필요: ${x.b.check}`}); });   // 받는 방식만 확인할 일 (alerts.js)
   if(res.unknown) notes.push({t:"혜택 목록에 없는 곳이라 모든 가맹점에 주는 기본 혜택만 계산했어요."});
   if(res.eventNote) notes.push({t:"행사상품이나 주요품목(간편식·음료·아이스크림)이면 추가 할인이 있어요. 기록한 뒤 가계부에서 그 기록을 눌러 체크하면 반영돼요."});
   { const seen=new Set(); notes=notes.filter(n=>!seen.has(n.t) && seen.add(n.t)); }   // 같은 안내 두 번 안 보이게
@@ -125,10 +131,11 @@ function renderResult(res){
   // 결제 버튼은 카드 상자·경고 스티커 바로 아래 (경고 스티커(한 줄)는 결제 전에 봐야 해서 위에 둬요)
   if(res.top>0) el.innerHTML = q+slab+alerts+
     `<button class="pay" data-pay="${c.name}">${c.short} 카드로 결제했어요</button>`+rowBtns;
-  else el.innerHTML = q+slab+brandPick+(sw?`<div class="wtags">${sw}</div>`:"")+
+  else el.innerHTML = q+slab+brandPick+((sw||lockedHtml)?`<div class="wtags">${sw}${lockedHtml}</div>`:"")+
     `<button class="pay" data-pay="${c.name}">${c.short} 카드로 결제했어요</button>`+rowBtns;
   el.querySelectorAll("[data-pay]").forEach(b=>b.onclick=()=>pay(b.dataset.pay));
   el.querySelectorAll("[data-split]").forEach(b=>b.onclick=()=>paySplit(b.dataset.split));
+  el.querySelectorAll("[data-perfgo]").forEach(b=>b.onclick=perfAskOpen);
   el.querySelectorAll("[data-brand]").forEach(b=>b.onclick=()=>{ const t=`${b.dataset.brand} ${res.amount}원`; $("q").value=t; run(t); });
   el.querySelectorAll("[data-carrier]").forEach(b=>b.onclick=()=>{ S.carrier=b.dataset.carrier; changed(); });
   revealPay(el);
@@ -178,6 +185,26 @@ function limitText(L, d){
 }
 // "왜 평소 카드가 아니죠?" — 한도·횟수만 아니면 1위였을 카드가 있으면, 그 이유를 결과 바로 아래에 보여줘요.
 // 예: 하나 PX 5천원 결제를 반복하면 하나 월 한도 5천원이 차서 신한이 1위가 돼요.
+// 지난달 실적을 "입력 전"인 카드가, 실적 조건 때문에 이 결제에서 못 받은 혜택 → "⚠ 지난달 실적 입력 전" 스티커
+//   (calc.js checkPerf의 "지난달 실적 ○ (기준 ○)" 이유로 알아봐요. "대략"·"확인됨"처럼 사용자가 넣은 값이면 안 띄워요)
+function perfLockedTag(res){
+  const rows=[];
+  (res.rank||[]).forEach(r=>{
+    if(lastBadge(r.card.name)!=="입력 전") return;
+    const x=(r.results||[]).find(x=>/^지난달 실적 .*\(기준/.test(x.why||"")); if(!x) return;
+    const need=String(x.b.perf||"").match(/(\d+)만원 이상/);
+    rows.push(`${esc(r.card.short)} · ${esc(String(x.b.merch).replace(/\(.*?\)/g,"").split(/[,·]/)[0].trim())} ${esc(benefitSizeText(x.b))}${need?` · 지난달 ${need[1]}만원 이상부터`:""}`);
+  });
+  if(!rows.length) return "";
+  return warnTag("지난달 실적 입력 전", rows.join("<br>")+`<br><button type="button" class="ddok" data-perfgo>지난달 실적 넣기</button>`);
+}
+// 결과를 닫고 카드 추천 탭의 "지난달 실적 넣기" 상자를 펼쳐요 (결과가 있는 동안엔 css가 그 상자를 숨겨서)
+function perfAskOpen(){
+  $("q").value=""; syncClr(); hint(""); renderResult(null);
+  renderPerfAsk();
+  const d=document.querySelector("#perfask details"); if(!d) return;
+  d.open=true; d.dispatchEvent(new Event("toggle"));
+}
 // 할인율 혜택이 한도에 걸려 덜 받을 때 붙일 말 (renderResult 카드 그림의 혜택 이름 뒤)
 //   1회 최대(per_max) → 하루 한도(day_lim) → 한 달 한도(mon_lim) 순서로, 이번에 받는 금액이 그 한도와 같으면 붙여요.
 //   이미 받은 게 있어서 덜 받는 경우는 카드 그림 위 한도 상태 줄(limitText)이 따로 알려줘요
@@ -186,6 +213,8 @@ function capNote(x){
   if(b.per_max && x.value>=b.per_max) return ` (최대 ${won(b.per_max)}원)`;
   if(b.day_lim && x.value>=b.day_lim) return ` (하루 최대 ${won(b.day_lim)}원)`;
   if(b.mon_lim && x.value>=b.mon_lim) return ` (한 달 최대 ${won(b.mon_lim)}원)`;
+  // 카드 전체 혜택 한도(pool)에 걸린 경우: KB CGV 35%인데 15,000원에 5,000원 → "(이번 달 혜택 한도 남은 5,000원)" (2026-11 사용 후기 2)
+  if(b.pool && x.poolLeft!=null && x.value>=x.poolLeft) return ` (이번 달 혜택 한도 남은 ${won(x.poolLeft)}원)`;
   return "";
 }
 function switchWhy(res){

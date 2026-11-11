@@ -793,6 +793,11 @@ b.over{color:#C0392B}
 .ob-safe span{font-size:14px;color:var(--muted);line-height:1.5}
 #perfask .paf{margin:0}
 #perfask .paf>summary b{font-size:15px}
+/* 실적 넣기 상자 맨 위 "PX 할인은 지난달 실적 없이 받아요 · 2만원이면 ○○ ○원 ›" (rollover.js pxNowHtml, 2026-11) */
+#perfask .pxnow{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 14px;margin:0 0 8px;
+  background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);cursor:pointer;font-size:14px}
+#perfask .pxnow b{color:var(--mil);font-weight:600;white-space:nowrap}
+#perfask .wtd .ddok,.wtd .ddok{margin-top:8px}
 
 /* ===== 실적 구간별 혜택 (rollover.js perfTiersHtml) — 내 카드 상자 안 ===== */
 .ptiers{margin:8px 0 0}
@@ -1283,3 +1288,41 @@ main:has(> #tab-reco:not([hidden])){padding-bottom:16px}
 #tab-reco .dock .chips.ex{padding:8px 0 2px}
 #tab-reco .dock .hint:empty{display:none}
 #tab-reco #bschips{padding-top:8px}
+
+/* ---------- 사용 후기 2 (2026-11, 작은 폰·어두운 화면) ---------- */
+/* 금액 버튼 줄(얼마 쓰세요?)은 옆으로 밀리지 않고 감싸요: 320px에서 "5만원"이 잘렸어요 */
+.amtq .chips{flex-wrap:wrap;overflow:visible}
+/* 할인업소: 좁은 폰에선 지역·검색 칸을 한 줄씩 ("경기 포천시 (135"처럼 잘렸어요) */
+@media (max-width:360px){ .dcform{grid-template-columns:1fr} }
+/* D-day 칸 전역일 요일: 좁은 폰에선 값 대신 칸 제목 옆에 ("28.3.1"만 보이고 요일이 사라졌어요) */
+.ddtiles span .twd2{display:none;font-style:normal}
+@media (max-width:360px){ .ddtiles span .twd2{display:inline} }
+/* 키 작은 폰: 처음 시작하기에서 끝낸 줄(✓)은 숨겨서 D-day 상자가 첫 화면에 보이게 (진행 막대 n/3은 그대로) */
+@media (max-height:700px){ .gstep.done{display:none} }
+/* 받은 휴가 넣기로 가는 줄 (leave.js lvGrantGo) */
+.lvgrantgo{display:block;margin:4px 0 8px;font-size:15px;font-weight:600;color:var(--mil)}
+/* 어두운 화면: 주 버튼(.ddok)을 밝은 흰 덩어리 대신 국방색으로 ("달력에서 휴가 칠하기"만 튀어 보였어요) */
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ddok{background:var(--mil);color:var(--bg)}}
+:root[data-theme="dark"] .ddok{background:var(--mil);color:var(--bg)}
+/* 아주 키 작은 폰(높이 600px 이하, 1세대 iPhone SE 320×568): 실적 넣기 상자가 있으면 카드 추천 탭이 144px 넘쳤어요.
+   그때만 "이번 달 챙길 혜택"을 숨기고(실적을 넣으면 다시 보여요) PX 줄은 한 줄로 ("PX 2만원이면 ○○ ○원 ›"만) */
+@media (max-height:600px){
+  #tab-reco:has(#perfask:not([hidden])) #bk-benefits{display:none !important}
+  #perfask .pxnow>span{display:none}
+  #perfask .pxnow{padding:10px 14px}
+  #tab-reco .mcard-h{display:none}   /* "내 카드" 제목: 아래 줄이 카드 이름이라 없어도 알아봐요 */
+  /* 결과 화면: 입력 칸 바로 아래 되풀이 줄("PX 20,000원")·"지갑에서 이 카드를 꺼내세요"는 숨겨요 (카드 그림이 같은 말이라서).
+     날짜를 말했으면("어제") 되풀이 줄에 날짜가 있어서 그때는 남겨요 (.query.dated) */
+  #result .query:not(.dated), #result .pick{display:none}
+  /* 카드 그림은 진짜 카드 비율(1.586) 대신 내용만큼만, 금액 없는 검색 중엔 제목·분야 버튼도 숨겨요 */
+  #tab-reco #result .slab{aspect-ratio:auto}
+  #tab-reco:has(#result .bshead) :is(h1,#bschips){display:none !important}
+}
+/* 좁은 폰(320px): [나눠 내기][자세히][현금·다른 카드]가 두 줄로 꺾여 결과가 화면을 넘쳤어요 → 한 줄에 맞게 촘촘히 (2026-11) */
+@media (max-width:360px){
+  .rsrow{flex-wrap:nowrap;gap:4px}
+  .rsrow>*{min-width:0}
+  .rsrow details.rsfold:not([open])>summary,.rsrow .rsalt{padding:6px 7px;font-size:13px;white-space:nowrap;gap:3px}
+  .rsrow details.rsfold:not([open])>summary .stv{font-size:12px}
+  .rsrow details.rsfold:not([open])>summary::after{display:none}
+}

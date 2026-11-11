@@ -236,13 +236,16 @@ function leaveHtml(){
   const headRight = L.now ? `<span class="ddd sm">휴가 중</span>` : L.next ? `<span class="ddd sm">${svcD(L.next.inDays)}</span>` : "";
   const sub = L.now ? `${esc(L.now.type)} ${md(L.now.from)}~${md(L.now.to)} · 잘 쉬고 오세요`
     : L.next ? `다음 휴가: ${esc(L.next.plan.type)} ${md(L.next.plan.from)}~${md(L.next.plan.to)} (${L.next.plan.days}일)`
-    : L.granted ? `남은 휴가 ${L.left}일` : "받은 휴가를 넣어 주세요";
+    : L.granted ? `남은 휴가 ${L.left}일` : "";
   // 다음(또는 지금) 휴가 날 기준 카드 혜택
   const lp=L.now||(L.next&&L.next.plan), ben=lp ? leaveBenefits(svcDate(lp.from)) : [];
   // 가장 최근에 다녀온 휴가에 쓴 돈 (가계부 기록 기준)
   const past=L.trips.filter(p=>p.to<iso(today())).pop(), pastSpent=past ? leaveSpent(past) : 0;
   return `<div class="ddh"><b>휴가</b>${headRight}</div>
-    <p class="ddsub">${sub}</p>
+    ${sub?`<p class="ddsub">${sub}</p>`:""}
+    ${/* 받은 휴가를 아직 안 넣었으면 맨 위 줄을 누르면 아래 "받은 휴가 넣기·고치기"로 바로 가요.
+         예전엔 "받은 휴가를 넣어 주세요" 글만 있고 넣는 칸은 표·휴가비 예산 아래라 찾기 어려웠어요 (2026-11 사용 후기 2) */""}
+    ${!L.now && !L.next && !L.granted?`<button type="button" class="ddlink lvgrantgo" id="lvGrantGo">받은 휴가 넣기 ›</button>`:""}
     ${info?`<div class="svbtns"><button type="button" class="ddok" id="lvGoCal">달력에서 휴가 칠하기</button></div>
     <details class="fold" data-key="lv-all"><summary>군 생활 전체 보기</summary>${leaveAllHtml(info, days)}</details>`:""}
     ${leaveTableHtml(L, info, days)}
@@ -255,6 +258,10 @@ function bindLeave(){
   const upd=l=>{ saveLeave(l); svcChanged(); };
   // 휴가 칠하기는 "달력·가계부" 탭 달력에서 날짜를 꾹 눌러서 해요 (bindLeavePaint). 여기선 그 탭으로 보내기만
   if($("lvGoCal")) $("lvGoCal").onclick=()=>leaveOpenCal(iso(today()).slice(0,7));
+  if($("lvGrantGo")) $("lvGrantGo").onclick=()=>{
+    const f=document.querySelector('[data-key="lg-form"]'); if(!f) return;
+    f.open=true; f.scrollIntoView({block:"start", behavior:"smooth"});
+  };
   document.querySelectorAll("[data-lvopen]").forEach(b=>b.onclick=()=>leaveOpenCal(b.dataset.lvopen));
   // 연가 계급별 저장 (비운 칸은 0으로 봐서 빼요)
   if($("lvAnnSave")) $("lvAnnSave").onclick=()=>{

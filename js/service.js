@@ -365,7 +365,7 @@ function renderSvcTab(){
     ${st?`<div class="ddtiles">
       ${tile("복무한 날", `${won(info.served)}일`, `전체 ${won(info.total)}일`)}
       ${tile("남은 기간", `${st.leftMonths?`${st.leftMonths}개월 `:""}${st.leftDaysPart}일`, `${won(st.weeks)}주`)}
-      ${tile(`${endWord}일`, `${String(info.end.getFullYear()).slice(2)}.${info.end.getMonth()+1}.${info.end.getDate()}<span class="twd"> (${wd(info.end)})</span>`, sv.end?"직접 고친 날":`${info.end.getFullYear()}년`)}
+      ${tile(`${endWord}일<i class="twd2"> (${wd(info.end)})</i>`, `${String(info.end.getFullYear()).slice(2)}.${info.end.getMonth()+1}.${info.end.getDate()}<span class="twd"> (${wd(info.end)})</span>`, sv.end?"직접 고친 날":`${info.end.getFullYear()}년`)}
       ${tile("남은 주말", `${won(st.weekends)}일`, "토·일")}
       ${tile("남은 월급날", `${st.paydays}번`, `매달 ${typeof PAY_DAY==="number"?PAY_DAY:10}일`)}
       ${tile("남은 밥", `${won(st.meals)}끼`, "하루 3끼")}

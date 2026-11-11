@@ -56,12 +56,14 @@
 
   <section id="result" aria-live="polite"></section>
 
+  <!-- 지난달 실적을 아직 안 넣은 카드가 있을 때만: 맨 위 "PX 할인은 지난달 실적 없이" 한 줄 + 구간 버튼으로 빠르게 넣기
+       (js/rollover.js renderPerfAsk·pxNowHtml). 실적 없이 받는 PX가 먼저 보이게 챙길 혜택보다 위에 둬요 (2026-11) -->
+  <section class="stsec" id="perfask" hidden></section>
+
   <!-- 이번 달 챙길 혜택: 다가오는 혜택 날·안 쓰면 사라지는 혜택·곧 끝나는 혜택 (js/plan.js renderBookBenefits)
        예전 "이번 달 혜택" 탭에 있던 내용이에요 (2026-11 카드 추천 탭으로 옮김) -->
   <div class="bkben" id="bk-benefits" hidden></div>
 
-  <!-- 지난달 실적을 아직 안 넣은 카드가 있을 때만: 구간 버튼으로 빠르게 넣기 (js/rollover.js renderPerfAsk) -->
-  <section class="stsec" id="perfask" hidden></section>
 
   <!-- 내 카드: 실적·남은 한도·지난달 실적 + 카드별 혜택 전체 (js/cards.js) -->
   <h2 class="mcard-h"><span data-ico="card"></span>내 카드</h2>

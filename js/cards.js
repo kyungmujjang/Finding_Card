@@ -441,7 +441,7 @@ function renderSearch(q, el){
   if(!q){ el.innerHTML=""; return null; }
   const r=searchBenefits(q), body=searchHTML(r);
   // 가게·업종 이름이면 금액 버튼 (테마 묶음 "여행"·"쇼핑"은 가게가 여러 곳이라 금액 계산 대신 목록만)
-  const amts = !r.theme && !r.unknown ? `<div class="amtq"><span>얼마 쓰세요? 금액을 고르면 한도까지 계산해서 한 장 골라 드려요</span>
+  const amts = !r.theme && !r.unknown ? `<div class="amtq"><span>얼마 쓰세요?</span>
       <div class="chips">${[5000,10000,20000,50000].map(a=>`<button type="button" data-amt="${a}">${man(a)}</button>`).join("")}</div></div>` : "";
   // 카드 추천 탭(#result)에선 혜택 목록을 "새 창"(rsfold)에 넣어서 한 화면에 맞춰요 (2026-11 "한 화면에서 움직이는 게 없었으면")
   const inReco = el.id==="result";

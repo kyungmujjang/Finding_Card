@@ -63,7 +63,9 @@ function resultAlerts(res){
       ? {tag:"한도 거의 다 씀", t:`이번 결제 후 ${c.short} ${L.what} 혜택은 ${L.when} ${won(L.left)}원어치만 남아요${L.next?` · 다음엔 ${josa(L.next.short,"이","가")} 나아요`:""}`}
       : {tag:`결제 후 ${L.when} 한도 끝`, t:`이번 결제로 ${c.short} ${L.what} 혜택이 ${L.when} 끝나요 (${md(iso(L.reset))} 다시)${L.next?` · 다음엔 ${L.next.short}`:""}`}); }
   // 4) 조건 확인 필요
-  const chk=w.combo.find(x=>x.b.check); if(chk) warns.push({tag:"확인 필요", t:chk.b.check});
+  //   받는 금액은 같고 "어떻게 받는지"만 확인할 일(IBK PX "할인 방식(현장·청구) 확인")은 결제 전에 알 필요가 없어서
+  //   스티커로 띄우지 않고 [자세히] 안에만 적어요 (ui.js). 예전엔 PX를 칠 때마다 "⚠ 확인 필요"가 붙었어요 (2026-11 사용 후기 2)
+  const chk=w.combo.find(x=>x.b.check && !checkPayoutOnly(x.b.check)); if(chk) warns.push({tag:"확인 필요", t:chk.b.check});
   // warn: 첫 번째 경고 글, warnTag: 스티커에 쓸 짧은 이름 (ui.js가 스티커로 보여주고 누르면 글이 펼쳐져요)
   out.warn=warns[0] ? warns[0].t : null; out.warnTag=warns[0] ? warns[0].tag : null;
 
