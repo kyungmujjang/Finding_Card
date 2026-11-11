@@ -1364,3 +1364,17 @@ main:has(> #tab-reco:not([hidden])){padding-bottom:16px}
 .cal .cd em{white-space:nowrap;letter-spacing:-.3px;max-width:100%;overflow:hidden}
 .cal .cd em.n6{font-size:9.5px;letter-spacing:-.5px}
 .cal .cd em.n8{font-size:8px;letter-spacing:-.5px}
+/* 달력 크게 (2026-11 사용자 의견 "달력 크기를 좀 키우면 금액 표시도 쉽지 않을까"):
+   칸 폭은 화면 폭(7칸)에 막혀서, 달력만 화면 양쪽 끝 가까이(본문 여백 16px 중 12px)까지 넓히고 칸 사이를 줄여 폭을 벌고,
+   정사각형 대신 세로로 조금 길게 해서 날짜·금액·일정 그림이 덜 붙게 해요. 금액 글씨도 키워요(자릿수가 많으면 css .n6·.n8로 줄여요) */
+#bk-cal .cal{margin-left:-12px;margin-right:-12px;gap:3px}
+#bk-cal .cal .cd{aspect-ratio:auto;min-height:58px;border-radius:10px;gap:3px}
+#bk-cal .cal .cd em{font-size:12px;min-height:13px;letter-spacing:-.3px}
+#bk-cal .cal .cd em.n6{font-size:11px;letter-spacing:-.5px}
+#bk-cal .cal .cd em.n8{font-size:9.5px;letter-spacing:-.6px}
+@media (max-width:360px){
+  #bk-cal .cal .cd{min-height:52px}
+  #bk-cal .cal .cd em{font-size:11px}
+  #bk-cal .cal .cd em.n6{font-size:10px}
+  #bk-cal .cal .cd em.n8{font-size:8.5px}
+}
