@@ -1,0 +1,14 @@
+# 보안 헤더 (2026-11 보안 점검). Cloudflare가 사이트 파일을 보낼 때 이 헤더를 붙여요 (이 파일 자체는 손님에게 안 보내요).
+# tools/build_site.js가 dist/로 복사해요 (SITE_FILES). /api/ 응답 헤더는 src/data.js SECURITY.
+#   X-Frame-Options·frame-ancestors : 다른 사이트가 우리 앱을 안 보이게 깔아 두고 누르게 하는 속임수(클릭재킹) 막기
+#   X-Content-Type-Options          : 파일 종류를 브라우저가 멋대로 짐작하지 않게
+#   Referrer-Policy                 : 바깥 링크(지도·안내 페이지)를 열 때 우리 주소를 안 넘겨요
+#   Strict-Transport-Security       : 늘 https로만 열어요
+#   Permissions-Policy              : 마이크(🎤 음성 입력)만 쓰고 카메라·위치·결제 등은 안 써요
+/*
+  X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Strict-Transport-Security: max-age=31536000
+  Permissions-Policy: camera=(), geolocation=(), payment=(), usb=(), microphone=(self)

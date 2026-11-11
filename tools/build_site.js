@@ -15,7 +15,7 @@ const ROOT = path.join(__dirname, "..");
 const OUT = path.join(ROOT, "dist");
 
 // 사이트에 필요한 파일·폴더 목록 (레포 맨 위 기준)
-const SITE_FILES = ["index.html", "manifest.webmanifest", "css", "js", "icons", "fonts", "sw.js"];   // sw.js: 오프라인으로 열리게 (서비스 워커)   // fonts: 앱 안 글꼴 (tools/vendor_fonts.js)
+const SITE_FILES = ["index.html", "manifest.webmanifest", "css", "js", "icons", "fonts", "sw.js", "_headers"];   // _headers: 보안 헤더 (Cloudflare가 읽고 손님에게는 안 보내요)   // sw.js: 오프라인으로 열리게 (서비스 워커)   // fonts: 앱 안 글꼴 (tools/vendor_fonts.js)
 
 // 폴더 안에 있어도 올리지 않을 파일
 const SKIP = new Set([".gitkeep", ".DS_Store"]);
@@ -82,7 +82,7 @@ h1{font-size:22px}.muted{color:#6b6b6b}a{color:#4B5D2A}@media(prefers-color-sche
     for (const name of fs.readdirSync(dir)) {
       const p = path.join(dir, name), r = rel ? rel + "/" + name : name;
       if (fs.statSync(p).isDirectory()) { if (r !== "fonts/files") walk(p, r); }
-      else if (!/\.(txt|md)$/.test(name) && r !== "sw.js") list.push(r);
+      else if (!/\.(txt|md)$/.test(name) && r !== "sw.js" && r !== "_headers") list.push(r);
     }
   };
   walk(OUT, "");

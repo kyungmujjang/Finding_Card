@@ -195,8 +195,29 @@ const nb = vm.runInContext(`(()=>{ const keep=S.notiInbox; S.notiInbox=[];
     {text:"BC카드 승인 김*수 12,000원 11/04 19:02 군마트(PX)", at}, {text:"KB국민카드 결제 안내: 이번 달 결제 예정 금액을 확인하세요", at}, {text:"하나카드 오늘 승인 문자 안내: 김*수 ..", at}]);
   const p=notiInboxParsed(); S.notiInbox=keep;
   return [a, p.list.map(x=>x.issuer+" "+x.amount), p.raw.length]; })()`, ctx);
-const nbok = JSON.stringify(nb)===JSON.stringify([3,["신한카드 3000","IBK기업은행 12000"],1]);   // 결제 예정 안내는 아예 안 넣어요(3건), 못 읽은 건 '승인 문자 안내' 1건 if(!nbok) fail++;
+const nbok = JSON.stringify(nb)===JSON.stringify([3,["신한카드 3000","IBK기업은행 12000"],1]);   // 결제 예정 안내는 아예 안 넣어요(3건), 못 읽은 건 '승인 문자 안내' 1건
+if(!nbok) fail++;   // (예전엔 이 줄이 위 주석 끝에 붙어 있어서 실패해도 안 셌어요)
 console.log(`${nbok?"✓":"✗"} 결제 알림 받은 함: 같은 알림 한 번만, 결제 예정 안내는 빼고, BC카드 → IBK, 못 읽은 알림 따로 (${JSON.stringify(nb)})`);
+// 알림을 보낸 앱 확인 (2026-11 보안 점검): 카드사·문자 앱이 아닌 앱이 띄운 "결제 알림"은 미리 보기에서 체크를 빼 둬요.
+// 앱 이름을 모르면(아이폰·웹) 그대로. 비슷한 이름("com.ibkfake")은 믿지 않아요
+const nt = vm.runInContext(`(()=>{ const keep=S.notiInbox; S.notiInbox=[];
+  const at=new Date("2026-11-05T12:00:00").getTime();
+  notiInboxAdd([{text:"[Web발신] 신한체크승인 김*수 3,000원 11/05 13:22 CU", at, pkg:"com.samsung.android.messaging"},
+    {text:"신한카드 승인 김*수 50,000원 11/05 13:30 상품권", at, pkg:"com.free.flashlight"},
+    {text:"BC카드 승인 김*수 12,000원 11/04 19:02 군마트(PX)", at}]);
+  const p=notiInboxParsed(); S.notiInbox=keep;
+  return [p.list.map(x=>!!x.untrusted), notiTrusted("com.ibk.android.ionebank"), notiTrusted("com.ibkfake")]; })()`, ctx);
+const ntok = JSON.stringify(nt)===JSON.stringify([[false,true,false],true,false]);
+if(!ntok) fail++;
+console.log(`${ntok?"✓":"✗"} 결제 알림 보낸 앱: 문자 앱은 믿고, 손전등 앱의 '승인' 알림은 체크 빼기, 앱 이름 모르면 그대로 (${JSON.stringify(nt)})`);
+// 화면에 넣는 글 바꾸기(esc): 작은따옴표도 바꿔요 (2026-11 보안 점검)
+ctx.__esc = `<img src=x onerror='a'>"&`;
+// ui.js는 이 테스트에 안 불러서 esc 한 줄만 꺼내 돌려요
+const escSrc = fs.readFileSync(path.join(__dirname, "..", "js", "ui.js"), "utf8").match(/^function esc\(s\)\{.*\}$/m)[0];
+const es = vm.runInContext(`(()=>{ ${escSrc}; return esc(__esc); })()`, ctx);
+const esok = es==="&lt;img src=x onerror=&#39;a&#39;&gt;&quot;&amp;";
+if(!esok) fail++;
+console.log(`${esok?"✓":"✗"} esc(): < > " ' & 를 모두 바꿔요 (${es})`);
 // 기록 분류는 사전이 먼저: 다이소 → 생활 (예전엔 IBK 쿠폰 혜택 때문에 "쿠폰") (2026-11)
 const dcat = vm.runInContext(`inferCat("다이소")`, ctx);
 if(dcat!=="생활") fail++;

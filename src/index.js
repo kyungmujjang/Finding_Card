@@ -13,7 +13,7 @@
 //   GET /api/cards       카드 목록 (src/data.js)
 //   GET /api/cards/<id>  카드 1장 (src/data.js)
 
-import { handleData, json } from "./data.js";
+import { handleData, json, SECURITY } from "./data.js";
 
 export default {
   async fetch(request, env) {
@@ -37,7 +37,11 @@ export default {
       return json({ ok: false, message: "없는 주소예요" }, 404);
     }
 
-    // 그 밖의 주소는 사이트 파일에서 찾아요 (없으면 404)
-    return env.ASSETS.fetch(request);
+    // 그 밖의 주소는 사이트 파일에서 찾아요 (없으면 404). 보통은 Cloudflare가 이 코드 전에 파일을 보내고
+    // 헤더는 _headers 파일이 붙여요. 여기까지 온 경우(없는 파일 등)에도 같은 보안 헤더를 붙여요
+    const res = await env.ASSETS.fetch(request);
+    const out = new Response(res.body, res);
+    for (const [k, v] of Object.entries(SECURITY)) if (!out.headers.has(k)) out.headers.set(k, v);
+    return out;
   },
 };

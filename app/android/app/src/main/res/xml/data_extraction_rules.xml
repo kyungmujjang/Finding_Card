@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 보안 (2026-11): 가계부·결제 알림·입대일은 "이 폰에만" 저장한다고 안내해요 (CLAUDE.md 1번).
+     안드로이드 12 이상은 allowBackup="false"만으로는 "새 폰으로 옮기기"(기기 간 전송)가 막히지 않아서
+     구글 클라우드 백업·기기 간 전송 둘 다 모든 파일을 빼요. 폰을 바꾸면 다시 입력해요 (백업 기능 없앤 결정과 같아요) -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="root" path="." />
+        <exclude domain="file" path="." />
+        <exclude domain="database" path="." />
+        <exclude domain="sharedpref" path="." />
+        <exclude domain="external" path="." />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="root" path="." />
+        <exclude domain="file" path="." />
+        <exclude domain="database" path="." />
+        <exclude domain="sharedpref" path="." />
+        <exclude domain="external" path="." />
+    </device-transfer>
+</data-extraction-rules>

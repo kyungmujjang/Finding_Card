@@ -246,6 +246,15 @@ PX 2만원 · PX 3만원 · CU 5천원 · 스벅 1만원 · 스벅 · 카페 · 
 
 설정 맨 아래 "날짜 바꿔서 테스트"로 매월 10일, 국군의날(10/1), 현충일(6/6), 월말 같은 날짜도 확인할 수 있어요.
 
+## 7-1. 보안 (2026-11 점검)
+
+- **화면에 사용자 글을 넣을 땐 꼭 `esc()`** (ui.js, `< > " ' &`를 모두 바꿔요). 가게 이름·메모·닉네임·다른 사람 이름·결제 문자·`?sms=` 주소가 다 사용자 글이에요. 그냥 글만 넣을 거면 `textContent`가 더 안전해요
+- **보안 정책 CSP** (`index.html` meta): 우리 파일 + `APP_SERVER_URL`만 불러요. HTML 안 `onclick="…"`·`onerror="…"`·`<script>…</script>`는 막혀요 → JS에서 `.onclick=`·`addEventListener`로 붙여요. `APP_SERVER_URL`을 바꾸면 CSP의 주소도 같이(화면 시나리오가 확인)
+- **보안 헤더**: 사이트 파일은 맨 위 `_headers`(클릭재킹 막기·nosniff·https만·마이크만 허락), `/api/`는 `src/data.js SECURITY`
+- **안드로이드 백업 꺼짐** (`allowBackup="false"` + `data_extraction_rules.xml`): "이 폰에만 저장"이라서 구글 백업·새 폰 옮기기에 기록이 안 따라가요. 다시 켜지 마세요
+- **결제 알림 보낸 앱 확인** (`sms.js NOTI_TRUSTED_PKG`·`notiTrusted`): 카드사·은행·문자·카톡이 아닌 앱의 "승인" 알림은 미리 보기에서 체크를 빼 둬요(가짜 알림 막기). 버리진 않아요
+- 비밀값(Cloudflare 토큰)은 GitHub Secrets에만. 레포에 키·keystore를 올리지 않아요
+
 ## 8. 하지 않을 것
 
 - 카드사·은행 **실제 로고**를 그리거나 넣지 않아요 (상표). `ISSUER_INFO`의 `logo`는 허락받은 이미지만.
