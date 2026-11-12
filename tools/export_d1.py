@@ -17,7 +17,7 @@ DB에 올리기 (보통은 GitHub Actions "D1 데이터 올리기"가 main에 �
 왜 카드마다 JSON으로 넣나요?
   - 계산 코드(calc.js 등)는 js/data.js 모양 그대로를 기대해요. 같은 모양을 쉽게 다시 만들 수 있어요.
   - 데이터 전체를 한 칸에 넣으면 D1의 칸 크기 한도(약 2MB)에 곧 걸려요. 카드마다 나누면 걱정 없어요.
-  - 혜택을 SQL로 하나하나 검색하는 표는 tools/export_sql.py(build/cards.sqlite)에 따로 있어요.
+  - (혜택을 SQL로 하나하나 나눈 표를 만들던 tools/export_sql.py는 2026-11에 뺐어요. 앱은 그 표를 안 읽어서요)
 
 앱에 넣는 카드(공개·단종·AI 초안)는 tools/build_data.py의 PUBLISHED를 그대로 따라요.
 """

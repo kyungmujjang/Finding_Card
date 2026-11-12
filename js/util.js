@@ -36,6 +36,29 @@ function undoSnack(text, onUndo){
   el.querySelector("button").onclick=()=>{ clearTimeout(_snackT); el.hidden=true; onUndo(); };
   el.hidden=false; clearTimeout(_snackT); _snackT=setTimeout(()=>{ el.hidden=true; }, 6000);
 }
+// ---------- 바텀시트 (2026-11 통일성 점검) ----------
+// 앱의 작은 창(날짜 고르기·TIP 전체·기록 고치기·분야 더 보기·말하기)은 모두 같은 모양이에요:
+//   화면 아래에서 올라오고(<dialog class="sheet">), 맨 위 손잡이 줄(.shead: 손잡이 + 제목)을 70px 넘게 끌어내리면 닫혀요.
+//   맨 아래 버튼 줄(.sfoot)은 [보조 버튼…][주 버튼] — 닫기만 있으면 보조 버튼 하나를 꽉 채워요.
+//   예전엔 가운데 뜨는 창이 4가지 모양(닫기 버튼 위치·크기·제목 글꼴이 다 달랐어요)이었어요.
+//   화면 전체를 덮는 "새 창 + 뒤로가기"(main.js, 칸·설정 줄)와는 달라요: 그건 칸 하나를 크게 보는 곳, 시트는 잠깐 고르거나 적는 곳
+// 끌어내리기는 문서 한 곳에서 받아요(이벤트 위임) → 새 시트도 class="sheet" + sheetHead()만 쓰면 저절로 돼요.
+//   닫히면 dialog의 "close" 이벤트가 나가요 (말하기 창은 이걸로 마이크를 꺼요)
+const SHEET_CLOSE_PX = 70;
+function sheetHead(title, id){
+  return `<div class="shead"><div class="sgrab" aria-hidden="true"></div>${title?`<h3${id?` id="${id}"`:""}>${esc(title)}</h3>`:""}</div>`;
+}
+(function(){
+  if(typeof document==="undefined") return;   // 테스트(tests/check_service.js)는 화면 없이 util.js를 읽어요
+  let d=null, y0=0, dy=0;
+  document.addEventListener("pointerdown", e=>{
+    const h=e.target.closest && e.target.closest("dialog.sheet[open] .shead"); if(!h) return;
+    d=h.closest("dialog"); y0=e.clientY; dy=0; d.style.transition="none";
+  });
+  document.addEventListener("pointermove", e=>{ if(!d) return; dy=Math.max(0, e.clientY-y0); d.style.transform=`translateY(${dy}px)`; });
+  const end=()=>{ if(!d) return; const x=d; d=null; x.style.transition=""; x.style.transform=""; if(dy>SHEET_CLOSE_PX) x.close(); };
+  document.addEventListener("pointerup", end); document.addEventListener("pointercancel", end);
+})();
 function warnTag(tag, detail, kind="warn"){
   return `<details class="wtag ${kind}"><summary><span aria-hidden="true">⚠</span> ${tag}</summary><div class="wtd">${detail}</div></details>`;
 }

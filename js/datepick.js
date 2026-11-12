@@ -47,21 +47,14 @@ function dpUpgrade(root){
 // ---------- 창 ----------
 function dpDialog(){
   let d=$("dpdlg"); if(d) return d;
-  d=document.createElement("dialog"); d.id="dpdlg"; d.className="dpdlg";
+  // 바텀시트 (2026-11 사용자 결정): 앱의 다른 작은 창과 같은 모양·같은 끌어내려 닫기 (util.js sheetHead).
+  //   손잡이·제목 줄에서 시작한 끌기만 닫기예요. 돌림판·달력 칸에서 시작한 건 고르는 손짓이라 안 잡아요
+  d=document.createElement("dialog"); d.id="dpdlg"; d.className="dpdlg sheet";
   d.addEventListener("click", e=>{ if(e.target===d) d.close(); });   // 창 바깥(어두운 곳)을 누르면 닫기
-  // 바텀시트 (2026-11 사용자 결정): 화면 아래에서 올라오고, 맨 위 손잡이·제목 줄(.dpdrag)을 아래로 끌면 닫혀요.
-  //   돌림판·달력 칸에서 시작한 끌기는 안 잡아요 (그건 고르는 손짓이라서)
-  let y0=null, dy=0;
-  d.addEventListener("pointerdown", e=>{ if(!e.target.closest(".dpdrag")) return; y0=e.clientY; dy=0; d.style.transition="none"; });
-  d.addEventListener("pointermove", e=>{ if(y0===null) return; dy=Math.max(0, e.clientY-y0); d.style.transform=`translateY(${dy}px)`; });
-  const end=()=>{ if(y0===null) return; y0=null; d.style.transition=""; d.style.transform="";
-    if(dy>DP_SHEET_CLOSE) d.close(); };
-  d.addEventListener("pointerup", end); d.addEventListener("pointercancel", end);
   document.body.appendChild(d);
   return d;
 }
 const dpPad=n=>String(n).padStart(2,"0");
-const DP_SHEET_CLOSE = 70;   // 바텀시트를 이만큼(px) 넘게 끌어내리면 닫혀요
 // 고를 수 있는 년도 범위: min·max가 있으면 그걸로, 없으면 오늘 기준 앞 10년 ~ 뒤 5년
 function dpYears(i){
   const ty=today().getFullYear();
@@ -117,15 +110,16 @@ function dpRender(){
   const label=(i.closest("label")||{}).firstChild;
   const title=label && label.nodeType===3 ? label.textContent.trim() : "";
   const typed=$("dpType") ? $("dpType").value : "";
-  // 휠 피커면 ‹ 년 월 › + 달력 대신 [년][월][일] 돌림판, 맨 아래 [닫기] 대신 [확인] (돌린 날은 확인을 눌러야 들어가요)
-  d.innerHTML=`<div class="dpdrag"><div class="dpgrab" aria-hidden="true"></div>${title?`<p class="dpt">${esc(title)}</p>`:""}</div>
+  // 휠 피커면 ‹ 년 월 › + 달력 대신 [년][월][일] 돌림판, 맨 아래 [닫기] 대신 [확인] (돌린 날은 확인을 눌러야 들어가요).
+  // 달력의 [닫기]는 아무것도 안 바꾸고 닫기만 해서 보조 버튼이에요 (날짜를 누르면 바로 골라지고 닫혀요). 주 버튼은 [확인]처럼 값을 넣는 것만
+  d.innerHTML=`${sheetHead(title)}
     <label class="dptype"><span>숫자로 입력</span><input id="dpType" inputmode="numeric" autocomplete="off" enterkeyhint="done" maxlength="10"
       placeholder="${DP.mode==="month"?"예: 202504":"예: 20250414"}" value="${esc(typed)}"></label>
     <p class="dperr" id="dpErr" aria-live="polite"></p>${DP.wheel ? dpWheelHtml() : head+grid}
-    <div class="dpf"><button type="button" id="dpToday">${DP.mode==="month"?"이번 달":"오늘"}</button>
+    <div class="sfoot"><button type="button" id="dpToday">${DP.mode==="month"?"이번 달":"오늘"}</button>
     <button type="button" id="dpClear">지우기</button>${DP.wheel
       ? `<button type="button" class="ok" id="dpWOk">확인</button>`
-      : `<button type="button" class="ok" id="dpClose">닫기</button>`}</div>`;
+      : `<button type="button" id="dpClose">닫기</button>`}</div>`;
   // 숫자로 치기: 다 치면 바로 골라요. 년·월까지만 쳤으면 아래 달력을 그 달로 넘겨요(칸에 친 글자는 그대로 둬요)
   const ti=$("dpType");
   const tryType=final=>{

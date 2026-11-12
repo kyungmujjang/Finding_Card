@@ -47,9 +47,11 @@ jobs:
       - name: 화면 시나리오 테스트
         run: node tests/ui/scenario.js
 
-      # 4) SQL 표로 옮겨지는지 (나중에 서버 DB로 옮길 때를 위해)
-      - name: SQL로 옮기기 확인
-        run: python3 tools/export_sql.py
+      # 4) 서버(D1)가 내려줄 카드 데이터가 js/data.js와 똑같은지 + /api/ 주소가 잘 되는지 (진짜 D1 대신 SQLite로 흉내)
+      #    예전엔 main에 합친 뒤(D1 올리기)에만 돌아서, 서버 데이터가 틀어져도 배포한 다음에야 알았어요 (2026-11 검사 정리)
+      #    (예전 4번 "SQL로 옮기기 확인"(export_sql.py)은 서버 DB가 생기기 전의 준비용이라 2026-11에 뺐어요)
+      - name: 서버 API 확인
+        run: python3 tools/export_d1.py --test && node tests/check_api.mjs
 
       # 5) 카드별 설명서(data/cards/**/<카드 id>.md)가 카드 파일과 같은지 (card_doc.py를 안 돌리고 커밋하면 실패)
       - name: 카드 설명서가 최신인지

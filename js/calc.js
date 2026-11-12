@@ -113,7 +113,8 @@ function checkPerf(b,d){
     if(have>=need) return [true,""];
     if(b.perf_sal_free && salaryAt(b)) return [true,""];
     return [false, `지난달 실적 ${man(have)} (기준 ${man(need)})`]; }
-  return [true, `실적조건 '${perf}' 확인 필요`];
+  // 데이터에 "확인필요"라고만 적힌 줄(SH-21)은 "실적조건 '확인필요' 확인 필요"로 겹쳐 보였어요 → 한 번만
+  return [true, /^확인\s*필요$/.test(String(perf).trim()) ? "실적 조건 확인 필요" : `실적 조건 '${perf}' 확인 필요`];
 }
 // "월~목" → {월,화,수,목}, "금~일" → {금,토,일}, "수요일" → {수}, "토·일요일" → {토,일}. 요일 조건이 아니면 null
 function dayOfWeekSet(t){

@@ -58,7 +58,7 @@
 | `data/` | 카드 혜택 원본(`cards/`), 사전, 할인업소 원본, 자동 생성 엑셀 |
 | `src/` · `wrangler.jsonc` | 서버(Cloudflare Worker, `/api/`만 처리, 카드 데이터는 D1) · 배포 설정 |
 | `app/` | iOS·안드로이드 앱 (Capacitor). 빌드·위젯·결제 알림·스토어 출시는 [app/README.md](app/README.md) |
-| `tools/` | 데이터 만들기·검사(`build_data.py`·`check_data.py`·`card_doc.py`·`build_discounts.py`·`export_sql.py`·`export_d1.py`), 사이트 모으기(`build_site.js`), 한 파일 버전(`bundle.py`), 아이콘·글꼴 |
+| `tools/` | 데이터 만들기·검사(`build_data.py`·`check_data.py`·`card_doc.py`·`build_discounts.py`·`export_d1.py`), 사이트 모으기(`build_site.js`), 한 파일 버전(`bundle.py`), 아이콘·글꼴 |
 | `tests/` | 정답 테스트(`run_cases.js`·`cases.json`), 군 생활 계산(`check_service.js`), 서버 API(`check_api.mjs`), 화면 시나리오(`ui/scenario.js`), 가상 사용자 시뮬레이터(`sim/`) |
 | `docs/login-privacy-plan.md` | 로그인·개인정보 처리방침을 정할 때의 계획 (지금은 만들지 않아요) |
 
@@ -89,7 +89,7 @@ node tests/ui/scenario.js                   # 화면 시나리오 (처음 한 �
 python3 tools/export_d1.py --test && node tests/check_api.mjs   # 서버 데이터가 data.js와 같은지
 ```
 
-PR을 올리면 GitHub Actions(`.github/workflows/data-check.yml`)가 카드 파일 검사, data.js·설명서가 최신인지, 정답 테스트, 군 생활 계산, 할인업소 데이터, 화면 시나리오, SQL로 옮기기를 확인해요.
+PR을 올리면 GitHub Actions(`.github/workflows/data-check.yml`)가 카드 파일 검사, data.js·설명서가 최신인지, 정답 테스트, 군 생활 계산, 할인업소 데이터, 화면 시나리오, 서버 API(서버 데이터가 data.js와 같은지)를 확인해요.
 
 화면은 `index.html`을 브라우저로 열면 바로 볼 수 있어요(서버 없이 `js/data.js`를 써요). 서버까지 같이 보려면 `node tools/build_site.js` → `npx wrangler dev` → http://localhost:8787
 

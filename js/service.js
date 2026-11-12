@@ -398,7 +398,7 @@ function renderSvcTab(){
     ${info.promos.length?`<details class="fold ddmore" data-key="promo"><summary>진급 일정 보기</summary>
       <div class="ddlist">${[{rank:"이병 (입대)",date:info.start}, ...info.promos.map(p=>({...p, rank:p.rank+(p.fixed?" (직접 고침)":"")})), {rank:endWord+(sv.end?" (직접 고침)":""), date:info.end}]
         .map(p=>`<div class="${p.date<=today()?"past":""}"><span>${esc(p.rank)}</span><span>${svcMd(p.date)}</span></div>`).join("")}</div>
-      <p class="ddnote">실제와 다르면 <button type="button" class="linkbtn" id="svEditGo">설정 탭 군 복무</button>에서 조기 진급·누락을 눌러 주세요.</p></details>`:""}
+      <div class="svbtns"><button type="button" class="ddx linkbtn" id="svEditGo">진급일 고치기</button></div></details>`:""}
 </section>`;
   // 전역일·입대일·진급일 고치기 칸은 2026-11에 군 생활 탭에서 뺐어요 (사용자 의견 "탭이 자꾸 스크롤 돼요").
   //   설정 탭 "군 복무"(svcSettingsHtml("sv"))와 똑같은 칸이 두 군데 있었어요. 자주 안 쓰는 칸이라 설정 탭에만 두고,
@@ -406,6 +406,8 @@ function renderSvcTab(){
   // 전역 준비는 전역 6개월(CK_SHOW_DAYS) 전부터 보여줘요 (2026-11 사용 후기 4, 사용자 결정).
   //   입대 1주 전에 "남은 휴가 확인하기 (D-493)"처럼 1년 반 뒤 일이 떠서 군 생활 탭만 길어 보였어요. 체크해 둔 기록(S.checklist)은 그대로예요
   renderParts(box, SVC_PARTS.filter(([,,key])=>key!=="ck" || info.left<=CK_SHOW_DAYS), head, "");
+  // [진급일 고치기] → 설정 탭 군 복무 칸 (거기에 [조기 −1달]·[누락 +1달]). 예전엔 "실제와 다르면 [설정 탭 군 복무]에서 …눌러 주세요"
+  //   문장 속 작은 버튼이었는데, 사용법 설명 문장 + 다른 크기 버튼이라 2026-11 통일성 점검에서 보조 버튼 하나로 바꿨어요
   const eg=$("svEditGo"); if(eg) eg.onclick=()=>guideOpen("set", '[data-key="st-svc"]');
   if(typeof bindGuide==="function") bindGuide();
   svcPromoShow(info);   // 진급 축하 창 (화면 가득, 위 svcPromoShow)

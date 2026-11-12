@@ -38,11 +38,13 @@
 - **지우기는 바로 지우고 "되돌리기"** (2026-11 사용 후기 3): 폰 기본 확인 창(`confirm`)은 브라우저가 그려서 앱 말투가 안 먹고 되돌릴 수도 없어요. 기록·다른 사람 지우기는 바로 지우고 화면 아래 "○○을 지웠어요 · 되돌리기"(`util.js undoSnack`, 6초)를 띄워요. 새 지우기 버튼도 이렇게 해요(모든 기록 지우기처럼 되돌릴 수 없는 큰 일만 confirm)
 - **경고는 스티커로** (2026-11): 경고·"확인 필요"는 `warnTag(짧은 이름, 자세한 내용)`(util.js)로 그려요. 평소엔 "⚠ 확인 필요"·"⚠ 결제 후 오늘 한도 끝"·"⚠ 결제 후 이번 달 한도 끝" 같은 작은 노란 스티커만("결제 후"가 없으면 그날 첫 결제에 벌써 못 받는 줄 알아요), 누르면 아래에 내용이 펼쳐져요. 결과 화면 경고는 `resultAlerts`가 `warnTag`(이름)·`warn`(내용)을 같이 돌려줘요. 긴 경고 문장을 화면에 바로 깔지 마세요
 - **UI 이름은 `docs/UI_용어.md`로** (2026-11, 사용자가 보낸 UI 용어 그림 21장): 히어로·스낵바·세그먼트·바텀시트·이즈 아웃·자이가르닉 효과처럼 화면 모양·움직임·제스처를 이름으로 말해요. 표마다 "맞후임에서는" 칸에 앱의 어디(코드 이름)인지, 일부러 안 쓰는 것(❌)이 적혀 있어요. 사용자가 이 이름으로 말하면 이 표를 먼저 봐요
-- **UI 용어집에서 고른 7가지** (2026-11 사용자 결정 "전부 반영", css 맨 끝 "UI 용어집에서 고른 7가지" 묶음): ① 날짜 창은 **바텀시트**(`datepick.js`, 손잡이 `.dpdrag`를 70px 넘게 끌어내리면 닫힘) ② 작은 숫자 칸은 **스테퍼** `<input type="number" data-stepper>` → [−] 숫자 [+](`js/stepper.js`, readonly라 자판 안 뜸, 받은 연가·휴가 일수) ③ 진급 축하 창 **컨페티**(`service.js svcConfetti`, 한 번 2초, 국방색·모래색) ④ 놓치면 손해 **모두 완료** "이번 달 챙길 것 다 챙겼어요"(복무 중일 때만, 입대 전·전역 뒤는 칸째 숨김) ⑤ 할인업소 **검색 결과 없음 + 버튼**(`dcEmptyHtml`: 검색어 지우기·전체 분류·같은 검색어가 있는 다른 지역) ⑥ 결제 **버튼 모핑**(`ui.js payBind`: 누르면 그 자리에서 "✓ ○원 기록됨" 0.2초 뒤 기록, 두 번 누르기 막음) ⑦ 할인업소 **스켈레톤**(`dcSkeletonHtml`). 움직임 줄이기를 켠 폰은 ①③⑥⑦의 움직임을 빼요
+- **UI 용어집에서 고른 7가지** (2026-11 사용자 결정 "전부 반영", css 맨 끝 "UI 용어집에서 고른 7가지" 묶음): ① 작은 창은 모두 **바텀시트**(아래 "창은 두 가지만") ② 작은 숫자 칸은 **스테퍼** `<input type="number" data-stepper>` → [−] 숫자 [+](`js/stepper.js`, readonly라 자판 안 뜸, 받은 연가·휴가 일수) ③ 진급 축하 창 **컨페티**(`service.js svcConfetti`, 한 번 2초, 국방색·모래색) ④ 놓치면 손해 **모두 완료** "이번 달 챙길 것 다 챙겼어요"(복무 중일 때만, 입대 전·전역 뒤는 칸째 숨김) ⑤ 할인업소 **검색 결과 없음 + 버튼**(`dcEmptyHtml`: 검색어 지우기·전체 분류·같은 검색어가 있는 다른 지역) ⑥ 결제 **버튼 모핑**(`ui.js payBind`: 누르면 그 자리에서 "✓ ○원 기록됨" 0.2초 뒤 기록, 두 번 누르기 막음) ⑦ 할인업소 **스켈레톤**(`dcSkeletonHtml`). 움직임 줄이기를 켠 폰은 ①③⑥⑦의 움직임을 빼요
+- **창은 두 가지만** (2026-11 통일성 점검): ⓐ 칸 하나를 크게 보는 곳은 화면 전체 **새 창 + 뒤로가기**(`details.svfold`, 아래 4절) ⓑ 잠깐 고르거나 적는 곳은 **바텀시트** `<dialog class="sheet">` + 맨 위 `sheetHead(제목)`(util.js, 손잡이 + 보통 굵기 18px 제목, 70px 넘게 끌어내리면 닫힘 — 끌기는 문서 한 곳에서 받아서 새 시트도 저절로 돼요) + 맨 아래 `.sfoot` 버튼 줄(보조 알약 44px 꽉 채움 · 값을 넣는 주 버튼만 `.ok` · 지우기는 `.danger`). 손잡이 줄·버튼 줄은 긴 내용을 내려도 붙어 있어요. 지금 시트: 날짜 고르기·TIP 전체·직접 기록/기록 고치기·분야 더 보기·말하기. 예전엔 가운데 뜨는 창이 창마다 닫기 버튼 위치·제목 글꼴이 달랐어요 — 가운데 창을 새로 만들지 마세요(화면 가득 처음 화면·카드 추천 안내·진급 축하는 따로예요). 창 안에서도 버튼 규칙 ⑤(몇 개 안 되는 고르기는 큰 버튼 줄)를 지켜요: 기록 창의 결제 수단은 `pickRowHtml("f-card", …)`. 화면 낱말은 "삭제" 대신 "지우기"로 통일. 포커스 테두리는 국방색(예전 신한 파란색 `--shinhan`)
 - **브랜치 이름**: `feature/기능이름`, `fix/고칠것`, `chore/잡일`, `data/카드이름`
 - **PR은 하나씩, 순서대로 Merge.** 앞 PR을 합치기 전에 뒤 PR을 만들면 꼬여요. 이전 PR이 열려 있으면 먼저 알려 주세요.
 - main에 합치는 순간 Cloudflare(Workers)로 실제 사이트에 배포돼요. PR 댓글에 달리는 미리보기 주소에서 먼저 확인해요.
 - 사이트에 새 파일·폴더를 추가하면 `tools/build_site.js`의 `SITE_FILES`에도 넣어요. 안 넣으면 배포된 사이트에서 404가 나요.
+- **검사 목록** (2026-11 정리, `.github/workflows/data-check.yml`이 PR마다): 카드 파일 검사 · data.js 최신 · 정답 테스트 · 군 생활 계산 · 할인업소 데이터 최신 · 화면 시나리오 · 서버 API · 카드 설명서 최신. 하나씩 지키는 게 달라요(겹치는 것 없음). 예전 "SQL로 옮기기 확인"(`tools/export_sql.py`·`data/schema.sql`)은 서버(D1, `export_d1.py`)가 생기기 전 준비용이라 뺐어요. 다시 만들지 마세요. 검사가 아닌 개발 도구: `tests/sim/`(모델 켜기 전 시뮬레이터)·`tools/bundle.py`(한 파일 버전)
 - 변경 이력은 git 기록과 PR 설명으로 봐요. 예전 `docs/CHANGELOG.md`·`docs/변경이력.xlsx`·`tools/changelog.py`(fork·팀 시절, PR #20에서 멈춤)는 2026-11에 지웠어요 (git 기록에 남아 있어요).
 - **기록 백업(💾, `backup.js`)은 2026-11에 없앴어요** (사용자 결정 "앱을 지우거나 폰을 바꾸면 그냥 다시 입력, 뭐 얼마나 많겠어"). 백업 칸·백업 알림(놓치면 손해·TIP·처음 시작하기)을 다시 만들지 마세요 (git 기록에 남아 있어요)
 - 한글 파일 이름(`data/나라사랑카드_혜택데이터.xlsx`)이 깨지지 않았는지 커밋 전에 확인해요. 압축·전송 중에 `#U1102…`처럼 바뀐 적이 있어요.
@@ -105,7 +107,6 @@
 | `tools/build_data.py` | 카드 파일 → `js/data.js` + 엑셀 |
 | `tools/check_data.py` | 카드 파일 검사 (PR마다 자동) |
 | `tools/card_doc.py` | 카드 파일 → 카드별 계산 설명서 `data/cards/<카드사>/<카드 id>.md` (아래쪽은 직접 적는 곳) |
-| `tools/export_sql.py` | 카드 파일 → SQL 표 (`build/cards.sqlite`, 설계도 `data/schema.sql`) |
 | `tests/cases.json` · `tests/run_cases.js` | 정답 테스트 (대표 문장 → 1위 카드·금액) |
 | `tests/ui/scenario.js` | 화면 시나리오 테스트 (Playwright, 브라우저 시계로 날짜·시각 고정). `tests/ui/package.json`에만 playwright가 있어요(레포 맨 위 package.json 금지) |
 | `tests/sim/simulate.js` · `tests/sim/personas.json` | 가상 사용자 시뮬레이터 (회귀모형 계획용. 추천 기준 비교·지금 근사 진단, `--dump`로 기록 저장) |
@@ -237,7 +238,7 @@
 
 ## 7. 확인 방법
 
-데이터 검사: `python3 tools/check_data.py` · 정답 테스트: `node tests/run_cases.js` · 군 생활 계산(전역일·적금·월급·휴가·전역 준비·퀘스트·할인업소): `node tests/check_service.js` · 할인업소 데이터: `python3 tools/build_discounts.py --check` · SQL 변환 확인: `python3 tools/export_sql.py` · 서버 API 확인: `python3 tools/export_d1.py --test && node tests/check_api.mjs` · **화면 시나리오**: `node tests/ui/scenario.js` (실제 브라우저로 처음 화면·진급일 아침·기록 600건·입력 문장·320px를 확인해요. 처음 한 번 `cd tests/ui && npm install && npx playwright install chromium`. PR마다 GitHub Actions가 돌려요. 화면에서 생긴 버그를 고치면 여기에도 한 줄 넣어요)
+데이터 검사: `python3 tools/check_data.py` · 정답 테스트: `node tests/run_cases.js` · 군 생활 계산(전역일·적금·월급·휴가·전역 준비·퀘스트·할인업소): `node tests/check_service.js` · 할인업소 데이터: `python3 tools/build_discounts.py --check` · 서버 API 확인(PR마다, 서버 데이터가 data.js와 같은지): `python3 tools/export_d1.py --test && node tests/check_api.mjs` · **화면 시나리오**: `node tests/ui/scenario.js` (실제 브라우저로 처음 화면·진급일 아침·기록 600건·입력 문장·320px를 확인해요. 처음 한 번 `cd tests/ui && npm install && npx playwright install chromium`. PR마다 GitHub Actions가 돌려요. 화면에서 생긴 버그를 고치면 여기에도 한 줄 넣어요)
 
 화면은 빌드 없이 `index.html`을 브라우저로 열면 돼요 (파일로 열면 서버가 없어서 자동으로 `js/data.js`를 써요). 서버까지 같이 보려면 `node tools/build_site.js` → `npx wrangler dev`. 한 파일로 합친 버전은 `python3 tools/bundle.py` → `build/card-app.html` (build/는 git에 안 올려요).
 

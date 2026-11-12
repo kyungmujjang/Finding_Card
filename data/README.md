@@ -8,7 +8,6 @@ data/
   cards/<카드사>/<카드 id>.json   카드 1장 = 파일 1개  ← 여기만 고쳐요
   issuers.json                   카드사·은행 목록
   dictionary.json                사용자가 말하는 단어 → 분류(categories), 줄임말 → 가맹점(aliases)
-  schema.sql                     SQL로 옮길 때의 표 설계도 (자동 생성)
   나라사랑카드_혜택데이터.xlsx      사람이 훑어보는 엑셀 (자동 생성)
 ```
 
@@ -161,20 +160,17 @@ PDF에 없는 숫자는 넣지 않아요. 애매하면 `check`에 무엇을 확�
 PDF에 지금 필드로 표현할 수 없는 규칙이 나오면 이렇게 해요.
 
 1. `js/calc.js` 등 앱 계산 코드에 처리를 추가해요.
-2. 아래 세 곳에 필드를 추가해요.
+2. 아래 두 곳에 필드를 추가해요.
    - `tools/check_data.py`의 `KNOWN`
-   - `tools/export_sql.py`의 `BENEFIT_COLS` (목록이면 `LIST_FIELDS`와 새 표)
    - 이 문서의 표
 3. 대표 문장을 `tests/cases.json`에 추가해요.
 
-한 곳이라도 빠뜨리면 검사가 알려줘요.
+`KNOWN`을 빠뜨리면 검사가 알려줘요. 서버(D1)는 카드마다 앱과 같은 모양(JSON)으로 넣어서(`tools/export_d1.py`) 새 필드도 따로 할 일이 없어요.
+(예전 `tools/export_sql.py`·`data/schema.sql`은 서버가 생기기 전 "나중에 SQL로 옮길 때" 준비용이라 2026-11에 뺐어요. git 기록에 있어요)
 
-## SQL로 옮길 때
+## 그 밖의 규칙
 
-`python3 tools/export_sql.py`를 실행하면 `build/cards.sqlite`가 만들어져요. 표 설계도는 `data/schema.sql`에 있어요.
-
-- 카드는 `id`와 `name` 모두 고유하고, 혜택은 `id`가 고유해요. 그래서 그대로 기본키로 써요.
-- 목록 필드(`cnt_ids`, `ex_cats`, `nostack`, 통합한도 구간)는 따로 표로 나눠요.
+- 카드는 `id`와 `name` 모두 고유하고, 혜택은 `id`가 고유해요.
 - 서비스팩(`pack`·`packs`)·카드 별명(`say`)은 2026-11에 앱에서 없앴어요. 적으면 `check_data.py`가 오류로 알려줘요.
 
 나중에 서버 DB(Supabase/PostgreSQL 등)로 옮길 때는 이 표를 그대로 만들고 같은 값을 넣으면 돼요. 그때도 사용자 기록과의 연결은 카드 `name`, 혜택 `id`로 유지돼요.
