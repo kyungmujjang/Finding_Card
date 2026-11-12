@@ -230,6 +230,19 @@ const nd = vm.runInContext(`(()=>{ const keep=S.notiInbox; S.notiInbox=[];
 const fmok = !fmBad.length && JSON.stringify(nd)===JSON.stringify([2,[true,false]]);
 if(!fmok) fail++;
 console.log(`${fmok?"✓":"✗"} 결제 알림 여러 모양 ${ctx.__fm.length}개 + 카톡 대화 거르기 ${fmBad.length?"\n   "+fmBad.join("\n   "):""} (${JSON.stringify(nd)})`);
+// 같은 결제 두 번 고르기 (smsTwice, 2026-11 점검): 앱 알림·문자의 사용처 이름이 조금 달라도 같은 결제,
+//   같은 가게 같은 금액이라도 시각이 다르면 다른 결제, 문자 앱 묶음 알림에 또 들어온 문자는 같은 결제
+ctx.__tw = [
+  "[Web발신] 신한체크승인 김*수 3,000원 11/05 13:22 GS25해군마트",
+  "신한카드 결제\n승인 3,000원 | GS25 해군마트 | 11/05 13:22",
+  "[Web발신] 신한체크승인 김*수 4,500원 11/05 09:10 스타벅스",
+  "[Web발신] 신한체크승인 김*수 4,500원 11/05 15:40 스타벅스",
+  "15447200\n[Web발신]\n신한체크승인 김*수 4,500원 11/05 09:10 스타벅스",
+];
+const tw = vm.runInContext(`(()=>{ const l=__tw.flatMap(t=>smsParse(t, new Date("2026-11-05T15:00:00"), true)); return [l.map(x=>x.time), smsTwice(l, cardOfIssuer)]; })()`, ctx);
+const twok = JSON.stringify(tw)===JSON.stringify([["13:22","13:22","09:10","15:40","09:10"],[false,true,false,false,true]]);
+if(!twok) fail++;
+console.log(`${twok?"✓":"✗"} 같은 결제 두 번 고르기: 이름이 조금 달라도 같은 결제, 시각이 다르면 다른 결제 (${JSON.stringify(tw)})`);
 // 화면에 넣는 글 바꾸기(esc): 작은따옴표도 바꿔요 (2026-11 보안 점검)
 ctx.__esc = `<img src=x onerror='a'>"&`;
 // ui.js는 이 테스트에 안 불러서 esc 한 줄만 꺼내 돌려요

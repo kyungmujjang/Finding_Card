@@ -71,7 +71,8 @@ function smsParseOne(raw, base, loose){
   const date=dm ? new Date(base.getFullYear(), +dm[1]-1, +dm[2], 12) : day0;
   if(date-day0>31*864e5) date.setFullYear(date.getFullYear()-1);
   if(isNaN(date)) return null;
-  cut(/\d{1,2}:\d{2}(:\d{2})?/);
+  const tm=cut(/(\d{1,2}):(\d{2})(:\d{2})?/);                               // 시각: 같은 결제 알림을 가를 때 써요 (smsTwice)
+  const time=tm && +tm[1]<24 ? String(+tm[1]).padStart(2,"0")+":"+tm[2] : "";
   t=t.replace(/\(\d{3,4}\)/g," ")                                      // 카드 끝 번호
      .replace(/\S*\*\S*?님?(?=\s|$|\d)/g," ")                           // 이름 (김*수, 김*수님)
      .replace(/\(?(일시불|할부\s*\d*\s*개월|\d+개월)\)?/g," ")
@@ -79,7 +80,7 @@ function smsParseOne(raw, base, loose){
      .replace(/(^|\s)[|·•:-](?=\s|$)/g," ")                             // 앱 알림의 칸 나눔 기호 "12,000원 | 스타벅스"
      .replace(/[\[\]()]/g," ").replace(/\s+/g," ").trim();
   const place = labPlace ? labPlace[1].trim() : t;
-  return {issuer, amount, date:iso(date), place:place||"사용처 모름", cancel, raw:String(raw).trim(), ...(dm?{}:{noDate:true})};
+  return {issuer, amount, date:iso(date), place:place||"사용처 모름", cancel, raw:String(raw).trim(), ...(time?{time}:{}), ...(dm?{}:{noDate:true})};
 }
 function smsParse(text, base, loose){ return smsSplit(text, loose).map(x=>smsParseOne(x, base||today(), loose)).filter(Boolean); }
 
@@ -88,7 +89,21 @@ function smsParse(text, base, loose){ return smsSplit(text, loose).map(x=>smsPar
 //   opts.raw    : 결제처럼 보였지만 못 읽은 알림 글 (펼치면 원문이 보여요. 문구가 바뀐 카드사를 알아채려고)
 //   opts.title  : 머리줄 이름 (기본 "결제 문자")
 //   opts.onSaved: 저장한 뒤 부를 함수 (결제 알림 받은 함을 비울 때)
-//   같은 결제가 카드사 앱 알림과 문자 알림으로 두 번 오면(같은 날·카드·금액·사용처) 두 번째는 "같은 결제"로 꺼 둬요
+//   같은 결제가 카드사 앱 알림과 문자 알림으로 두 번 오면(같은 날·카드·금액, 둘 다 시각이 있으면 시각까지 — smsTwice) 두 번째는 "같은 결제"로 꺼 둬요
+// 같은 결제가 두 번 온 것(카드사 앱 알림 + 문자, 문자 앱 묶음 알림에 또 들어온 것) 고르기 (2026-11 점검)
+//   같은 날·같은 카드·같은 금액이고, 둘 다 시각이 있으면 시각까지 같을 때만 "같은 결제"예요.
+//   예전엔 사용처 이름까지 봐서 ① 앱 알림 "GS25 해군마트"·문자 "GS25해군마트"처럼 이름이 조금 다르면 둘 다 체크됐고(두 번 기록)
+//   ② 같은 날 스타벅스 4,500원을 9시·3시에 두 번 산 진짜 두 결제는 두 번째를 "같은 결제"로 꺼 버렸어요.
+//   반환: 앞에 나온 것과 같은 결제면 true (순수 함수, 테스트 있음)
+function smsTwice(list, cardOf){
+  const seen=[];
+  return list.map(s=>{
+    const card=s.issuer ? cardOf(s.issuer) : null;
+    const same=seen.some(x=>x.date===s.date && x.card===card && x.amount===s.amount && x.cancel===!!s.cancel && (!x.time || !s.time || x.time===s.time));
+    seen.push({date:s.date, card, amount:s.amount, time:s.time||"", cancel:!!s.cancel});
+    return same;
+  });
+}
 // 날짜 없는 글(카톡 대화일 수 있어요)은 사용처를 제대로 못 읽어서("신한으로 3만원 결제했어" → "으로 결제했어")
 //   미리 보기에선 원문 앞부분을 따옴표로 보여줘요. 체크하고 저장하면 기록엔 읽은 사용처가 들어가요 (가계부에서 고칠 수 있어요)
 const smsShort = t => { t=String(t||"").replace(/\s+/g," ").trim(); return t.length>24 ? t.slice(0,24)+"…" : t; };
@@ -96,11 +111,12 @@ function smsPreview(list, el, opts={}){
   if(!el) return;
   const raw=opts.raw||[], title=opts.title||"결제 문자";
   if(!list.length && !raw.length){ el.innerHTML=`<p class="hint err">결제 문자를 못 읽었어요. 카드사 이름·금액·날짜가 있는 문자인지 확인해 주세요.</p>`; return; }
-  const seen=new Set();
+  const twiceAt=smsTwice(list, cardOfIssuer);
   const rows=list.map((s,i)=>{
     const card=s.issuer ? cardOfIssuer(s.issuer) : null;
-    const key=[s.date,card,s.amount,norm(s.place)].join("|"), twice=seen.has(key); seen.add(key);
-    const dup=card && S.usage.some(u=>u.date===s.date && u.card===card && u.amount===s.amount);
+    const twice=twiceAt[i];
+    // 이미 기록한 것: 문자·알림으로 기록한 건 시각(time)도 남겨서, 같은 날 같은 금액을 다른 시각에 또 산 건 "이미 있음"으로 안 꺼요
+    const dup=card && S.usage.some(u=>u.date===s.date && u.card===card && u.amount===s.amount && (!u.time || !s.time || u.time===s.time));
     const why = s.cancel ? "취소 문자 — 지울 기록은 가계부에서 골라 주세요" : !card ? "내 카드에 없는 카드사" : dup ? "이미 있는 기록" : twice ? "같은 결제 알림" : s.untrusted ? "⚠ 카드사·문자 앱이 아닌 곳에서 온 알림" : s.guess ? "⚠ 날짜 없는 글 · 알림 온 날로" : "";
     const on = !why;
     return `<label class="smsrow${on?"":" off"}"><input type="checkbox" data-sms="${i}"${on?" checked":""}${s.cancel||!card?" disabled":""}>`+
@@ -118,7 +134,7 @@ function smsPreview(list, el, opts={}){
     if(!ps.length){ if(opts.onSaved) opts.onSaved([]); el.innerHTML=""; return; }   // 받은 함: 고른 게 없으면 확인만 하고 비워요
     const ids=[];
     for(const s of ps){ const id=newId(); ids.push(id);
-      S.usage.push({id, date:s.date, card:cardOfIssuer(s.issuer), place:s.place, cat:inferCat(s.place), amount:s.amount, value:0, items:[], memo:opts.memo||"결제 문자", sms:true}); }
+      S.usage.push({id, date:s.date, card:cardOfIssuer(s.issuer), place:s.place, cat:inferCat(s.place), amount:s.amount, value:0, items:[], memo:opts.memo||"결제 문자", sms:true, ...(s.time?{time:s.time}:{})}); }
     if(S.baseMonth===null) S.baseMonth=ps.map(s=>s.date).sort()[0].slice(0,7);
     recalcAll(); save(); renderAll();
     if(opts.onSaved) opts.onSaved(ids);
