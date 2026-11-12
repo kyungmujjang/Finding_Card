@@ -52,18 +52,29 @@ function keepCloseByAmount(rank, key=r=>r.sc){
 // ---------- 추천 ----------
 let last=null, lastFromVoice=false, _probe=false;   // _probe: "결제했다고 치고" 한 번 더 계산하는 중 (안에서 또 부르지 않게)
 // opt.date: 이 날짜로 계산 (카드 추천 첫 안내 recotour.js가 입대 전 사람에게 "입대일에 쓰면"을 보여줄 때만 써요)
+// 몇 장·몇 명인지 ("CGV 2장 3만원", "영화 두 장 3만원") → {qty, rest(그 말을 뺀 문장)}. 가격고정 혜택(CGV 6천원) 계산에 써요 (2026-11)
+//   숫자 바로 뒤에 장·매·명이 올 때만 봐요 ("명동"처럼 숫자 없는 낱말은 그대로)
+const QTY_WORDS = {"한":1, "두":2, "세":3, "네":4, "다섯":5};
+function parseQty(text){
+  const m=String(text).match(/(^|\s)(\d{1,2}|한|두|세|네|다섯)\s*(장|매|명)(?=\s|$)/);
+  if(!m) return {qty:null, rest:text};
+  const qty = QTY_WORDS[m[2]] || +m[2];
+  return {qty: qty>0 ? qty : null, rest:(text.slice(0,m.index)+m[1]+text.slice(m.index+m[0].length)).replace(/\s+/g," ").trim()};
+}
 function recommend(text, opt){
   text=fixSpeech(text);
   const pd=parseDate(text, today());
   const d=(opt && opt.date) || pd.date;
-  const {place, amount:am} = parseQuery(pd.rest);
+  const pq=parseQty(pd.rest);
+  const {place, amount:am} = parseQuery(pq.rest);
   const amount = am ?? 10000;
   const found = findBenefits(place);
   // 분류로만 찾았으면(동네 세탁소 → 생활, 치킨 → 외식) 화면·기록엔 사용자가 말한 이름을 그대로 써요 (2026-11).
   //   예전엔 "생활 30,000원"으로 나오고 가계부에도 "생활"로 남아서 어디서 쓴 건지 알 수 없었어요.
   //   가맹점으로 찾은 경우(스벅 → 스타벅스)는 지금처럼 가맹점 이름을 써요
-  const label = found.mode==="cat" && norm(place)!==norm(found.label) ? place : (found.label||place);
-  const res = {text, place, amount, assumed: am==null, label, d, cat: inferCat(place)};
+  //   분류 낱말 그대로 말했을 때도 사용자가 쓴 모양 그대로 ("PC방"이 사전 낱말 "pc방"으로 바뀌어 나왔어요, 2026-11 사용자 테스트)
+  const label = found.mode==="cat" ? place : (found.label||place);
+  const res = {text, place, amount, assumed: am==null, label, d, cat: inferCat(place), qty: pq.qty};
   if(!place){ res.error="어디서 쓰는지 알려주세요. 예: 스타벅스 1만원"; return res; }
   res.unknown = !found.list && !found.known;
   res.branded = (found.branded||[]).filter(b=>myCards().some(c=>c.name===b.card));
@@ -72,7 +83,7 @@ function recommend(text, opt){
     const base=(found.list||[]).filter(b=>b.card===c.name);
     const list=[...base, ...universalFor(c.name, res.cat).filter(b=>!base.includes(b))];
     if(!list.length) return {card:c, total:0, combo:[], why: found.list?"해당 혜택 없음":"", list};
-    const results=list.map(b=>calc(b,amount,d,false));
+    const results=list.map(b=>calc(b,amount,d,false,res.qty));
     const combo=bestForCard(results,amount,d,false);
     if(results.some(r=>r.event)) res.eventNote=true;
     const total=combo.reduce((t,x)=>t+x.value,0);
@@ -167,6 +178,8 @@ function recommend(text, opt){
 const SPLIT = { maxSteps:60, minAmount:2000 };
 function splitPlan(rank, amount, d){
   if(amount<SPLIT.minAmount) return null;
+  // 가격고정(CGV 6천원 관람권)은 표를 사는 값이라 금액을 카드 두 장으로 나눌 수 없어요 (2026-11 사용자 테스트: "+14,500원"이 나왔어요)
+  if(rank.some(r=>(r.combo||[]).some(x=>isPriceFixed(x.b)))) return null;
   const cards=rank.filter(r=>r.list && r.list.length);
   if(cards.length<2) return null;
   const best1=Math.max(0, ...rank.map(r=>r.total));

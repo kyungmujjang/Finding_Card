@@ -129,13 +129,14 @@ function salaryFormHtml(p, opt={}){
     <div class="brpick bankpick" role="radiogroup" aria-label="급여 받는 은행" data-brfor="${p}Bank0">${opts.map(([v,l])=>
       `<button type="button" role="radio" aria-checked="${bank===v}" class="${bank===v?"on":""}" data-br="${esc(v)}">${l}</button>`).join("")}</div></div>
     ${opt.savings?`<div class="salsv"><b>장병내일준비적금 한 달에</b>
-      <div class="chips salsvc">${[[0,"안 넣어요"],[550000,"55만원 (최대)"]].map(([v,l])=>`<button type="button" data-salsv="${v}" class="${sum===v&&(v||sv.a1!=null)?"on":""}">${l}</button>`).join("")}</div>
+      <div class="brpick pickrow two salsvc" role="radiogroup" aria-label="적금 한 달 납입액">${[[0,"안 넣어요"],[550000,"55만원 (최대)"]].map(([v,l])=>{ const on=sum===v&&(v||sv.a1!=null);
+        return `<button type="button" role="radio" aria-checked="${!!on}" data-salsv="${v}" class="${on?"on":""}">${l}</button>`; }).join("")}</div>
       <label class="ppki">직접 넣기 (원)<input type="number" inputmode="numeric" min="0" max="550000" step="50000" id="${p}Sv" value="${sum||""}" placeholder="5만원 단위"></label></div>`:""}`;
 }
 function bindSalaryForm(p){
   document.querySelectorAll("[data-salsv]").forEach(b=>b.onclick=()=>{
     const i=$(p+"Sv"); if(i) i.value=+b.dataset.salsv||"";
-    document.querySelectorAll("[data-salsv]").forEach(x=>x.classList.toggle("on", x===b));
+    document.querySelectorAll("[data-salsv]").forEach(x=>{ x.classList.toggle("on", x===b); x.setAttribute("aria-checked", x===b); });
   });
 }
 function readSalaryForm(p){

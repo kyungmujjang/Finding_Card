@@ -183,15 +183,15 @@ dialog .set{grid-template-columns:1fr 1fr}
 .up div{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
 .up i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;vertical-align:middle}
 
-/* 기록 고치기 창의 혜택 설명 */
-.why{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;margin:4px 0 12px;line-height:1.5}
-.why[hidden]{display:none}
-.why .it{padding:8px 0 2px;border-top:1px solid var(--line);margin-top:6px}
-.why .nm{display:block;font-weight:600}
-.why .v{display:block}
-.why small{display:block;color:var(--muted)}
-.why small.warn{color:var(--warn)}
-.why .tip{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);color:var(--hana);font-weight:600}
+/* 기록 고치기 창의 "받은 혜택" 칸. 예전 이름 .why는 말투를 안 바꾸는 칸(tone.js TONE_SKIP)이라 "혜택이 없어요"가 다나까로 안 바뀌었어요 (2026-11 사용자 테스트) */
+.fwhy{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;margin:4px 0 12px;line-height:1.5}
+.fwhy[hidden]{display:none}
+.fwhy .it{padding:8px 0 2px;border-top:1px solid var(--line);margin-top:6px}
+.fwhy .nm{display:block;font-weight:600}
+.fwhy .v{display:block}
+.fwhy small{display:block;color:var(--muted)}
+.fwhy small.warn{color:var(--warn)}
+.fwhy .tip{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);color:var(--hana);font-weight:600}
 
 /* 홈 화면 추가 안내 · 백업 */
 .install{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--ink);border-radius:10px;padding:12px 14px;margin:10px 0 14px;font-size:14px;line-height:1.55}
@@ -1624,3 +1624,28 @@ dialog.sheet.vdlg .vmic{margin-top:6px}
 .dcskel .skrow>div{flex:1}
 @keyframes skShine{from{background-position:100% 0}to{background-position:-100% 0}}
 @media (prefers-reduced-motion:reduce){.dcskel .sk{animation:none}}
+
+/* ---------- 혜택 없음: 카드마다 실적 게이지 (2026-11 사용자 결정, ui.js perfGaugeRows) ----------
+   혜택이 없으면 카드를 골라 주지 않고, 가진 카드마다 "이번 달 사용액 / 다음 실적" 게이지 줄을 보여줘요.
+   줄 전체가 버튼이라 실제로 낸 카드 줄을 누르면 기록돼요. 주 버튼(.pay)처럼 진하게 칠하면 한 장을 추천하는 것처럼 보여서
+   흰 카드 줄(테두리) 모양으로 모두 똑같이 그려요 */
+.zps{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+#tab-reco #result .pay.zp,.pay.zp{margin:0;padding:10px 14px;background:var(--surface);color:var(--ink);border:1px solid var(--line);
+  border-radius:12px;font-size:14px;font-weight:400;text-align:left;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:10px;row-gap:4px}
+.zp .zpt{display:flex;align-items:baseline;gap:6px;min-width:0;flex-wrap:wrap}
+.zp .zpt b{font-weight:600}
+.zp .zpn{color:var(--muted);font-size:13px}
+.zp .zpx{font-style:normal;font-size:12px;color:var(--warn)}
+.zp .zpgo{grid-column:2;grid-row:1/span 2;font-size:13px;font-weight:600;border:1px solid var(--line);border-radius:999px;padding:6px 10px;white-space:nowrap}
+.zp .pbar{grid-column:1;margin:0;display:flex;background:var(--bg)}
+.zp .pbar i{border-radius:0}
+.zp .pbar i.plus{opacity:.35}
+#result button.pay.zp.morph{text-align:center;display:block}
+/* 처음 화면 입대일 아래 "전역 27.6.7 (월) · 지금 상병" 확인 줄 (onboard.js, 2026-11 사용자 테스트) */
+.ob-prev{margin:-4px 0 8px;font-size:14px;color:var(--mil,#4B5D2A);font-weight:600}
+.ob-prev:empty{display:none}
+/* 기록 줄: 오른쪽 "혜택 1,000원 · 12/21(월) 입금 예정"이 한 줄로 길게 늘어나 왼쪽 "신한 / 나라사랑"이 끊겼어요 (2026-11 사용자 테스트).
+   오른쪽 칸은 폭의 45%까지만 쓰고 넘치면 줄바꿈, 왼쪽 카드 이름은 낱말째 넘어가요 */
+.entry{grid-template-columns:8px minmax(0,1fr) fit-content(45%)}
+.entry .a{justify-self:end}
+.entry .m .pn{white-space:nowrap}

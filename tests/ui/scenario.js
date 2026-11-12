@@ -73,6 +73,8 @@ function serve() {
     await p.evaluate(() => { const c = document.querySelector('#dpdlg [data-dpcol="y"]'); c.scrollTop -= c.firstElementChild.offsetHeight; });
     await p.waitForTimeout(300); await p.click("#dpWOk");
     ok("년도를 한 칸 돌리고 [확인] → 2025-11-04", (await p.inputValue("#ob-start")) === "2025-11-04", await p.inputValue("#ob-start"));
+    // 입대일을 고르면 바로 전역일·지금 계급 확인 줄 (2026-11 사용자 테스트: 맞게 넣었는지 볼 곳이 없었어요)
+    ok("입대일 아래 '전역 27.5.3 (월) · 지금 상병'", (await txt(p, "#ob-prev")) === "전역 27.5.3 (월) · 지금 상병", await txt(p, "#ob-prev"));
     await p.click("#ob-skip");
     await p.click('label:has([data-card="신한 나라사랑"])'); await p.click("#ob-next"); await p.click('[data-obsp="100000"]');
     await p.click("#ob-next"); await p.click("#ob-next"); await p.waitForTimeout(300);
@@ -140,6 +142,29 @@ function serve() {
     for (const q of ["PX 2만원", "PX 3만원", "CU 5천원", "스벅 1만원", "스벅", "카페", "교통", "쿠팡 3만원", "배민 2만원", "넷플릭스 13500원", "택시 1만원", "해외 10만원", "동네 세탁소 3만원"]) await ask(q);
     { const t = await ask("종로 김밥 5천원");   // 목록에 없는 곳도 "동네 세탁소"처럼 한 줄 "혜택 없음" (2026-11 사용 후기)
       ok("'종로 김밥 5천원' → 사용처 '종로 김밥' · 한 줄 '혜택 없음'", /종로 김밥 5,000원/.test(t) && /혜택 없음/.test(t) && !/종 김밥/.test(t), t); }
+    // 혜택이 없으면 카드를 골라 주지 않아요: "실적은 ○○에 쌓기" 대신 가진 카드마다 [이번 달 사용액 / 다음 실적] 게이지 줄 (2026-11 사용자 결정)
+    //   목록에 없는 곳(종로 김밥)도, 분류만 아는 곳(동네 세탁소)도 같은 모양이에요
+    for (const q of ["종로 김밥 5천원", "동네 세탁소 3만원"]) {
+      await ask(q);
+      const z = await p.evaluate(() => [document.querySelectorAll("#result button.zp").length, /쌓기/.test(document.getElementById("result").textContent), document.querySelectorAll("#result button.zp .pbar").length]);
+      ok(`'${q}' → 카드 4장 모두 게이지 줄 · '쌓기' 추천 없음`, z[0] === 4 && !z[1] && z[2] >= 1, z);
+    }
+    // "CGV 2장 3만원": 장당 15,000원 × 2장 → 2 × (15,000 − 6,000) = 18,000원. 예전엔 1장 3만원으로 쳐서 24,000원이었어요 (2026-11 사용자 테스트)
+    { const v = await p.evaluate(() => { const r = recommend("CGV 2장 3만원").rank.find(x => x.card.name === "신한 나라사랑"); return r && r.total; });
+      ok("'CGV 2장 3만원' → 신한 18,000원 (2장 기준)", v === 18000, v); }
+    ok("분류 낱말은 사용자가 쓴 모양 그대로 ('PC방' → 'PC방')", (await ask("PC방 5천원")).startsWith("PC방 5,000원"));
+    // 이번 달 중간에 앱을 처음 쓴 사람은 그 달 실적 팁("실적 20만원까지 약 7만원")을 안 띄워요 — 앱 쓰기 전 결제가 기록에 없어서 (2026-11 사용자 테스트)
+    { const m = await p.evaluate(() => { const keep = S.onboardedAt, r = [];
+        S.onboardedAt = "2026-11-01"; r.push(monthRecorded("신한 나라사랑", today()));
+        S.onboardedAt = "2026-12-03"; r.push(monthRecorded("신한 나라사랑", today()));
+        S.onboardedAt = keep; return r; });
+      ok("이번 달 중간에 시작했으면 실적 팁 없음", JSON.stringify(m) === "[true,false]", m); }
+    // 기록 고치기 창의 "받은 혜택" 칸도 앱 말투(다나까). 예전엔 칸 이름이 말투를 안 바꾸는 .why라 "혜택이 없어요"로 남았어요 (2026-11 사용자 테스트)
+    { await p.evaluate(() => { S.usage.push({ id: "tw1", date: iso(today()), card: "KB국민 나라사랑", place: "동네 세탁소", cat: "생활", amount: 30000, value: 0, items: [] }); recalcAll(); openEntry("tw1"); });
+      await p.waitForTimeout(250);
+      const w = await txt(p, "#f-why");
+      ok("기록 고치기 '혜택 없음' 설명도 다나까", /없습니다/.test(w) && !/없어요/.test(w), w);
+      await p.evaluate(() => { document.querySelector("dialog[open]")?.close(); S.usage = S.usage.filter(u => u.id !== "tw1"); recalcAll(); }); }
     ok("'어제 편의점 썼어' → 금액을 물어봐요", /얼마/.test(await ask("어제 편의점 썼어")));
     ok("'신한으로 스벅 1만원 썼어' → 바로 기록", /기록/.test(await ask("신한으로 스벅 1만원 썼어")));
     // 2026-11 카드 추천 리뷰: 분류만 말해서 0원이면 가맹점 버튼, 나눠 결제 한 줄, 결제 문자 붙여넣기

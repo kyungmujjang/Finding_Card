@@ -188,7 +188,7 @@ function bindDiscounts(){
     document.querySelectorAll("[data-dcmap]").forEach(b=>b.onclick=()=>{ const p=dcShown[+b.dataset.dcmap]; if(p) openMap(p); });
     // "낼 카드": 카드 추천 탭 입력 칸에 가게 이름을 넣고 금액만 붙이게 해요 ("두리치킨 2만원" → 한 장 추천)
     //   예전엔 분류 낱말("식당")로 바로 검색해서, 그 동네 가게와 상관없는 "아웃백 20%"가 나왔어요 (2026-11 사용 후기 2).
-    //   대부분의 동네 가게는 카드 혜택이 없어서 "혜택 없음 · 실적은 ○○에 쌓기"가 나오는 게 맞는 답이에요
+    //   대부분의 동네 가게는 카드 혜택이 없어서 "혜택 없음" + 카드마다 이번 달 실적 게이지(ui.js perfGaugeRows)가 나와요
     document.querySelectorAll("[data-dccard]").forEach(b=>b.onclick=()=>{
       showTab("reco"); window.scrollTo(0,0);
       const name=b.dataset.dccard;

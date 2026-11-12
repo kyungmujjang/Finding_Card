@@ -132,11 +132,19 @@ function renderOnboard(){
       <h2>언제 입대했어요?</h2>
       <p class="ob-sub">전역일·진급일·월급을 계산해요.</p>
       <label class="ob-field">입대일<input type="date" data-wheel id="ob-start" value="${esc(sv.start||"")}"></label>
+      <p class="ob-prev" id="ob-prev" aria-live="polite"></p>
       <div class="ob-field brfield"><span>군 종류</span>${svcBranchPickHtml("ob-branch", svcBranch().id)}</div>`,
       `<button type="button" class="ob-main" id="ob-next">다음</button>
        <button type="button" class="ob-skip" id="ob-skip">나중에 넣을게요</button>`);
     $("ob-back").onclick=()=>{ OB.step="name"; renderOnboard(); };
     $("ob-skip").onclick=()=>{ OB.step="cards"; renderOnboard(); };
+    // 입대일·군 종류를 고르면 바로 아래에 전역일·지금 계급을 보여줘요 (2026-11 사용자 테스트: 맞게 넣었는지 확인할 곳이 없었어요)
+    const prev=()=>{
+      const v=$("ob-start").value, i=v ? svcInfoOf({start:v, branch:$("ob-branch").value}, today()) : null;
+      const md=d=>`${String(d.getFullYear()).slice(2)}.${d.getMonth()+1}.${d.getDate()} (${"일월화수목금토"[d.getDay()]})`;
+      $("ob-prev").textContent = i ? `전역 ${md(i.end)} · ${i.done ? "전역함" : i.before ? "입대 전" : `지금 ${i.rank}`}` : "";
+    };
+    $("ob-start").addEventListener("change", prev); $("ob-branch").addEventListener("change", prev); prev();
     $("ob-next").onclick=()=>{
       const v=$("ob-start").value;
       if(!v){ $("ob-start").click(); return; }   // 날짜 칸이 비었으면 날짜 창을 열어요 (datepick.js)
