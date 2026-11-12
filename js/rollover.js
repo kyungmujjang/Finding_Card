@@ -222,9 +222,11 @@ function renderPerfAsk(){
   const need=myCards().filter(c=>lastBadge(c.name)==="입력 전").map(c=>c.name);
   if(!need.length || S.perfAskLater===iso(today())){ box.hidden=true; return; }
   box.hidden=false;
+  // 모양은 "결제 알림 n건 [확인 ›]"(sms.js renderNotiInbox)과 같게: 제목 + 굵은 개수, 오른쪽 알약은 할 일("넣기 ›", 2026-11 사용자 의견 "버튼 형식 통일").
+  //   열면(화면 전체 창) 알약은 숨겨요 — 창 머리줄에 "넣기"가 남으면 어색해서
   // 접힌 한 줄로 시작해요 (카드 추천 탭이 스크롤 없이 한 화면에 들어오게). 누르면 구간 버튼이 펼쳐져요
   const open=box.querySelector("details")?.open || false;
-  box.innerHTML=pxNowHtml()+`<details class="svfold paf"${open?" open":""}><summary class="ddh"><b>지난달 실적을 넣어 주세요</b><span class="ddd sm">${need.length}장</span></summary>
+  box.innerHTML=pxNowHtml()+`<details class="svfold paf"${open?" open":""}><summary class="ddh"><b>지난달 실적 입력 전 <em class="pacnt">${need.length}장</em></b><span class="ddd sm">넣기</span></summary>
     <p class="bs">넣기 전엔 실적 조건이 있는 혜택이 0원으로 나와요.</p>
     ${perfPickHtml(need)}
     <div class="svbtns"><button type="button" class="ddok" id="paSave">저장</button><button type="button" class="ddx" id="paLater">오늘은 그만 보기</button></div></details>`;
