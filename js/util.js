@@ -93,7 +93,7 @@ function ico(name){
   const d=ICONS[name]; if(!d) return "";
   return `<span class="ib" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg></span>`;
 }
-// index.html에 그대로 적힌 칸(문의하기·앱 정보 등)은 <span data-ico="save"></span> 자리에 그려 넣어요
+// index.html에 그대로 적힌 칸(앱 정보 등)은 <span data-ico="save"></span> 자리에 그려 넣어요
 // ---------- 손가락 따라 화면 밀기 (2026-11 사용자 의견 "스와이프할 때 화면 같이 밀리는 효과 없어") ----------
 // 예전엔 손을 뗄 때 한 번에 바뀌어서, 밀고 있는 동안엔 화면이 가만히 있었어요. 이제 미는 동안 화면이 손가락을 따라오고,
 // 놓으면 다음 쪽이 옆에서 들어오거나(넘김) 제자리로 돌아가요. 탭 스와이프(main.js)·카드 추천 안내(recotour.js)가 같이 써요.

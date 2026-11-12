@@ -13,7 +13,7 @@ ctx.newId = () => Math.random().toString(36).slice(2);
 ctx.myCards = () => ctx.S.__mine || [];
 ctx.salaryAcctsOf = () => ctx.S.salaryAccts || [];
 ctx.salaryBanks = () => ctx.salaryAcctsOf().map(a => a.bank);
-for (const f of ["util", "service", "savings", "pay", "leave", "checklist", "quests", "miss", "discounts", "discounts_data", "tone", "contact", "others", "widget"]) {
+for (const f of ["util", "service", "savings", "pay", "leave", "checklist", "quests", "miss", "discounts", "discounts_data", "tone", "others", "widget"]) {
   // const/let은 vm 전역에 안 남아서 var로 바꿔 읽어요 (테스트에서만)
   const src = fs.readFileSync(path.join(ROOT, "js", f + ".js"), "utf8").replace(/^(const|let) /gm, "var ");
   vm.runInContext(src, ctx, { filename: f + ".js" });
@@ -265,12 +265,6 @@ eq("다른 사람 계산은 내 것과 같아요 (직접 넣은 전역일 포함
 eq("위젯 데이터: 날짜만, 지난 휴가는 빼고, 입대일 없으면 null", run(`(()=>{ const w=widgetPayload({start:"2026-11-11",branch:"army"}, " 민수 ", [{from:"2027-01-03"},{from:"2027-02-15"},{from:"2027-05-01"}], svcDate("2027-02-01"));
   return [w.start, w.end, w.endWord, w.base, w.nick, w.promos.map(p=>p.join(" ")).join(","), w.leaves.join(","), widgetPayload({}, "", [], svcDate("2027-02-01")), widgetPayload({start:"2026-11-11",branch:"social"}, "", [], svcDate("2027-02-01")).base]; })()`),
   ["2026-11-11","2028-05-10","전역","이병","민수","일병 2027-02-01,상병 2027-08-01,병장 2028-02-01","2027-02-15,2027-05-01",null,"사회복무요원"]);
-
-// ---------- 문의하기 메일 주소 (contact.js) ----------
-eq("문의: 받는 주소가 없으면 메일 주소를 안 만들어요", run(`contactMailto("", "bug", "안녕", [])`), null);
-eq("문의: 제목에 종류, 내용·앱 정보는 줄바꿈까지 그대로", run(`contactMailto("a@b.kr", "data", " 혜택이 달라요 ", ["화면: 390×844"])`),
-  "mailto:a@b.kr?subject=" + encodeURIComponent("[맞후임] 혜택 정보 오류") + "&body=" + encodeURIComponent("혜택이 달라요\n\n---- 앱 정보 ----\n화면: 390×844"));
-eq("문의: 모르는 종류는 '기타 문의'", run(`contactMailto("a@b.kr", "zzz", "x", [])`).includes(encodeURIComponent("기타 문의")), true);
 
 console.log(`\n군 생활 계산 테스트 실패 ${fail}개`);
 process.exit(fail ? 1 : 0);
