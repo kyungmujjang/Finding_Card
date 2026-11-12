@@ -236,6 +236,9 @@ function switchWhy(res){
   // class는 "why"가 아니라 "swhy"예요. "why"는 혜택 원문 설명 칸(#f-why)이라 말투를 안 바꾸는 목록(tone.js TONE_SKIP)에 있어서,
   //   이 상자만 해요체로 남았어요 (2026-11 사용 후기)
   const w=res.rank && res.rank[0]; if(!w) return "";
+  // 1위 카드도 혜택이 0원이면(모든 카드 한도를 다 쓴 날) "○○가 아닌 이유"는 헷갈려요: 결과는 "혜택 없음 · 실적은 ○○에 쌓기"이고
+  //   1위는 실적 쌓을 카드일 뿐이라서요. 다른 카드가 왜 0원인지는 [자세히]에 있어요 (2026-11 사용 후기)
+  if(!(w.total>0)) return "";
   const cand=res.rank.slice(1).map(r=>({r, L:limitedBy(r)})).filter(x=>x.L && (x.L.kind==="lim" ? Math.min(x.L.raw, x.L.lim) : x.L.raw)>w.total)
     .sort((a,b)=>b.L.raw-a.L.raw)[0];
   if(!cand) return "";

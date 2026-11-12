@@ -154,6 +154,10 @@ function serve() {
     await p.click("#smsSave"); await p.waitForTimeout(200);
     const st = await p.evaluate(() => [S.usage.length, (S.notiInbox || []).length, !!document.getElementById("notiInbox").hidden]);
     ok("저장하면 기록 1건 · 받은 함 비움 · 알림 줄 숨김", JSON.stringify(st) === "[1,0,true]", st);
+    // 한도 스티커는 언제 끝나는지(오늘·이번 달)를 같이 써요 (2026-11 6개월 사용 후기: 매달 첫 PX에도 "한도 거의 다 씀"이 떠서 이번 달 한도인 줄 알았어요)
+    await p.evaluate(() => { showTab("reco"); $("q").value = "PX 1만2천원"; run("PX 1만2천원", false); }); await p.waitForTimeout(150);
+    const lt = await p.evaluate(() => [...document.querySelectorAll("#result .wtags summary")].map(x => x.innerText.replace(/\s+/g, " ").trim()).join(","));
+    ok("한도 스티커에 '오늘'·'이번 달'이 붙어요 (그냥 '한도 거의 다 씀' 없음)", !/한도 거의 다 씀/.test(lt) && (!/한도/.test(lt) || /(오늘|이번 달)/.test(lt)), lt);
     ok("콘솔 오류 없음 (결제 알림)", !p.errs.length, p.errs);
     await ctx.close();
   }

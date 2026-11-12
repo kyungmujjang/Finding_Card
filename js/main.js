@@ -153,6 +153,15 @@ document.addEventListener("touchend", e=>{
   } else if(side) swipeSettle(el);
 }, {passive:true});
 
+// 앱을 켜 둔 채(뒤에 둔 채) 날짜가 바뀌면 다시 볼 때 맨 위 날짜·D-day·혜택을 오늘 기준으로 다시 그려요.
+//   예전엔 앱을 며칠 켜 두면 맨 위가 "7월 18일"인 채로 남았어요 (2026-11 사용 후기). 오늘은 today()가 늘 새로 계산해서, 그리기만 다시 하면 돼요
+let shownDay = iso(today());
+document.addEventListener("visibilitychange", ()=>{
+  if(document.visibilityState!=="visible") return;
+  const t=iso(today()); if(t===shownDay) return;
+  shownDay=t; renderAll(); if(typeof renderSvcTab==="function" && !$("tab-svc").hidden) renderSvcTab();
+});
+
 $("mprev").onclick=()=>shiftMonth(-1);
 $("mnext").onclick=()=>shiftMonth(1);
 $("addEntry").onclick=()=>openEntry(null);
@@ -160,7 +169,9 @@ if(typeof bindSmsBox==="function") bindSmsBox();   // 📋 결제 문자로 기�
 $("guideShow").onclick=()=>{ S.guideHide=false; save(); renderSvcTab(); showTab("svc"); window.scrollTo(0,0); };   // 설정 → 앱 정보 (guide.js)
 $("legalBtn").onclick=()=>openOnboard("docs");   // 설정의 약관 보기
 $("testDate").onchange=e=>{ S.testDate=e.target.value; checkRollover(); changed(); };   // 달이 바뀌면 "새 달 실적 확인" 상자도 바로 (예전엔 앱을 다시 열어야 떴어요) · 설정 탭 "개발·테스트용"
-$("reset").onclick=()=>{ if(confirm("결제 기록을 모두 지울까요? 한도와 실적 계산이 처음으로 돌아가요.")){ S.usage=[]; S.baseMonth=null; save(); renderAll(); renderResult(null);} };
+// 폰 기본 확인 창(confirm)은 브라우저가 그려서 화면 말투 바꾸기(tone.js)가 안 닿아요 → 글을 미리 앱 말투로 바꿔서 띄워요 (2026-11 말투 점검)
+const toneSay = t => typeof toneText==="function" && typeof toneMode==="function" ? toneText(t, toneMode()) : t;
+$("reset").onclick=()=>{ if(confirm(toneSay("결제 기록을 모두 지울까요? 한도와 실적 계산이 처음으로 돌아가요."))){ S.usage=[]; S.baseMonth=null; save(); renderAll(); renderResult(null);} };
 
 // ---------- 바깥 링크 (전화·지도·안내 페이지) ----------
 // data-ext가 붙은 링크는 앱 바깥(전화 앱·카카오맵·브라우저)으로 열어야 해요.

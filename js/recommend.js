@@ -138,8 +138,16 @@ function recommend(text, opt){
       const lim = after && after.limit;
       if(again && again.total < w.total*0.5 && lim && lim.used>0){
         const nx = alt.rank.find(r=>r.card.name!==w.card.name && r.total>0);
-        res.limitEnd={what: res.label, when: PERIOD_WORD[lim.period]||"이번 달", left: again.total,
-          next: nx && nx.total>again.total ? nx.card : null, nextTotal: nx ? nx.total : 0, reset: resetDay(lim.period, d)};
+        // 하루 한도에 걸렸는데 이번 달 한도까지 같이 끝났는지: 내일 같은 결제를 해 봐요 (같은 달일 때만).
+        //   예전엔 하루 한도만 보고 "결제 후 오늘 한도 끝"이라 했는데, 실제론 이번 달 한도도 끝나서 내일도 0원이었어요 (2026-11 사용 후기, 하나 PX 10/5)
+        let period=lim.period;
+        const tmr=resetDay("day", d);
+        if(period==="day" && tmr.getMonth()===d.getMonth()){
+          const alt2=recommend(text, {date:tmr}), again2=alt2.rank && alt2.rank.find(r=>r.card.name===w.card.name);
+          if(again2 && again2.total < w.total*0.5) period="month";
+        }
+        res.limitEnd={what: res.label, when: PERIOD_WORD[period]||"이번 달", left: again.total,
+          next: nx && nx.total>again.total ? nx.card : null, nextTotal: nx ? nx.total : 0, reset: resetDay(period, d)};
       }
     } finally { S.usage=keepU; _probe=false; }
   }
