@@ -76,6 +76,18 @@ function today(){
 const DEFAULT_MINE = CARDS.filter(c=>c.group==="나라사랑").map(c=>c.name);
 function myCards(){ const o=S.myCards || DEFAULT_MINE; const l=CARDS.filter(c=>o.includes(c.name)); return l.length?l:CARDS.filter(c=>DEFAULT_MINE.includes(c.name)); }
 
+// ---------- 큰 버튼 줄로 고르기 (2026-11 통일성 점검) ----------
+// 폰 기본 고르기 상자(<select>) 대신 군 종류·급여 은행처럼 버튼을 한 줄에 늘어놓아요. 몇 개 안 되는 고르기(통신사·카드·말투…)에 써요.
+//   숨은 칸(id)에 값을 두고, 누르면 service.js의 [data-brfor] 클릭 처리가 값을 바꾸고 "change"를 보내요.
+//   그래서 예전 코드의 $("id").onchange·$("id").value는 그대로 써요. 항목이 많은 것(날짜 1~31일·할인업소 지역)은 <select> 그대로
+//   opts: [[값, 이름, 작은 설명?], …]. <label>로 감싸지 마세요 — 글자를 누르면 첫 버튼이 눌려요 (CLAUDE.md service.js)
+function pickRowHtml(id, title, opts, cur){
+  const has=opts.some(([v])=>String(v)===String(cur)), val=has ? cur : opts[0][0];
+  return `<div class="pickf full"><span class="pkl">${title}</span><input type="hidden" id="${id}" value="${esc(val)}">`+
+    `<div class="brpick pickrow${opts.length===2?" two":""}" role="radiogroup" aria-label="${esc(title)}" data-brfor="${id}">${opts.map(([v,l,sm])=>
+      `<button type="button" role="radio" aria-checked="${String(v)===String(val)}" class="${String(v)===String(val)?"on":""}" data-br="${esc(v)}">${esc(l)}${sm?`<small>${esc(sm)}</small>`:""}</button>`).join("")}</div></div>`;
+}
+
 // ---------- 카드사 아이콘 (처음 화면의 카드 고르기·내 카드에서 써요) ----------
 // 카드사 아이콘: 공식 로고(logo)가 있으면 이미지, 없으면 약자 원형 배지
 function issuerIcon(name){

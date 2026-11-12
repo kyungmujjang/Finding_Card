@@ -129,7 +129,8 @@ function dcChipsHtml(all, cat){
   return [["전체",all.total], ...cats].map(([c,n])=>`<button type="button" class="${c===cat?"on":""}" data-dccat="${esc(c)}">${esc(c)} ${n}</button>`).join("");
 }
 function discountsHtml(){
-  const head=`<div class="ddh"><b>장병 할인업소</b></div>`;
+  // 탭 맨 위 작은 제목 "장병 할인업소"는 뺐어요 (2026-11 통일성 점검: 군 생활·설정 탭처럼 탭 이름이 곧 제목. 화면 읽기용 h1.sr은 index.html에 있어요)
+  const head="";
   if(!window.DISCOUNTS){ loadDiscounts(); return head+`<div id="dcList"><p class="ddsub">목록을 불러오는 중이에요…</p></div>`; }
   const D=window.DISCOUNTS, st=discountState();
   const src=D.sources.find(s=>s.id===st.src) || D.sources[0];
