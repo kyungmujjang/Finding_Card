@@ -458,7 +458,7 @@ details.fold>summary{font-family:inherit;font-size:14px;color:var(--muted);paddi
 .ddlist div{display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid var(--line)}
 .ddlist div.past{color:var(--muted)}
 .ddnote{font-size:12px;color:var(--muted);margin:6px 0 0}
-.ddlink{border:none;background:none;padding:0;color:var(--ink);font:inherit;font-weight:600;text-decoration:underline}
+.ddlink{border:none;background:none;padding:0;color:var(--ink);font:inherit;font-weight:600}   /* 모양은 맨 끝 "밑줄 링크 버튼 없애기" */
 .ddmore summary b{color:var(--ink)}
 
 /* 군 생활 탭 (js/service.js renderSvcTab과 pay·savings·leave·checklist.js) */
@@ -1378,3 +1378,32 @@ main:has(> #tab-reco:not([hidden])){padding-bottom:16px}
   #bk-cal .cal .cd em.n6{font-size:10px}
   #bk-cal .cal .cd em.n8{font-size:8.5px}
 }
+
+
+/* ---------- 결제 알림 미리 보기 상자 (2026-11) ----------
+   예전엔 바탕·여백이 없어서 다른 칸(흰 카드)과 달리 화면 끝에 붙어 보였어요 */
+.smsbox{background:var(--surface);border-radius:var(--radius,16px);box-shadow:var(--shadow);padding:14px 16px 16px}
+.smsbox>.ddh{margin:0 0 4px}
+.smsbox .smsrow:last-of-type{border-bottom:none}
+.smsbox .fold{margin:8px 0 0}
+.smsbox .pay{margin-top:12px}
+
+/* ---------- 중요한 두 줄은 모래색으로 (2026-11 사용자 의견 "결제 알림·지난달 실적 넣기는 중요하니 색을 바꾸자") ----------
+   카드 추천 탭에서 흰 카드들 사이에 묻히지 않게, 국방색 글자 + 모래색 바탕 + 오른쪽 국방색 알약 버튼.
+   어두운 화면에서도 모래색 바탕 그대로 둬요(눈에 띄어야 해서). 실적 넣기 줄은 접혀 있을 때만(열면 화면 전체 창) */
+.notibar,#perfask .paf:not([open]){background:var(--sand,#E9DFC0)!important;color:var(--mil2,#34411F);box-shadow:none}
+.notibar b,#perfask .paf:not([open])>summary b{color:var(--mil2,#34411F)}
+.nbgo,#perfask .paf:not([open])>summary .ddd{flex:none;background:var(--mil2,#34411F);color:#F4EFDD!important;border-radius:999px;
+  padding:6px 12px;font-size:14px;font-weight:600;font-family:inherit;line-height:1.2}
+#perfask .paf:not([open])>summary::after{border-color:var(--mil2,#34411F)}
+
+/* ---------- 밑줄 링크 버튼 없애기 (2026-11 사용자 의견 "확인 밑줄처럼 하이퍼링크같이 생긴 버튼 싫어") ----------
+   누르는 것은 버튼처럼 보이게 테두리 알약으로 통일해요. 문장 속 약관 링크(.ob-agree .link)만 그대로 밑줄 */
+.ddlink,.remind .link,.lastrow .link,.linkbtn{display:inline-flex;align-items:center;justify-content:center;flex:none;
+  border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);
+  padding:5px 12px;min-height:32px;font:inherit;font-size:14px;font-weight:600;text-decoration:none;cursor:pointer;white-space:nowrap}
+.linkbtn{min-height:28px;padding:2px 10px;margin:0 2px;font-size:13px;vertical-align:baseline}
+.remind .link,.lastrow .link{min-height:28px;padding:2px 10px;font-size:13px;margin-left:4px}
+.svsec.hero .linkbtn{background:transparent;border-color:rgba(233,223,192,.5);color:var(--sand)}
+#snack button{border:1px solid rgba(233,223,192,.5);border-radius:999px;padding:5px 12px}
+.recdone .ddlink{background:transparent}

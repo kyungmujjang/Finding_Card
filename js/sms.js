@@ -89,6 +89,9 @@ function smsParse(text, base, loose){ return smsSplit(text, loose).map(x=>smsPar
 //   opts.title  : 머리줄 이름 (기본 "결제 문자")
 //   opts.onSaved: 저장한 뒤 부를 함수 (결제 알림 받은 함을 비울 때)
 //   같은 결제가 카드사 앱 알림과 문자 알림으로 두 번 오면(같은 날·카드·금액·사용처) 두 번째는 "같은 결제"로 꺼 둬요
+// 날짜 없는 글(카톡 대화일 수 있어요)은 사용처를 제대로 못 읽어서("신한으로 3만원 결제했어" → "으로 결제했어")
+//   미리 보기에선 원문 앞부분을 따옴표로 보여줘요. 체크하고 저장하면 기록엔 읽은 사용처가 들어가요 (가계부에서 고칠 수 있어요)
+const smsShort = t => { t=String(t||"").replace(/\s+/g," ").trim(); return t.length>24 ? t.slice(0,24)+"…" : t; };
 function smsPreview(list, el, opts={}){
   if(!el) return;
   const raw=opts.raw||[], title=opts.title||"결제 문자";
@@ -101,7 +104,7 @@ function smsPreview(list, el, opts={}){
     const why = s.cancel ? "취소 문자 — 지울 기록은 가계부에서 골라 주세요" : !card ? "내 카드에 없는 카드사" : dup ? "이미 있는 기록" : twice ? "같은 결제 알림" : s.untrusted ? "⚠ 카드사·문자 앱이 아닌 곳에서 온 알림" : s.guess ? "⚠ 날짜 없는 글 · 알림 온 날로" : "";
     const on = !why;
     return `<label class="smsrow${on?"":" off"}"><input type="checkbox" data-sms="${i}"${on?" checked":""}${s.cancel||!card?" disabled":""}>`+
-      `<span><b>${esc(s.place)}</b> · ${won(s.amount)}원<br><small>${md(s.date)} · ${esc(card?payName(card):(s.issuer||"카드사 모름"))}${why?` · ${esc(why)}`:""}</small></span></label>`;
+      `<span><b>${esc(s.guess ? "“"+smsShort(s.raw)+"”" : s.place)}</b> · ${won(s.amount)}원<br><small>${md(s.date)} · ${esc(card?payName(card):(s.issuer||"카드사 모름"))}${why?` · ${esc(why)}`:""}</small></span></label>`;
   }).join("");
   const rawHtml = raw.length ? `<details class="fold"><summary>못 읽은 알림 ${raw.length}건</summary><ul class="notes">${raw.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></details>` : "";
   el.innerHTML=`<div class="smsbox"><div class="ddh"><b>${esc(title)} ${list.length}건</b></div>${rows}${rawHtml}`+
@@ -200,7 +203,7 @@ function renderNotiInbox(){
   const el=$("notiInbox"); if(!el) return;
   const n=(S.notiInbox||[]).length;
   el.hidden=!n; if(!n){ el.innerHTML=""; return; }
-  el.innerHTML=`<button type="button" class="notibar" id="notiOpen"><span>결제 알림 <b>${n}건</b></span><span class="ddlink">확인</span></button>`;
+  el.innerHTML=`<button type="button" class="notibar" id="notiOpen"><span>결제 알림 <b>${n}건</b></span><span class="nbgo">확인 ›</span></button>`;
   $("notiOpen").onclick=notiInboxOpen;
 }
 function notiInboxOpen(){
