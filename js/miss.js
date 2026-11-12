@@ -63,7 +63,15 @@ function missItems(d){
 // 줄 앞 그림(icon)은 화면에 안 그려요 (2026-11 사용자 의견 "메뉴 이름 앞 그림이 별로예요"). 값은 남겨 둬요
 function missHtml(){
   const M=missItems(today());
-  if(!M.length) return "";   // 챙길 게 없으면 칸을 아예 안 보여줘요
+  if(!M.length){
+    // 복무 중인데 챙길 게 없으면 "다 챙겼어요" 한 줄 (2026-11 사용자 결정, 모두 완료 All caught up).
+    //   예전엔 칸째 사라져서 "다 챙긴 건지, 앱이 안 보는 건지" 알 수 없었어요.
+    //   입대 전·전역 뒤·입대일 모름은 missItems가 일부러 비운 거라 그대로 칸째 숨겨요
+    const info=svcInfo(today());
+    if(!info || info.done || info.before) return "";
+    return `<div class="ddh"><b>놓치면 손해</b><span class="ddd sm">0개</span></div>
+      <div class="missdone"><span class="chk" aria-hidden="true">✓</span><span>이번 달 챙길 것 다 챙겼어요</span></div>`;
+  }
   return `<div class="ddh"><b>놓치면 손해</b><span class="ddd sm">${M.length?`${M.length}개`:"없음"}</span></div>
     ${M.length?`<div class="misslist">${M.map(x=>`<${x.go?`button type="button" data-missgo="${x.go}"`:"div"} class="miss"><span class="mt"><b>${esc(x.text)}</b>${x.sub?`<small>${esc(x.sub)}</small>`:""}</span>${x.go?`<span class="mgo" aria-hidden="true">›</span>`:""}</${x.go?"button":"div"}>`).join("")}</div>`
     :`<p class="ddsub">지금 챙길 게 없어요 👍</p>`}`;

@@ -19,7 +19,7 @@ function renderResult(res){
     el.innerHTML=q+`<div class="slab none compact"><div class="name">혜택 없음 · 혜택 목록에 없는 곳</div></div>
       <!-- "신한 나라사랑으로"처럼 받침에 맞는 조사 (예전엔 "신한 나라사랑로 기록"으로 나왔어요, josa는 alerts.js) -->
       <div class="rec">${[...myCards().map(c=>c.name),"현금"].map(n=>`<button data-pay="${n}">${esc(josa(payName(n),"으로","로"))} 기록</button>`).join("")}</div>`;
-    el.querySelectorAll("[data-pay]").forEach(b=>b.onclick=()=>pay(b.dataset.pay));
+    el.querySelectorAll("[data-pay]").forEach(payBind);
     return;
   }
   const w=res.rank[0], c=w.card;
@@ -133,7 +133,7 @@ function renderResult(res){
     `<button class="pay" data-pay="${c.name}">${c.short} 카드로 결제했어요</button>`+rowBtns;
   else el.innerHTML = q+slab+brandPick+((sw||lockedHtml)?`<div class="wtags">${sw}${lockedHtml}</div>`:"")+
     `<button class="pay" data-pay="${c.name}">${c.short} 카드로 결제했어요</button>`+rowBtns;
-  el.querySelectorAll("[data-pay]").forEach(b=>b.onclick=()=>pay(b.dataset.pay));
+  el.querySelectorAll("[data-pay]").forEach(payBind);
   el.querySelectorAll("[data-split]").forEach(b=>b.onclick=()=>paySplit(b.dataset.split));
   el.querySelectorAll("[data-perfgo]").forEach(b=>b.onclick=perfAskOpen);
   // 실적을 "대략"으로 넣었는데 기준보다 낮으면: ⚙️ 설정 탭 "지난달 실적" 칸으로 (guide.js guideOpen)
@@ -253,6 +253,19 @@ function switchWhy(res){
 // 작은따옴표(')도 바꿔서 '…'로 감싼 속성 안에 넣어도 안전해요 (2026-11 보안 점검)
 function esc(s){ return String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m])); }
 
+// 결제 버튼 모핑 (2026-11 사용자 결정, docs/UI_용어.md "버튼 모핑"): 누르면 버튼이 그 자리에서 모래색 "✓ ○원 기록됨"으로
+//   바뀌고(0.2초), 그다음 기록해요. 어디를 눌렀는지·기록됐는지가 손가락 밑에서 바로 보여요.
+//   두 번 눌러 두 번 기록되는 것도 막아요(disabled). 움직임 줄이기를 켠 폰은 기다리지 않고 바로 기록해요
+const PAY_MORPH_MS = 200;
+function payBind(b){
+  b.onclick=()=>{
+    if(b.disabled) return;
+    const amt = last && last.amount ? `${won(last.amount)}원 ` : "";
+    b.disabled=true; b.classList.add("morph"); b.textContent=`✓ ${amt}기록됨`;
+    const still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setTimeout(()=>pay(b.dataset.pay), still ? 0 : PAY_MORPH_MS);
+  };
+}
 function pay(cardName, quiet){
   if(!last || !last.rank) return;
   const r=last.rank.find(x=>x.card.name===cardName);

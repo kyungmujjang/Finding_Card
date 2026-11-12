@@ -6,6 +6,8 @@
  *   다시 날짜 칸으로 돌아가는 방법이 잘 안 보여서 불편했어요 (2026-11 사용자 의견).
  *   그래서 앱이 직접 그리는 날짜 창을 써요. 년·월 고르는 줄과 날짜 칸이 한 화면에 항상 같이 있어요.
  *
+ *   - 창은 바텀시트예요 (2026-11): 화면 아래에서 올라오고 손잡이를 끌어내리면 닫혀요. 엄지가 닿는 곳에 [확인].
+ *
  * 어떻게 동작하나요?
  *   - 화면에 있는 모든 <input type="date">·<input type="month">를 자동으로 바꿔요 (dpUpgrade).
  *     나중에 innerHTML로 새로 그린 칸도 MutationObserver가 찾아서 바꿔요. 그래서 다른 파일은 그냥
@@ -47,10 +49,19 @@ function dpDialog(){
   let d=$("dpdlg"); if(d) return d;
   d=document.createElement("dialog"); d.id="dpdlg"; d.className="dpdlg";
   d.addEventListener("click", e=>{ if(e.target===d) d.close(); });   // 창 바깥(어두운 곳)을 누르면 닫기
+  // 바텀시트 (2026-11 사용자 결정): 화면 아래에서 올라오고, 맨 위 손잡이·제목 줄(.dpdrag)을 아래로 끌면 닫혀요.
+  //   돌림판·달력 칸에서 시작한 끌기는 안 잡아요 (그건 고르는 손짓이라서)
+  let y0=null, dy=0;
+  d.addEventListener("pointerdown", e=>{ if(!e.target.closest(".dpdrag")) return; y0=e.clientY; dy=0; d.style.transition="none"; });
+  d.addEventListener("pointermove", e=>{ if(y0===null) return; dy=Math.max(0, e.clientY-y0); d.style.transform=`translateY(${dy}px)`; });
+  const end=()=>{ if(y0===null) return; y0=null; d.style.transition=""; d.style.transform="";
+    if(dy>DP_SHEET_CLOSE) d.close(); };
+  d.addEventListener("pointerup", end); d.addEventListener("pointercancel", end);
   document.body.appendChild(d);
   return d;
 }
 const dpPad=n=>String(n).padStart(2,"0");
+const DP_SHEET_CLOSE = 70;   // 바텀시트를 이만큼(px) 넘게 끌어내리면 닫혀요
 // 고를 수 있는 년도 범위: min·max가 있으면 그걸로, 없으면 오늘 기준 앞 10년 ~ 뒤 5년
 function dpYears(i){
   const ty=today().getFullYear();
@@ -107,7 +118,7 @@ function dpRender(){
   const title=label && label.nodeType===3 ? label.textContent.trim() : "";
   const typed=$("dpType") ? $("dpType").value : "";
   // 휠 피커면 ‹ 년 월 › + 달력 대신 [년][월][일] 돌림판, 맨 아래 [닫기] 대신 [확인] (돌린 날은 확인을 눌러야 들어가요)
-  d.innerHTML=`${title?`<p class="dpt">${esc(title)}</p>`:""}
+  d.innerHTML=`<div class="dpdrag"><div class="dpgrab" aria-hidden="true"></div>${title?`<p class="dpt">${esc(title)}</p>`:""}</div>
     <label class="dptype"><span>숫자로 입력</span><input id="dpType" inputmode="numeric" autocomplete="off" enterkeyhint="done" maxlength="10"
       placeholder="${DP.mode==="month"?"예: 202504":"예: 20250414"}" value="${esc(typed)}"></label>
     <p class="dperr" id="dpErr" aria-live="polite"></p>${DP.wheel ? dpWheelHtml() : head+grid}

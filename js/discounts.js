@@ -115,8 +115,22 @@ function dcRow(p, i){
       ${p.url?`<a class="ddx" href="${esc(p.url)}" target="_blank" rel="noopener" data-ext>🔗 안내 페이지</a>`:`<button type="button" class="ddx" data-dcmap="${i}">지도</button>`}
       ${word && !dcCashOnly(p)?`<button type="button" class="ddx" data-dccard="${esc(p.n)}">낼 카드</button>`:""}</div></div>`;
 }
-function dcListHtml(r){
-  if(!r.list.length) return `<p class="ddsub">${dcQuery?`"${esc(dcQuery)}"(으)로 찾은 가게가 없어요.`:"이 분류에는 가게가 없어요."}</p>`;
+// 찾은 가게가 없을 때 (2026-11 사용자 결정, 검색 결과 없음 + 버튼): "없어요" 한 줄 대신 바로 누를 다음 할 일.
+//   [검색어 지우기] · [전체 분류] (분류를 골라 둔 경우) · 같은 검색어로 가게가 있는 다른 지역 버튼(최대 3곳, 많은 순)
+function dcEmptyHtml(src, cat){
+  const D=window.DISCOUNTS, t=iso(today()), btns=[];
+  if(dcQuery) btns.push(`<button type="button" class="ddx" id="dcClearQ">검색어 지우기</button>`);
+  if(cat && cat!=="전체") btns.push(`<button type="button" class="ddx" data-dccat="전체">전체 분류</button>`);
+  if(dcQuery && D) D.sources.filter(s=>s.id!==src)
+    .map(s=>[s, discountsFilter(D, {src:s.id, cat:"전체", q:dcQuery, today:t}).total])
+    .filter(([,n])=>n>0).sort((a,b)=>b[1]-a[1]).slice(0,3)
+    .forEach(([s,n])=>btns.push(`<button type="button" class="ddx" data-dcgo="${esc(s.id)}">${esc(s.label)} ${n}곳</button>`));
+  return `<div class="dcempty"><span class="ib" aria-hidden="true">${typeof ico==="function"?ico("search"):""}</span>
+    <b>${dcQuery?`"${esc(dcQuery)}" 가게가 없어요`:"이 분류에는 가게가 없어요"}</b>
+    ${btns.length?`<div class="svbtns">${btns.join("")}</div>`:""}</div>`;
+}
+function dcListHtml(r, src, cat){
+  if(!r.list.length) return dcEmptyHtml(src, cat);
   dcShown=r.list.slice(0,dcShow);
   return dcShown.map((p,i)=>dcRow(p,i)).join("")
     + (r.list.length>dcShow ? `<button type="button" class="ddlink" id="dcMore">${r.list.length-dcShow}곳 더 보기</button>` : "");
@@ -128,10 +142,18 @@ function dcChipsHtml(all, cat){
   if(cat!=="전체" && !all.cats[cat]) cats.push([cat,0]);   // 고른 분류가 검색 결과에 없어도 버튼은 남겨요 (0곳)
   return [["전체",all.total], ...cats].map(([c,n])=>`<button type="button" class="${c===cat?"on":""}" data-dccat="${esc(c)}">${esc(c)} ${n}</button>`).join("");
 }
+// 처음 열 때 데이터(100KB쯤)를 받는 동안 보이는 회색 틀 (2026-11 사용자 결정, 스켈레톤).
+//   예전 "불러오는 중이에요…" 한 줄보다 곧 목록이 나온다는 걸 알 수 있어요. 화면 읽기 프로그램엔 글로 알려요(.sr)
+function dcSkeletonHtml(){
+  const row=w=>`<div class="skrow"><div><i class="sk" style="width:${w}%"></i><i class="sk sm" style="width:${w+25}%"></i></div><i class="sk pill"></i></div>`;
+  return `<div class="dcskel" aria-busy="true"><span class="sr">목록을 불러오는 중이에요</span>
+    <i class="sk box"></i><div class="skchips"><i class="sk pill w"></i><i class="sk pill"></i><i class="sk pill"></i></div>
+    ${[60,45,55,40].map(row).join("")}</div><div id="dcList"></div>`;
+}
 function discountsHtml(){
   // 탭 맨 위 작은 제목 "장병 할인업소"는 뺐어요 (2026-11 통일성 점검: 군 생활·설정 탭처럼 탭 이름이 곧 제목. 화면 읽기용 h1.sr은 index.html에 있어요)
   const head="";
-  if(!window.DISCOUNTS){ loadDiscounts(); return head+`<div id="dcList"><p class="ddsub">목록을 불러오는 중이에요…</p></div>`; }
+  if(!window.DISCOUNTS){ loadDiscounts(); return head+dcSkeletonHtml(); }
   const D=window.DISCOUNTS, st=discountState();
   const src=D.sources.find(s=>s.id===st.src) || D.sources[0];
   // 저장된 분류가 이 지역에 없으면(지역을 바꾼 경우 등) "전체"로 보여줘요
@@ -141,7 +163,7 @@ function discountsHtml(){
   return head+`<div class="svform dcform"><label>지역<select id="dcSrc">${D.sources.map(s=>`<option value="${s.id}" ${s.id===src.id?"selected":""}>${esc(s.label)} (${s.count}곳)</option>`).join("")}</select></label>
       <label>검색<input type="search" id="dcQ" value="${esc(dcQuery)}" placeholder="예: 짜장, 미용실, 문산" autocomplete="off"></label></div>
     <div class="dcchips swipe-no" id="dcChips">${dcChipsHtml(all, cat)}</div>
-    <div id="dcList">${dcListHtml(r)}</div>
+    <div id="dcList">${dcListHtml(r, src.id, cat)}</div>
     <p class="ddnote">출처: ${esc(src.publisher)} (${esc(src.updated||"기준일 모름")} 기준) · 가기 전에 가게에 확인해 주세요</p>`;
 }
 function bindDiscounts(){
@@ -153,13 +175,16 @@ function bindDiscounts(){
   // 검색: 글자를 칠 때마다 아래 목록만 다시 그려요 (칸 전체를 다시 그리면 키보드가 닫혀요)
   const drawList=()=>{
     const D=window.DISCOUNTS, src=$("dcSrc").value, on=document.querySelector("[data-dccat].on"), cat=on?on.dataset.dccat:"전체";
-    $("dcList").innerHTML=dcListHtml(discountsFilter(D,{src, cat, q:dcQuery, today:iso(today())}));
+    $("dcList").innerHTML=dcListHtml(discountsFilter(D,{src, cat, q:dcQuery, today:iso(today())}), src, cat);
     if($("dcChips")){ $("dcChips").innerHTML=dcChipsHtml(discountsFilter(D,{src, cat:"전체", q:dcQuery, today:iso(today())}), cat); bindChips(); }
     bindDcList();
   };
   if($("dcQ")) $("dcQ").oninput=e=>{ dcQuery=e.target.value; dcShow=DC_PAGE; drawList(); };
   const bindDcList=()=>{
     if($("dcMore")) $("dcMore").onclick=()=>{ dcShow+=DC_PAGE; drawList(); };
+    // 찾은 가게가 없을 때 버튼 (dcEmptyHtml). [전체 분류]는 data-dccat이라 bindChips가 같이 묶어요
+    if($("dcClearQ")) $("dcClearQ").onclick=()=>{ dcQuery=""; $("dcQ").value=""; dcShow=DC_PAGE; drawList(); };
+    document.querySelectorAll("[data-dcgo]").forEach(b=>b.onclick=()=>upd({src:b.dataset.dcgo, cat:"전체"}));   // 검색어는 그대로 두고 지역만
     document.querySelectorAll("[data-dcmap]").forEach(b=>b.onclick=()=>{ const p=dcShown[+b.dataset.dcmap]; if(p) openMap(p); });
     // "낼 카드": 카드 추천 탭 입력 칸에 가게 이름을 넣고 금액만 붙이게 해요 ("두리치킨 2만원" → 한 장 추천)
     //   예전엔 분류 낱말("식당")로 바로 검색해서, 그 동네 가게와 상관없는 "아웃백 20%"가 나왔어요 (2026-11 사용 후기 2).
