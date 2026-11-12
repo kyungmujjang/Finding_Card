@@ -194,7 +194,7 @@ function serve() {
     await p.click("#t-svc"); await p.waitForTimeout(250);
     ok("군 생활 탭에 날짜 고치기 칸이 없어요 (설정 탭 군 복무로)", await p.locator('#svc [data-key="sec-svedit"]').count() === 0 && await p.locator("#svEditGo").count() === 1);
     await p.locator("#svc .ddmore summary").click(); await p.locator("#svEditGo").click(); await p.waitForTimeout(300);
-    ok("'설정 탭 군 복무'를 누르면 설정 탭 군 복무 칸이 펼쳐져요", await p.locator("#tab-set").isVisible() && await p.locator('#setform [data-key="st-svc"]').evaluate(d => d.open));
+    ok("[진급일 고치기]를 누르면 설정 탭 군 복무 칸이 펼쳐져요", await p.locator("#tab-set").isVisible() && await p.locator('#setform [data-key="st-svc"]').evaluate(d => d.open));
     // 칸은 화면 전체를 덮는 창이라(main.js "새 창 + 뒤로가기") 뒤로가기로 닫고 탭을 바꿔요
     await p.goBack(); await p.waitForTimeout(250);
     ok("뒤로가기를 누르면 열린 창이 닫혀요", await p.evaluate(() => !pageOpenNow()));
@@ -307,6 +307,17 @@ function serve() {
         const w = i.parentNode, v0 = i.value; w.querySelector('[data-step="1"]').click(); w.querySelector('[data-step="1"]').click(); const v1 = i.value; w.querySelector('[data-step="-1"]').click();
         return [v0, v1, i.value, i.readOnly]; });
       ok("받은 연가는 스테퍼: + + − → 1", st && st[0] === "" && st[1] === "2" && st[2] === "1" && st[3], st); }
+    // 작은 창은 모두 바텀시트 (2026-11 통일성 점검): TIP 전체·직접 기록·분야 더 보기가 화면 아래에 붙고, 손잡이 줄이 있어요.
+    //   직접 기록의 결제 수단은 고르기 상자 대신 큰 버튼 줄
+    { const sh = await p.evaluate(async () => {
+        const at = id => { const d = document.getElementById(id), b = d.getBoundingClientRect(); const r = [d.classList.contains("sheet"), !!d.querySelector(".shead .sgrab"), Math.abs(b.bottom - innerHeight) <= 1]; d.close(); return r.every(Boolean); };
+        const wait = () => new Promise(r => setTimeout(r, 300));
+        openTipList(); await wait(); const tip = at("tipdlg");
+        openEntry(null, iso(today())); await wait(); const pick = !!document.querySelector('#dlg [data-brfor="f-card"] button') && !document.querySelector("#dlg select#f-card"); const ent = at("dlg");
+        bsAllOpen(THEMES.filter(t => t.ico), () => {}); await wait(); const bs = at("bsdlg");
+        return { tip, ent, pick, bs }; });
+      ok("작은 창은 모두 바텀시트 (TIP 전체·직접 기록·분야 더 보기)", sh.tip && sh.ent && sh.bs, sh);
+      ok("직접 기록의 결제 수단은 큰 버튼 줄", sh.pick, sh); }
     await p.evaluate(() => { S.others = [{ id: "a", name: "민호", start: "2026-03-10", branch: "army" }]; save(); renderSvcTab(); });
     const oth = p.locator("details.svfold", { hasText: "다른 사람 D-day" }).first();
     await oth.locator("summary").first().click(); await p.waitForTimeout(200);

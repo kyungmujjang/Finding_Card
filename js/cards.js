@@ -96,7 +96,9 @@ function tagsOf(vs, cardPerf){
   if(b.check) t.push({t:"확인 필요", warn:true});
   return t.slice(0,3);
 }
-const perfShort = p => { const m=String(p).match(/(\d+)만원 이상/); return m ? `실적 ${m[1]}만↑` : String(p).replace(/\(.*?\)/,"").trim(); };
+// 데이터에 실적 조건이 아직 "확인필요"(SH-21)인 줄은 다른 스티커와 같은 말 "실적 조건 확인 필요"로 (2026-11 통일성 점검: "확인필요"·"확인 필요" 두 가지가 보였어요)
+const perfShort = p => { const m=String(p).match(/(\d+)만원 이상/); if(m) return `실적 ${m[1]}만↑`;
+  return /^확인\s*필요$/.test(String(p).trim()) ? "실적 조건 확인 필요" : String(p).replace(/\(.*?\)/,"").trim(); };
 // 가맹점 이름을 짧게: "스타벅스, 이디야, 메가커피 …" → "스타벅스·이디야 외 5곳", "커피전문점 업종" → "커피전문점 전체"
 // theme(선택): 테마로 검색했을 때 그 테마와 상관없는 가맹점은 이름에서 빼요.
 //   예) IBK "PC방 업종, NOL(야놀자), 쏘카" 혜택을 "여행"으로 찾으면 "PC방 전체"가 아니라 "NOL·쏘카"로 보여줘요.
@@ -274,10 +276,10 @@ function chipFit(row, more){
 // 모든 분야 창 (더 보기)
 function bsAllOpen(chips, pick){
   let d=$("bsdlg");
-  if(!d){ d=document.createElement("dialog"); d.id="bsdlg"; d.className="bsdlg"; document.body.appendChild(d);
+  if(!d){ d=document.createElement("dialog"); d.id="bsdlg"; d.className="bsdlg sheet"; document.body.appendChild(d);   // 바텀시트 (util.js sheetHead)
     d.addEventListener("click", e=>{ if(e.target===d) d.close(); }); }
-  d.innerHTML=`<h3>어떤 분야예요?</h3><div class="bsgrid">${chips.map(t=>`<button type="button" data-bsall="${esc(t.id)}">${ico(t.ico)}<span>${esc(t.id)}</span></button>`).join("")}</div>
-    <div class="btns"><button type="button" id="bsdlgClose">닫기</button></div>`;
+  d.innerHTML=`${sheetHead("어떤 분야예요?")}<div class="bsgrid">${chips.map(t=>`<button type="button" data-bsall="${esc(t.id)}">${ico(t.ico)}<span>${esc(t.id)}</span></button>`).join("")}</div>
+    <div class="sfoot"><button type="button" id="bsdlgClose">닫기</button></div>`;
   d.querySelectorAll("[data-bsall]").forEach(b=>b.onclick=()=>{ d.close(); pick(b.dataset.bsall); });
   $("bsdlgClose").onclick=()=>d.close();
   if(!d.open) d.showModal();

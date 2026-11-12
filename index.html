@@ -154,26 +154,27 @@
       </details>
     </details>
   </section>
-  <dialog id="tipdlg">
-    <h3>TIP 전체</h3>
+  <!-- 작은 창은 모두 바텀시트 (util.js sheetHead 설명): 손잡이 줄(.shead) + 내용 + 버튼 줄(.sfoot) -->
+  <dialog id="tipdlg" class="sheet">
+    <div class="shead"><div class="sgrab" aria-hidden="true"></div><h3>TIP 전체</h3></div>
     <div id="tiplist"></div>
-    <div class="btns"><button type="button" id="tipdlgClose">닫기</button></div>
+    <div class="sfoot"><button type="button" id="tipdlgClose">닫기</button></div>
   </dialog>
-  <dialog id="dlg">
+  <dialog id="dlg" class="sheet">
     <form id="dform">
-      <h3 id="dtitle">기록 고치기</h3>
+      <div class="shead"><div class="sgrab" aria-hidden="true"></div><h3 id="dtitle">기록 고치기</h3></div>
       <div class="why" id="f-why" hidden></div>
       <div class="set">
         <label>날짜<input type="date" id="f-date" required></label>
         <label>금액(원)<input type="number" inputmode="numeric" id="f-amount" min="0" required></label>
         <label class="full">사용처<input id="f-place" required></label>
         <label>분류<select id="f-cat"></select></label>
-        <label>결제 수단<select id="f-card"></select></label>
+        <div class="full" id="f-card-wrap"></div><!-- 결제 수단: 카드 몇 장 + 현금이라 큰 버튼 줄 (book.js openEntry, state.js pickRowHtml) -->
         <label>받은 혜택(원)<input type="number" inputmode="numeric" id="f-value" min="0"></label>
         <label>메모<input id="f-memo"></label>
         <label class="full chk" id="f-ev-wrap"><span><input type="checkbox" id="f-ev"> 행사상품·주요품목(간편식·음료·아이스크림)이었어요</span></label>
       </div>
-      <div class="drow"><button type="button" class="del" id="f-del">삭제</button><button type="button" class="no" id="f-cancel">취소</button><button type="submit" class="ok">저장</button></div>
+      <div class="sfoot"><button type="button" class="danger" id="f-del">지우기</button><button type="button" id="f-cancel">취소</button><button type="submit" class="ok">저장</button></div>
     </form>
   </dialog>
 </main>

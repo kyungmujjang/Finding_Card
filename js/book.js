@@ -176,7 +176,10 @@ function openEntry(id, date){
   $("f-date").value=u.date; $("f-amount").value=u.amount; $("f-place").value=u.place;
   const curCat=u.cat||inferCat(u.place), cats=CAT_LIST.includes(curCat) ? CAT_LIST : [curCat, ...CAT_LIST];   // 목록에 없는 예전 분류도 지워지지 않게
   $("f-cat").innerHTML=cats.map(c=>`<option ${c===curCat?"selected":""}>${esc(c)}</option>`).join("");
-  $("f-card").innerHTML=[...new Set([...myCards().map(c=>c.name),u.card].filter(n=>n && n!=="현금")),"현금"].map(n=>`<option value="${n}" ${n===u.card?"selected":""}>${esc(payName(n))}</option>`).join("");
+  // 결제 수단: 가진 카드(최대 4장) + 현금이라 고르기 상자 대신 큰 버튼 줄 (CLAUDE.md 버튼 규칙 ⑤, 2026-11 통일성 점검).
+  //   지금 기록의 카드를 뺀 경우(그 카드를 내 카드에서 뺐을 때)도 버튼은 남겨요. 값은 숨은 칸 #f-card 그대로
+  const payOpts=[...new Set([...myCards().map(c=>c.name),u.card].filter(n=>n && n!=="현금")),"현금"].map(n=>[n, payName(n)]);
+  $("f-card-wrap").innerHTML=pickRowHtml("f-card", "결제 수단", payOpts, u.card);
   $("f-value").value=u.value||0; $("f-memo").value=u.memo||"";
   $("f-ev").checked=!!u.cuEvent; syncEv();
   $("f-del").hidden=!editing;

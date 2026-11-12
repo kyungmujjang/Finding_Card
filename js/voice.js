@@ -21,13 +21,14 @@ window.addEventListener("pagehide",releaseMic);
 
 function voiceDialog(){
   let d=$("vdlg"); if(d) return d;
-  d=document.createElement("dialog"); d.id="vdlg"; d.className="vdlg";
-  d.innerHTML=`<button type="button" class="vmic" id="vMic" aria-label="다시 말하기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+  d=document.createElement("dialog"); d.id="vdlg"; d.className="vdlg sheet";   // 바텀시트 (util.js sheetHead). 손잡이를 끌어내려 닫아도 close 이벤트로 마이크를 꺼요
+  d.innerHTML=`${sheetHead("")}<button type="button" class="vmic" id="vMic" aria-label="다시 말하기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
     <p class="vst" id="vSt" aria-live="polite"></p><p class="vtx" id="vTx"></p>
-    <div class="btns"><button type="button" id="vClose">닫기</button></div>`;
+    <div class="sfoot"><button type="button" id="vClose">닫기</button></div>`;
   document.body.appendChild(d);
   d.addEventListener("click", e=>{ if(e.target===d) voiceClose(); });
   d.addEventListener("cancel", ()=>releaseMic());
+  d.addEventListener("close", ()=>releaseMic());   // 끌어내려 닫기·Esc·닫기 버튼 모두 마이크를 꺼요
   d.querySelector("#vClose").onclick=voiceClose;
   d.querySelector("#vMic").onclick=()=>{ if(listening){ try{ rec && rec.stop(); }catch(e){} } else voiceListen(); };
   return d;
