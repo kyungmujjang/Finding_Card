@@ -255,11 +255,11 @@ function renderSettings(){
     <div class="full apay"><b>통신비 자동납부</b>
       <label>매달<select id="apDay"><option value="">안 함</option>${Array.from({length:31},(_,i)=>`<option value="${i+1}" ${+(S.autopay||{}).day===i+1?"selected":""}>${i+1}일</option>`).join("")}</select></label>
       <label>금액 (원)<input type="number" inputmode="numeric" step="1000" min="0" id="apAmt" value="${(S.autopay||{}).amount||""}" placeholder="예: 30000"></label>
-      <label>카드<select id="apCard">${[...myCards().map(c=>c.name),"현금"].map(n=>`<option value="${esc(n)}" ${(S.autopay||{}).card===n?"selected":""}>${esc(payName(n))}</option>`).join("")}</select></label>
+      ${pickRowHtml("apCard","카드",[...myCards().map(c=>[c.name,c.short.replace(" 나라사랑","")]),["현금","현금"]],(S.autopay||{}).card||myCards()[0]?.name)}
       <button type="button" class="ddok" id="apSave">저장</button></div>
-    <label>쓰는 통신사<select id="stCarrier">${[["","잘 모름"],...CARRIERS.map(([n])=>[n,n])].map(([v,l])=>`<option value="${v}" ${(S.carrier||"")===v?"selected":""}>${l}</option>`).join("")}</select></label>
+    ${pickRowHtml("stCarrier","쓰는 통신사",[["","잘 모름"],...CARRIERS.map(([n])=>[n,n])],S.carrier||"")}
     ${typeof payNotiSettingsHtml==="function" ? payNotiSettingsHtml() : ""}
-    <label>실적 모을 카드<select id="stMain">${[["","앱이 고르기"],...myCards().map(c=>[c.name,c.short])].map(([v,l])=>`<option value="${esc(v)}" ${(S.mainCard||"")===v?"selected":""}>${esc(l)}</option>`).join("")}</select></label>
+    ${pickRowHtml("stMain","실적 모을 카드",[["","자동"],...myCards().map(c=>[c.name,c.short.replace(" 나라사랑","")])],S.mainCard||"")}
 `) +
   // 오른쪽 값: 입력 전 카드가 있으면 "입력 전 n장", 다 넣었으면 카드 2장까지는 "신한 30만원 · 하나 30만원", 3장 이상은 "n장 입력" (2026-11 사용 후기 3)
   sec("st-perf","지난달 실적", lastIn?`<em class="warnc">입력 전 ${lastIn}장</em>`
@@ -268,22 +268,19 @@ function renderSettings(){
     <details class="fold full" data-key="st-perf-more"><summary>더 고치기</summary><div class="set">
       <div class="head">이번 달 기록 전에 쓴 금액</div>
       ${myCards().map(c=>`<label>${c.short}<input type="number" inputmode="numeric" step="10000" data-base="${c.name}" value="${S.base[c.name]||0}"></label>`).join("")}
-      ${mine.includes("신한 나라사랑")?`<label class="full">신한 캐시백 입금 시기<select id="shPay">
-        <option value="unknown" ${S.shinhanPay==="unknown"?"selected":""}>모름</option>
-        <option value="3biz" ${S.shinhanPay==="3biz"?"selected":""}>결제 후 3영업일 안</option>
-        <option value="next20" ${S.shinhanPay==="next20"?"selected":""}>다음 달 20일</option></select></label>`:""}</div></details>`) +
+      ${mine.includes("신한 나라사랑")?pickRowHtml("shPay","신한 캐시백 입금 시기",[["unknown","모름"],["3biz","3영업일 안"],["next20","다음 달 20일"]],S.shinhanPay||"unknown"):""}</div></details>`) +
   sec("st-sal","군 급여 받는 은행", banks.length?esc(banks.join("·")):`<em class="warnc">입력 전</em>`,
       `<div class="full">${salaryFormHtml("st")}${salaryIncomeLine()}<button type="button" class="ddok stsave" id="salSave">저장</button></div>`) +
   (typeof svcSettingsHtml==="function" ? sec("st-svc","군 복무", si?`${esc(si.br.label)} · ${si.end.getFullYear()%100}.${si.end.getMonth()+1}.${si.end.getDate()} ${si.br.end}`:`<em class="warnc">입대일 입력 전</em>`, svcSettingsHtml("sv")) : "") +
   // 화면 이름은 쉬운 말로 (2026-11 사용 후기 3: "체감 가치"가 무슨 뜻인지 몰랐어요). 코드 값(value·amount)은 그대로
   sec("st-reco","추천 방식", esc(S.scoreMode==="amount"?"금액 큰 순":"받기 쉬운 것 먼저"), `
-    <label class="full">추천 기준<select id="scoreMode"><option value="value" ${S.scoreMode!=="amount"?"selected":""}>받기 쉬운 것 먼저 (바로 할인·확실한 혜택)</option><option value="amount" ${S.scoreMode==="amount"?"selected":""}>금액 큰 순</option></select></label>
+    ${pickRowHtml("scoreMode","추천 기준",[["value","받기 쉬운 것 먼저","바로 할인·확실한 혜택"],["amount","금액 큰 순"]],S.scoreMode==="amount"?"amount":"value")}
     <label class="full chk"><span><input type="checkbox" id="noPoints" ${S.noPoints?"checked":""}> 포인트는 잘 안 써요</span></label>
     <label class="full chk"><span><input type="checkbox" id="useModel" ${S.useModel!==false?"checked":""}> 내 기록으로 추천 조정 (시험 중)</span></label>`) +
   sec("st-view","화면·소리", esc(themeL), `
-    <label class="full">화면 색<select id="stTheme">${THEMES_UI.map(([v,l])=>`<option value="${v}" ${(S.theme||"auto")===v?"selected":""}>${l}</option>`).join("")}</select></label>
-    ${typeof MAP_APPS!=="undefined"?`<label class="full">지도 앱<select id="stMapApp">${MAP_APPS.map(([v,l])=>`<option value="${v}" ${(S.mapApp||"naver")===v?"selected":""}>${l}</option>`).join("")}</select></label>`:""}
-    <label class="full">말투<select id="stTone"><option value="rank" ${S.toneMode!=="plain"?"selected":""}>후임 말투 (다나까)</option><option value="plain" ${S.toneMode==="plain"?"selected":""}>해요체</option></select></label>
+    ${pickRowHtml("stTheme","화면 색",THEMES_UI,S.theme||"auto")}
+    ${typeof MAP_APPS!=="undefined"?pickRowHtml("stMapApp","지도 앱",MAP_APPS,S.mapApp||"naver"):""}
+    ${pickRowHtml("stTone","말투",[["rank","후임 말투","다나까"],["plain","해요체"]],S.toneMode==="plain"?"plain":"rank")}
     <label class="full chk"><span><input type="checkbox" id="stSpeak" ${S.speak?"checked":""}> 결과를 소리로 읽어 주기</span></label>`);
   // 급여 계좌: 칸마다 바로 저장하면 설정 화면이 다시 그려져서 다음 칸을 못 눌러요 → 버튼으로 한 번에
   bindSalaryForm("st");

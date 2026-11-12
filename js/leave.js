@@ -196,7 +196,8 @@ function leaveTableHtml(L, info, days){
   const sum=k=>rows.filter(r=>!LEAVE_OUTING.has(r.type)).reduce((s,r)=>s+r[k],0);   // 합계는 휴가만 (외출 빼고)
   // 남음: 받은 일수를 아직 안 넣은 종류는 "-" (칠하기만 했는데 −2처럼 빨갛게 나오면 틀린 것처럼 보여서요)
   const cell=(r,k)=> k==="left" ? (r.granted ? `<td class="${r.left<0?"over":""}">${r.left}</td>` : `<td class="muted">-</td>`) : `<td${r[k]?"":` class="muted"`}>${r[k]||"-"}</td>`;
-  return `<table class="lvsum"><caption>📋 휴가 정리 <small>단위: 일</small></caption>
+  // 제목 앞은 이모지 대신 모래색 선 아이콘 배지 (2026-11 통일성 점검, CLAUDE.md "메뉴·칸 이름 앞 아이콘")
+  return `<table class="lvsum"><caption>${ico("list")}휴가 정리 <small>단위: 일</small></caption>
     <thead><tr><th>종류</th><th>받음</th><th>씀</th><th>계획</th><th>남음</th></tr></thead>
     <tbody>${rows.map(r=>`<tr><th><i class="lvdot" style="background:${leaveColor(r.type)}"></i>${esc(r.type.replace("휴가",""))}</th>${["granted","used","planned","left"].map(k=>cell(r,k)).join("")}</tr>`).join("")}</tbody>
     <tfoot><tr><th>합계</th><td>${sum("granted")}</td><td>${sum("used")}</td><td>${sum("planned")}</td>${sum("granted")?`<td class="${sum("left")<0?"over":""}">${sum("left")}</td>`:`<td class="muted">-</td>`}</tr></tfoot></table>

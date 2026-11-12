@@ -205,8 +205,9 @@ function renderMyCards(){
     let poolLine="";
     if(c.pool){ const lim=poolLimit(c.pool,have), used=usedOf("pool",c.pool,"month",d)[0];
       poolLine = lim ? `<span>이번 달 남은 혜택 한도 <b>${won(Math.max(lim-used,0))}원</b> / ${won(lim)}원</span>` : ""; }
+    // 입력 전이면 위 노란 스티커(warnTag "지난달 실적 입력 전")와 같은 말이라 금액 옆 표시는 빼요 (2026-11 통일성 점검: 경고 모양 두 가지)
     const lastRow = `<div class="lastrow" data-lastrow="${esc(c.name)}">지난달 실적 <b>${won(have)}원</b>
-        <span class="badge ${lastConfirmed(c.name)?"ok":"est"}">${lastBadge(c.name)}</span>
+        ${before ? "" : `<span class="badge ${lastConfirmed(c.name)?"ok":"est"}">${lastBadge(c.name)}</span>`}
         <button type="button" class="link" data-editlast="${esc(c.name)}">고치기</button></div>`;
     const groups=groupBenefits(DATA.benefits.filter(b=>b.card===c.name));
     // 테마 순서대로 줄 정렬: 카드의 대표 테마 먼저, "기타"는 맨 뒤
