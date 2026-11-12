@@ -43,6 +43,7 @@
 - **PR은 하나씩, 순서대로 Merge.** 앞 PR을 합치기 전에 뒤 PR을 만들면 꼬여요. 이전 PR이 열려 있으면 먼저 알려 주세요.
 - main에 합치는 순간 Cloudflare(Workers)로 실제 사이트에 배포돼요. PR 댓글에 달리는 미리보기 주소에서 먼저 확인해요.
 - 사이트에 새 파일·폴더를 추가하면 `tools/build_site.js`의 `SITE_FILES`에도 넣어요. 안 넣으면 배포된 사이트에서 404가 나요.
+- **검사 목록** (2026-11 정리, `.github/workflows/data-check.yml`이 PR마다): 카드 파일 검사 · data.js 최신 · 정답 테스트 · 군 생활 계산 · 할인업소 데이터 최신 · 화면 시나리오 · 서버 API · 카드 설명서 최신. 하나씩 지키는 게 달라요(겹치는 것 없음). 예전 "SQL로 옮기기 확인"(`tools/export_sql.py`·`data/schema.sql`)은 서버(D1, `export_d1.py`)가 생기기 전 준비용이라 뺐어요. 다시 만들지 마세요. 검사가 아닌 개발 도구: `tests/sim/`(모델 켜기 전 시뮬레이터)·`tools/bundle.py`(한 파일 버전)
 - 변경 이력은 git 기록과 PR 설명으로 봐요. 예전 `docs/CHANGELOG.md`·`docs/변경이력.xlsx`·`tools/changelog.py`(fork·팀 시절, PR #20에서 멈춤)는 2026-11에 지웠어요 (git 기록에 남아 있어요).
 - **기록 백업(💾, `backup.js`)은 2026-11에 없앴어요** (사용자 결정 "앱을 지우거나 폰을 바꾸면 그냥 다시 입력, 뭐 얼마나 많겠어"). 백업 칸·백업 알림(놓치면 손해·TIP·처음 시작하기)을 다시 만들지 마세요 (git 기록에 남아 있어요)
 - 한글 파일 이름(`data/나라사랑카드_혜택데이터.xlsx`)이 깨지지 않았는지 커밋 전에 확인해요. 압축·전송 중에 `#U1102…`처럼 바뀐 적이 있어요.
@@ -105,7 +106,6 @@
 | `tools/build_data.py` | 카드 파일 → `js/data.js` + 엑셀 |
 | `tools/check_data.py` | 카드 파일 검사 (PR마다 자동) |
 | `tools/card_doc.py` | 카드 파일 → 카드별 계산 설명서 `data/cards/<카드사>/<카드 id>.md` (아래쪽은 직접 적는 곳) |
-| `tools/export_sql.py` | 카드 파일 → SQL 표 (`build/cards.sqlite`, 설계도 `data/schema.sql`) |
 | `tests/cases.json` · `tests/run_cases.js` | 정답 테스트 (대표 문장 → 1위 카드·금액) |
 | `tests/ui/scenario.js` | 화면 시나리오 테스트 (Playwright, 브라우저 시계로 날짜·시각 고정). `tests/ui/package.json`에만 playwright가 있어요(레포 맨 위 package.json 금지) |
 | `tests/sim/simulate.js` · `tests/sim/personas.json` | 가상 사용자 시뮬레이터 (회귀모형 계획용. 추천 기준 비교·지금 근사 진단, `--dump`로 기록 저장) |
@@ -237,7 +237,7 @@
 
 ## 7. 확인 방법
 
-데이터 검사: `python3 tools/check_data.py` · 정답 테스트: `node tests/run_cases.js` · 군 생활 계산(전역일·적금·월급·휴가·전역 준비·퀘스트·할인업소): `node tests/check_service.js` · 할인업소 데이터: `python3 tools/build_discounts.py --check` · SQL 변환 확인: `python3 tools/export_sql.py` · 서버 API 확인: `python3 tools/export_d1.py --test && node tests/check_api.mjs` · **화면 시나리오**: `node tests/ui/scenario.js` (실제 브라우저로 처음 화면·진급일 아침·기록 600건·입력 문장·320px를 확인해요. 처음 한 번 `cd tests/ui && npm install && npx playwright install chromium`. PR마다 GitHub Actions가 돌려요. 화면에서 생긴 버그를 고치면 여기에도 한 줄 넣어요)
+데이터 검사: `python3 tools/check_data.py` · 정답 테스트: `node tests/run_cases.js` · 군 생활 계산(전역일·적금·월급·휴가·전역 준비·퀘스트·할인업소): `node tests/check_service.js` · 할인업소 데이터: `python3 tools/build_discounts.py --check` · 서버 API 확인(PR마다, 서버 데이터가 data.js와 같은지): `python3 tools/export_d1.py --test && node tests/check_api.mjs` · **화면 시나리오**: `node tests/ui/scenario.js` (실제 브라우저로 처음 화면·진급일 아침·기록 600건·입력 문장·320px를 확인해요. 처음 한 번 `cd tests/ui && npm install && npx playwright install chromium`. PR마다 GitHub Actions가 돌려요. 화면에서 생긴 버그를 고치면 여기에도 한 줄 넣어요)
 
 화면은 빌드 없이 `index.html`을 브라우저로 열면 돼요 (파일로 열면 서버가 없어서 자동으로 `js/data.js`를 써요). 서버까지 같이 보려면 `node tools/build_site.js` → `npx wrangler dev`. 한 파일로 합친 버전은 `python3 tools/bundle.py` → `build/card-app.html` (build/는 git에 안 올려요).
 
