@@ -70,7 +70,7 @@ function rtSections(){
   const ex=RT.ex, secs=[];
   const whenTxt = ex && ex.when ? `입대하면 (${ex.when.getMonth()+1}/${ex.when.getDate()}부터) ` : "";
   const sec=(n, title, sub, body)=>`<section class="rt-sec"><h3><span class="rt-n">${n}</span>${title}</h3>${sub?`<p class="ob-sub">${sub}</p>`:""}${body}</section>`;
-  secs.push(t=>sec(t, "어디서 얼마 쓰는지 쳐 주세요", "말로 해도 돼요 · 입력 칸 안 🎤", `<div class="rt-input">${esc(ex ? ex.q : "스벅 1만5천원")}</div>`));
+  secs.push(t=>sec(t, "어디서 얼마 쓰는지 쳐 주세요", (typeof voiceOk==="function" && voiceOk()) ? "말로 해도 돼요 · 입력 칸 안 🎤" : "말로 해도 돼요 · 키보드의 🎤", `<div class="rt-input">${esc(ex ? ex.q : "스벅 1만5천원")}</div>`));
   secs.push(t=>ex ? sec(t, "가장 이득인 카드 한 장을 골라 드려요", `${esc(whenTxt)}${esc(ex.res.label)} ${won(ex.res.amount)}원`, rtSlab(ex.res))
     : sec(t, "가장 이득인 카드 한 장을 골라 드려요", "지금 가진 카드로는 받는 혜택이 없어요. 지난달 실적을 넣으면 열려요.", ""));
   const al = ex && typeof resultAlerts==="function" ? resultAlerts(ex.res) : null;
