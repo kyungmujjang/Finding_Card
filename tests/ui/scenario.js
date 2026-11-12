@@ -154,6 +154,16 @@ function serve() {
     await p.click("#smsSave"); await p.waitForTimeout(200);
     const st = await p.evaluate(() => [S.usage.length, (S.notiInbox || []).length, !!document.getElementById("notiInbox").hidden]);
     ok("저장하면 기록 1건 · 받은 함 비움 · 알림 줄 숨김", JSON.stringify(st) === "[1,0,true]", st);
+    // ✉️ 문의하기 (2026-11 점검): 종류는 큰 버튼 줄, 버튼 글자가 말투 바꾸기로 이상해지지 않게("카드 혜택이 달라" 같은),
+    //   보내면 메일 앱 주소에 종류·내용이 들어가고 기록(사용처)은 안 들어가요
+    await p.evaluate(() => { window.__mail = []; window.openExternal = u => window.__mail.push(u); showTab("set"); document.querySelector('details[data-key="st-contact"]').open = true; });
+    await p.waitForTimeout(200);
+    const kinds = await p.evaluate(() => [...document.querySelectorAll('[data-brfor="ct-kind"] button')].map(b => b.innerText.trim()));
+    ok("문의 종류는 버튼 4개, 글자가 안 바뀜", JSON.stringify(kinds) === JSON.stringify(["오류 신고", "혜택 정보 오류", "기능 제안", "기타 문의"]), kinds);
+    await p.click('[data-brfor="ct-kind"] [data-br="data"]'); await p.fill("#ct-text", "PX 금액이 달라요"); await p.click("#ct-send");
+    const mail = decodeURIComponent(await p.evaluate(() => window.__mail[0] || ""));
+    ok("문의 메일: 종류·내용이 들어가고 기록(CU)은 안 들어가요", mail.includes("[맞후임] 혜택 정보 오류") && mail.includes("PX 금액이 달라요") && !mail.includes("CU"), mail.slice(0, 120));
+    ok("문의: 보낸 뒤 안내 한 줄", (await txt(p, "#ct-status")).includes("메일 앱"));
     ok("콘솔 오류 없음 (결제 알림)", !p.errs.length, p.errs);
     await ctx.close();
   }

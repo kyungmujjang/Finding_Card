@@ -269,7 +269,7 @@ eq("위젯 데이터: 날짜만, 지난 휴가는 빼고, 입대일 없으면 nu
 // ---------- 문의하기 메일 주소 (contact.js) ----------
 eq("문의: 받는 주소가 없으면 메일 주소를 안 만들어요", run(`contactMailto("", "bug", "안녕", [])`), null);
 eq("문의: 제목에 종류, 내용·앱 정보는 줄바꿈까지 그대로", run(`contactMailto("a@b.kr", "data", " 혜택이 달라요 ", ["화면: 390×844"])`),
-  "mailto:a@b.kr?subject=" + encodeURIComponent("[맞후임] 카드 혜택이 달라요") + "&body=" + encodeURIComponent("혜택이 달라요\n\n---- 앱 정보 ----\n화면: 390×844"));
+  "mailto:a@b.kr?subject=" + encodeURIComponent("[맞후임] 혜택 정보 오류") + "&body=" + encodeURIComponent("혜택이 달라요\n\n---- 앱 정보 ----\n화면: 390×844"));
 eq("문의: 모르는 종류는 '기타 문의'", run(`contactMailto("a@b.kr", "zzz", "x", [])`).includes(encodeURIComponent("기타 문의")), true);
 
 console.log(`\n군 생활 계산 테스트 실패 ${fail}개`);

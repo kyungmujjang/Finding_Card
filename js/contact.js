@@ -24,7 +24,7 @@ const CONTACT_EMAIL = typeof LEGAL_EMAIL!=="undefined" ? LEGAL_EMAIL : "";
 // 문의 종류: [값, 화면 이름]. 메일 제목 앞에 [화면 이름]으로 붙어서, 받은 메일함에서 나눠 보기 쉬워요
 const CONTACT_KINDS = [
   ["bug",   "오류 신고"],
-  ["data",  "카드 혜택이 달라요"],
+  ["data",  "혜택 정보 오류"],   // 예전 "카드 혜택이 달라요"는 버튼이 되면서 말투 바꾸기(tone.js 사용자 말투)로 "카드 혜택이 달라"가 돼 뜻이 이상했어요
   ["idea",  "기능 제안"],
   ["etc",   "기타 문의"],
 ];
@@ -43,7 +43,10 @@ function contactMailto(to, kind, text, info){
 // 붙일 앱 정보 (개인 기록은 빼고 기기·앱 정보만)
 function contactInfo(){
   const ds=window.DATA_SOURCE||{};
+  // 웹인지 앱인지 (앱만 생긴 오류를 가려내려고). Capacitor가 "android"·"ios"를 알려줘요
+  const plat = typeof isNativeApp==="function" && isNativeApp() && window.Capacitor && window.Capacitor.getPlatform ? window.Capacitor.getPlatform() : "web";
   const out=[
+    `열어 본 곳: ${plat==="android" ? "안드로이드 앱" : plat==="ios" ? "아이폰 앱" : "웹"}`,
     `카드 데이터: ${ds.from==="server" ? "서버 " + (ds.version||"") : "기본 파일"}`,
     `가진 카드: ${typeof myCards==="function" ? myCards().length : "?"}장`,
     `화면: ${window.innerWidth}×${window.innerHeight}`,
@@ -54,9 +57,12 @@ function contactInfo(){
 }
 
 function bindContact(){
-  const sel=$("ct-kind"), txt=$("ct-text"), btn=$("ct-send"), copy=$("ct-copy"), st=$("ct-status");
-  if(!sel) return;
-  sel.innerHTML=CONTACT_KINDS.map(([v,l])=>`<option value="${v}">${l}</option>`).join("");
+  const box=$("ct-kind-box"), txt=$("ct-text"), btn=$("ct-send"), copy=$("ct-copy"), st=$("ct-status");
+  if(!box) return;
+  // 종류 4개는 고르기 상자 대신 큰 버튼 줄 (2026-11 통일성 점검, CLAUDE.md "몇 개 안 되는 고르기는 큰 버튼 줄").
+  //   숨은 칸 id가 ct-kind라 아래에서 sel.value로 그대로 읽어요
+  box.innerHTML=pickRowHtml("ct-kind","종류",CONTACT_KINDS,"bug");
+  const sel=$("ct-kind");
   // 주소가 아직 없으면 버튼을 끄고, 꺼진 버튼 글자는 앱 안내라 앱 말투로 (CLAUDE.md 말투 규칙)
   if(!CONTACT_EMAIL){ btn.disabled=true; btn.textContent="문의 주소 준비 중이에요"; copy.hidden=true; }
   const info=()=>$("ct-info").checked ? contactInfo() : [];
@@ -67,6 +73,8 @@ function bindContact(){
     if(!url) return;
     // 앱(Capacitor)으로 감쌌을 때도 메일 앱이 열리게 main.js openExternal을 써요 (mailto:는 주소 이동)
     if(typeof openExternal==="function") openExternal(url); else location.href=url;
+    // 눌렀는데 아무 반응이 없어 보이지 않게 한 줄 (메일 앱에서 "보내기"까지 눌러야 전달돼요. 메일 앱이 없는 컴퓨터면 [내용 복사])
+    st.textContent="메일 앱에서 보내기를 눌러 주세요. 메일 앱이 안 열리면 [내용 복사]로 보내 주세요.";
   };
   // 메일 앱이 없는 기기(컴퓨터 등)를 위해: 주소와 내용을 복사해서 아무 메일로나 보낼 수 있게
   copy.onclick=async()=>{
