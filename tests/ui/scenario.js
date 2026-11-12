@@ -376,6 +376,13 @@ function serve() {
     ok("휴가 칠하기를 누르면 종류 버튼이 펼쳐지고(연가 골라짐) 가계부 칸은 숨어요", await p.locator(".lvbrush button.on").count() === 1 && await p.locator("#tab-book .bkonly").isHidden());
     await p.locator('.cal [data-bday="2026-11-20"]').click(); await p.waitForTimeout(150);
     ok("휴가 칠하기 모드에서 날짜를 누르면 바로 칠해져요", await p.evaluate(() => (S.leave.days || {})["2026-11-20"]) === "연가");
+    // 칠하는 동안엔 "날짜를 누르면 그날 기록을 볼 수 있어요" 안내가 틀린 말이라 안 보여요 (2026-11 사용자 테스트)
+    await p.click("#mnext"); await p.waitForTimeout(150);
+    ok("휴가 칠하기 중엔 '그날 기록 보기' 안내 없음", !(await txt(p, "#bk-day")).includes("기록과 혜택"), await txt(p, "#bk-day"));
+    await p.click("#mprev"); await p.waitForTimeout(150);
+    // 되돌리기 스낵바는 화면 폭만큼 넓어져요. 예전엔 left:50% 때문에 폭이 화면 절반이라 글이 4줄로 접혔어요 (2026-11 사용자 테스트)
+    { const h = await p.evaluate(() => { undoSnack("맘스터치광탄점 9,500원 기록을 지웠어요", () => {}); const r = document.getElementById("snack").getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; });
+      ok("되돌리기 스낵바가 좁게 접히지 않아요", h[0] > 250 && h[1] < 70, h); }
     await p.click('[data-bkmode="book"]'); await p.waitForTimeout(150);
     await p.evaluate(() => { const d = document.querySelector('[data-key="sec-pay"]'); if (d) d.open = true; });
     await p.selectOption("#payRank", "일병"); await p.waitForTimeout(250);

@@ -145,7 +145,8 @@ function renderBookCal(m, list){
 // 고른 날의 상세: 그날 혜택 일정 + 그날 기록 + 기록 추가 버튼
 function renderBookDay(ev){
   const box=$("bk-day");
-  if(!bkDay){ box.innerHTML=`<p class="empty">달력에서 날짜를 누르면 그날 기록과 혜택을 볼 수 있어요.</p>`; return; }
+  // 휴가 칠하기 중(종류를 고른 동안)엔 날짜를 누르면 칠해져서 "그날 기록을 볼 수 있어요" 안내가 틀려요 → 비워 둬요 (2026-11 사용자 테스트)
+  if(!bkDay){ box.innerHTML = typeof lvOpen!=="undefined" && lvOpen && lvBrush ? "" : `<p class="empty">달력에서 날짜를 누르면 그날 기록과 혜택을 볼 수 있어요.</p>`; return; }
   const dt=new Date(bkDay+"T12:00:00"), es=ev[bkDay]||[];
   const recs=S.usage.filter(u=>u.date===bkDay);
   const sum=recs.reduce((t,u)=>t+u.amount,0), saved=recs.reduce((t,u)=>t+(u.value||0),0);

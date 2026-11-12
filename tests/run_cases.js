@@ -71,6 +71,11 @@ vm.runInContext(`S.myCards=["신한 나라사랑"]`, ctx);
   const r = vm.runInContext(`intentOf(__q)`, ctx), ok = r.card===null && r.missing==="하나";
   if (!ok) { pfail++; fail++; }
   console.log(`${ok?"✓":"✗"} 없는 카드사로 냈다고 하면 → 카드 모름 · "${r.missing}" 없음 안내`); }
+// "pc방"만 알고 "피시방"은 몰라서 "혜택 목록에 없는 곳"으로 나왔어요 (2026-11 사용자 테스트)
+for (const w of ["pc방", "피시방", "피씨방"]) {
+  ctx.__q = w; const cat = vm.runInContext(`inferCat(__q)`, ctx), ok = cat==="여행·레저";
+  if (!ok) { pfail++; fail++; }
+  console.log(`${ok?"✓":"✗"} 분류 낱말 "${w}" → ${cat}`); }
 
 // ---------- 실적 구간별 혜택 (rollover.js perfTiers) ----------
 // 신한 나라사랑: 실적 없이 PX(슈퍼쏠저) → 10만원 이상 Life(편의점·커피 등)·통합한도 5천원 → 20만원 2만원 → 30만원 놀이공원

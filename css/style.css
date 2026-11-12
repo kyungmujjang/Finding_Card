@@ -1323,8 +1323,9 @@ main:has(> #tab-reco:not([hidden])){padding-bottom:16px}
 }
 
 /* 화면 아래 "○○을 지웠어요 · 되돌리기" (util.js undoSnack, 2026-11) */
+/* width:max-content — left:50%로 띄우면 폭이 화면 절반으로 줄어서 "맘스터치광탄점 9,500원 기록을 지웠습니다"가 4줄로 접혔어요 (2026-11 사용자 테스트) */
 #snack{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;
-  display:flex;align-items:center;gap:12px;max-width:calc(100% - 32px);box-sizing:border-box;padding:10px 12px 10px 16px;
+  display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100% - 32px);box-sizing:border-box;padding:10px 12px 10px 16px;
   border-radius:12px;background:var(--ink);color:var(--bg);font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
 #snack[hidden]{display:none}
 #snack button{flex:none;border:none;background:none;color:var(--sand,#E9DFC0);font:inherit;font-weight:700;padding:6px 4px}
