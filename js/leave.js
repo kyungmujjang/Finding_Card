@@ -217,7 +217,7 @@ function leaveGrantsHtml(info, days){
   const open = !Object.keys(annual).length && !grants.length;
   return `<details class="fold" data-key="lg-form"${open?" open":""}><summary>받은 휴가 넣기·고치기</summary>
     <div class="lvgrp"><b><i class="lvdot" style="background:${leaveColor("연가")}"></i>연가 <small class="muted">계급별로 받은 일수</small></b>
-      <div class="svform lvann">${keys.map(k=>`<label${k===now?` class="now"`:""}>${k}${k===now?" · 지금":""}<input type="number" inputmode="numeric" min="0" data-lvann="${k}" value="${+annual[k]||""}" placeholder="0"></label>`).join("")}
+      <div class="svform lvann">${keys.map(k=>`<label${k===now?` class="now"`:""}>${k}${k===now?" · 지금":""}<input type="number" inputmode="numeric" min="0" max="99" data-stepper data-lvann="${k}" value="${+annual[k]||""}" placeholder="0"></label>`).join("")}
         <button type="button" class="ddok" id="lvAnnSave">연가 저장</button></div>
       ${oldAnnual.length?`<div class="ddlist">${oldAnnual.map(g=>`<div><span>예전에 넣은 연가 ${g.days}일${g.memo?` <small class="muted">${esc(g.memo)}</small>`:""}</span><button type="button" class="ddx" data-lgdel="${g.id}">지우기</button></div>`).join("")}</div>`:""}</div>
     <div class="lvgrp"><b>포상 · 위로 · 청원 휴가 <small class="muted">받을 때마다 한 줄씩</small></b>
@@ -226,7 +226,7 @@ function leaveGrantsHtml(info, days){
           <button type="button" class="ddx" data-lgdel="${g.id}">지우기</button></div>`).join("")}</div>`:`<p class="ddnote">아직 넣은 게 없어요.</p>`}
       <div class="svform">
         <label>종류<select id="lgType">${others.map(k=>`<option>${k.type}</option>`).join("")}</select></label>
-        <label>일수<input type="number" inputmode="numeric" min="1" id="lgDays" placeholder="예: 2"></label>
+        <label>일수<input type="number" inputmode="numeric" min="1" max="99" data-stepper id="lgDays" value="1"></label>
         <label class="lvmemo">비고 <small id="lgMemoNeed">포상·위로·청원은 꼭 적어 주세요</small><input id="lgMemo" placeholder="예: 사격 1등, 조부상, 구직 면접" maxlength="40"></label>
         <button type="button" class="ddok" id="lgAdd">넣기</button></div></div>
     <p class="ddnote">부대에서 안내받은 일수를 넣어 주세요.</p></details>`;

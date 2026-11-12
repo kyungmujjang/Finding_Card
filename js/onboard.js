@@ -131,7 +131,7 @@ function renderOnboard(){
     el.innerHTML = obFrame(`
       <h2>언제 입대했어요?</h2>
       <p class="ob-sub">전역일·진급일·월급을 계산해요.</p>
-      <label class="ob-field">입대일<input type="date" id="ob-start" value="${esc(sv.start||"")}"></label>
+      <label class="ob-field">입대일<input type="date" data-wheel id="ob-start" value="${esc(sv.start||"")}"></label>
       <div class="ob-field brfield"><span>군 종류</span>${svcBranchPickHtml("ob-branch", svcBranch().id)}</div>`,
       `<button type="button" class="ob-main" id="ob-next">다음</button>
        <button type="button" class="ob-skip" id="ob-skip">나중에 넣을게요</button>`);

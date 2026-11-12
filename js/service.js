@@ -212,7 +212,7 @@ function svcChanged(){
 // 입대일 넣는 칸 (카드 추천 탭 상자와 군 생활 탭에서 같이 써요. p: id 앞에 붙일 글자)
 function svcFormHtml(p){
   return `<div class="ddform">
-    <label>입대일<input type="date" id="${p}Start"></label>
+    <label>입대일<input type="date" data-wheel id="${p}Start"></label>
     <div class="brfield"><span>군 종류</span>${svcBranchPickHtml(p+"Branch", svcBranch().id)}</div>
     <button type="button" class="ddok" id="${p}Save">계산하기</button></div>`;
 }
@@ -287,7 +287,30 @@ function svcPromoShow(info){
     </div>
     <button type="button" class="pf-ok" id="promoOk">확인</button>`;
   document.body.appendChild(el); document.body.classList.add("ob-open");
+  svcConfetti(el);
   $("promoOk").onclick=()=>{ S.promoSeen=n.rank; save(); el.remove(); document.body.classList.remove("ob-open"); };
+}
+
+// 진급 축하 창의 색종이 (2026-11 사용자 결정, 컨페티 · 피크엔드 법칙): 창이 뜰 때 한 번만 2초 동안 떨어지고 끝.
+//   국방색·모래색·흰색만 써서 군 느낌은 그대로. 조각은 누를 수 없고(pointer-events:none) 다 떨어지면 지워요.
+//   움직임 줄이기를 켠 폰에선 안 뿌려요
+const PROMO_CONFETTI = { n:46, colors:["#E9DFC0","#C9B98A","#ffffff","#8FA05A"], ms:2200 };
+function svcConfetti(box){
+  if(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const layer=document.createElement("div"); layer.className="pfconf"; layer.setAttribute("aria-hidden","true");
+  for(let i=0;i<PROMO_CONFETTI.n;i++){
+    const c=document.createElement("i");
+    c.style.left=(Math.random()*100)+"%";
+    c.style.background=PROMO_CONFETTI.colors[i%PROMO_CONFETTI.colors.length];
+    c.style.setProperty("--r", (Math.random()*720-360)+"deg");      // 떨어지며 도는 각도
+    c.style.setProperty("--x", (Math.random()*80-40)+"px");         // 옆으로 흔들리는 정도
+    c.style.animationDelay=(Math.random()*0.5)+"s";
+    c.style.animationDuration=(1.3+Math.random()*0.7)+"s";
+    if(i%3===0) c.className="dot";
+    layer.appendChild(c);
+  }
+  box.appendChild(layer);
+  setTimeout(()=>layer.remove(), PROMO_CONFETTI.ms+600);
 }
 
 // (예전 renderService: 카드 추천 탭 맨 위의 D-day 상자. 2026-11에 군 생활 탭을 맨 앞에 두면서 뺐어요.
@@ -449,7 +472,7 @@ function svcSettingsHtml(p="sv"){
   return `<label class="full">부를 이름 <small class="muted">예: 민수 → "민수 상병님"</small><input id="${p}Nick" maxlength="10" value="${esc(S.nick||"")}" placeholder="비우면 계급만"></label>
   ${info?`<label class="full">${br.end}일 <small class="muted">${sv.end?`직접 고친 날 · 계산한 날은 ${svcCalcEnd()}`:"계산한 날"}</small><input type="date" id="${p}End" value="${esc(sv.end||iso(info.end))}"></label>
   ${sv.end?`<div class="full"><button type="button" class="ddx sereset" id="${p}EndReset">↩ 계산한 날(${svcCalcEnd()})로 되돌리기</button></div>`:""}`:""}
-  <label>입대일<input type="date" id="${p}Start" value="${esc(sv.start||"")}"></label>
+  <label>입대일<input type="date" data-wheel id="${p}Start" value="${esc(sv.start||"")}"></label>
   <div class="full brfield"><span>군 종류</span>${svcBranchPickHtml(p+"Branch", br.id, {months:true})}</div>
   ${info && br.ranks?svcPromoRowsHtml(info, sv):""}`;
 }

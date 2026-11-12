@@ -62,7 +62,18 @@ function serve() {
     const csp = await p.evaluate(() => [document.querySelector('meta[http-equiv="Content-Security-Policy"]')?.content || "", typeof APP_SERVER_URL === "string" ? APP_SERVER_URL : ""]);
     ok("보안 정책(CSP)에 앱 서버 주소가 있음", csp[1] && csp[0].includes("script-src 'self' " + csp[1]) && csp[0].includes("connect-src 'self' " + csp[1]), csp);
     ok("동의 체크칸 없이 '시작하면 동의' 한 줄", (await txt(p, "#onboard")).includes("동의한 것으로") && !(await p.locator("#ob-all").count()));
-    await p.click("#ob-next"); await p.fill("#ob-nick", "민수"); await p.click("#ob-next"); await p.click("#ob-skip");
+    await p.click("#ob-next"); await p.fill("#ob-nick", "민수"); await p.click("#ob-next");
+    // 입대일은 휠 피커 (2026-11): 열면 오늘(2026년 11월 4일)이 가운데 띠에 와 있어야 해요.
+    // 예전 버그: 창이 뜨기 전에 줄 위치를 넣어서 무시됐고, 맨 위 칸(10년 전)으로 열렸어요
+    await p.click("#ob-start"); await p.waitForTimeout(300);
+    { const r = await p.evaluate(() => { const b = document.getElementById("dpdlg").getBoundingClientRect(); return [Math.round(b.bottom), innerHeight]; });
+      ok("날짜 창은 바텀시트 (화면 아래에 붙어요)", Math.abs(r[0] - r[1]) <= 1, r); }
+    const wheelMid = () => p.evaluate(() => [...document.querySelectorAll("#dpdlg .dpcol")].map(c => c.children[Math.round(c.scrollTop / c.firstElementChild.offsetHeight)].textContent).join(" "));
+    ok("입대일은 휠 피커 · 오늘이 가운데", (await wheelMid()) === "2026년 11월 4일" && !(await p.locator("#dpdlg .dpg").count()), await wheelMid());
+    await p.evaluate(() => { const c = document.querySelector('#dpdlg [data-dpcol="y"]'); c.scrollTop -= c.firstElementChild.offsetHeight; });
+    await p.waitForTimeout(300); await p.click("#dpWOk");
+    ok("년도를 한 칸 돌리고 [확인] → 2025-11-04", (await p.inputValue("#ob-start")) === "2025-11-04", await p.inputValue("#ob-start"));
+    await p.click("#ob-skip");
     await p.click('label:has([data-card="신한 나라사랑"])'); await p.click("#ob-next"); await p.click('[data-obsp="100000"]');
     await p.click("#ob-next"); await p.click("#ob-next"); await p.waitForTimeout(300);
     ok("처음 화면 끝나면 닫힘", !(await p.locator("#onboard").isVisible()));
@@ -93,6 +104,7 @@ function serve() {
     await p.context().close();
     p = await open("2027-02-01T08:00:00+09:00", base);
     ok("일병 진급일 아침 8시에 진급 축하 창", (await p.locator("#promoFull").count()) === 1 && (await txt(p, "#promoFull")).includes("일병"));
+    ok("진급 축하 창에 색종이 (컨페티)", (await p.locator("#promoFull .pfconf i").count()) > 20);
     await p.click("#promoOk"); await p.reload(); await p.waitForTimeout(300);
     ok("확인 누르면 다시 안 떠요", (await p.locator("#promoFull").count()) === 0);
     ok("앱 이름은 늘 맞후임", (await txt(p, "#appname")) === "맞후임");
@@ -107,7 +119,11 @@ function serve() {
     const usage = []; for (let i = 0; i < 700; i++) { const d = new Date(2026, 0, 20 + Math.floor(i / 2), 12); usage.push({ id: "u" + i, date: d.toISOString().slice(0, 10), place: "CU", cat: "편의점", card: "신한 나라사랑", amount: 5000 }); }
     const p = await open("2027-03-10T12:00:00+09:00", { ...base, promoSeen: "상병", service: { start: "2026-01-15", branch: "army" }, myCards: ["신한 나라사랑"], usage });
     await p.click("#t-reco"); await p.fill("#q", "PX 2만원"); await p.press("#q", "Enter"); await p.waitForTimeout(200);
-    await p.locator("#result button.pay").first().click(); await p.waitForTimeout(300);
+    await p.locator("#result button.pay").first().click();
+    // 버튼 모핑 (2026-11): 누르자마자 그 자리에서 "✓ 20,000원 기록됨"으로 바뀌고 꺼져요(두 번 기록 막기), 0.2초 뒤 기록
+    { const m = await p.evaluate(() => { const b = document.querySelector("#result button.pay"); return b ? [b.classList.contains("morph"), b.disabled, b.textContent] : null; });
+      ok("결제 버튼을 누르면 그 자리에서 '✓ ○원 기록됨'", !m || (m[0] && m[1] && /✓ 20,000원 기록됨/.test(m[2])), m); }
+    await p.waitForTimeout(500);
     ok("700건 + 1건 기록 → 701건 그대로", (await p.evaluate(() => S.usage.length)) === 701, await p.evaluate(() => S.usage.length));
     const ms = await p.evaluate(() => { const t = performance.now(); recalcAll(); return performance.now() - t; });
     ok(`기록 701건 다시 계산이 느리지 않아요 (${ms.toFixed(0)}ms < 400ms)`, ms < 400);
@@ -265,7 +281,17 @@ function serve() {
     ok("혜택 한도에 걸리면 '(이번 달 혜택 한도 남은 ○원)'", /이번 달 혜택 한도 남은 5,000원/.test(await ask("CGV 1만5천원")));
     { const t = await ask("PX 2만원");
       ok("받는 방식만 확인할 일은 스티커 대신 [자세히]에", !/확인 필요/.test(await txt(p, "#result .wtags")) && /할인 방식/.test(await p.locator("#result .notes").textContent()), t); }
-    await p.click("#t-dc"); await p.waitForFunction(() => window.DISCOUNTS, null, { timeout: 10000 }); await p.waitForTimeout(200);
+    // 스켈레톤 (2026-11): 데이터를 받는 동안 회색 틀. 받는 걸 0.6초 늦춰서 그 사이를 봐요
+    await p.route("**/discounts_data.js", async r => { await new Promise(s => setTimeout(s, 600)); await r.continue(); });
+    await p.click("#t-dc"); await p.waitForTimeout(150);
+    ok("할인업소: 받는 동안 스켈레톤(회색 틀)", (await p.locator("#tab-dc .dcskel .sk").count()) > 5);
+    await p.waitForFunction(() => window.DISCOUNTS, null, { timeout: 10000 }); await p.waitForTimeout(200);
+    ok("할인업소: 다 받으면 스켈레톤이 사라져요", (await p.locator("#tab-dc .dcskel").count()) === 0 && (await p.locator(".dcrow").count()) > 0);
+    // 검색 결과 없음 + 버튼 (2026-11): [검색어 지우기]를 누르면 목록이 다시 나와요
+    await p.fill("#dcQ", "없는가게이름zz"); await p.waitForTimeout(200);
+    ok("할인업소: 찾은 가게가 없으면 [검색어 지우기]", (await p.locator(".dcempty #dcClearQ").count()) === 1);
+    await p.click("#dcClearQ"); await p.waitForTimeout(200);
+    ok("[검색어 지우기] → 검색 칸 비우고 목록 다시", (await p.inputValue("#dcQ")) === "" && (await p.locator(".dcrow").count()) > 0);
     await p.fill("#dcQ", "치킨"); await p.waitForTimeout(200);
     { const n = await p.locator(".dcrow").count(), chip = await txt(p, '#dcChips [data-dccat="전체"]');
       ok("할인업소: 검색하면 분류 숫자도 검색 결과 수로", chip === `전체 ${n}`, [chip, n]); }
@@ -274,6 +300,13 @@ function serve() {
       await p.locator("[data-dccard]").first().click(); await p.waitForTimeout(200);
       ok("할인업소 [낼 카드] → 입력 칸에 가게 이름 + 금액을 붙이라는 안내", (await p.inputValue("#q")).trim() === name && /금액/.test(await txt(p, "#hint")), [await p.inputValue("#q"), await txt(p, "#hint")]); }
     await p.click("#t-svc"); await p.waitForTimeout(200);
+    // 모두 완료 (2026-11): 복무 중인데 챙길 게 없으면 칸째 사라지지 않고 "다 챙겼어요" 한 줄
+    ok("놓치면 손해: 챙길 게 없으면 '다 챙겼' 한 줄", await p.evaluate(() => { const o = missItems; missItems = () => []; const h = missHtml(); missItems = o; return /다 챙겼/.test(h); }));
+    // 스테퍼 (2026-11): 받은 연가 일수는 [−] 숫자 [+], 눌러도 숫자 자판이 안 떠요(readonly)
+    { const st = await p.evaluate(() => { const i = document.querySelector('.stepper input[data-lvann]'); if (!i) return null;
+        const w = i.parentNode, v0 = i.value; w.querySelector('[data-step="1"]').click(); w.querySelector('[data-step="1"]').click(); const v1 = i.value; w.querySelector('[data-step="-1"]').click();
+        return [v0, v1, i.value, i.readOnly]; });
+      ok("받은 연가는 스테퍼: + + − → 1", st && st[0] === "" && st[1] === "2" && st[2] === "1" && st[3], st); }
     await p.evaluate(() => { S.others = [{ id: "a", name: "민호", start: "2026-03-10", branch: "army" }]; save(); renderSvcTab(); });
     const oth = p.locator("details.svfold", { hasText: "다른 사람 D-day" }).first();
     await oth.locator("summary").first().click(); await p.waitForTimeout(200);
