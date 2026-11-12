@@ -264,5 +264,16 @@ const ro = vm.runInContext(`(()=>{ const keep={u:S.usage,l:S.last,s:S.lastSrc,p:
 const rook = JSON.stringify(ro)===JSON.stringify(["입력 전","지난 값 유지",120000]); if(!rook) fail++;
 console.log(`${rook?"✓":"✗"} 새 달: 입력 전 카드는 입력 전 그대로, 넣은 카드는 지난 값 유지 (${JSON.stringify(ro)})`);
 
+// 하나 나라사랑 PX 3만원 미만 30%: 하루 5천원·한 달 1만원 (HN-01, 2026-06-15 상품설명서, 2026-11 사용자 질문으로 확인).
+//   하나로 PX 2만원씩 날마다 결제해서 기록하면: 11/2 5천원(하루 한도) → 같은 날 또 0원 → 11/3 5천원 → 11/4 0원(이번 달 1만원 끝) → 12/1 다시 5천원
+const hpx = vm.runInContext(`(()=>{ const keep={u:S.usage,m:S.myCards,t:S.testDate}; S.myCards=["하나 나라사랑"]; S.usage=[];
+  const got=[["2026-11-02",20000],["2026-11-02",10000],["2026-11-03",20000],["2026-11-04",20000],["2026-12-01",20000]].map(([d,a])=>{
+    S.testDate=d; const w=recommend("PX "+a+"원").rank[0];
+    S.usage.push({id:"h"+S.usage.length,date:d,card:w.card.name,place:"PX",cat:"PX",amount:a,value:w.total,items:w.combo.map(x=>({id:x.b.id,pool:x.b.pool||null,value:x.value})),counts:w.counts});
+    recalcAll(); return w.total; });
+  S.usage=keep.u; S.myCards=keep.m; S.testDate=keep.t; recalcAll(); return got; })()`, ctx);
+const hpxok = JSON.stringify(hpx)==="[5000,0,5000,0,5000]"; if(!hpxok) fail++;
+console.log(`${hpxok?"✓":"✗"} 하나 PX 30%: 하루 5천원·한 달 1만원 한도 (${JSON.stringify(hpx)})`);
+
 console.log(`\n정답 테스트 ${cases.length}개 + 입력 해석 ${PARSE_CASES.length+1}개 중 실패 ${fail}개${skip?` · 공개 전 카드라 건너뜀 ${skip}개`:""}`);
 process.exit(fail?1:0);

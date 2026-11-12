@@ -404,6 +404,29 @@ function serve() {
     await p.context().close();
   }
 
+  // ---------- 7. 앱(안드로이드)에서는 🎤 숨기기 (2026-11 사용자 결정 "앱에서는 키보드 마이크로") ----------
+  //   앱 화면(웹뷰)엔 브라우저 음성 인식이 거의 안 돼서 voice.js voiceOk가 🎤와 🎤 TIP을 빼요. 웹(크롬)에선 그대로
+  {
+    const st = { ...base, myCards: ["하나 나라사랑"] };
+    let p = await open("2026-11-12T12:00:00+09:00", st);
+    await p.click("#t-reco"); await p.waitForTimeout(200);
+    ok("웹: 입력 칸 안 🎤가 보여요", await p.locator("#mic").isVisible());
+    await p.context().close();
+    // 앱인 척: Capacitor가 "네이티브"라고 답하게 (앱 서버 주소는 테스트에서 못 닿아서 4초 뒤 js/data.js로 넘어가요)
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: "Asia/Seoul", serviceWorkers: "block" });
+    await ctx.addInitScript(() => { window.Capacitor = { isNativePlatform: () => true, Plugins: {} }; });
+    p = await ctx.newPage(); p.errs = []; p.on("pageerror", e => p.errs.push(e.message));
+    await p.clock.install({ time: new Date("2026-11-12T12:00:00+09:00") });
+    await p.goto(URL); await p.evaluate(s => localStorage.setItem("card-reco", JSON.stringify({ recoTourSeen: true, ...s })), st); await p.reload();
+    await p.waitForFunction(() => typeof S !== "undefined" && document.getElementById("svc").innerHTML.length > 0, null, { timeout: 15000 });
+    await p.click("#t-reco"); await p.waitForTimeout(200);
+    const m = await p.evaluate(() => [isNativeApp(), document.getElementById("mic").hidden, tipShown().some(t => t.k === "ref:voice")]);
+    ok("앱: 🎤 숨김 · 🎤 TIP 없음", JSON.stringify(m) === "[true,true,false]", m);
+    await p.fill("#q", "PX"); await p.fill("#q", ""); await p.waitForTimeout(100);
+    ok("앱: 글자를 지워도 🎤가 다시 안 나와요", await p.evaluate(() => document.getElementById("mic").hidden));
+    await ctx.close();
+  }
+
   await browser.close(); srv.close();
   console.log(`\n화면 시나리오 ${pass + fail}개 중 실패 ${fail}개`);
   process.exit(fail ? 1 : 0);

@@ -69,10 +69,16 @@ function voiceListen(){
 }
 // 입력 칸 안 오른쪽 작은 마이크를 누르면 말하기 창 (2026-11: "카드 추천 탭 꾹 누르기"는 사용자 의견 "너무 별로"로 없앴어요)
 $("mic").onclick=voiceOpen;
+// 🎤를 보여줄지 (2026-11 사용자 결정 "앱에서는 키보드 마이크로"):
+//   안드로이드 앱 화면(웹뷰)엔 브라우저 음성 인식이 없거나 있어도 잘 안 돼서, 앱에서는 🎤를 숨기고
+//   폰 키보드(Gboard·삼성 키보드)의 마이크로 말해요. 웹에서도 음성 인식이 없는 브라우저(파이어폭스 등)면 숨겨요
+//   (예전엔 눌러야 "이 브라우저는 음성 인식이 안 돼요" 안내가 떴어요). 앱에서도 🎤를 쓰려면 네이티브 음성 인식 플러그인이 필요해요
+function voiceOk(){ return !!SR && !(typeof isNativeApp==="function" && isNativeApp()); }
 // 키보드 받아쓰기·타이핑: 입력이 멈추면 자동으로 추천 (기록은 엔터를 눌러야 저장)
 let typeTimer=null;
-function syncClr(){ const has=!!$("q").value; $("clr").hidden=!has; $("mic").hidden=has; }   // 글자가 있으면 ×, 없으면 🎤 (같은 자리)
+function syncClr(){ const has=!!$("q").value; $("clr").hidden=!has; $("mic").hidden=has || !voiceOk(); }   // 글자가 있으면 ×, 없으면 🎤 (같은 자리)
 $("clr").onclick=()=>{ clearTimeout(typeTimer); $("q").value=""; syncClr(); hint(""); $("q").focus(); };
+syncClr();   // 켤 때 한 번: 앱이면 처음부터 🎤를 숨겨요
 $("q").addEventListener("input",()=>{
   syncClr();
   clearTimeout(typeTimer);
