@@ -142,7 +142,7 @@ npm run sync        # = node ../tools/build_site.js (dist/ 만들기) + npx cap 
 
 - 개인정보처리방침 주소: `https://<사이트>/privacy` · 이용약관: `https://<사이트>/terms` (배포하면 저절로 생겨요, `tools/build_site.js`)
 - 스토어 설명에 **"국방부·병무청·카드사와 관계없는 개인이 만든 앱"**과 정보 출처를 꼭 적어요. 앱 이름·부제목에 카드사 이름과 "공식"은 쓰지 않아요
-- 약관·개인정보 안내의 `[이름]`·`[이메일]`을 채워요 (`js/legal.js`, `js/contact.js CONTACT_EMAIL`)
+- 약관·개인정보 안내의 `[이름]`·`[이메일]`을 채워요 (`js/legal.js`)
 - 안드로이드: 알림 접근(`NotificationListenerService`)을 쓰는 앱이라 Play Console 데이터 보안 양식·앱 설명에 "결제 알림을 기기 안에서만 읽음"을 적어요 (위 📲 결제 알림)
 - iOS: 앱에서 🎤 음성 입력을 쓰려면 `ios/App/App/Info.plist`에 마이크·음성 인식 권한 문구(`NSMicrophoneUsageDescription`·`NSSpeechRecognitionUsageDescription`)가 필요해요. iOS 앱 화면(웹뷰)에서 음성 인식이 되는지 먼저 확인해요
 

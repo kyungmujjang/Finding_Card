@@ -54,7 +54,7 @@
 | `js/book.js` · `voice.js` · `sms.js` | 달력·가계부·설정 탭·입력 나누기(`run()`) · 음성("카드 추천" 탭 꾹 누르기) · 결제 문자·알림 |
 | `js/service.js` · `savings.js` · `pay.js` · `leave.js` · `checklist.js` · `quests.js` · `miss.js` · `guide.js` · `others.js` | 군 생활: D-day·진급 · 적금 · 월급 · 휴가 · 전역 준비 · 퀘스트 · 놓치면 손해 · 처음 시작하기 · 다른 사람 D-day |
 | `js/discounts.js` · `discounts_data.js` | 장병 할인업소 / 그 데이터(자동 생성, 원본 `data/discounts/`) |
-| `js/onboard.js` · `legal.js` · `contact.js` · `tone.js` · `datepick.js` · `widget.js` · `state.js` · `util.js` · `main.js` | 처음 화면 · 약관·개인정보 안내 · 문의하기 · 말투 · 날짜 고르기 · 위젯 연결 · 저장 · 공용 함수 · 버튼 연결(항상 마지막) |
+| `js/onboard.js` · `legal.js` · `tone.js` · `datepick.js` · `widget.js` · `state.js` · `util.js` · `main.js` | 처음 화면 · 약관·개인정보 안내 · 말투 · 날짜 고르기 · 위젯 연결 · 저장 · 공용 함수 · 버튼 연결(항상 마지막) |
 | `data/` | 카드 혜택 원본(`cards/`), 사전, 할인업소 원본, 자동 생성 엑셀 |
 | `src/` · `wrangler.jsonc` | 서버(Cloudflare Worker, `/api/`만 처리, 카드 데이터는 D1) · 배포 설정 |
 | `app/` | iOS·안드로이드 앱 (Capacitor). 빌드·위젯·결제 알림·스토어 출시는 [app/README.md](app/README.md) |

@@ -98,15 +98,23 @@ function rtRender(){
     <div class="ob-actions">${last
       ? `${tryOk?`<button type="button" class="ob-main" id="rt-try">예시로 해 보기</button>`:""}<button type="button" class="${tryOk?"ob-main ghost":"ob-main"}" id="rt-close">시작하기</button>`
       : `<button type="button" class="ob-main" id="rt-next">다음</button>`}</div></div>`;
-  const go=k=>{ RT.i=Math.max(0, Math.min(n-1, k)); rtRender(); };
+  // 쪽을 넘길 때 새 쪽이 옆에서 들어와요 (다음은 오른쪽에서, 앞은 왼쪽에서, util.js swipeEnter)
+  const go=k=>{ const to=Math.max(0, Math.min(n-1, k)); if(to===RT.i) return; const dir=to>RT.i?1:-1; RT.i=to; rtRender(); swipeEnter(el.querySelector(".rt-page"), dir); };
   if($("rt-back")) $("rt-back").onclick=()=>go(i-1);
   if($("rt-next")) $("rt-next").onclick=()=>go(i+1);
   $("rt-skip").onclick=()=>recoTourClose(false);
   if($("rt-try")) $("rt-try").onclick=()=>recoTourClose(true);
   if($("rt-close")) $("rt-close").onclick=()=>recoTourClose(false);
-  // 옆으로 밀어서 넘기기 (왼쪽으로 밀면 다음, 오른쪽이면 앞)
-  let x0=null;
-  el.ontouchstart=e=>{ x0=e.touches.length===1 ? e.touches[0].clientX : null; };
+  // 옆으로 밀어서 넘기기 (왼쪽으로 밀면 다음, 오른쪽이면 앞). 미는 동안 쪽이 손가락을 따라와요 (2026-11 사용자 의견)
+  //   첫 쪽에서 오른쪽·마지막 쪽에서 왼쪽은 고무줄처럼 조금만 움직이고 돌아와요
+  let x0=null, y0=0, side=false;
+  const pg=()=>el.querySelector(".rt-page");
+  el.ontouchstart=e=>{ x0=e.touches.length===1 ? e.touches[0].clientX : null; y0=x0==null?0:e.touches[0].clientY; side=false; };
+  el.ontouchmove=e=>{ if(x0==null) return; const dx=e.touches[0].clientX-x0, dy=e.touches[0].clientY-y0;
+    if(!side){ if(Math.abs(dy)>12 && Math.abs(dy)>Math.abs(dx)){ x0=null; return; } if(Math.abs(dx)>12 && Math.abs(dx)>Math.abs(dy)*1.5) side=true; else return; }
+    swipeFollow(pg(), dx, dx<0 ? !last : i>0); };
   el.ontouchend=e=>{ if(x0==null) return; const dx=e.changedTouches[0].clientX-x0; x0=null;
-    if(Math.abs(dx)<50) return; if(dx<0 && !last) go(i+1); else if(dx>0 && i>0) go(i-1); };
+    const can = dx<0 ? !last : i>0;
+    if(Math.abs(dx)<50 || !can){ if(side) swipeSettle(pg()); return; }
+    go(dx<0 ? i+1 : i-1); };
 }

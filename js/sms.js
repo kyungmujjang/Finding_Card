@@ -268,7 +268,7 @@ async function bindPayNotiSettings(){
     el.innerHTML = st.enabled ? `켜짐 · 카드사 앱·문자·카톡 알림 중 결제만 읽어요 (이 폰 안에서만)` : `꺼짐 <button type="button" class="ddok" id="pnOn">알림 접근 켜기</button>`;
     // 알림 접근을 켜기 전에 무엇을 읽는지 먼저 알려요 (Google Play: 민감한 정보에 접근하기 전 앱 안 안내가 필요해요)
     const b=$("pnOn"); if(b) b.onclick=()=>{
-      if(!confirm("카드사 앱·문자·카카오톡으로 온 결제 알림(카드사 이름과 금액이 있는 알림)만 이 폰 안에서 읽어서 기록 후보로 모아요. 다른 알림은 읽자마자 버리고, 서버로 보내지 않아요.\n\n다음 화면에서 맞후임을 켜 주세요.")) return;
+      if(!confirm(typeof toneText==="function" ? toneText("카드사 앱·문자·카카오톡으로 온 결제 알림(카드사 이름과 금액이 있는 알림)만 이 폰 안에서 읽어서 기록 후보로 모아요. 다른 알림은 읽자마자 버리고, 서버로 보내지 않아요.\n\n다음 화면에서 맞후임을 켜 주세요.", toneMode()) : "카드사 앱·문자·카카오톡으로 온 결제 알림(카드사 이름과 금액이 있는 알림)만 이 폰 안에서 읽어서 기록 후보로 모아요. 다른 알림은 읽자마자 버리고, 서버로 보내지 않아요.\n\n다음 화면에서 맞후임을 켜 주세요.")) return;   // 폰 기본 확인 창은 말투 바꾸기가 안 닿아서 미리 앱 말투로 (2026-11 말투 점검)
       try{ P.openSettings(); }catch(e){} };
   } else {
     el.innerHTML=`<details class="fold"><summary>아이폰: 단축어로 연결 (문자만, 카톡은 복사해서 붙여넣기)</summary><ol class="notes">
