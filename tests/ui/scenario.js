@@ -193,8 +193,10 @@ function serve() {
     // TIP: 큰 × 버튼, 밀어서 닫기 (2026-11 "TIP 닫는 버튼이 너무 작아요")
     await p.evaluate(() => showTip(0)); await p.waitForTimeout(100);
     ok("TIP 닫기 버튼이 44px 이상", await p.evaluate(() => { const r = document.getElementById("tipClose").getBoundingClientRect(); return r.width >= 44 && r.height >= 44; }));
-    { const r = await p.locator("#tip .tipt").boundingBox(); await p.mouse.move(r.x + 20, r.y + 10); await p.mouse.down(); await p.mouse.move(r.x + 140, r.y + 10, { steps: 5 }); await p.mouse.up(); await p.waitForTimeout(100); }
+    { const r = await p.locator("#tip .tipt").boundingBox(); await p.mouse.move(r.x + 20, r.y + 10); await p.mouse.down(); await p.mouse.move(r.x + 140, r.y + 10, { steps: 5 }); await p.mouse.up(); await p.waitForTimeout(300); }
+    // 밀어 닫으면 0.18초 동안 민 쪽으로 빠지며 사라져서 0.3초 기다려요. TIP을 밀었는데 탭까지 넘어가던 버그(2026-11)도 같이 봐요
     ok("TIP 창을 옆으로 밀면 닫혀요", await p.locator("#tip").isHidden());
+    ok("TIP을 밀어도 탭은 그대로 (카드 추천)", await p.evaluate(() => curTab()) === "reco");
     // 음성: 입력 칸 안 작은 🎤 (글자가 있으면 그 자리에 ×). 누르면 말하기 창 (2026-11, 탭 꾹 누르기는 없앴어요)
     await p.click("#clr"); await p.waitForTimeout(100);
     ok("입력 칸이 비면 🎤, 글자가 있으면 ×", await p.locator("#mic").isVisible() && await p.locator("#clr").isHidden());
