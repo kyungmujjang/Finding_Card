@@ -84,7 +84,9 @@ function renderRollover(){
          있으면 실제보다 작아요"까지 세 문장이었어요. 카드마다 "○월 기록 n건"·"기록 없음 · 지난 값 유지"가 이미 보여서 뺐어요 */""}
     <p>이번 달 혜택은 <b>${pmo}월 실적</b>으로 정해져요. 카드사 앱 숫자로 확인해 주세요.</p>
     <div class="rgrid">${rows}</div>
-    <div class="ib"><button type="button" id="roll-ok">확인했어요</button><button type="button" class="ghost" id="roll-later">나중에</button></div>`;
+    <div class="svbtns rbtns"><button type="button" class="ddok" id="roll-ok">확인했어요</button><button type="button" class="ddx" id="roll-later">나중에</button></div>`;
+  // 버튼 줄은 예전 class "ib"였는데, 그 이름을 칸 아이콘 배지(util.js ico)가 쓰게 되면서 버튼이 32px 네모에 갇히고
+  //   "나중에"가 안 보였어요 (2026-11 통일성 점검). 이제 다른 칸과 같은 svbtns + 주 버튼·보조 버튼
   box.hidden=false;
   box.querySelectorAll("[data-roll]").forEach(i=>i.onchange=()=>{ setLast(i.dataset.roll, i.value, "user"); changed(); });
   // "확인했어요": 보이는 숫자를 모두 확정. 직접 고친 카드는 "user", 미리 채운 값 그대로면 "accepted" (맨 위 설명 3번)

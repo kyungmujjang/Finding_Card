@@ -1512,3 +1512,28 @@ h2 small{margin-left:6px;font-family:var(--body,inherit)}
   :root:not([data-theme="light"]) .brpick button.on small{color:var(--bg);opacity:.75}}
 :root[data-theme="dark"] :is(.brpick button.on,.chips button.on,.dcchips button.on,.ppkc button.on){color:var(--bg)}
 :root[data-theme="dark"] .brpick button.on small{color:var(--bg);opacity:.75}
+
+/* 통일성 정리 2차 (2026-11, 처음 화면·TIP·날짜 고르기·휴가 칠하기·창까지 다시 훑어서) */
+/* 날짜 고르기 창: [오늘][지우기]는 보조 버튼(알약), [닫기]는 주 버튼, 고른 날은 국방색, ‹ ›는 달력 ‹ ›와 같게 */
+.dpf button{min-height:44px;border-radius:999px;font-size:15px}
+.dpf .ok{border-radius:12px;font-size:16px}
+.dpc.on{background:var(--mil);color:#fff}
+.dpnav{border:1px solid var(--line);border-radius:12px;background:var(--surface);font-size:18px}
+/* TIP 카드의 "1/11 ›"·"전체 보기", 처음 화면 "나중에 넣겠습니다"·안내 "건너뛰기": 글자만 있던 버튼 → 보조 버튼(알약) */
+.tipb{min-height:30px;padding:3px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font-size:13px}
+.ob-skip{display:block;margin:10px auto 0;min-height:40px;padding:6px 18px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font-size:15px}
+.rtour .ob-top .ob-skip{margin:0;padding:4px 14px;min-height:34px;font-size:14px}
+/* 휴가 칠하기: 고른 종류도 다른 고른 칩처럼 국방색 채움 (색 점은 그대로 보여서 무슨 종류인지 알 수 있어요) */
+.lvbrush button.on{background:var(--mil);border-color:var(--mil);color:#fff;box-shadow:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) :is(.lvbrush button.on,.dpc.on){color:var(--bg)}}
+:root[data-theme="dark"] :is(.lvbrush button.on,.dpc.on){color:var(--bg)}
+/* 체크칸은 크기 하나(18px)·국방색, 글 상자도 모서리 12px */
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--mil);flex:none}
+.set textarea,#bdlg textarea,.smsfold textarea{border-radius:12px}
+/* 새 달 실적 확인 상자의 버튼 줄 · 퀘스트 단계 글자는 보통 굵기 (단계 목록이 모두 굵어서 무거웠어요) */
+.rbtns{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.cklist .ck,.cklist .ck span{font-weight:400}
+/* 다른 사람 D-day 넣기: 군 종류 버튼 줄이 반 칸에 끼어 "사회복무요원"이 눌려 보였어요 → 한 줄 전체 */
+.otform .brfield{grid-column:1/-1}
+.otform label:has(#otEnd){grid-column:1/-1}
+.otform #otCancel{align-self:stretch;min-height:46px}

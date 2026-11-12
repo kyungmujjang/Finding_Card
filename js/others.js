@@ -48,7 +48,7 @@ function othersHtml(){
       <label>입대일<input type="date" id="otStart" value="${esc(e?e.start:"")}"></label>
       <div class="brfield"><span>군 종류</span>${svcBranchPickHtml("otBranch", e?e.branch:"army")}</div>
       <label>전역일<input type="date" id="otEnd" value="${esc(e&&e.end?e.end:"")}" placeholder="비우면 계산"></label>
-      <button type="button" class="ddok" id="otSave">${e?"저장":"넣기"}</button>${e?`<button type="button" class="ghost" id="otCancel">취소</button>`:""}
+      <button type="button" class="ddok" id="otSave">${e?"저장":"넣기"}</button>${e?`<button type="button" class="ddx" id="otCancel">취소</button>`:""}
       <p class="ddnote" id="otMsg" hidden></p></div>`;
   return `<div class="ddh"><b>다른 사람 D-day</b><span class="ddd sm">${head}</span></div>
     ${items?`<div class="otlist">${items}</div>`:""}
