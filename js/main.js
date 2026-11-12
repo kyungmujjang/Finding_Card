@@ -51,22 +51,38 @@ const SWIPE_SKIP = ".chips, input, select, textarea, .mcwrap, .swipe-no, dialog"
 // 화면 양쪽 끝에서 시작한 손가락도 빼요: iOS는 왼쪽 끝에서 밀면 "뒤로 가기", 안드로이드는 양쪽 끝이 "뒤로" 제스처예요
 const SWIPE_EDGE = 24;
 let swipeAt=null;
+// 지금 보이는 탭 칸과, dx 방향으로 갈 탭 (없으면 null)
+const swipeTabs=dx=>{
+  const cur0=TABS.find(k=>$("t-"+k).getAttribute("aria-selected")==="true");
+  const shown=TABS.filter(k=>!$("t-"+k).hidden), cur=shown.indexOf(cur0);
+  return {el:$("tab-"+cur0), next:shown[cur + (dx<0 ? 1 : -1)] || null};
+};
 document.querySelector("main").addEventListener("touchstart", e=>{
   const x0 = e.touches[0] ? e.touches[0].clientX : 0;
   if(e.touches.length!==1 || document.body.classList.contains("ob-open") || pageOpenNow() || e.target.closest(SWIPE_SKIP)
      || x0<SWIPE_EDGE || x0>window.innerWidth-SWIPE_EDGE) { swipeAt=null; return; }
-  swipeAt={x:e.touches[0].clientX, y:e.touches[0].clientY, t:Date.now()};
+  swipeAt={x:e.touches[0].clientX, y:e.touches[0].clientY, t:Date.now(), side:false};
 }, {passive:true});
+// 미는 동안 지금 탭 칸이 손가락을 따라와요. 옆으로 12px 넘게 + 세로보다 1.5배 넘게 움직였을 때부터(그 전엔 위아래 스크롤)
+document.querySelector("main").addEventListener("touchmove", e=>{
+  if(!swipeAt || e.touches.length!==1) return;
+  const dx=e.touches[0].clientX-swipeAt.x, dy=e.touches[0].clientY-swipeAt.y;
+  if(!swipeAt.side){ if(Math.abs(dy)>12 && Math.abs(dy)>Math.abs(dx)){ swipeAt=null; return; }   // 위아래 스크롤이면 그만
+    if(Math.abs(dx)>12 && Math.abs(dx)>Math.abs(dy)*1.5) swipeAt.side=true; else return; }
+  const {el, next}=swipeTabs(dx); swipeFollow(el, dx, !!next);
+}, {passive:true});
+document.querySelector("main").addEventListener("touchcancel", ()=>{ if(swipeAt && swipeAt.side) swipeSettle(swipeTabs(0).el); swipeAt=null; }, {passive:true});
 document.querySelector("main").addEventListener("touchend", e=>{
   if(!swipeAt) return;
-  const t=e.changedTouches[0], dx=t.clientX-swipeAt.x, dy=t.clientY-swipeAt.y, dt=Date.now()-swipeAt.t;
+  const t=e.changedTouches[0], dx=t.clientX-swipeAt.x, dy=t.clientY-swipeAt.y, dt=Date.now()-swipeAt.t, side=swipeAt.side;
   swipeAt=null;
-  if(Math.abs(dx)<60 || Math.abs(dx)<Math.abs(dy)*2 || dt>800) return;
-  const cur0=TABS.find(k=>$("t-"+k).getAttribute("aria-selected")==="true");
-  const shown=TABS.filter(k=>!$("t-"+k).hidden), cur=shown.indexOf(cur0);
-  const next=shown[cur + (dx<0 ? 1 : -1)];
-  if(!next) return;
+  const {el, next}=swipeTabs(dx);
+  // 넘기는 조건: 손가락을 따라 옆으로 밀었으면(side) 60px만 넘으면 천천히 밀어도 넘겨요. 아니면 예전처럼 빠르게 휙(0.8초 안)
+  const go = next && Math.abs(dx)>=60 && (side || (Math.abs(dx)>=Math.abs(dy)*2 && dt<=800));
+  if(!go){ if(side) swipeSettle(el); return; }
+  if(el){ el.style.transition=""; el.style.transform=""; }
   showTab(next);
+  swipeEnter($("tab-"+next), dx<0 ? 1 : -1);
   $("t-"+next).scrollIntoView({block:"nearest", inline:"nearest"});   // 탭 줄이 넘칠 때 고른 탭이 보이게
 }, {passive:true});
 // ---------- 칸을 새 창(화면 전체)으로 열기 + 뒤로가기 (2026-11 사용자 의견 "접이식 상자가 너무 많아요, 새 창 + 뒤로가기") ----------
