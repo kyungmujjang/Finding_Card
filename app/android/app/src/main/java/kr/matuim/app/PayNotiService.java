@@ -32,8 +32,12 @@ public class PayNotiService extends NotificationListenerService {
     static final String KEY = "queue";
     static final int MAX = 200;
 
-    // 카드사 이름 (IBK 나라사랑은 BC카드 망이라 "BC"로 올 수도 있어요)
-    static final Pattern CARD = Pattern.compile("신한|하나|KB|국민|IBK|기업|BC|비씨", Pattern.CASE_INSENSITIVE);
+    // 카드사 이름 (IBK 나라사랑은 BC카드 망이라 "BC"로 올 수도 있어요). js/sms.js SMS_ISSUERS·SMS_BC와 같게.
+    //   "하나"·"기업"·"국민"은 평소 말에도 많이 나와서("하나 사는데 3만원 결제했어") 카드 낱말이 붙었을 때만 봐요 (2026-11 점검).
+    //   예전엔 "하나"만 봐서 카톡 대화가 결제 알림으로 모였어요. "BC"도 다른 영어 낱말 속(ABC)은 빼요
+    static final Pattern CARD = Pattern.compile(
+        "신한|하나\\s?(카드|체크|신용|\\(|\\d|Pay|페이|머니)|KB|국민\\s?(카드|체크|신용|\\()|IBK|기업\\s?(은행|카드|체크|신용|\\()|(?<![A-Za-z])BC(?![A-Za-z])|비씨",
+        Pattern.CASE_INSENSITIVE);
     static final Pattern PAY = Pattern.compile("승인|결제|사용|일시불");
     static final Pattern WON = Pattern.compile("[0-9][0-9,]*\\s*원");
     // 결제가 아닌 안내 (청구·결제 예정·명세서·광고) — js/sms.js SMS_NOT_PAY와 같게

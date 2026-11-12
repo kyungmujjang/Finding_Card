@@ -210,6 +210,26 @@ const nt = vm.runInContext(`(()=>{ const keep=S.notiInbox; S.notiInbox=[];
 const ntok = JSON.stringify(nt)===JSON.stringify([[false,true,false],true,false]);
 if(!ntok) fail++;
 console.log(`${ntok?"✓":"✗"} 결제 알림 보낸 앱: 문자 앱은 믿고, 손전등 앱의 '승인' 알림은 체크 빼기, 앱 이름 모르면 그대로 (${JSON.stringify(nt)})`);
+// 결제 알림 여러 모양 (2026-11 점검): 붙은 카드 번호·"11.05 13:22"·"11월 5일"·날짜 없는 앱 알림·카톡 대화 거르기
+ctx.__fm = [
+  ["KB국민카드1234승인 김*수님 12,000원 일시불 11/05 13:22 스타벅스 누적1,234,567원", "KB국민카드|12000|2026-11-05|스타벅스|"],
+  ["[신한카드] 12,000원 승인 | 스타벅스 | 11.05 13:22", "신한카드|12000|2026-11-05|스타벅스|"],
+  ["하나카드 승인 12,000원 11월 5일 13:22 스타벅스", "하나카드|12000|2026-11-05|스타벅스|"],
+  ["하나(7*8*)김*수님 9,000원 일시불 승인 11/04 13:22 CU", "하나카드|9000|2026-11-04|CU|"],
+  ["신한카드 승인 김*수 8,000원 11/05 10:10 하나로마트", "신한카드|8000|2026-11-05|하나로마트|"],
+  ["KB Pay 결제완료 12,000원 스타벅스", "KB국민카드|12000|2026-11-05|스타벅스|nodate"],
+];
+const fm = vm.runInContext(`__fm.map(([t])=>{ const r=smsParse(t, new Date("2026-11-05T15:00:00"), true)[0]; return r ? [r.issuer,r.amount,r.date,r.place,r.noDate?"nodate":""].join("|") : "(못 읽음)"; })`, ctx);
+const fmBad = ctx.__fm.map(([t,want],i)=>fm[i]===want ? "" : `${t} → ${fm[i]} (기대 ${want})`).filter(Boolean);
+// 받은 함: 카드사 낱말 없는 카톡 대화는 안 넣고, 날짜 없는 글이 카톡에서 오면 체크 빼기, 카드사 앱이면 체크
+const nd = vm.runInContext(`(()=>{ const keep=S.notiInbox; S.notiInbox=[];
+  const at=new Date("2026-11-05T12:00:00").getTime();
+  const n=notiInboxAdd([{text:"그거 하나 사는데 30,000원 결제했어", at, pkg:"com.kakao.talk"},
+    {text:"신한으로 30,000원 결제했어", at, pkg:"com.kakao.talk"}, {text:"KB Pay 결제완료 12,000원 스타벅스", at, pkg:"com.kbcard.cxh.appcard"}]);
+  const p=notiInboxParsed(); S.notiInbox=keep; return [n, p.list.map(x=>!!x.guess)]; })()`, ctx);
+const fmok = !fmBad.length && JSON.stringify(nd)===JSON.stringify([2,[true,false]]);
+if(!fmok) fail++;
+console.log(`${fmok?"✓":"✗"} 결제 알림 여러 모양 ${ctx.__fm.length}개 + 카톡 대화 거르기 ${fmBad.length?"\n   "+fmBad.join("\n   "):""} (${JSON.stringify(nd)})`);
 // 화면에 넣는 글 바꾸기(esc): 작은따옴표도 바꿔요 (2026-11 보안 점검)
 ctx.__esc = `<img src=x onerror='a'>"&`;
 // ui.js는 이 테스트에 안 불러서 esc 한 줄만 꺼내 돌려요

@@ -253,6 +253,7 @@ PX 2만원 · PX 3만원 · CU 5천원 · 스벅 1만원 · 스벅 · 카페 · 
 - **보안 헤더**: 사이트 파일은 맨 위 `_headers`(클릭재킹 막기·nosniff·https만·마이크만 허락), `/api/`는 `src/data.js SECURITY`
 - **안드로이드 백업 꺼짐** (`allowBackup="false"` + `data_extraction_rules.xml`): "이 폰에만 저장"이라서 구글 백업·새 폰 옮기기에 기록이 안 따라가요. 다시 켜지 마세요
 - **결제 알림 보낸 앱 확인** (`sms.js NOTI_TRUSTED_PKG`·`notiTrusted`): 카드사·은행·문자·카톡이 아닌 앱의 "승인" 알림은 미리 보기에서 체크를 빼 둬요(가짜 알림 막기). 버리진 않아요
+- **결제 알림에 남의 대화가 섞이지 않게** (2026-11 점검): "하나"·"기업"·"국민"은 카드 낱말이 붙었을 때만 카드사로 봐요(`sms.js SMS_ISSUERS` = 안드로이드 `PayNotiService.CARD`, 둘을 같이 고쳐요). 카드사 이름이 없는 글은 받은 함에 안 넣어요. 날짜 없는 글은 알림 온 날로 읽되(`smsParse(…, loose)`, `noDate`), 문자·카톡·앱 이름 모름에서 왔으면 체크를 빼 둬요(`guess`). 날짜 모양은 "11/05"·"11.05 13:22"(시각이 붙을 때만)·"11월 5일"(`SMS_DATE_RES`)
 - 비밀값(Cloudflare 토큰)은 GitHub Secrets에만. 레포에 키·keystore를 올리지 않아요
 
 ## 8. 하지 않을 것

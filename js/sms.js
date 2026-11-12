@@ -16,29 +16,40 @@
 //   문자 모양이 바뀌어 사용처를 못 찾으면 "사용처 모름"으로 남겨요 — 기록 화면에서 고칠 수 있어요.
 //   여러 문자를 한 번에 붙여넣어도 돼요. 입력창(<input>)은 줄바꿈을 지워서, 카드사 이름 + 승인/체크/카드 앞에서 나눠요.
 
-const SMS_ISSUERS = [["신한카드", /신한/], ["하나카드", /하나/], ["KB국민카드", /KB|국민/i], ["IBK기업은행", /IBK|기업/i]];
+// "하나"·"기업"·"국민"은 평소 말에도 많이 나와서("하나만 사는데", "기업 면접") 카드 낱말이 붙었을 때만 카드사로 봐요.
+//   예전엔 /하나/만 봐서 카톡 대화 "하나 사는데 3만원 결제했어"가 하나카드 결제 알림으로 받은 함에 들어갔어요 (2026-11 점검).
+//   "하나로마트"도 이제 카드사로 안 봐요 (사용처로 남아요). 안드로이드 PayNotiService.CARD와 같게 고쳐요
+const SMS_ISSUERS = [["신한카드", /신한/], ["하나카드", /하나\s?(?:카드|체크|신용|\(|\d|Pay|페이|머니)/i],
+  ["KB국민카드", /KB|국민\s?(?:카드|체크|신용|\()/i], ["IBK기업은행", /IBK|기업\s?(?:은행|카드|체크|신용|\()/i]];
 // IBK 나라사랑카드는 BC카드 망이라 결제 알림이 "BC카드"(페이북)로 올 수 있어요. 위 넷이 하나도 없을 때만 IBK로 봐요.
 //   다른 BC카드를 쓰는 사람이면 미리 보기에서 IBK로 보이니 체크를 풀면 돼요
 const SMS_BC = /BC카드|비씨카드|(^|[^A-Z])BC(?![A-Z])/i;
 // 결제가 아닌 카드사 안내(청구·결제 예정·명세서·광고)는 받은 함에 안 넣어요. 안드로이드 PayNotiService.NOT_PAY와 같게
 const SMS_NOT_PAY = /결제\s*예정|결제일|청구\s*(금액|예정|서)|명세서|이용대금|출금\s*예정|광고|이벤트|혜택\s*안내/;
 // 한 문자가 시작하는 곳: [Web발신], 또는 "신한체크승인"·"KB국민체크(1234)"·"하나(1234)"·"IBK체크카드" 같은 머리
-const SMS_HEAD = /(?:신한|하나|KB국민|KB|국민|IBK|기업|BC|비씨)(?:\s?(?:체크|카드|신용))*\s?(?:\(\d{3,4}\))?\s?(?:승인|취소)?/i;
+//   카드 끝 번호는 "(1234)"·"(1*2*)", 괄호 없이 붙은 "KB국민카드1234승인"도 지워요 (예전엔 사용처가 "1234 스타벅스"가 됐어요)
+const SMS_HEAD = /(?:신한|하나|KB국민|KB|국민|IBK|기업|BC|비씨)(?:\s?(?:체크|카드|신용|은행|Pay|페이))*\s?(?:\([\d*]{3,4}\)|\d{4}(?=\s?(?:승인|취소)))?\s?(?:해외)?(?:승인|취소)?/i;
 
 // 결제 문자처럼 보이는지 (카드사 이름 + 금액 + 날짜)
 function smsLike(t){
   t=String(t||"");
-  return /\d{1,2}\/\d{1,2}/.test(t) && /[\d,]{3,}\s*원/.test(t) && (SMS_ISSUERS.some(([,re])=>re.test(t)) || SMS_BC.test(t)) && /승인|사용|결제|일시불|체크/.test(t);
+  return smsHasDate(t) && /[\d,]{3,}\s*원/.test(t) && (SMS_ISSUERS.some(([,re])=>re.test(t)) || SMS_BC.test(t)) && /승인|사용|결제|일시불|체크/.test(t);
 }
+// 날짜 모양: "11/05", 시각이 바로 붙은 "11.05 13:22", "11월 5일" (카드사 앱 알림은 "/"를 안 쓰기도 해요)
+//   "11.05"는 금액·할인율(1.5%)과 헷갈려서 뒤에 시각이 올 때만 날짜로 봐요
+const SMS_DATE_RES = [/(\d{1,2})\/(\d{1,2})/, /(\d{1,2})\.(\d{1,2})(?=\.?\s*\d{1,2}:\d{2})/, /(\d{1,2})월\s*(\d{1,2})일/];
+const smsHasDate = t => SMS_DATE_RES.some(re=>re.test(t));
 // 여러 문자 나누기: [Web발신]·빈 줄, 그리고 "카드사 + (카드 번호 또는 승인)" 머리 앞에서 (줄바꿈이 지워진 채 붙여넣은 경우)
 //   "하나로마트"처럼 사용처에 카드사 이름이 있어도, 뒤에 (1234)·승인이 바로 안 오면 안 나눠요
 const SMS_SPLIT = /(?=(?:신한|하나|KB국민|IBK)(?:체크|카드|신용|\s)*(?:\(\d{3,4}\)|승인))/gi;
-function smsSplit(t){
+//   loose: 날짜가 없어도 남겨요 (결제 알림 받은 함: 알림이 온 날을 쓸 수 있어서)
+function smsSplit(t, loose){
   return String(t||"").split(/\[?Web발신\]?/i).flatMap(p=>p.split(/\n\s*\n/)).flatMap(p=>p.split(SMS_SPLIT))
-    .map(x=>x.trim()).filter(x=>/\d{1,2}\/\d{1,2}/.test(x) && /원/.test(x));
+    .map(x=>x.trim()).filter(x=>(loose || smsHasDate(x)) && /원/.test(x));
 }
 // 문자 하나 읽기. base: 오늘 날짜(Date). 반환 {issuer, amount, date, place, cancel, raw} 또는 null(금액·날짜를 못 찾음)
-function smsParseOne(raw, base){
+//   loose: 날짜가 없으면 base 날짜로 넣고 noDate:true (카드사 앱 알림 "KB Pay 결제 12,000원 스타벅스"처럼 날짜 없는 것)
+function smsParseOne(raw, base, loose){
   let t=" "+String(raw).replace(/\s+/g," ")+" ";
   const issuer=(SMS_ISSUERS.map(([n,re])=>({n, i:t.search(re)})).filter(x=>x.i>=0).sort((a,b)=>a.i-b.i)[0]||{}).n || (SMS_BC.test(t) ? "IBK기업은행" : null);
   const cancel=/취소/.test(t);
@@ -53,21 +64,24 @@ function smsParseOne(raw, base){
   if(labAmt) t=t.replace(labAmt[0]," ");
   const am=labAmt || cut(/([\d,]{1,12})\s*원/); if(!am) return null;
   const amount=+am[1].replace(/,/g,""); if(!(amount>0)) return null;
-  const dm=cut(/(\d{1,2})\/(\d{1,2})/); if(!dm) return null;
+  let dm=null; for(const re of SMS_DATE_RES){ dm=cut(re); if(dm) break; }
+  if(dm && !(+dm[1]>=1 && +dm[1]<=12 && +dm[2]>=1 && +dm[2]<=31)) return null;   // 13/45 같은 건 날짜가 아니에요
+  if(!dm && !loose) return null;
   const day0=new Date(base.getFullYear(), base.getMonth(), base.getDate(), 12);
-  const date=new Date(base.getFullYear(), +dm[1]-1, +dm[2], 12);
+  const date=dm ? new Date(base.getFullYear(), +dm[1]-1, +dm[2], 12) : day0;
   if(date-day0>31*864e5) date.setFullYear(date.getFullYear()-1);
   if(isNaN(date)) return null;
   cut(/\d{1,2}:\d{2}(:\d{2})?/);
   t=t.replace(/\(\d{3,4}\)/g," ")                                      // 카드 끝 번호
      .replace(/\S*\*\S*?님?(?=\s|$|\d)/g," ")                           // 이름 (김*수, 김*수님)
      .replace(/\(?(일시불|할부\s*\d*\s*개월|\d+개월)\)?/g," ")
-     .replace(/(승인취소|승인|취소|체크카드|체크|신용|사용|결제|해외|국내)(?=\s|$)/g," ")
+     .replace(/(승인취소|승인|취소|체크카드|체크|신용|사용|결제완료|결제|완료|해외|국내)(?=\s|$)/g," ")
+     .replace(/(^|\s)[|·•:-](?=\s|$)/g," ")                             // 앱 알림의 칸 나눔 기호 "12,000원 | 스타벅스"
      .replace(/[\[\]()]/g," ").replace(/\s+/g," ").trim();
   const place = labPlace ? labPlace[1].trim() : t;
-  return {issuer, amount, date:iso(date), place:place||"사용처 모름", cancel, raw:String(raw).trim()};
+  return {issuer, amount, date:iso(date), place:place||"사용처 모름", cancel, raw:String(raw).trim(), ...(dm?{}:{noDate:true})};
 }
-function smsParse(text, base){ return smsSplit(text).map(x=>smsParseOne(x, base||today())).filter(Boolean); }
+function smsParse(text, base, loose){ return smsSplit(text, loose).map(x=>smsParseOne(x, base||today(), loose)).filter(Boolean); }
 
 // ---------- 화면: 미리 보기 → 고른 것만 기록 ----------
 // el: 그릴 곳 (카드 추천 탭 #result 또는 가계부 탭 붙여넣기 칸 아래). 이미 같은 날·같은 카드·같은 금액 기록이 있으면 "이미 있음"으로 꺼 둬요
@@ -84,7 +98,7 @@ function smsPreview(list, el, opts={}){
     const card=s.issuer ? cardOfIssuer(s.issuer) : null;
     const key=[s.date,card,s.amount,norm(s.place)].join("|"), twice=seen.has(key); seen.add(key);
     const dup=card && S.usage.some(u=>u.date===s.date && u.card===card && u.amount===s.amount);
-    const why = s.cancel ? "취소 문자 — 지울 기록은 가계부에서 골라 주세요" : !card ? "내 카드에 없는 카드사" : dup ? "이미 있는 기록" : twice ? "같은 결제 알림" : s.untrusted ? "⚠ 카드사·문자 앱이 아닌 곳에서 온 알림" : "";
+    const why = s.cancel ? "취소 문자 — 지울 기록은 가계부에서 골라 주세요" : !card ? "내 카드에 없는 카드사" : dup ? "이미 있는 기록" : twice ? "같은 결제 알림" : s.untrusted ? "⚠ 카드사·문자 앱이 아닌 곳에서 온 알림" : s.guess ? "⚠ 날짜 없는 글 · 알림 온 날로" : "";
     const on = !why;
     return `<label class="smsrow${on?"":" off"}"><input type="checkbox" data-sms="${i}"${on?" checked":""}${s.cancel||!card?" disabled":""}>`+
       `<span><b>${esc(s.place)}</b> · ${won(s.amount)}원<br><small>${md(s.date)} · ${esc(card?payName(card):(s.issuer||"카드사 모름"))}${why?` · ${esc(why)}`:""}</small></span></label>`;
@@ -145,9 +159,13 @@ const NOTI_TRUSTED_PKG = [
   "com.samsung.android.messaging", "com.google.android.apps.messaging", "com.android.mms",
   "com.lge.message", "com.android.messaging", "com.skt.prod.tmessage", "com.ktcs.whowho",   // 문자 앱
 ];
+// 문자·카톡 앱 (사람끼리 주고받는 말도 오는 곳). 날짜 없는 "결제" 글이 여기서 오면 대화일 수 있어서 체크를 빼 둬요
+const NOTI_CHAT_PKG = ["com.kakao.talk", "com.samsung.android.messaging", "com.google.android.apps.messaging", "com.android.mms",
+  "com.lge.message", "com.android.messaging", "com.skt.prod.tmessage", "com.ktcs.whowho"];
+const pkgIn = (pkg, list) => list.some(p=>pkg===p || pkg.startsWith(p+"."));
 function notiTrusted(pkg){
   if(!pkg) return true;
-  return NOTI_TRUSTED_PKG.some(p=>pkg===p || pkg.startsWith(p+"."));
+  return pkgIn(pkg, NOTI_TRUSTED_PKG);
 }
 // 받은 글을 받은 함에 넣기. items: [{text, at(ms), pkg(안드로이드만: 알림을 보낸 앱)}]
 function notiInboxAdd(items){
@@ -155,7 +173,9 @@ function notiInboxAdd(items){
   const box=S.notiInbox=Array.isArray(S.notiInbox)?S.notiInbox:[];
   let n=0;
   for(const it of items){
-    const text=String(it && it.text || "").trim(); if(!text || SMS_NOT_PAY.test(text) || box.some(x=>x.text===text)) continue;
+    const text=String(it && it.text || "").trim().slice(0, 2000);   // 결제 알림은 길어야 수백 글자. 주소(?sms=)로 아주 긴 글이 와도 잘라요
+    // 카드사 이름이 없는 글(카톡 대화 등)은 받은 함에 아예 안 넣어요 (못 읽은 알림 목록에 남의 대화가 보이지 않게)
+    if(!text || SMS_NOT_PAY.test(text) || !(SMS_ISSUERS.some(([,re])=>re.test(text)) || SMS_BC.test(text)) || box.some(x=>x.text===text)) continue;
     const pkg = typeof it.pkg==="string" ? it.pkg.slice(0,120) : "";
     box.push({id:newId(), text, at:+it.at||Date.now(), ...(pkg?{pkg}:{})}); n++;
   }
@@ -167,8 +187,10 @@ function notiInboxAdd(items){
 function notiInboxParsed(){
   const list=[], raw=[];
   for(const x of (S.notiInbox||[])){
-    const ps=smsParse(x.text, new Date(x.at));
+    const ps=smsParse(x.text, new Date(x.at), true);   // 날짜 없는 카드사 앱 알림은 알림 온 날로
     if(!notiTrusted(x.pkg)) ps.forEach(s=>{ s.untrusted=true; });
+    // 날짜 없는 글이 문자·카톡(또는 앱 이름 모름: 아이폰 단축어·웹 주소)에서 왔으면 대화일 수 있어요 → 체크 빼고 보여줘요
+    ps.forEach(s=>{ if(s.noDate && (!x.pkg || pkgIn(x.pkg, NOTI_CHAT_PKG))) s.guess=true; });
     if(ps.length) list.push(...ps); else raw.push(x.text);
   }
   return {list, raw};
