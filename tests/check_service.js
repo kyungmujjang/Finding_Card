@@ -13,7 +13,7 @@ ctx.newId = () => Math.random().toString(36).slice(2);
 ctx.myCards = () => ctx.S.__mine || [];
 ctx.salaryAcctsOf = () => ctx.S.salaryAccts || [];
 ctx.salaryBanks = () => ctx.salaryAcctsOf().map(a => a.bank);
-for (const f of ["util", "service", "savings", "pay", "leave", "checklist", "quests", "miss", "discounts", "discounts_data", "tone", "contact", "others", "widget"]) {
+for (const f of ["util", "service", "savings", "pay", "leave", "checklist", "quests", "miss", "discounts", "discounts_data", "tone", "others", "widget"]) {
   // const/let은 vm 전역에 안 남아서 var로 바꿔 읽어요 (테스트에서만)
   const src = fs.readFileSync(path.join(ROOT, "js", f + ".js"), "utf8").replace(/^(const|let) /gm, "var ");
   vm.runInContext(src, ctx, { filename: f + ".js" });
@@ -209,6 +209,10 @@ eq("다나까: 있어요·넣어 주세요·추천해요·받아요", ["있어�
 eq("다나까: 물음 (쓰세요? · 지울까요? · 있어요?)", ["쓰세요?","지울까요?","있어요?"].map(w=>tw(w,"up")), ["쓰시겠습니까?","지우겠습니까?","있습니까?"]);
 eq("다나까: 줄어든 꼴·불규칙 (나와요·눌러요·어려워요·카드예요)", ["나와요","눌러요","어려워요","카드예요"].map(w=>tw(w,"up")), ["나옵니다","누릅니다","어렵습니다","카드입니다"]);
 eq("반말: 있어요→있어, 쓰세요→써, 하세요→해, 이에요→이야, 드려요→줄게", ["있어요","쓰세요","하세요","값이에요","드려요"].map(w=>tw(w,"down")), ["있어","써","해","값이야","줄게"]);
+// 2026-11 말투 점검: 앱 코드의 해요체 낱말을 모두 바꿔 보다 찾은 틀린 꼴 ("바꿥니다"·"몹니다"…)
+eq("다나까: 불규칙·물음 (바꿔요·모아요·떠요·이끌어요·동작하나요·만들었나요·있어서요)",
+  ["바꿔요","모아요","떠요","이끌어요","동작하나요","만들었나요","있어서요"].map(w=>tw(w,"up")),
+  ["바꿉니다","모읍니다","뜹니다","이끕니다","동작합니까","만들었습니까","있어서입니다"]);
 eq("문장 끝이 아닌 낱말·가게 이름은 그대로 (주요·요기요)", ["주요","요기요"].map(w=>tw(w,"up")), ["주요","요기요"]);
 eq("문장 전체: 다나까", run(`toneText("이번 달 한도가 남았어요. 지금 넣어 주세요!", "up")`), "이번 달 한도가 남았습니다. 지금 넣어 주십시오!");
 run(`S.service={start:"2026-08-03",branch:"army"}; S.nick="민수"; S.toneMode="rank";`);
@@ -265,12 +269,6 @@ eq("다른 사람 계산은 내 것과 같아요 (직접 넣은 전역일 포함
 eq("위젯 데이터: 날짜만, 지난 휴가는 빼고, 입대일 없으면 null", run(`(()=>{ const w=widgetPayload({start:"2026-11-11",branch:"army"}, " 민수 ", [{from:"2027-01-03"},{from:"2027-02-15"},{from:"2027-05-01"}], svcDate("2027-02-01"));
   return [w.start, w.end, w.endWord, w.base, w.nick, w.promos.map(p=>p.join(" ")).join(","), w.leaves.join(","), widgetPayload({}, "", [], svcDate("2027-02-01")), widgetPayload({start:"2026-11-11",branch:"social"}, "", [], svcDate("2027-02-01")).base]; })()`),
   ["2026-11-11","2028-05-10","전역","이병","민수","일병 2027-02-01,상병 2027-08-01,병장 2028-02-01","2027-02-15,2027-05-01",null,"사회복무요원"]);
-
-// ---------- 문의하기 메일 주소 (contact.js) ----------
-eq("문의: 받는 주소가 없으면 메일 주소를 안 만들어요", run(`contactMailto("", "bug", "안녕", [])`), null);
-eq("문의: 제목에 종류, 내용·앱 정보는 줄바꿈까지 그대로", run(`contactMailto("a@b.kr", "data", " 혜택이 달라요 ", ["화면: 390×844"])`),
-  "mailto:a@b.kr?subject=" + encodeURIComponent("[맞후임] 카드 혜택이 달라요") + "&body=" + encodeURIComponent("혜택이 달라요\n\n---- 앱 정보 ----\n화면: 390×844"));
-eq("문의: 모르는 종류는 '기타 문의'", run(`contactMailto("a@b.kr", "zzz", "x", [])`).includes(encodeURIComponent("기타 문의")), true);
 
 console.log(`\n군 생활 계산 테스트 실패 ${fail}개`);
 process.exit(fail ? 1 : 0);

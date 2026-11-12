@@ -47,26 +47,44 @@ TABS.forEach(k=>{ $("t-"+k).onclick=()=>showTab(k); });
 //   - 옆으로 스크롤되는 줄(예시 버튼·분야 칩·할인업소 분류), 입력칸, 카드 줄(왼쪽으로 밀면 "빼기" 버튼이 나와요)
 //   - 처음 화면·창(dialog)이 열려 있을 때
 // 위아래 스크롤과 헷갈리지 않게, 옆으로 60px 넘게 + 세로보다 2배 넘게 움직였을 때만 넘겨요.
-const SWIPE_SKIP = ".chips, input, select, textarea, .mcwrap, .swipe-no, dialog";
+//   - TIP 창(#tip): 옆·위로 밀면 TIP이 닫혀요(alerts.js). 예전엔 이것도 빼지 않아서 TIP을 밀어 닫으면 탭까지 같이 넘어갔어요 (2026-11 버그)
+//   - 휴가 칠하기 중인 달력: 날짜를 누르다 손가락이 옆으로 조금 밀려도 탭이 넘어가 칠하기가 끊기지 않게
+const SWIPE_SKIP = ".chips, input, select, textarea, .mcwrap, .swipe-no, dialog, #tip, #tab-book.lvmode .cal";
 // 화면 양쪽 끝에서 시작한 손가락도 빼요: iOS는 왼쪽 끝에서 밀면 "뒤로 가기", 안드로이드는 양쪽 끝이 "뒤로" 제스처예요
 const SWIPE_EDGE = 24;
 let swipeAt=null;
+// 지금 보이는 탭 칸과, dx 방향으로 갈 탭 (없으면 null)
+const swipeTabs=dx=>{
+  const cur0=TABS.find(k=>$("t-"+k).getAttribute("aria-selected")==="true");
+  const shown=TABS.filter(k=>!$("t-"+k).hidden), cur=shown.indexOf(cur0);
+  return {el:$("tab-"+cur0), next:shown[cur + (dx<0 ? 1 : -1)] || null};
+};
 document.querySelector("main").addEventListener("touchstart", e=>{
   const x0 = e.touches[0] ? e.touches[0].clientX : 0;
   if(e.touches.length!==1 || document.body.classList.contains("ob-open") || pageOpenNow() || e.target.closest(SWIPE_SKIP)
      || x0<SWIPE_EDGE || x0>window.innerWidth-SWIPE_EDGE) { swipeAt=null; return; }
-  swipeAt={x:e.touches[0].clientX, y:e.touches[0].clientY, t:Date.now()};
+  swipeAt={x:e.touches[0].clientX, y:e.touches[0].clientY, t:Date.now(), side:false};
 }, {passive:true});
+// 미는 동안 지금 탭 칸이 손가락을 따라와요. 옆으로 12px 넘게 + 세로보다 1.5배 넘게 움직였을 때부터(그 전엔 위아래 스크롤)
+document.querySelector("main").addEventListener("touchmove", e=>{
+  if(!swipeAt || e.touches.length!==1) return;
+  const dx=e.touches[0].clientX-swipeAt.x, dy=e.touches[0].clientY-swipeAt.y;
+  if(!swipeAt.side){ if(Math.abs(dy)>12 && Math.abs(dy)>Math.abs(dx)){ swipeAt=null; return; }   // 위아래 스크롤이면 그만
+    if(Math.abs(dx)>12 && Math.abs(dx)>Math.abs(dy)*1.5) swipeAt.side=true; else return; }
+  const {el, next}=swipeTabs(dx); swipeFollow(el, dx, !!next);
+}, {passive:true});
+document.querySelector("main").addEventListener("touchcancel", ()=>{ if(swipeAt && swipeAt.side) swipeSettle(swipeTabs(0).el); swipeAt=null; }, {passive:true});
 document.querySelector("main").addEventListener("touchend", e=>{
   if(!swipeAt) return;
-  const t=e.changedTouches[0], dx=t.clientX-swipeAt.x, dy=t.clientY-swipeAt.y, dt=Date.now()-swipeAt.t;
+  const t=e.changedTouches[0], dx=t.clientX-swipeAt.x, dy=t.clientY-swipeAt.y, dt=Date.now()-swipeAt.t, side=swipeAt.side;
   swipeAt=null;
-  if(Math.abs(dx)<60 || Math.abs(dx)<Math.abs(dy)*2 || dt>800) return;
-  const cur0=TABS.find(k=>$("t-"+k).getAttribute("aria-selected")==="true");
-  const shown=TABS.filter(k=>!$("t-"+k).hidden), cur=shown.indexOf(cur0);
-  const next=shown[cur + (dx<0 ? 1 : -1)];
-  if(!next) return;
+  const {el, next}=swipeTabs(dx);
+  // 넘기는 조건: 손가락을 따라 옆으로 밀었으면(side) 60px만 넘으면 천천히 밀어도 넘겨요. 아니면 예전처럼 빠르게 휙(0.8초 안)
+  const go = next && Math.abs(dx)>=60 && (side || (Math.abs(dx)>=Math.abs(dy)*2 && dt<=800));
+  if(!go){ if(side) swipeSettle(el); return; }
+  if(el){ el.style.transition=""; el.style.transform=""; }
   showTab(next);
+  swipeEnter($("tab-"+next), dx<0 ? 1 : -1);
   $("t-"+next).scrollIntoView({block:"nearest", inline:"nearest"});   // 탭 줄이 넘칠 때 고른 탭이 보이게
 }, {passive:true});
 // ---------- 칸을 새 창(화면 전체)으로 열기 + 뒤로가기 (2026-11 사용자 의견 "접이식 상자가 너무 많아요, 새 창 + 뒤로가기") ----------
@@ -114,14 +132,35 @@ window.addEventListener("popstate", e=>{
 // 키보드 Esc로도 창 닫기 (컴퓨터에서 볼 때)
 document.addEventListener("keydown", e=>{ if(e.key==="Escape" && pageOpenNow() && !document.querySelector("dialog[open]")) history.back(); });
 // 아이폰: 창이 열려 있을 때 화면 왼쪽 끝에서 오른쪽으로 밀면 닫기 (앱에선 시스템 "뒤로" 제스처가 없어서 직접 만들어요)
+//   미는 동안 창이 손가락을 따라 오른쪽으로 밀리고(아이폰 뒤로 가기처럼), 70px 넘게 밀고 놓으면 오른쪽으로 빠지며 닫혀요.
+//   덜 밀었으면 제자리로 (2026-11 사용자 의견 "스와이프할 때 화면 같이 밀리는 효과", util.js swipeFollow·swipeSettle)
 let pageSwipe=null;
+const openPageEl=()=>[...document.querySelectorAll(PAGE_SEL)].reverse().find(d=>d.open && !d.closest("[hidden]"));
 document.addEventListener("touchstart", e=>{
-  const t=e.touches[0]; pageSwipe = (e.touches.length===1 && pageOpenNow() && t.clientX<32) ? {x:t.clientX, y:t.clientY} : null;
+  const t=e.touches[0]; pageSwipe = (e.touches.length===1 && pageOpenNow() && t.clientX<32) ? {x:t.clientX, y:t.clientY, el:openPageEl(), side:false} : null;
+}, {passive:true});
+document.addEventListener("touchmove", e=>{
+  if(!pageSwipe || !pageSwipe.el) return; const t=e.touches[0], dx=t.clientX-pageSwipe.x, dy=t.clientY-pageSwipe.y;
+  if(!pageSwipe.side){ if(Math.abs(dy)>12 && Math.abs(dy)>Math.abs(dx)){ pageSwipe=null; return; } if(dx>12) pageSwipe.side=true; else return; }
+  swipeFollow(pageSwipe.el, Math.max(0,dx), true);
 }, {passive:true});
 document.addEventListener("touchend", e=>{
-  if(!pageSwipe) return; const t=e.changedTouches[0], dx=t.clientX-pageSwipe.x, dy=t.clientY-pageSwipe.y; pageSwipe=null;
-  if(dx>70 && Math.abs(dy)<dx) history.back();
+  if(!pageSwipe) return; const t=e.changedTouches[0], dx=t.clientX-pageSwipe.x, dy=t.clientY-pageSwipe.y, el=pageSwipe.el, side=pageSwipe.side; pageSwipe=null;
+  if(dx>70 && Math.abs(dy)<dx){
+    if(el && !SWIPE_CALM){ el.style.transition="transform .18s ease-in"; el.style.transform="translateX(100%)";
+      setTimeout(()=>{ history.back(); setTimeout(()=>{ el.style.transition=""; el.style.transform=""; }, 30); }, 180); }
+    else history.back();
+  } else if(side) swipeSettle(el);
 }, {passive:true});
+
+// 앱을 켜 둔 채(뒤에 둔 채) 날짜가 바뀌면 다시 볼 때 맨 위 날짜·D-day·혜택을 오늘 기준으로 다시 그려요.
+//   예전엔 앱을 며칠 켜 두면 맨 위가 "7월 18일"인 채로 남았어요 (2026-11 사용 후기). 오늘은 today()가 늘 새로 계산해서, 그리기만 다시 하면 돼요
+let shownDay = iso(today());
+document.addEventListener("visibilitychange", ()=>{
+  if(document.visibilityState!=="visible") return;
+  const t=iso(today()); if(t===shownDay) return;
+  shownDay=t; renderAll(); if(typeof renderSvcTab==="function" && !$("tab-svc").hidden) renderSvcTab();
+});
 
 $("mprev").onclick=()=>shiftMonth(-1);
 $("mnext").onclick=()=>shiftMonth(1);
@@ -130,7 +169,9 @@ if(typeof bindSmsBox==="function") bindSmsBox();   // 📋 결제 문자로 기�
 $("guideShow").onclick=()=>{ S.guideHide=false; save(); renderSvcTab(); showTab("svc"); window.scrollTo(0,0); };   // 설정 → 앱 정보 (guide.js)
 $("legalBtn").onclick=()=>openOnboard("docs");   // 설정의 약관 보기
 $("testDate").onchange=e=>{ S.testDate=e.target.value; checkRollover(); changed(); };   // 달이 바뀌면 "새 달 실적 확인" 상자도 바로 (예전엔 앱을 다시 열어야 떴어요) · 설정 탭 "개발·테스트용"
-$("reset").onclick=()=>{ if(confirm("결제 기록을 모두 지울까요? 한도와 실적 계산이 처음으로 돌아가요.")){ S.usage=[]; S.baseMonth=null; save(); renderAll(); renderResult(null);} };
+// 폰 기본 확인 창(confirm)은 브라우저가 그려서 화면 말투 바꾸기(tone.js)가 안 닿아요 → 글을 미리 앱 말투로 바꿔서 띄워요 (2026-11 말투 점검)
+const toneSay = t => typeof toneText==="function" && typeof toneMode==="function" ? toneText(t, toneMode()) : t;
+$("reset").onclick=()=>{ if(confirm(toneSay("결제 기록을 모두 지울까요? 한도와 실적 계산이 처음으로 돌아가요."))){ S.usage=[]; S.baseMonth=null; save(); renderAll(); renderResult(null);} };
 
 // ---------- 바깥 링크 (전화·지도·안내 페이지) ----------
 // data-ext가 붙은 링크는 앱 바깥(전화 앱·카카오맵·브라우저)으로 열어야 해요.

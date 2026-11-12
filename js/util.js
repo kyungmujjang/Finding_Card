@@ -94,6 +94,33 @@ function ico(name){
   const d=ICONS[name]; if(!d) return "";
   return `<span class="ib" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg></span>`;
 }
-// index.html에 그대로 적힌 칸(문의하기·앱 정보 등)은 <span data-ico="save"></span> 자리에 그려 넣어요
+// index.html에 그대로 적힌 칸(앱 정보 등)은 <span data-ico="save"></span> 자리에 그려 넣어요
+// ---------- 손가락 따라 화면 밀기 (2026-11 사용자 의견 "스와이프할 때 화면 같이 밀리는 효과 없어") ----------
+// 예전엔 손을 뗄 때 한 번에 바뀌어서, 밀고 있는 동안엔 화면이 가만히 있었어요. 이제 미는 동안 화면이 손가락을 따라오고,
+// 놓으면 다음 쪽이 옆에서 들어오거나(넘김) 제자리로 돌아가요. 탭 스와이프(main.js)·카드 추천 안내(recotour.js)가 같이 써요.
+//   swipeFollow(el, dx, canGo): 미는 중. 갈 곳이 없으면(첫·마지막) 고무줄처럼 1/3만 움직여요
+//   swipeSettle(el, back): 놓았는데 안 넘길 때 제자리로
+//   swipeEnter(el, dir): 새 쪽이 들어올 때. dir=1이면 오른쪽에서(다음), −1이면 왼쪽에서(앞)
+//   움직임 줄이기(폰 설정 "동작 줄이기")를 켠 사람은 움직이지 않아요. transform은 끝나면 꼭 지워요 —
+//   남아 있으면 그 안의 "새 창"(position:fixed)이 화면 전체가 아니라 그 칸 안에 갇혀요
+const SWIPE_CALM = typeof matchMedia==="function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+function swipeFollow(el, dx, canGo){
+  if(!el || SWIPE_CALM) return;
+  el.style.transition="none"; el.style.transform=`translateX(${canGo ? dx : dx/3}px)`;
+}
+function swipeSettle(el){
+  if(!el) return;
+  if(SWIPE_CALM){ el.style.transform=""; return; }
+  el.style.transition="transform .2s ease-out"; el.style.transform="translateX(0)";
+  setTimeout(()=>{ el.style.transition=""; el.style.transform=""; }, 220);
+}
+function swipeEnter(el, dir){
+  if(!el || SWIPE_CALM) return;
+  el.style.transition="none"; el.style.transform=`translateX(${dir*40}%)`; el.style.opacity=".3";
+  el.getBoundingClientRect();   // 시작 자리를 먼저 그리게 해야 아래 움직임이 보여요
+  el.style.transition="transform .22s ease-out, opacity .22s ease-out"; el.style.transform="translateX(0)"; el.style.opacity="";
+  setTimeout(()=>{ el.style.transition=""; el.style.transform=""; }, 240);
+}
+
 function icoFill(root=document){ root.querySelectorAll("[data-ico]").forEach(el=>{ if(!el.firstChild) el.outerHTML=ico(el.dataset.ico); }); }
 if(typeof document!=="undefined" && document.querySelectorAll) icoFill();

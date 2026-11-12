@@ -60,7 +60,9 @@ function resultAlerts(res){
   //   앞에 "결제 후"를 붙여요: 그날 첫 결제에 "오늘 한도 끝"만 보이면 벌써 못 받는 줄 알았어요 (2026-11 사용 후기)
   if(res.limitEnd){ const L=res.limitEnd;
     warns.push(L.left>0
-      ? {tag:"한도 거의 다 씀", t:`이번 결제 후 ${c.short} ${L.what} 혜택은 ${L.when} ${won(L.left)}원어치만 남아요${L.next?` · 다음엔 ${josa(L.next.short,"이","가")} 나아요`:""}`}
+      // "결제 후 오늘 한도 거의 끝"처럼 언제인지 붙여요. 예전 "한도 거의 다 씀"만으론 매달 첫 PX에도 이번 달 한도가 끝나가는 줄 알았어요
+      //   (2026-11 6개월 사용 후기: 하루 5천원 한도에 3,600원을 받아 뜬 거였어요)
+      ? {tag:`결제 후 ${L.when} 한도 거의 끝`, t:`이번 결제 후 ${c.short} ${L.what} 혜택은 ${L.when} ${won(L.left)}원어치만 남아요${L.next?` · 다음엔 ${josa(L.next.short,"이","가")} 나아요`:""}`}
       : {tag:`결제 후 ${L.when} 한도 끝`, t:`이번 결제로 ${c.short} ${L.what} 혜택이 ${L.when} 끝나요 (${md(iso(L.reset))} 다시)${L.next?` · 다음엔 ${L.next.short}`:""}`}); }
   // 4) 조건 확인 필요
   //   받는 금액은 같고 "어떻게 받는지"만 확인할 일(IBK PX "할인 방식(현장·청구) 확인")은 결제 전에 알 필요가 없어서
@@ -146,6 +148,8 @@ function tipsList(withHidden){
     // ② 실적이 조금 모자람 (다음 기준의 60% 이상) — 카드마다
     for(const x of st.filter(x=>!x.s.done && x.s.spend>=x.s.next*0.6)){
       const v=thresholdValue(x.c.name,x.s.next,d), p=x.s.spend/x.s.next;
+      // 그 실적 구간에서 새로 열리는 혜택이 0원이면 알려줄 게 없어요 (예전엔 "다음 달 혜택 약 0원" 팁이 떴어요, 2026-11 사용 후기)
+      if(!(v>0)) continue;
       add("near:"+x.c.name+":"+x.s.next, `${x.c.short} 실적 ${man(x.s.next)}까지 약 ${man(x.s.gap)} · 쓸 일이 있으면 ${josa(x.c.short,"으로","로")}`,
         v, mu, 0.5+0.5*p, `다음 달 혜택 약 ${won(v)}원 · 이번 달 ${left}일 남음`);
     }
@@ -349,7 +353,13 @@ if(typeof document!=="undefined"){
   document.addEventListener("pointermove", e=>{ if(!tipDrag || e.pointerId!==tipDrag.id) return; const el=$("tip"), dx=e.clientX-tipDrag.x, dy=Math.min(0, e.clientY-tipDrag.y);
     el.style.transform=`translate(${dx}px,${dy}px)`; el.style.opacity=String(Math.max(.3, 1-(Math.abs(dx)+Math.abs(dy))/200)); });
   const end=e=>{ if(!tipDrag || e.pointerId!==tipDrag.id) return; const el=$("tip"), dx=e.clientX-tipDrag.x, dy=e.clientY-tipDrag.y; tipDrag=null;
-    if(Math.abs(dx)>60 || dy<-40) tipHide(); else { el.style.transform=el.style.opacity=""; } };
+    if(Math.abs(dx)>60 || dy<-40){
+      // 민 방향으로 빠지면서 사라져요 (예전엔 그 자리에서 뚝 사라졌어요)
+      const fx = Math.abs(dx)>60 ? Math.sign(dx)*innerWidth : 0, fy = Math.abs(dx)>60 ? 0 : -200;
+      el.style.transition="transform .18s ease-in, opacity .18s ease-in"; el.style.transform=`translate(${fx}px,${fy}px)`; el.style.opacity="0";
+      setTimeout(()=>{ el.style.transition=""; tipHide(); }, 180);
+    } else { el.style.transition="transform .18s ease-out, opacity .18s"; el.style.transform=el.style.opacity="";
+      setTimeout(()=>{ el.style.transition=""; }, 200); } };
   document.addEventListener("pointerup", end); document.addEventListener("pointercancel", end);
 }
 document.addEventListener("pointerdown", e=>{
