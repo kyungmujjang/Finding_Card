@@ -349,7 +349,13 @@ if(typeof document!=="undefined"){
   document.addEventListener("pointermove", e=>{ if(!tipDrag || e.pointerId!==tipDrag.id) return; const el=$("tip"), dx=e.clientX-tipDrag.x, dy=Math.min(0, e.clientY-tipDrag.y);
     el.style.transform=`translate(${dx}px,${dy}px)`; el.style.opacity=String(Math.max(.3, 1-(Math.abs(dx)+Math.abs(dy))/200)); });
   const end=e=>{ if(!tipDrag || e.pointerId!==tipDrag.id) return; const el=$("tip"), dx=e.clientX-tipDrag.x, dy=e.clientY-tipDrag.y; tipDrag=null;
-    if(Math.abs(dx)>60 || dy<-40) tipHide(); else { el.style.transform=el.style.opacity=""; } };
+    if(Math.abs(dx)>60 || dy<-40){
+      // 민 방향으로 빠지면서 사라져요 (예전엔 그 자리에서 뚝 사라졌어요)
+      const fx = Math.abs(dx)>60 ? Math.sign(dx)*innerWidth : 0, fy = Math.abs(dx)>60 ? 0 : -200;
+      el.style.transition="transform .18s ease-in, opacity .18s ease-in"; el.style.transform=`translate(${fx}px,${fy}px)`; el.style.opacity="0";
+      setTimeout(()=>{ el.style.transition=""; tipHide(); }, 180);
+    } else { el.style.transition="transform .18s ease-out, opacity .18s"; el.style.transform=el.style.opacity="";
+      setTimeout(()=>{ el.style.transition=""; }, 200); } };
   document.addEventListener("pointerup", end); document.addEventListener("pointercancel", end);
 }
 document.addEventListener("pointerdown", e=>{
