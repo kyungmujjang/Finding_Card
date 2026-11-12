@@ -62,7 +62,16 @@ function serve() {
     const csp = await p.evaluate(() => [document.querySelector('meta[http-equiv="Content-Security-Policy"]')?.content || "", typeof APP_SERVER_URL === "string" ? APP_SERVER_URL : ""]);
     ok("보안 정책(CSP)에 앱 서버 주소가 있음", csp[1] && csp[0].includes("script-src 'self' " + csp[1]) && csp[0].includes("connect-src 'self' " + csp[1]), csp);
     ok("동의 체크칸 없이 '시작하면 동의' 한 줄", (await txt(p, "#onboard")).includes("동의한 것으로") && !(await p.locator("#ob-all").count()));
-    await p.click("#ob-next"); await p.fill("#ob-nick", "민수"); await p.click("#ob-next"); await p.click("#ob-skip");
+    await p.click("#ob-next"); await p.fill("#ob-nick", "민수"); await p.click("#ob-next");
+    // 입대일은 휠 피커 (2026-11): 열면 오늘(2026년 11월 4일)이 가운데 띠에 와 있어야 해요.
+    // 예전 버그: 창이 뜨기 전에 줄 위치를 넣어서 무시됐고, 맨 위 칸(10년 전)으로 열렸어요
+    await p.click("#ob-start"); await p.waitForTimeout(200);
+    const wheelMid = () => p.evaluate(() => [...document.querySelectorAll("#dpdlg .dpcol")].map(c => c.children[Math.round(c.scrollTop / c.firstElementChild.offsetHeight)].textContent).join(" "));
+    ok("입대일은 휠 피커 · 오늘이 가운데", (await wheelMid()) === "2026년 11월 4일" && !(await p.locator("#dpdlg .dpg").count()), await wheelMid());
+    await p.evaluate(() => { const c = document.querySelector('#dpdlg [data-dpcol="y"]'); c.scrollTop -= c.firstElementChild.offsetHeight; });
+    await p.waitForTimeout(300); await p.click("#dpWOk");
+    ok("년도를 한 칸 돌리고 [확인] → 2025-11-04", (await p.inputValue("#ob-start")) === "2025-11-04", await p.inputValue("#ob-start"));
+    await p.click("#ob-skip");
     await p.click('label:has([data-card="신한 나라사랑"])'); await p.click("#ob-next"); await p.click('[data-obsp="100000"]');
     await p.click("#ob-next"); await p.click("#ob-next"); await p.waitForTimeout(300);
     ok("처음 화면 끝나면 닫힘", !(await p.locator("#onboard").isVisible()));

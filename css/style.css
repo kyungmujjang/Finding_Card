@@ -1537,3 +1537,18 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--mil);flex:none}
 .otform .brfield{grid-column:1/-1}
 .otform label:has(#otEnd){grid-column:1/-1}
 .otform #otCancel{align-self:stretch;min-height:46px}
+
+/* 휠 피커 (js/datepick.js, 2026-11 "입대일자 선택은 휠 피커로"): [년][월][일] 세 줄을 돌려서 골라요.
+   칸 높이 40px × 다섯 칸이 보이고, 가운데 칸(모래색 띠)이 고른 값. 위아래는 흐리게 사라져요.
+   위아래 여백 80px(두 칸)이 있어서 첫 칸·끝 칸도 가운데에 올 수 있어요 — 칸 높이를 바꾸면 여백·띠 위치도 같이 */
+.dpwh{position:relative;display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:4px;height:200px;margin:2px 0 4px}
+.dpwh::before{content:"";position:absolute;left:0;right:0;top:80px;height:40px;border-radius:12px;background:var(--sand);pointer-events:none}
+.dpcol{position:relative;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;padding:80px 0;box-sizing:border-box;height:200px;
+  scrollbar-width:none;-webkit-mask-image:linear-gradient(transparent,#000 35%,#000 65%,transparent);mask-image:linear-gradient(transparent,#000 35%,#000 65%,transparent)}
+.dpcol::-webkit-scrollbar{display:none}
+.dpcol:focus-visible{outline:2px solid var(--mil);outline-offset:-2px;border-radius:12px}
+.dpit{height:40px;line-height:40px;text-align:center;scroll-snap-align:center;font-size:17px;color:var(--muted);cursor:pointer;user-select:none;-webkit-user-select:none}
+.dpit.on{color:var(--mil2);font-weight:700;font-size:19px}
+.dpit.off{opacity:.3}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .dpit.on{color:var(--bg)}}
+:root[data-theme="dark"] .dpit.on{color:var(--bg)}

@@ -45,7 +45,7 @@ function othersHtml(){
   const full=!e && list.length>=OTHERS_MAX;
   const form = full ? `<p class="ddnote">${OTHERS_MAX}명까지 넣을 수 있어요.</p>` : `<div class="svform otform">
       <label>이름<input id="otName" maxlength="10" value="${esc(e?e.name:"")}" placeholder="예: 철수"></label>
-      <label>입대일<input type="date" id="otStart" value="${esc(e?e.start:"")}"></label>
+      <label>입대일<input type="date" data-wheel id="otStart" value="${esc(e?e.start:"")}"></label>
       <div class="brfield"><span>군 종류</span>${svcBranchPickHtml("otBranch", e?e.branch:"army")}</div>
       <label>전역일<input type="date" id="otEnd" value="${esc(e&&e.end?e.end:"")}" placeholder="비우면 계산"></label>
       <button type="button" class="ddok" id="otSave">${e?"저장":"넣기"}</button>${e?`<button type="button" class="ddx" id="otCancel">취소</button>`:""}
