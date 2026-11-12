@@ -57,6 +57,10 @@ function serve() {
   {
     const p = await open("2026-11-04T09:00:00+09:00");
     ok("처음 쓰는 사람에게 처음 화면", await p.locator("#onboard").isVisible());
+    // 보안 정책(CSP, index.html): 앱 서버 주소(boot.js APP_SERVER_URL)가 허락 목록에 있어야 앱에서 카드 데이터를 받아요.
+    // CSP가 막은 것(인라인 onerror 등)은 콘솔 오류 "Refused to …"로 나와서 아래 "오류 없음" 검사에 걸려요 (2026-11 보안 점검)
+    const csp = await p.evaluate(() => [document.querySelector('meta[http-equiv="Content-Security-Policy"]')?.content || "", typeof APP_SERVER_URL === "string" ? APP_SERVER_URL : ""]);
+    ok("보안 정책(CSP)에 앱 서버 주소가 있음", csp[1] && csp[0].includes("script-src 'self' " + csp[1]) && csp[0].includes("connect-src 'self' " + csp[1]), csp);
     ok("동의 체크칸 없이 '시작하면 동의' 한 줄", (await txt(p, "#onboard")).includes("동의한 것으로") && !(await p.locator("#ob-all").count()));
     await p.click("#ob-next"); await p.fill("#ob-nick", "민수"); await p.click("#ob-next"); await p.click("#ob-skip");
     await p.click('label:has([data-card="신한 나라사랑"])'); await p.click("#ob-next"); await p.click('[data-obsp="100000"]');

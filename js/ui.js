@@ -249,7 +249,9 @@ function switchWhy(res){
   return `<details class="wtag info swhy"><summary><span aria-hidden="true">🔄</span> ${esc(josa(r.card.short,"이","가"))} 아닌 이유</summary>`+
     `<div class="wtd">원래 ${won(rawShown)}원(${esc(what)})을 받는 카드지만, ${esc(used)} ${now}. ${again}부터 다시 받을 수 있어요.</div></details>`;
 }
-function esc(s){ return String(s).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m])); }
+// 사용자가 넣은 글(가게 이름·메모·닉네임·결제 문자)을 화면 HTML에 넣기 전에 꼭 거쳐요 (코드 심기 XSS 막기).
+// 작은따옴표(')도 바꿔서 '…'로 감싼 속성 안에 넣어도 안전해요 (2026-11 보안 점검)
+function esc(s){ return String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m])); }
 
 function pay(cardName, quiet){
   if(!last || !last.rank) return;

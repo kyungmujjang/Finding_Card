@@ -81,10 +81,14 @@ export async function handleData(request, env, url) {
 // 모두에게 같은 공개 데이터를 읽기(GET)만 하는 API라 어디서 읽어도 괜찮아요. 개인정보 API는 만들지 않아요 (CLAUDE.md 1번)
 export const CORS = { "access-control-allow-origin": "*" };
 
+// 보안 헤더 (2026-11 보안 점검): 브라우저가 JSON을 다른 종류(스크립트 등)로 짐작해 실행하지 않게(nosniff),
+// 다른 사이트 안에 몰래 끼워 넣지 못하게. 사이트 파일 쪽 같은 헤더는 _headers 파일에 있어요
+export const SECURITY = { "x-content-type-options": "nosniff", "x-frame-options": "DENY", "referrer-policy": "no-referrer" };
+
 // JSON 응답을 만드는 작은 함수. 한글이 깨지지 않게 charset=utf-8을 붙여요.
 export function json(data, status = 200, headers = {}) {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...CORS, ...headers },
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...SECURITY, ...CORS, ...headers },
   });
 }

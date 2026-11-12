@@ -84,7 +84,7 @@ function smsPreview(list, el, opts={}){
     const card=s.issuer ? cardOfIssuer(s.issuer) : null;
     const key=[s.date,card,s.amount,norm(s.place)].join("|"), twice=seen.has(key); seen.add(key);
     const dup=card && S.usage.some(u=>u.date===s.date && u.card===card && u.amount===s.amount);
-    const why = s.cancel ? "취소 문자 — 지울 기록은 가계부에서 골라 주세요" : !card ? "내 카드에 없는 카드사" : dup ? "이미 있는 기록" : twice ? "같은 결제 알림" : "";
+    const why = s.cancel ? "취소 문자 — 지울 기록은 가계부에서 골라 주세요" : !card ? "내 카드에 없는 카드사" : dup ? "이미 있는 기록" : twice ? "같은 결제 알림" : s.untrusted ? "⚠ 카드사·문자 앱이 아닌 곳에서 온 알림" : "";
     const on = !why;
     return `<label class="smsrow${on?"":" off"}"><input type="checkbox" data-sms="${i}"${on?" checked":""}${s.cancel||!card?" disabled":""}>`+
       `<span><b>${esc(s.place)}</b> · ${won(s.amount)}원<br><small>${md(s.date)} · ${esc(card?payName(card):(s.issuer||"카드사 모름"))}${why?` · ${esc(why)}`:""}</small></span></label>`;
@@ -130,14 +130,34 @@ function bindSmsBox(){
 // 받은 글은 S.notiInbox에 원문 그대로 잠깐 두고(이 기기에만), 미리 보기에서 "저장"이나 "확인"을 누르면 지워요.
 const NOTI_MAX = 200;   // 받은 함에 쌓아 둘 최대 개수 (오래 안 열면 오래된 것부터 버려요)
 const payNotiPlugin = () => (typeof isNativeApp==="function" && isNativeApp() && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.PayNoti) || null;
-// 받은 글을 받은 함에 넣기. items: [{text, at(ms)}]
+// 알림을 보낸 앱이 카드사·은행·문자·카카오톡 앱인지 (2026-11 보안 점검).
+// 안드로이드 알림 읽기는 "카드사 + 승인 + ○원" 모양이면 어느 앱 알림이든 받아요. 그래서 다른 앱(광고·악성 앱)이
+// 가짜 결제 알림을 띄우면 받은 함에 들어올 수 있어요. 버리진 않고(목록에 없는 진짜 카드사 앱일 수도 있어서)
+// 미리 보기에서 체크를 빼 두고 "카드사·문자 앱이 아닌 곳"이라고 알려요. 사용자가 보고 직접 체크해야 기록돼요.
+// 앱 이름(pkg)을 모르면(아이폰 단축어·웹 ?sms=) 그대로 둬요 — 그때는 사용자가 직접 붙여넣거나 연 거라서예요.
+// 목록은 앞부분만 맞으면 돼요(같은 회사의 여러 앱). 진짜 앱이 빠져 있으면 여기에 더해요
+const NOTI_TRUSTED_PKG = [
+  "com.shcard", "com.shinhan", "com.shinhancard",          // 신한카드·신한 SOL
+  "com.hanaskcard", "com.hanacard", "com.hanabank", "com.kebhana", "com.hanafn",   // 하나카드·하나은행
+  "com.kbcard", "com.kbstar", "com.kbankwith",             // KB국민카드·KB스타뱅킹
+  "com.ibk", "com.bccard", "kr.co.bccard",                // IBK기업은행·BC카드(IBK 나라사랑은 BC 망)
+  "com.kakao.talk",                                        // 카카오톡 알림톡
+  "com.samsung.android.messaging", "com.google.android.apps.messaging", "com.android.mms",
+  "com.lge.message", "com.android.messaging", "com.skt.prod.tmessage", "com.ktcs.whowho",   // 문자 앱
+];
+function notiTrusted(pkg){
+  if(!pkg) return true;
+  return NOTI_TRUSTED_PKG.some(p=>pkg===p || pkg.startsWith(p+"."));
+}
+// 받은 글을 받은 함에 넣기. items: [{text, at(ms), pkg(안드로이드만: 알림을 보낸 앱)}]
 function notiInboxAdd(items){
   if(!items || !items.length) return 0;
   const box=S.notiInbox=Array.isArray(S.notiInbox)?S.notiInbox:[];
   let n=0;
   for(const it of items){
     const text=String(it && it.text || "").trim(); if(!text || SMS_NOT_PAY.test(text) || box.some(x=>x.text===text)) continue;
-    box.push({id:newId(), text, at:+it.at||Date.now()}); n++;
+    const pkg = typeof it.pkg==="string" ? it.pkg.slice(0,120) : "";
+    box.push({id:newId(), text, at:+it.at||Date.now(), ...(pkg?{pkg}:{})}); n++;
   }
   while(box.length>NOTI_MAX) box.shift();
   if(n) save();
@@ -148,6 +168,7 @@ function notiInboxParsed(){
   const list=[], raw=[];
   for(const x of (S.notiInbox||[])){
     const ps=smsParse(x.text, new Date(x.at));
+    if(!notiTrusted(x.pkg)) ps.forEach(s=>{ s.untrusted=true; });
     if(ps.length) list.push(...ps); else raw.push(x.text);
   }
   return {list, raw};

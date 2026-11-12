@@ -90,7 +90,7 @@ function renderOnboard(){
   // 1. 시작 화면
   if(s==="welcome"){
     el.innerHTML = obFrame(`
-      <div class="ob-hero"><img src="icons/icon-192.png" alt="" width="72" height="72" onerror="this.remove()"><h2>맞후임</h2>
+      <div class="ob-hero"><img src="icons/icon-192.png" alt="" width="72" height="72" data-obicon><h2>맞후임</h2>
       <p>군 장병을 위한 나라사랑카드 도우미</p></div>
       <div class="ob-safe"><b>🔒 로그인 없이, 이 폰에만 저장돼요</b>
         <span>기록은 서버로 보내지 않아요. 카드사·은행 계정도 연결하지 않아요.</span></div>
@@ -101,6 +101,8 @@ function renderOnboard(){
       </ul>
       <p class="ob-agree">시작하면 <button type="button" class="link" data-obdoc="terms">이용약관</button>·<button type="button" class="link" data-obdoc="privacy">개인정보 안내</button>에 동의한 것으로 봐요. 국방부·병무청·카드사의 공식 앱이 아니고, 추천은 참고용이에요.</p>`,
       `<button type="button" class="ob-main" id="ob-next">시작하기</button>`, {back:false});
+    // 아이콘을 못 불러오면 빈 칸 대신 지워요. HTML 안 onerror="…"는 보안 정책(CSP, index.html)이 막아서 여기서 붙여요
+    el.querySelectorAll("[data-obicon]").forEach(img=>img.addEventListener("error",()=>img.remove()));
     // 문서 보기: 시작 화면 위에 약관 문서를 띄웠다가 "닫기"로 시작 화면으로 돌아와요
     el.querySelectorAll("[data-obdoc]").forEach(b=>b.onclick=()=>{ OB.docBack="welcome"; OB.step="docs"; renderOnboard(); });
     // 어떤 약관을 보고 시작했는지만 남겨요 (S.started). 동의 체크는 없어요

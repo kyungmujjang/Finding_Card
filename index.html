@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>맞후임</title>
+<!-- 보안 정책 CSP (2026-11 보안 점검): 이 사이트·앱 안의 파일과 우리 서버(APP_SERVER_URL, 앱일 때 카드·할인업소 데이터)만 불러요.
+     누가 가게 이름·결제 문자에 코드를 숨겨 넣어도(XSS) 바깥 스크립트를 부르거나 기록을 다른 서버로 보내지 못해요.
+     - HTML 안 onclick="…"·<script>…</script> 같은 인라인 코드는 막혀요. 코드는 js/ 파일에서 .onclick=으로 붙여요
+     - style="…"는 화면 여러 곳에서 써서 허락해요 (스타일로는 코드가 실행되지 않아요)
+     - 바깥 서버를 새로 부르려면(글꼴·지도 SDK 등은 원래 금지, CLAUDE.md 4번) 여기도 고쳐야 해요
+     - boot.js의 APP_SERVER_URL을 바꾸면 아래 주소도 같이 바꿔요 (tests/ui/scenario.js가 확인해요) -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://card-for-me.sam030216.workers.dev; connect-src 'self' https://card-for-me.sam030216.workers.dev; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'self'">
 <!-- 글꼴은 우리 사이트에서 받아요 (예전 Google Fonts는 열 때마다 IP가 구글로 가서 2026-11에 옮겼어요, tools/vendor_fonts.js) -->
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="css/style.css">
