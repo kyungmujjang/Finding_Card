@@ -124,13 +124,22 @@ function renderResult(res){
   //   결과가 있는 동안 이번 달 챙길 혜택·내 카드 상자는 숨겨요 (css "카드 추천 탭: 움직이는 곳 없애기")
   const detail = `<details class="rsfold" data-key="rs-more"><summary><b>자세히</b></summary>${payout}${res.top>0 && res.cat==="PX"?pxLeftHtml(res.d):""}${noteList}
     <h3 class="rsh">${res.top>0?"다른 카드":"카드별"}</h3><div class="others">${others}</div>${all}</details>`;
-  const rowBtns = `<div class="rsrow">${splitHtml(res)}${detail}<button type="button" class="rsalt" data-pay="현금">현금·다른 카드</button></div>`;
+  // (2026-11 사용자 의견 "맨 아래 버튼 세 개 기능이 완전히 다른데 똑같이 생겨서 헷갈려요")
+  //   예전 [나눠 내기 ›][자세히 ›][현금·다른 카드]는 같은 알약이었는데, 앞의 둘은 창을 여는 것이고 마지막은 누르자마자 "현금"으로
+  //   기록하는 버튼이었어요. 그래서 두 묶음으로 나눴어요:
+  //   ① 기록하는 버튼 — 결제 버튼 바로 아래 테두리 버튼 [다른 카드·현금으로 냈어요] → 바텀시트에서 낸 걸 고르면 기록 (altPayOpen)
+  //      혜택 없음 화면은 카드 줄이 이미 다 있어서 [현금·기타로 냈어요]가 바로 기록해요
+  //   ② 보러 가는 줄 — [나눠 내기 · +○원 ›][자세히 ›]는 설정 메뉴처럼 테두리 없는 한 줄 메뉴(.rsrow)
+  const altBtn = res.top>0 ? `<button type="button" class="payalt" id="payAlt">다른 카드·현금으로 냈어요</button>`
+    : `<button type="button" class="payalt" data-pay="현금">현금·기타로 냈어요</button>`;
+  const rowBtns = altBtn+`<div class="rsrow">${splitHtml(res)}${detail}</div>`;
   // 결제 버튼은 카드 상자·경고 스티커 바로 아래 (경고 스티커(한 줄)는 결제 전에 봐야 해서 위에 둬요)
   if(res.top>0) el.innerHTML = q+slab+alerts+
     `<button class="pay" data-pay="${c.name}">${c.short} 카드로 결제했어요</button>`+rowBtns;
   else el.innerHTML = q+slab+brandPick+((sw||lockedHtml)?`<div class="wtags">${sw}${lockedHtml}</div>`:"")+
     perfGaugeRows(res)+rowBtns;
   el.querySelectorAll("[data-pay]").forEach(payBind);
+  if($("payAlt")) $("payAlt").onclick=altPayOpen;
   el.querySelectorAll("[data-split]").forEach(b=>b.onclick=()=>paySplit(b.dataset.split));
   el.querySelectorAll("[data-perfgo]").forEach(b=>b.onclick=perfAskOpen);
   // 실적을 "대략"으로 넣었는데 기준보다 낮으면: ⚙️ 설정 탭 "지난달 실적" 칸으로 (guide.js guideOpen)
@@ -153,6 +162,23 @@ function revealPay(el){
     if(need>0 && room>0) window.scrollBy({top:Math.min(need, room), behavior:"smooth"});
   });
 }
+// ---------- 다른 카드·현금으로 냈을 때 (바텀시트, 2026-11) ----------
+// 추천과 다른 걸로 냈으면 여기서 고르면 기록해요. 카드마다 이 결제로 받는 혜택을 같이 보여줘요(받을 게 없으면 "혜택 없음").
+//   예전엔 [현금·다른 카드]가 누르자마자 현금으로 기록돼서, 다른 카드를 보려던 사람이 현금 기록을 남겼어요
+function altPayOpen(){
+  if(!last || !last.rank) return;
+  let d=$("altdlg");
+  if(!d){ d=document.createElement("dialog"); d.id="altdlg"; d.className="altdlg sheet"; document.body.appendChild(d);   // 바텀시트 (util.js sheetHead)
+    d.addEventListener("click", e=>{ if(e.target===d) d.close(); }); }
+  const row=(name, label, color, v)=>`<button type="button" class="altrow" data-altpay="${esc(name)}"><span class="sw" style="background:${color}"></span>`+
+    `<b>${esc(label)}</b><span class="v">${v}</span></button>`;
+  d.innerHTML=`${sheetHead("무엇으로 냈어요?")}<div class="altlist">${
+    last.rank.slice(1).map(r=>row(r.card.name, r.card.short, r.card.color, r.total>0?`${won(r.total)}원`:`<span class="muted">혜택 없음</span>`)).join("")
+    }${row("현금", "현금·기타", "var(--line)", "")}</div><div class="sfoot"><button type="button" id="altClose">닫기</button></div>`;
+  d.querySelectorAll("[data-altpay]").forEach(b=>b.onclick=()=>{ d.close(); pay(b.dataset.altpay); });
+  $("altClose").onclick=()=>d.close();
+  if(!d.open) d.showModal();
+}
 // ---------- 혜택 없음: 가진 카드마다 실적 게이지 (2026-11 사용자 결정) ----------
 // 혜택이 없는 결제는 어느 카드로 내도 받는 게 없어서, 앱이 "실적은 ○○에 쌓기"처럼 카드를 골라 주지 않아요.
 //   대신 카드마다 [이번 달 사용액 / 다음 실적 조건] 게이지를 보여주고, 실제로 낸 카드 줄을 누르면 그 카드로 기록해요.
@@ -173,7 +199,7 @@ function perfGaugeRows(res){
       bar=`<span class="pbar"><i style="width:${now}%;background:${c.color}"></i>${add>0?`<i class="plus" style="width:${add}%;background:${c.color}"></i>`:""}</span>`;
     }
     const ex = r.counts ? "" : `<em class="zpx">실적 제외</em>`;
-    return `<button type="button" class="pay zp" data-pay="${esc(c.name)}"><span class="zpt"><b>${esc(c.short)}</b>${ex}<span class="zpn">${nums}</span></span>${bar}<span class="zpgo">결제했어요 ›</span></button>`;
+    return `<button type="button" class="pay zp" data-pay="${esc(c.name)}"><span class="zpt"><b>${esc(c.short)}</b>${ex}<span class="zpn">${nums}</span></span>${bar}<span class="zpgo">결제했어요</span></button>`;
   }).join("");
   return `<div class="zps" aria-label="카드별 이번 달 실적">${rows}</div>`;
 }

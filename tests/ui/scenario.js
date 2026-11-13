@@ -153,6 +153,16 @@ function serve() {
     { const v = await p.evaluate(() => { const r = recommend("CGV 2장 3만원").rank.find(x => x.card.name === "신한 나라사랑"); return r && r.total; });
       ok("'CGV 2장 3만원' → 신한 18,000원 (2장 기준)", v === 18000, v); }
     ok("분류 낱말은 사용자가 쓴 모양 그대로 ('PC방' → 'PC방')", (await ask("PC방 5천원")).startsWith("PC방 5,000원"));
+    // 결과 아래 버튼: 기록하는 것(테두리 버튼)과 보러 가는 것(한 줄 메뉴)을 나눴어요. 예전 [현금·다른 카드]는 알약 모양인데
+    //   누르자마자 현금으로 기록됐어요 (2026-11 사용자 의견 "버튼 세 개가 똑같이 생겨서 헷갈려요")
+    { await ask("PX 2만원"); const n0 = await p.evaluate(() => S.usage.length);
+      await p.click("#payAlt"); await p.waitForTimeout(200);
+      const sh = await p.evaluate(() => [document.getElementById("altdlg")?.open, document.querySelectorAll("#altdlg [data-altpay]").length]);
+      ok("[다른 카드·현금으로 냈어요] → 바텀시트(카드 3장 + 현금), 아직 기록 안 함", sh[0] && sh[1] === 4 && (await p.evaluate(() => S.usage.length)) === n0, sh);
+      await p.click('#altdlg [data-altpay="현금"]'); await p.waitForTimeout(300);
+      const u = await p.evaluate(() => S.usage[S.usage.length - 1]);
+      ok("바텀시트에서 현금·기타를 고르면 그때 기록", (await p.evaluate(() => S.usage.length)) === n0 + 1 && u.card === "현금" && u.amount === 20000, u);
+      await p.evaluate(() => { S.usage.pop(); recalcAll(); save(); }); }
     // 이번 달 중간에 앱을 처음 쓴 사람은 그 달 실적 팁("실적 20만원까지 약 7만원")을 안 띄워요 — 앱 쓰기 전 결제가 기록에 없어서 (2026-11 사용자 테스트)
     { const m = await p.evaluate(() => { const keep = S.onboardedAt, r = [];
         S.onboardedAt = "2026-11-01"; r.push(monthRecorded("신한 나라사랑", today()));
