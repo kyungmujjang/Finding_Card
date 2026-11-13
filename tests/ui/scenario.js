@@ -413,6 +413,12 @@ function serve() {
     ok("휴가 칠하기 모드에서 날짜를 누르면 바로 칠해져요", await p.evaluate(() => (S.leave.days || {})["2026-11-20"]) === "연가");
     // 칠하는 동안엔 "날짜를 누르면 그날 기록을 볼 수 있어요" 안내가 틀린 말이라 안 보여요 (2026-11 사용자 테스트)
     await p.click("#mnext"); await p.waitForTimeout(150);
+    // 년·월을 누르면 달 고르기 바텀시트 → 몇 달 뒤로 바로 (2026-11 사용자 의견 "위에 년 월 눌러서 다른 날짜로 이동")
+    { await p.click("#mlabel"); await p.waitForTimeout(200);
+      const open = await p.evaluate(() => document.getElementById("mpdlg")?.open);
+      await p.click("#mpNext"); await p.click('[data-mpm="2027-03"]'); await p.waitForTimeout(200);
+      ok("년·월 눌러 2027년 3월로 바로 가기 (휴가 칠하기 그대로)", open && (await txt(p, "#mlabel")) === "2027년 3월" && await p.evaluate(() => lvOpen), await txt(p, "#mlabel"));
+      await p.click("#mlabel"); await p.click("#mpToday"); await p.waitForTimeout(200); }
     ok("휴가 칠하기 중엔 '그날 기록 보기' 안내 없음", !(await txt(p, "#bk-day")).includes("기록과 혜택"), await txt(p, "#bk-day"));
     await p.click("#mprev"); await p.waitForTimeout(150);
     // 되돌리기 스낵바는 화면 폭만큼 넓어져요. 예전엔 left:50% 때문에 폭이 화면 절반이라 글이 4줄로 접혔어요 (2026-11 사용자 테스트)

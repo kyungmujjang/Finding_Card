@@ -29,10 +29,7 @@ function renderBook(){
   $("mlabel").textContent=`${y}년 ${mo}월`;
   // 다음 달: 예전엔 이번 달까지만 볼 수 있었어요. 휴가를 이 달력에서 미리 칠하게 되면서(2026-11)
   //   입대일이 있으면 전역하는 달까지 넘겨 볼 수 있게 했어요 (앞으로의 월급날·진급·전역도 같이 보여요)
-  const si=typeof svcInfo==="function" ? svcInfo(today()) : null;
-  //   입대일이 없으면 12달 뒤까지 (입대일 없이도 휴가를 미리 칠할 수 있게, 2026-11)
-  const ahead=(()=>{ const [yy,mm]=cur.split("-").map(Number); const x=new Date(yy, mm-1+12, 1, 12); return iso(x).slice(0,7); })();
-  const maxM = si ? (iso(si.end).slice(0,7)>cur ? iso(si.end).slice(0,7) : cur) : ahead;
+  const maxM = bookMaxMonth();
   $("mnext").disabled = m>=maxM;
   const list=S.usage.filter(u=>u.date.startsWith(m)).reverse().sort((a,b)=>b.date.localeCompare(a.date));
   const spent=list.reduce((t,u)=>t+u.amount,0), saved=list.reduce((t,u)=>t+(u.value||0),0);
@@ -158,6 +155,41 @@ function renderBookDay(ev){
   bindEdit(box);
   $("bk-add").onclick=()=>openEntry(null, bkDay);
   if($("bk-autopay")) $("bk-autopay").onclick=()=>autopayRecord(bkDay);
+}
+// 달력에서 넘겨 볼 수 있는 마지막 달 ("YYYY-MM")
+//   입대일이 있으면 전역하는 달까지(앞으로의 월급날·진급·전역·휴가 칠하기), 없으면 12달 뒤까지 (2026-11)
+function bookMaxMonth(){
+  const cur=iso(today()).slice(0,7);
+  const si=typeof svcInfo==="function" ? svcInfo(today()) : null;
+  if(si){ const e=iso(si.end).slice(0,7); return e>cur ? e : cur; }
+  const [yy,mm]=cur.split("-").map(Number); return iso(new Date(yy, mm-1+12, 1, 12)).slice(0,7);
+}
+// ---------- 년·월 눌러서 바로 가기 (바텀시트, 2026-11 사용자 의견 "위에 년 월 눌러서 다른 날짜로 이동") ----------
+//   예전엔 ‹ › 로 한 달씩만 넘겨서, 몇 달 뒤 휴가를 칠하거나 지난 기록을 보려면 여러 번 눌러야 했어요.
+//   [‹ 2026년 ›] + 1~12월 버튼. 갈 수 있는 끝 달(bookMaxMonth) 뒤는 꺼 두고, 앞쪽은 입대한 해·가장 오래된 기록의 해까지
+function monthPickOpen(){
+  const cur=iso(today()).slice(0,7), view=viewMonth||cur, maxM=bookMaxMonth();
+  const si=typeof svcInfo==="function" ? svcInfo(today()) : null;
+  const firstRec=(S.usage||[]).reduce((a,u)=>!a||u.date<a?u.date:a, "");
+  const minY=Math.min(+cur.slice(0,4), si?si.start.getFullYear():9999, firstRec?+firstRec.slice(0,4):9999), maxY=+maxM.slice(0,4);
+  let y=+view.slice(0,4);
+  let d=$("mpdlg");
+  if(!d){ d=document.createElement("dialog"); d.id="mpdlg"; d.className="mpdlg sheet"; document.body.appendChild(d);   // 바텀시트 (util.js sheetHead)
+    d.addEventListener("click", e=>{ if(e.target===d) d.close(); }); }
+  const draw=()=>{
+    const ms=[...Array(12)].map((_,i)=>{ const k=`${y}-${String(i+1).padStart(2,"0")}`;
+      return `<button type="button" data-mpm="${k}" class="${k===view?"on":""}${k===cur?" now":""}"${k>maxM?" disabled":""}>${i+1}월</button>`; }).join("");
+    d.innerHTML=`${sheetHead("볼 달을 고르세요")}
+      <div class="mpy"><button type="button" id="mpPrev" aria-label="이전 해"${y<=minY?" disabled":""}>‹</button><b>${y}년</b><button type="button" id="mpNext" aria-label="다음 해"${y>=maxY?" disabled":""}>›</button></div>
+      <div class="mpgrid">${ms}</div>
+      <div class="sfoot"><button type="button" id="mpToday">이번 달</button><button type="button" id="mpClose">닫기</button></div>`;
+    $("mpPrev").onclick=()=>{ y--; draw(); }; $("mpNext").onclick=()=>{ y++; draw(); };
+    d.querySelectorAll("[data-mpm]").forEach(b=>b.onclick=()=>{ d.close(); viewMonth=b.dataset.mpm===cur?null:b.dataset.mpm; renderBook(); });
+    $("mpToday").onclick=()=>{ d.close(); viewMonth=null; renderBook(); };
+    $("mpClose").onclick=()=>d.close();
+  };
+  draw();
+  if(!d.open) d.showModal();
 }
 function shiftMonth(n){
   const cur=iso(today()).slice(0,7); const [y,m]=(viewMonth||cur).split("-").map(Number);

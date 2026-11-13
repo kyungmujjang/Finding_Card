@@ -164,6 +164,7 @@ document.addEventListener("visibilitychange", ()=>{
 
 $("mprev").onclick=()=>shiftMonth(-1);
 $("mnext").onclick=()=>shiftMonth(1);
+$("mlabel").onclick=monthPickOpen;   // 년·월을 누르면 달 고르기 바텀시트 (book.js)
 $("addEntry").onclick=()=>openEntry(null);
 if(typeof bindSmsBox==="function") bindSmsBox();   // 📋 결제 문자로 기록 (sms.js)
 $("guideShow").onclick=()=>{ S.guideHide=false; save(); renderSvcTab(); showTab("svc"); window.scrollTo(0,0); };   // 설정 → 앱 정보 (guide.js)
