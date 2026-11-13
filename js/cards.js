@@ -278,7 +278,9 @@ function bsAllOpen(chips, pick){
   let d=$("bsdlg");
   if(!d){ d=document.createElement("dialog"); d.id="bsdlg"; d.className="bsdlg sheet"; document.body.appendChild(d);   // 바텀시트 (util.js sheetHead)
     d.addEventListener("click", e=>{ if(e.target===d) d.close(); }); }
-  d.innerHTML=`${sheetHead("어떤 분야예요?")}<div class="bsgrid">${chips.map(t=>`<button type="button" data-bsall="${esc(t.id)}">${ico(t.ico)}<span>${esc(t.id)}</span></button>`).join("")}</div>
+  d.setAttribute("aria-label","분야 모두 보기");
+  // 제목 없이 손잡이만: "더 보기"를 눌러 연 분야 목록이라 "어떤 분야예요?"는 당연한 말이에요 (2026-11 사용자 의견)
+  d.innerHTML=`${sheetHead("")}<div class="bsgrid">${chips.map(t=>`<button type="button" data-bsall="${esc(t.id)}">${ico(t.ico)}<span>${esc(t.id)}</span></button>`).join("")}</div>
     <div class="sfoot"><button type="button" id="bsdlgClose">닫기</button></div>`;
   d.querySelectorAll("[data-bsall]").forEach(b=>b.onclick=()=>{ d.close(); pick(b.dataset.bsall); });
   $("bsdlgClose").onclick=()=>d.close();

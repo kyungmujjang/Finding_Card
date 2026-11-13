@@ -172,7 +172,9 @@ function altPayOpen(){
     d.addEventListener("click", e=>{ if(e.target===d) d.close(); }); }
   const row=(name, label, color, v)=>`<button type="button" class="altrow" data-altpay="${esc(name)}"><span class="sw" style="background:${color}"></span>`+
     `<b>${esc(label)}</b><span class="v">${v}</span></button>`;
-  d.innerHTML=`${sheetHead("무엇으로 냈어요?")}<div class="altlist">${
+  d.setAttribute("aria-label","낸 카드·현금 고르기");
+  // 제목 없이 손잡이만: [다른 카드·현금으로 냈어요]를 눌러 연 창이라 "무엇으로 냈어요?"는 당연한 말이에요 (2026-11 사용자 의견)
+  d.innerHTML=`${sheetHead("")}<div class="altlist">${
     last.rank.slice(1).map(r=>row(r.card.name, r.card.short, r.card.color, r.total>0?`${won(r.total)}원`:`<span class="muted">혜택 없음</span>`)).join("")
     }${row("현금", "현금·기타", "var(--line)", "")}</div><div class="sfoot"><button type="button" id="altClose">닫기</button></div>`;
   d.querySelectorAll("[data-altpay]").forEach(b=>b.onclick=()=>{ d.close(); pay(b.dataset.altpay); });

@@ -179,7 +179,9 @@ function monthPickOpen(){
   const draw=()=>{
     const ms=[...Array(12)].map((_,i)=>{ const k=`${y}-${String(i+1).padStart(2,"0")}`;
       return `<button type="button" data-mpm="${k}" class="${k===view?"on":""}${k===cur?" now":""}"${k>maxM?" disabled":""}>${i+1}월</button>`; }).join("");
-    d.innerHTML=`${sheetHead("볼 달을 고르세요")}
+    d.setAttribute("aria-label","달 고르기");
+    // 제목은 안 달아요: 년·월을 눌러서 연 창이라 "어느 달로 갈까요?"는 너무 당연한 말이에요 (2026-11 사용자 의견)
+    d.innerHTML=`${sheetHead("")}
       <div class="mpy"><button type="button" id="mpPrev" aria-label="이전 해"${y<=minY?" disabled":""}>‹</button><b>${y}년</b><button type="button" id="mpNext" aria-label="다음 해"${y>=maxY?" disabled":""}>›</button></div>
       <div class="mpgrid">${ms}</div>
       <div class="sfoot"><button type="button" id="mpToday">이번 달</button><button type="button" id="mpClose">닫기</button></div>`;
