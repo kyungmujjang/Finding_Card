@@ -119,7 +119,7 @@ function renderResult(res){
   const sr=searchBenefits(res.label), sh=sr?searchHTML(sr):{n:0};
   const all = sh.n ? `<h3 class="rsh">${esc(sr.label)} 혜택 조건 (내 카드 ${sh.n}장)</h3>${sh.html}` : "";
   // 한 화면에 다 들어가게 (2026-11 "카드 추천 탭이 아직도 위아래로 스크롤돼요, 한 화면에서 움직이는 게 없었으면"):
-  //   결과 화면엔 카드 상자 · 경고 스티커 · 결제 버튼 · [나눠 내기 ›] [자세히 ›] [현금·다른 카드]만 두고,
+  //   결과 화면엔 카드 상자 · 경고 스티커 · 결제 버튼 · [다른 카드·현금으로 냈어요] · [나눠 내기 ›][자세히 ›]만 두고,
   //   입금 안내·PX 남은 혜택·이유·다른 카드·혜택 조건은 "자세히"를 누르면 화면 전체 창(새 창 + 뒤로가기, main.js)으로 봐요.
   //   결과가 있는 동안 이번 달 챙길 혜택·내 카드 상자는 숨겨요 (css "카드 추천 탭: 움직이는 곳 없애기")
   const detail = `<details class="rsfold" data-key="rs-more"><summary><b>자세히</b></summary>${payout}${res.top>0 && res.cat==="PX"?pxLeftHtml(res.d):""}${noteList}
@@ -283,8 +283,8 @@ function switchWhy(res){
   // class는 "why"가 아니라 "swhy"예요. "why"는 혜택 원문 설명 칸(#f-why)이라 말투를 안 바꾸는 목록(tone.js TONE_SKIP)에 있어서,
   //   이 상자만 해요체로 남았어요 (2026-11 사용 후기)
   const w=res.rank && res.rank[0]; if(!w) return "";
-  // 1위 카드도 혜택이 0원이면(모든 카드 한도를 다 쓴 날) "○○가 아닌 이유"는 헷갈려요: 결과는 "혜택 없음 · 실적은 ○○에 쌓기"이고
-  //   1위는 실적 쌓을 카드일 뿐이라서요. 다른 카드가 왜 0원인지는 [자세히]에 있어요 (2026-11 사용 후기)
+  // 1위 카드도 혜택이 0원이면(모든 카드 한도를 다 쓴 날) "○○가 아닌 이유"는 헷갈려요: 결과는 "혜택 없음" + 카드별 실적 게이지(perfGaugeRows)이고
+  //   화면에 1위 카드가 없어서요. 카드마다 왜 0원인지는 [자세히]에 있어요 (2026-11 사용 후기)
   if(!(w.total>0)) return "";
   const cand=res.rank.slice(1).map(r=>({r, L:limitedBy(r)})).filter(x=>x.L && (x.L.kind==="lim" ? Math.min(x.L.raw, x.L.lim) : x.L.raw)>w.total)
     .sort((a,b)=>b.L.raw-a.L.raw)[0];

@@ -1698,3 +1698,10 @@ dialog.sheet.vdlg .vmic{margin-top:6px}
 .mpgrid button.now{border-color:var(--mil);font-weight:600}
 .mpgrid button.on{background:var(--mil);border-color:var(--mil);color:#fff}
 .mpgrid button:disabled{opacity:.3}
+/* 키 작은 폰(320×568)에서 카드 4장 게이지 줄이 화면을 37px 넘쳤어요 → 줄 높이·틈만 줄여요 (2026-11 PR 전 점검) */
+@media (max-height:600px){
+  #tab-reco #result .zps{gap:4px;margin-top:6px}
+  #tab-reco #result .pay.zp{padding:6px 12px;row-gap:3px}
+  #tab-reco #result .zp .zpgo{padding:4px 9px}
+  #tab-reco #result .slab.none.compact{padding:8px 14px}
+}

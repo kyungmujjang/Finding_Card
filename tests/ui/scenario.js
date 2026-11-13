@@ -277,6 +277,11 @@ function serve() {
     await p.evaluate(() => { CARDS.forEach(c => setLast(c.name, 0, "user")); renderMyCards(); });
     const st2 = await p.evaluate(() => [...document.querySelectorAll("#mycards .mcst")].map(e => e.textContent.trim()));
     ok("지난달 실적 0원이면 4장 모두 '부족'", st2.length === 4 && st2.every(t => /부족/.test(t)), st2);
+    // 카드 4장이면 혜택 없음 화면에 게이지 줄이 4개 → 320×568에서도 스크롤 없이 (2026-11 PR 전 점검: 37px 넘쳤어요)
+    await p.setViewportSize({ width: 320, height: 568 }); await p.waitForTimeout(200);
+    await p.fill("#q", "동네 세탁소 3만원"); await p.press("#q", "Enter"); await p.waitForTimeout(250);
+    { const o = await p.evaluate(() => [document.querySelectorAll("#result button.zp").length, document.scrollingElement.scrollHeight - innerHeight]);
+      ok("320×568: 카드 4장 '혜택 없음' 게이지 화면도 스크롤 없음", o[0] === 4 && o[1] <= 0, o); }
     await p.context().close();
   }
   // ---------- 5-1b. 지난달 실적 "모르겠어요"(입력 전): PX는 실적 없이 먼저, 혜택 없음엔 까닭 스티커 (2026-11 사용 후기 2) ----------
