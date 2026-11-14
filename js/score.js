@@ -178,7 +178,7 @@ function unlockValue(card, lo, hi, d){
   const others=myCards().map(c=>c.name).filter(n=>n!==card);
   // 한 건 계산: 한도·횟수는 아래에서 한 달 단위로 따로 자르려고 기록을 비우고 계산해요
   const best=(u, k2)=>{ const list=benefitsFor(u,k2); if(!list.length) return {value:0, combo:[]};
-    const dd=D(u.date), res=list.map(b=>calc(b,u.amount,dd,u.cuEvent)), combo=bestForCard(res,u.amount,dd,u.cuEvent);
+    const dd=D(u.date), res=list.map(b=>calc(b,u.amount,dd,u.cuEvent,u.qty)), combo=bestForCard(res,u.amount,dd,u.cuEvent);
     return {value:combo.reduce((t,x)=>t+x.value,0), combo}; };
   const withPerf=(P, fn)=>{ S.last={...keep.last, [card]:P}; S.lastByMonth={...(keep.lbm||{})};
     for(const m of months) S.lastByMonth[m]={...(S.lastByMonth[m]||{}), [card]:P}; return fn(); };

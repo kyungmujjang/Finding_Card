@@ -73,6 +73,8 @@ function serve() {
     await p.evaluate(() => { const c = document.querySelector('#dpdlg [data-dpcol="y"]'); c.scrollTop -= c.firstElementChild.offsetHeight; });
     await p.waitForTimeout(300); await p.click("#dpWOk");
     ok("년도를 한 칸 돌리고 [확인] → 2025-11-04", (await p.inputValue("#ob-start")) === "2025-11-04", await p.inputValue("#ob-start"));
+    // 입대일을 고르면 바로 전역일·지금 계급 확인 줄 (2026-11 사용자 테스트: 맞게 넣었는지 볼 곳이 없었어요)
+    ok("입대일 아래 '전역 27.5.3 (월) · 지금 상병'", (await txt(p, "#ob-prev")) === "전역 27.5.3 (월) · 지금 상병", await txt(p, "#ob-prev"));
     await p.click("#ob-skip");
     await p.click('label:has([data-card="신한 나라사랑"])'); await p.click("#ob-next"); await p.click('[data-obsp="100000"]');
     await p.click("#ob-next"); await p.click("#ob-next"); await p.waitForTimeout(300);
@@ -140,6 +142,39 @@ function serve() {
     for (const q of ["PX 2만원", "PX 3만원", "CU 5천원", "스벅 1만원", "스벅", "카페", "교통", "쿠팡 3만원", "배민 2만원", "넷플릭스 13500원", "택시 1만원", "해외 10만원", "동네 세탁소 3만원"]) await ask(q);
     { const t = await ask("종로 김밥 5천원");   // 목록에 없는 곳도 "동네 세탁소"처럼 한 줄 "혜택 없음" (2026-11 사용 후기)
       ok("'종로 김밥 5천원' → 사용처 '종로 김밥' · 한 줄 '혜택 없음'", /종로 김밥 5,000원/.test(t) && /혜택 없음/.test(t) && !/종 김밥/.test(t), t); }
+    // 혜택이 없으면 카드를 골라 주지 않아요: "실적은 ○○에 쌓기" 대신 가진 카드마다 [이번 달 사용액 / 다음 실적] 게이지 줄 (2026-11 사용자 결정)
+    //   목록에 없는 곳(종로 김밥)도, 분류만 아는 곳(동네 세탁소)도 같은 모양이에요
+    for (const q of ["종로 김밥 5천원", "동네 세탁소 3만원"]) {
+      await ask(q);
+      const z = await p.evaluate(() => [document.querySelectorAll("#result button.zp").length, /쌓기/.test(document.getElementById("result").textContent), document.querySelectorAll("#result button.zp .pbar").length]);
+      ok(`'${q}' → 카드 4장 모두 게이지 줄 · '쌓기' 추천 없음`, z[0] === 4 && !z[1] && z[2] >= 1, z);
+    }
+    // "CGV 2장 3만원": 장당 15,000원 × 2장 → 2 × (15,000 − 6,000) = 18,000원. 예전엔 1장 3만원으로 쳐서 24,000원이었어요 (2026-11 사용자 테스트)
+    { const v = await p.evaluate(() => { const r = recommend("CGV 2장 3만원").rank.find(x => x.card.name === "신한 나라사랑"); return r && r.total; });
+      ok("'CGV 2장 3만원' → 신한 18,000원 (2장 기준)", v === 18000, v); }
+    ok("분류 낱말은 사용자가 쓴 모양 그대로 ('PC방' → 'PC방')", (await ask("PC방 5천원")).startsWith("PC방 5,000원"));
+    // 결과 아래 버튼: 기록하는 것(테두리 버튼)과 보러 가는 것(한 줄 메뉴)을 나눴어요. 예전 [현금·다른 카드]는 알약 모양인데
+    //   누르자마자 현금으로 기록됐어요 (2026-11 사용자 의견 "버튼 세 개가 똑같이 생겨서 헷갈려요")
+    { await ask("PX 2만원"); const n0 = await p.evaluate(() => S.usage.length);
+      await p.click("#payAlt"); await p.waitForTimeout(200);
+      const sh = await p.evaluate(() => [document.getElementById("altdlg")?.open, document.querySelectorAll("#altdlg [data-altpay]").length]);
+      ok("[다른 카드·현금으로 냈어요] → 바텀시트(카드 3장 + 현금), 아직 기록 안 함", sh[0] && sh[1] === 4 && (await p.evaluate(() => S.usage.length)) === n0, sh);
+      await p.click('#altdlg [data-altpay="현금"]'); await p.waitForTimeout(300);
+      const u = await p.evaluate(() => S.usage[S.usage.length - 1]);
+      ok("바텀시트에서 현금·기타를 고르면 그때 기록", (await p.evaluate(() => S.usage.length)) === n0 + 1 && u.card === "현금" && u.amount === 20000, u);
+      await p.evaluate(() => { S.usage.pop(); recalcAll(); save(); }); }
+    // 이번 달 중간에 앱을 처음 쓴 사람은 그 달 실적 팁("실적 20만원까지 약 7만원")을 안 띄워요 — 앱 쓰기 전 결제가 기록에 없어서 (2026-11 사용자 테스트)
+    { const m = await p.evaluate(() => { const keep = S.onboardedAt, r = [];
+        S.onboardedAt = "2026-11-01"; r.push(monthRecorded("신한 나라사랑", today()));
+        S.onboardedAt = "2026-12-03"; r.push(monthRecorded("신한 나라사랑", today()));
+        S.onboardedAt = keep; return r; });
+      ok("이번 달 중간에 시작했으면 실적 팁 없음", JSON.stringify(m) === "[true,false]", m); }
+    // 기록 고치기 창의 "받은 혜택" 칸도 앱 말투(다나까). 예전엔 칸 이름이 말투를 안 바꾸는 .why라 "혜택이 없어요"로 남았어요 (2026-11 사용자 테스트)
+    { await p.evaluate(() => { S.usage.push({ id: "tw1", date: iso(today()), card: "KB국민 나라사랑", place: "동네 세탁소", cat: "생활", amount: 30000, value: 0, items: [] }); recalcAll(); openEntry("tw1"); });
+      await p.waitForTimeout(250);
+      const w = await txt(p, "#f-why");
+      ok("기록 고치기 '혜택 없음' 설명도 다나까", /없습니다/.test(w) && !/없어요/.test(w), w);
+      await p.evaluate(() => { document.querySelector("dialog[open]")?.close(); S.usage = S.usage.filter(u => u.id !== "tw1"); recalcAll(); }); }
     ok("'어제 편의점 썼어' → 금액을 물어봐요", /얼마/.test(await ask("어제 편의점 썼어")));
     ok("'신한으로 스벅 1만원 썼어' → 바로 기록", /기록/.test(await ask("신한으로 스벅 1만원 썼어")));
     // 2026-11 카드 추천 리뷰: 분류만 말해서 0원이면 가맹점 버튼, 나눠 결제 한 줄, 결제 문자 붙여넣기
@@ -242,6 +277,11 @@ function serve() {
     await p.evaluate(() => { CARDS.forEach(c => setLast(c.name, 0, "user")); renderMyCards(); });
     const st2 = await p.evaluate(() => [...document.querySelectorAll("#mycards .mcst")].map(e => e.textContent.trim()));
     ok("지난달 실적 0원이면 4장 모두 '부족'", st2.length === 4 && st2.every(t => /부족/.test(t)), st2);
+    // 카드 4장이면 혜택 없음 화면에 게이지 줄이 4개 → 320×568에서도 스크롤 없이 (2026-11 PR 전 점검: 37px 넘쳤어요)
+    await p.setViewportSize({ width: 320, height: 568 }); await p.waitForTimeout(200);
+    await p.fill("#q", "동네 세탁소 3만원"); await p.press("#q", "Enter"); await p.waitForTimeout(250);
+    { const o = await p.evaluate(() => [document.querySelectorAll("#result button.zp").length, document.scrollingElement.scrollHeight - innerHeight]);
+      ok("320×568: 카드 4장 '혜택 없음' 게이지 화면도 스크롤 없음", o[0] === 4 && o[1] <= 0, o); }
     await p.context().close();
   }
   // ---------- 5-1b. 지난달 실적 "모르겠어요"(입력 전): PX는 실적 없이 먼저, 혜택 없음엔 까닭 스티커 (2026-11 사용 후기 2) ----------
@@ -376,6 +416,19 @@ function serve() {
     ok("휴가 칠하기를 누르면 종류 버튼이 펼쳐지고(연가 골라짐) 가계부 칸은 숨어요", await p.locator(".lvbrush button.on").count() === 1 && await p.locator("#tab-book .bkonly").isHidden());
     await p.locator('.cal [data-bday="2026-11-20"]').click(); await p.waitForTimeout(150);
     ok("휴가 칠하기 모드에서 날짜를 누르면 바로 칠해져요", await p.evaluate(() => (S.leave.days || {})["2026-11-20"]) === "연가");
+    // 칠하는 동안엔 "날짜를 누르면 그날 기록을 볼 수 있어요" 안내가 틀린 말이라 안 보여요 (2026-11 사용자 테스트)
+    await p.click("#mnext"); await p.waitForTimeout(150);
+    // 년·월을 누르면 달 고르기 바텀시트 → 몇 달 뒤로 바로 (2026-11 사용자 의견 "위에 년 월 눌러서 다른 날짜로 이동")
+    { await p.click("#mlabel"); await p.waitForTimeout(200);
+      const open = await p.evaluate(() => document.getElementById("mpdlg")?.open);
+      await p.click("#mpNext"); await p.click('[data-mpm="2027-03"]'); await p.waitForTimeout(200);
+      ok("년·월 눌러 2027년 3월로 바로 가기 (휴가 칠하기 그대로)", open && (await txt(p, "#mlabel")) === "2027년 3월" && await p.evaluate(() => lvOpen), await txt(p, "#mlabel"));
+      await p.click("#mlabel"); await p.click("#mpToday"); await p.waitForTimeout(200); }
+    ok("휴가 칠하기 중엔 '그날 기록 보기' 안내 없음", !(await txt(p, "#bk-day")).includes("기록과 혜택"), await txt(p, "#bk-day"));
+    await p.click("#mprev"); await p.waitForTimeout(150);
+    // 되돌리기 스낵바는 화면 폭만큼 넓어져요. 예전엔 left:50% 때문에 폭이 화면 절반이라 글이 4줄로 접혔어요 (2026-11 사용자 테스트)
+    { const h = await p.evaluate(() => { undoSnack("맘스터치광탄점 9,500원 기록을 지웠어요", () => {}); const r = document.getElementById("snack").getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; });
+      ok("되돌리기 스낵바가 좁게 접히지 않아요", h[0] > 250 && h[1] < 70, h); }
     await p.click('[data-bkmode="book"]'); await p.waitForTimeout(150);
     await p.evaluate(() => { const d = document.querySelector('[data-key="sec-pay"]'); if (d) d.open = true; });
     await p.selectOption("#payRank", "일병"); await p.waitForTimeout(250);

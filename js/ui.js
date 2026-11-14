@@ -13,22 +13,15 @@ function renderResult(res){
   // 날짜를 말했거나 금액을 못 들은 경우(.dated)는 키 작은 폰에서도 이 줄을 남겨요 (css 높이 600px 이하)
   const q=`<div class="query${iso(res.d)!==iso(today())||res.assumed?" dated":""}">${iso(res.d)!==iso(today())?md(iso(res.d))+" · ":""}${esc(res.label)} ${won(res.amount)}원${res.assumed?" (금액을 못 들어서 1만원으로 계산)":""}</div>`
     + (askCarrier ? `<div class="chips carrier"><span class="muted">쓰는 통신사</span>${CARRIERS.map(([n])=>`<button type="button" data-carrier="${esc(n)}">${esc(n)}</button>`).join("")}</div>` : "");
-  // 목록에 없는 곳이라도 "모든 가맹점" 기본 혜택(all)을 주는 카드가 있으면 그대로 추천해요 (지금 나라사랑카드 4장엔 없어요)
-  if(res.unknown && !(res.rank && res.top>0)){
-    // "동네 세탁소"(분류는 아는 곳)와 같은 한 줄 모양으로 (2026-11 사용 후기 "혜택 없음 화면이 두 가지예요")
-    el.innerHTML=q+`<div class="slab none compact"><div class="name">혜택 없음 · 혜택 목록에 없는 곳</div></div>
-      <!-- "신한 나라사랑으로"처럼 받침에 맞는 조사 (예전엔 "신한 나라사랑로 기록"으로 나왔어요, josa는 alerts.js) -->
-      <div class="rec">${[...myCards().map(c=>c.name),"현금"].map(n=>`<button data-pay="${n}">${esc(josa(payName(n),"으로","로"))} 기록</button>`).join("")}</div>`;
-    el.querySelectorAll("[data-pay]").forEach(payBind);
-    return;
-  }
+  // 목록에 없는 곳(종로 김밥·엄마 생일 선물)도 아래 "혜택 없음" 화면 하나로 그려요 (2026-11 사용자 결정).
+  //   예전엔 목록에 없는 곳만 [○○으로 기록] 버튼 3개 모양이라 "혜택 없음 화면이 두 가지"였어요
   const w=res.rank[0], c=w.card;
   let slab, notes=[], tie="";
   if(res.top>0){
     // 1회 최대 금액에 걸리면 같이 적어요: "군마트 50% (최대 1,000원)" — 예전엔 "50%"만 보여서 1만원이면 5천원 받는 줄 알았어요 (2026-11)
     //   하루·한 달 한도도 같아요: 쿠팡 3만원 "20%"인데 1,000원이면 "(하루 최대 1,000원)" (2026-11 사용 후기, capNote)
     //   가격고정(CGV 6천원)은 몇 장인지 몰라 1장 기준으로 계산해서 "(1장 기준)"을 붙여요 (calc.js)
-    const names=w.combo.map(x=>`${String(x.b.merch).replace(/\s*\(.*?\)/g,"").trim()} ${benefitSizeText(x.b)}${capNote(x)}${isPriceFixed(x.b)?" (1장 기준)":""} ${x.b.typ}`).join(" + ");
+    const names=w.combo.map(x=>`${String(x.b.merch).replace(/\s*\(.*?\)/g,"").trim()} ${benefitSizeText(x.b)}${capNote(x)}${isPriceFixed(x.b)?` (${x.qty||1}장 기준)`:""} ${x.b.typ}`).join(" + ");
     // 카드 위에: 카드사·체크/신용 → 카드 이름 → (한도가 걸렸으면) 한도 상태 → 금액 → 혜택 이름
     const lim=limitedBy(w), isNew=lastSlabCard!==c.name; lastSlabCard=c.name;
     slab=`<div class="pick">지갑에서 이 카드를 꺼내세요</div><div class="slab${isNew?" new":""}" style="background:${c.color};color:${c.ink}"><div class="meta">${esc(c.issuer||"")}${c.kind?` · ${esc(c.kind)}`:""}</div><div class="name">${esc(c.short)}</div>${lim?`<div class="lim">${esc(limitText(lim,res.d))}</div>`:""}<div class="amt">${won(res.top)}<small>원 아껴요</small></div><div class="what">${esc(names)}</div></div>`;
@@ -37,7 +30,9 @@ function renderResult(res){
   } else {
     lastSlabCard=null;
     // 혜택이 없을 땐 한 줄로 짧게 (2026-11: 2주에 9번 큰 회색 상자를 보니 맥이 빠졌어요). 다른 카드 줄·이유는 "자세히" 안에
-    slab=`<div class="slab none compact"><div class="name">혜택 없음 · 실적은 ${esc(c.short)}에 쌓기</div></div>`;
+    // (2026-11 사용자 결정) 혜택이 없으면 "실적은 ○○에 쌓기"처럼 카드를 골라 주지 않아요. 대신 아래 perfGaugeRows가
+    //   가진 카드마다 이번 달 사용액 / 다음 실적 게이지를 보여주고, 사용자가 낸 카드 줄을 누르면 기록해요
+    slab=`<div class="slab none compact"><div class="name">혜택 없음${res.unknown?" · 혜택 목록에 없는 곳":""}</div></div>`;
   }
   let payout="";
   if(res.top>0){
@@ -52,7 +47,7 @@ function renderResult(res){
     payout=`<div class="payout">${rows.join("")}</div>`;
   }
   if(res.reason) tie=`<div class="tie">${esc(res.reason)}</div>`;
-  else if(res.tie || res.top===0){
+  else if(res.tie && res.top>0){   // 혜택 0원일 땐 카드를 골라 주지 않아서 "○○에 실적을 쌓아요" 설명도 없어요 (2026-11)
     const n=w.nm;
     let msg;
     if(!w.counts) msg=`${c.short} 카드는 이 결제가 실적에 들어가지 않아요.`;
@@ -83,8 +78,10 @@ function renderResult(res){
     return `<div class="row ${has?"strip":"zero"}"${has?` style="background:${r.card.color};color:${r.card.ink}"`:""}><span class="sw" style="background:${has?r.card.color:"var(--line)"}"></span><div><div class="n">${esc(r.card.short)}${kind}</div><div class="r">${esc(sub)}</div></div><div><div class="v">${has?`${won(r.total)}원`:"혜택 없음"}</div><button class="p" data-pay="${r.card.name}">이 카드로 결제</button></div></div>`;
   };
   // 2·3순위만 보이고, 나머지 카드는 접어 둬요
-  const rest=res.rank.slice(3);
-  const others=res.rank.slice(1,3).map(otherRow).join("")+
+  //   혜택 0원이면 1위가 없으니 모든 카드가 "다른 카드"예요(왜 0원인지 줄마다), 순서는 카드 목록 순서
+  const orank = res.top>0 ? res.rank.slice(1) : zeroOrder(res);
+  const rest=orank.slice(2);
+  const others=orank.slice(0,2).map(otherRow).join("")+
     (rest.length?`<details class="fold"><summary>다른 카드 ${rest.length}장 더 보기</summary>${rest.map(otherRow).join("")}</details>`:"");
   if(res.branded && res.branded.length){
     const names=[...new Set(res.branded.map(b=>`${(CARDS.find(c=>c.name===b.card)||{}).short} ${String(b.merch).replace(/\s*\(.*?\)/g,"").split(/[,·]/)[0].trim()}${b.rate?" "+pct(b.rate):""}`))].slice(0,4);
@@ -122,18 +119,27 @@ function renderResult(res){
   const sr=searchBenefits(res.label), sh=sr?searchHTML(sr):{n:0};
   const all = sh.n ? `<h3 class="rsh">${esc(sr.label)} 혜택 조건 (내 카드 ${sh.n}장)</h3>${sh.html}` : "";
   // 한 화면에 다 들어가게 (2026-11 "카드 추천 탭이 아직도 위아래로 스크롤돼요, 한 화면에서 움직이는 게 없었으면"):
-  //   결과 화면엔 카드 상자 · 경고 스티커 · 결제 버튼 · [나눠 내기 ›] [자세히 ›] [현금·다른 카드]만 두고,
+  //   결과 화면엔 카드 상자 · 경고 스티커 · 결제 버튼 · [다른 카드·현금으로 냈어요] · [나눠 내기 ›][자세히 ›]만 두고,
   //   입금 안내·PX 남은 혜택·이유·다른 카드·혜택 조건은 "자세히"를 누르면 화면 전체 창(새 창 + 뒤로가기, main.js)으로 봐요.
   //   결과가 있는 동안 이번 달 챙길 혜택·내 카드 상자는 숨겨요 (css "카드 추천 탭: 움직이는 곳 없애기")
   const detail = `<details class="rsfold" data-key="rs-more"><summary><b>자세히</b></summary>${payout}${res.top>0 && res.cat==="PX"?pxLeftHtml(res.d):""}${noteList}
-    <h3 class="rsh">다른 카드</h3><div class="others">${others}</div>${all}</details>`;
-  const rowBtns = `<div class="rsrow">${splitHtml(res)}${detail}<button type="button" class="rsalt" data-pay="현금">현금·다른 카드</button></div>`;
+    <h3 class="rsh">${res.top>0?"다른 카드":"카드별"}</h3><div class="others">${others}</div>${all}</details>`;
+  // (2026-11 사용자 의견 "맨 아래 버튼 세 개 기능이 완전히 다른데 똑같이 생겨서 헷갈려요")
+  //   예전 [나눠 내기 ›][자세히 ›][현금·다른 카드]는 같은 알약이었는데, 앞의 둘은 창을 여는 것이고 마지막은 누르자마자 "현금"으로
+  //   기록하는 버튼이었어요. 그래서 두 묶음으로 나눴어요:
+  //   ① 기록하는 버튼 — 결제 버튼 바로 아래 테두리 버튼 [다른 카드·현금으로 냈어요] → 바텀시트에서 낸 걸 고르면 기록 (altPayOpen)
+  //      혜택 없음 화면은 카드 줄이 이미 다 있어서 [현금·기타로 냈어요]가 바로 기록해요
+  //   ② 보러 가는 줄 — [나눠 내기 · +○원 ›][자세히 ›]는 설정 메뉴처럼 테두리 없는 한 줄 메뉴(.rsrow)
+  const altBtn = res.top>0 ? `<button type="button" class="payalt" id="payAlt">다른 카드·현금으로 냈어요</button>`
+    : `<button type="button" class="payalt" data-pay="현금">현금·기타로 냈어요</button>`;
+  const rowBtns = altBtn+`<div class="rsrow">${splitHtml(res)}${detail}</div>`;
   // 결제 버튼은 카드 상자·경고 스티커 바로 아래 (경고 스티커(한 줄)는 결제 전에 봐야 해서 위에 둬요)
   if(res.top>0) el.innerHTML = q+slab+alerts+
     `<button class="pay" data-pay="${c.name}">${c.short} 카드로 결제했어요</button>`+rowBtns;
   else el.innerHTML = q+slab+brandPick+((sw||lockedHtml)?`<div class="wtags">${sw}${lockedHtml}</div>`:"")+
-    `<button class="pay" data-pay="${c.name}">${c.short} 카드로 결제했어요</button>`+rowBtns;
+    perfGaugeRows(res)+rowBtns;
   el.querySelectorAll("[data-pay]").forEach(payBind);
+  if($("payAlt")) $("payAlt").onclick=altPayOpen;
   el.querySelectorAll("[data-split]").forEach(b=>b.onclick=()=>paySplit(b.dataset.split));
   el.querySelectorAll("[data-perfgo]").forEach(b=>b.onclick=perfAskOpen);
   // 실적을 "대략"으로 넣었는데 기준보다 낮으면: ⚙️ 설정 탭 "지난달 실적" 칸으로 (guide.js guideOpen)
@@ -147,7 +153,7 @@ function renderResult(res){
 //   단, 결과 맨 윗줄(사용처·금액)이 탭 줄 아래로 사라질 만큼은 올리지 않아요
 //   (2026-11) 입력 칸이 탭 맨 위로 올라가서, 이제는 결제 버튼이 화면 아래 끝(또는 폰 키보드) 밖으로 나갈 때만 올려요
 function revealPay(el){
-  const btn=el.querySelector("button.pay");
+  const all=el.querySelectorAll("button.pay"), btn=all[all.length-1];   // 혜택 없음이면 카드 줄이 여러 개 → 마지막 줄까지 보이게
   if(!btn || !btn.getBoundingClientRect || el.closest("[hidden]")) return;
   requestAnimationFrame(()=>{
     const b=btn.getBoundingClientRect(), top=el.getBoundingClientRect().top;
@@ -155,6 +161,49 @@ function revealPay(el){
     const need=b.bottom-(vh-10), room=top-70;   // 70px: 위에 붙은 탭 줄 높이쯤 (결과 맨 윗줄이 안 가려지게)
     if(need>0 && room>0) window.scrollBy({top:Math.min(need, room), behavior:"smooth"});
   });
+}
+// ---------- 다른 카드·현금으로 냈을 때 (바텀시트, 2026-11) ----------
+// 추천과 다른 걸로 냈으면 여기서 고르면 기록해요. 카드마다 이 결제로 받는 혜택을 같이 보여줘요(받을 게 없으면 "혜택 없음").
+//   예전엔 [현금·다른 카드]가 누르자마자 현금으로 기록돼서, 다른 카드를 보려던 사람이 현금 기록을 남겼어요
+function altPayOpen(){
+  if(!last || !last.rank) return;
+  let d=$("altdlg");
+  if(!d){ d=document.createElement("dialog"); d.id="altdlg"; d.className="altdlg sheet"; document.body.appendChild(d);   // 바텀시트 (util.js sheetHead)
+    d.addEventListener("click", e=>{ if(e.target===d) d.close(); }); }
+  const row=(name, label, color, v)=>`<button type="button" class="altrow" data-altpay="${esc(name)}"><span class="sw" style="background:${color}"></span>`+
+    `<b>${esc(label)}</b><span class="v">${v}</span></button>`;
+  d.setAttribute("aria-label","낸 카드·현금 고르기");
+  // 제목 없이 손잡이만: [다른 카드·현금으로 냈어요]를 눌러 연 창이라 "무엇으로 냈어요?"는 당연한 말이에요 (2026-11 사용자 의견)
+  d.innerHTML=`${sheetHead("")}<div class="altlist">${
+    last.rank.slice(1).map(r=>row(r.card.name, r.card.short, r.card.color, r.total>0?`${won(r.total)}원`:`<span class="muted">혜택 없음</span>`)).join("")
+    }${row("현금", "현금·기타", "var(--line)", "")}</div><div class="sfoot"><button type="button" id="altClose">닫기</button></div>`;
+  d.querySelectorAll("[data-altpay]").forEach(b=>b.onclick=()=>{ d.close(); pay(b.dataset.altpay); });
+  $("altClose").onclick=()=>d.close();
+  if(!d.open) d.showModal();
+}
+// ---------- 혜택 없음: 가진 카드마다 실적 게이지 (2026-11 사용자 결정) ----------
+// 혜택이 없는 결제는 어느 카드로 내도 받는 게 없어서, 앱이 "실적은 ○○에 쌓기"처럼 카드를 골라 주지 않아요.
+//   대신 카드마다 [이번 달 사용액 / 다음 실적 조건] 게이지를 보여주고, 실제로 낸 카드 줄을 누르면 그 카드로 기록해요.
+//   - 사용액은 기록한 결제(+ 설정의 기록 전 금액) 기준이라 "약"이에요 (alerts.js perfStatus·recommend.js monthSpend)
+//   - 이 결제가 실적에 들어가면 게이지에 옅은 칸으로 이번 결제만큼 같이 보여줘요. 실적에서 빠지는 곳이면 "실적 제외"
+//   - "○원 더 쓰면" 같은 말은 쓰지 않아요 (소비를 부추기지 않게)
+//   - 순서는 카드 목록 순서 그대로 (순서로 추천하는 것처럼 보이지 않게)
+function zeroOrder(res){ const at=n=>CARDS.findIndex(c=>c.name===n); return [...res.rank].sort((a,b)=>at(a.card.name)-at(b.card.name)); }
+function perfGaugeRows(res){
+  const d=res.d;
+  const rows=zeroOrder(res).map(r=>{
+    const c=r.card, ps=perfStatus(c.name, d);
+    let nums, bar="";
+    if(!ps) nums=`이번 달 ${man(monthSpend(c.name,d))} · 실적 조건 없음`;
+    else {
+      const goal=ps.next||ps.max, now=Math.min(100, ps.spend/goal*100), add=r.counts ? Math.min(100-now, res.amount/goal*100) : 0;
+      nums = ps.done ? `✓ ${man(ps.spend)} · 실적 다 채움` : `${man(ps.spend)} / ${man(ps.next)}`;
+      bar=`<span class="pbar"><i style="width:${now}%;background:${c.color}"></i>${add>0?`<i class="plus" style="width:${add}%;background:${c.color}"></i>`:""}</span>`;
+    }
+    const ex = r.counts ? "" : `<em class="zpx">실적 제외</em>`;
+    return `<button type="button" class="pay zp" data-pay="${esc(c.name)}"><span class="zpt"><b>${esc(c.short)}</b>${ex}<span class="zpn">${nums}</span></span>${bar}<span class="zpgo">결제했어요</span></button>`;
+  }).join("");
+  return `<div class="zps" aria-label="카드별 이번 달 실적">${rows}</div>`;
 }
 // 혜택 크기를 짧게: 할인율이면 "20%", 정액·고정가면 "1,500원" (뒤에 typ "가격고정"이 붙어요) (2026-11).
 //   예전엔 할인율만 적어서 정액 혜택은 "CGV 현장할인"처럼 얼마인지 안 보였어요
@@ -236,8 +285,8 @@ function switchWhy(res){
   // class는 "why"가 아니라 "swhy"예요. "why"는 혜택 원문 설명 칸(#f-why)이라 말투를 안 바꾸는 목록(tone.js TONE_SKIP)에 있어서,
   //   이 상자만 해요체로 남았어요 (2026-11 사용 후기)
   const w=res.rank && res.rank[0]; if(!w) return "";
-  // 1위 카드도 혜택이 0원이면(모든 카드 한도를 다 쓴 날) "○○가 아닌 이유"는 헷갈려요: 결과는 "혜택 없음 · 실적은 ○○에 쌓기"이고
-  //   1위는 실적 쌓을 카드일 뿐이라서요. 다른 카드가 왜 0원인지는 [자세히]에 있어요 (2026-11 사용 후기)
+  // 1위 카드도 혜택이 0원이면(모든 카드 한도를 다 쓴 날) "○○가 아닌 이유"는 헷갈려요: 결과는 "혜택 없음" + 카드별 실적 게이지(perfGaugeRows)이고
+  //   화면에 1위 카드가 없어서요. 카드마다 왜 0원인지는 [자세히]에 있어요 (2026-11 사용 후기)
   if(!(w.total>0)) return "";
   const cand=res.rank.slice(1).map(r=>({r, L:limitedBy(r)})).filter(x=>x.L && (x.L.kind==="lim" ? Math.min(x.L.raw, x.L.lim) : x.L.raw)>w.total)
     .sort((a,b)=>b.L.raw-a.L.raw)[0];
@@ -278,7 +327,7 @@ function pay(cardName, quiet){
   const top=last.rank[0];  // 그때 보여준 1위 (나중에 개인별 가중치 자동 보정에 써요)
   const recInfo = top ? {card:top.card.name, total:top.total, form: top.combo[0]?formOf(top.combo[0].b):null, mode:S.scoreMode||"value",
     alts: choiceSet(last.rank)} : null;
-  S.usage.push({id:newId(), date:iso(last.d), card:cardName, place:last.label, cat:last.cat, amount, value, items, counts: r ? r.counts : false, memo:"", rec:recInfo});
+  S.usage.push({id:newId(), date:iso(last.d), card:cardName, place:last.label, cat:last.cat, amount, value, items, counts: r ? r.counts : false, memo:"", rec:recInfo, ...(last.qty>1?{qty:last.qty}:{})});   // qty: "CGV 2장" (다시 계산할 때 장수가 필요해요)
   // (예전엔 기록이 600건을 넘으면 오래된 기록을 말없이 지웠어요. 하루 2~3번 쓰면 8개월쯤에 첫 달 가계부가 사라져서 2026-11에 없앴어요.
   //  1천 건이 약 80KB라 폰 저장 공간(보통 5MB)은 충분하고, 계산은 달별 목록(calc.js usageMonths)으로 빠르게 해요)
   if(S.baseMonth===null) S.baseMonth=iso(last.d).slice(0,7);
@@ -336,8 +385,8 @@ function renderMonth(){ renderMyCards(); }
 function entryRow(u){
   const d=new Date(u.date+"T12:00:00");
   return `<button type="button" class="entry" data-edit="${u.id}"><span class="sw" style="background:${payColor(u.card)}"></span>
-    <span><span class="t">${esc(u.place)}</span><br><span class="m">${d.getMonth()+1}/${d.getDate()} · ${esc(u.cat||inferCat(u.place))} · ${esc(payName(u.card))}${u.memo?` · ${esc(u.memo)}`:""}</span></span>
-    <span class="a">${won(u.amount)}원${u.value?`<small>혜택 ${won(u.value)}원${entryStatus(u)}</small>`:""}</span></button>`;
+    <span><span class="t">${esc(u.place)}</span><br><span class="m">${d.getMonth()+1}/${d.getDate()} · ${esc(u.cat||inferCat(u.place))} · <span class="pn">${esc(payName(u.card))}</span>${u.memo?` · ${esc(u.memo)}`:""}</span></span>
+    <span class="a">${won(u.amount)}원${u.value?`<small>혜택 ${won(u.value)}원</small>${entryStatus(u)?`<small>${entryStatus(u).replace(/^ · /,"")}</small>`:""}`:""}</span></button>`;   // 혜택·입금 상태는 두 줄로 (한 줄이면 왼쪽 카드 이름이 끊겨요)
 }
 function entryStatus(u){
   const o=breakdown(entryParts(u), u.date), now=iso(today());

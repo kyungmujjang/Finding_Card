@@ -217,7 +217,7 @@ function findBenefitsRaw(place){
     // 스타벅스는 "커피전문점 업종"이기도 하니까, 같은 분류의 업종 혜택도 함께 계산해요
     const cats=new Set(brand.map(b=>b.cat));
     const byIndustry=DATA.benefits.filter(b=>cats.has(b.cat) && /업종/.test(String(b.merch)) && !brand.includes(b) && (b.cat!=="PX" || pxSaid));
-    return {list:[...brand, ...byIndustry], label:aliasHit?aliasHit[1]:(keys[0]?displayOf(k):place), mode:"brand"};
+    return {list:[...brand, ...byIndustry], label:aliasHit?aliasHit[1]:((keys[0] && displayOf(k)) || place), mode:"brand"};
   }
   if(cat) return catResult(cat);
   return {list:null, label:place, known: !!cat};
@@ -226,9 +226,10 @@ function catResult(cat){
   const all=DATA.benefits.filter(b=>b.cat===cat);
   return {list:all.filter(genericOK), label:cat, mode:"cat", branded:all.filter(b=>!genericOK(b))};
 }
-function displayOf(k){ // 원래 표기 찾기
+function displayOf(k){ // 원래 표기 찾기. 못 찾으면 null → 사용자가 말한 그대로 써요
+  //   (예전엔 사전 낱말을 그대로 돌려줘서 "PC방 5천원"이 "pc방"으로 나왔어요, 2026-11 사용자 테스트)
   for(const b of DATA.benefits){ for(const t of String(b.merch||"").replace(/\(.*?\)/g,"").split(/[,·]/)){ if(norm(t)===k) return t.trim(); } }
-  return k;
+  return null;
 }
 
 // ---------- 날짜 해석: "어제", "지난주 금요일", "10월 5일", "3일 전" ----------

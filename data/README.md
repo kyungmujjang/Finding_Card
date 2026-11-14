@@ -141,6 +141,7 @@ PR을 올리면 GitHub Actions가 3~5번, SQL 변환, 설명서가 최신인지(
 | `grp` `cat` `merch` `typ` | 서비스 묶음 / 분류(`dictionary.json`에 있는 것) / 가맹점 / 혜택 유형 |
 | `rate` `fixed` | 할인율(0.1 = 10%) / 정액(원). 둘 중 하나 |
 | `min` `under` `per_max` | 건당 최소 결제 / 이 금액 미만만 / 1회 최대 혜택 |
+| `max_qty` | 가격고정(`typ:"가격고정"`) 혜택을 한 번에 받는 최대 장수 (예: CGV "동반 1인 포함 최대 2매" → 2). 사용자가 "2장"처럼 말하면 장당 값으로 계산해요 |
 | `day_lim` `mon_lim` | 일·월 한도(원) |
 | `day_cnt` `mon_cnt` `q_cnt` `yr_cnt` | 일·월·분기·연 횟수 (`_sal`: 급여이체자용) |
 | `pool` `pool2` `cnt_ids` | 통합한도 / 두 번째 통합한도 / 횟수를 같이 쓰는 혜택 id |

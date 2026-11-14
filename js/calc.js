@@ -143,7 +143,8 @@ function checkDate(b,d){
   return true;
 }
 const isEventItem = b => /행사|주요품목/.test(String(b.merch||""));
-function calc(b, amount, d, ev){
+// qty: 몇 장인지 ("CGV 2장 3만원", recommend.js parseQty). 가격고정 혜택에만 써요. 모르면 1장
+function calc(b, amount, d, ev, qty){
   const r={b, value:0, why:"", notes:[]};
   if(isEventItem(b) && !ev){ r.why="행사상품일 때만"; r.event=true; return r; }
   const [ok,why]=checkPerf(b,d);
@@ -157,8 +158,13 @@ function calc(b, amount, d, ev){
   //   몇 장인지는 모르니 1장 기준(결제 금액 − 고정가)으로 계산하고, 그렇게 계산했다고 같이 알려줘요
   const fixedPrice = isPriceFixed(b);
   if(NOT_CALC.has(b.typ) && !fixedPrice){ r.why=`${b.typ} 혜택 (${firstSentence(b.etc)})`; r.info=true; return r; }
-  let v = fixedPrice ? Math.max(0, amount-b.fixed) : b.rate ? amount*b.rate : (b.fixed||0);
-  if(fixedPrice) r.notes.push({t:`${won(b.fixed)}원에 사는 혜택이라 1장 기준으로 계산했어요 (2장이면 달라요)`});
+  //   (2026-11 사용자 테스트) "CGV 2장 3만원"이라고 말해도 1장 3만원으로 쳐서 24,000원을 아낀다고 나왔어요(실제 2장 × 9,000원 = 18,000원).
+  //   이제 장수를 말하면 장당 값(결제 금액 ÷ 장수)으로 계산하고, 혜택은 max_qty장(CGV는 동반 1인 포함 2장)까지만 받아요
+  const n = fixedPrice ? Math.max(1, Math.floor(qty)||1) : 1;
+  let v = fixedPrice ? Math.min(n, b.max_qty||n) * Math.max(0, amount/n-b.fixed) : b.rate ? amount*b.rate : (b.fixed||0);
+  if(fixedPrice){ r.qty=n;
+    r.notes.push({t: n>1 ? `${won(b.fixed)}원에 사는 혜택이라 ${n}장(장당 ${won(Math.round(amount/n))}원)으로 계산했어요${b.max_qty && n>b.max_qty?` · ${b.max_qty}장까지만 받아요`:""}`
+      : `${won(b.fixed)}원에 사는 혜택이라 1장 기준으로 계산했어요. 2장이면 "CGV 2장 3만원"처럼 말해 주세요`}); }
   if(b.per_max) v=Math.min(v,b.per_max);
   const sal=salaryAt(b);
   for(const [period,f,lab,when] of [["day","day_cnt","일","오늘"],["month","mon_cnt","월","이번 달"],["quarter","q_cnt","분기","이번 분기"],["year","yr_cnt","연","올해"]]){
@@ -208,7 +214,7 @@ function bestForCard(results, amount, d, ev){
   let combo = best.value>0?[best]:[];
   for(const s of results){
     if(s.value>0 && (s.b.typ==="즉시할인"||s.b.typ==="현장할인") && String(s.b.stack||"").includes("중복 가능")){
-      const others = results.filter(r=>r.b.id!==s.b.id).map(r=>calc(r.b, amount-s.value, d, ev));
+      const others = results.filter(r=>r.b.id!==s.b.id).map(r=>calc(r.b, amount-s.value, d, ev, s.qty));
       const o = others.reduce((a,b)=>(!a||b.value>a.value)?b:a, null);
       const total = s.value + (o?o.value:0);
       if(total > combo.reduce((t,c)=>t+c.value,0)) combo = [s, ...(o&&o.value>0?[o]:[])];
@@ -237,7 +243,7 @@ function entryBenefits(u){
   if(u.card==="현금") return {items:[], value:0, counts:false};
   const list=benefitsFor(u, u.card);
   if(!list.length) return {items:[], value:0, counts:countsForPerf(u.card, list, u.cat, u.place)};
-  const d=D(u.date), results=list.map(b=>calc(b,u.amount,d,u.cuEvent));
+  const d=D(u.date), results=list.map(b=>calc(b,u.amount,d,u.cuEvent,u.qty));
   const combo=bestForCard(results,u.amount,d,u.cuEvent);
   return {items:combo.map(x=>({id:x.b.id,pool:x.b.pool||null,value:x.value})), value:combo.reduce((t,x)=>t+x.value,0),
     counts:countsForPerf(u.card, list, u.cat, u.place, combo)};   // 실적에 들어가는지 (실적 제외 업종·noperf 혜택)

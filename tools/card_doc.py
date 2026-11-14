@@ -186,6 +186,8 @@ def limit_text(b):
     xs = []
     if b.get("per_max"):
         xs.append(f"1회 최대 {won(b['per_max'])}")
+    if b.get("max_qty"):
+        xs.append(f"한 번에 {b['max_qty']}장까지")
     if b.get("day_lim"):
         xs.append(f"일 {won(b['day_lim'])}")
     if b.get("mon_lim"):

@@ -23,7 +23,7 @@ STATUS = {"초안", "AI 초안", "검수 중", "공개", "단종"}
 KINDS = {"체크", "신용"}
 # 숫자여야 하는 필드 (원·횟수)
 INT_FIELDS = ["fixed", "min", "under", "per_max", "day_lim", "mon_lim", "day_cnt", "mon_cnt", "q_cnt", "yr_cnt",
-              "mon_cnt_sal", "yr_cnt_sal", "perf_below"]
+              "mon_cnt_sal", "yr_cnt_sal", "perf_below", "max_qty"]
 # 알고 있는 필드. 처음 보는 필드는 오타일 수 있어서 경고해요 (새 필드를 만들었으면 여기와 data/README.md에 추가)
 KNOWN = {"id", "grp", "cat", "merch", "typ", "rate", "pool", "pool2", "cnt_ids", "perf", "perf_sal_free", "date",
          "from", "until", "pay", "stack", "nostack", "etc", "check", "all", "online", "ex_cats", "noperf", "src"} | set(INT_FIELDS)

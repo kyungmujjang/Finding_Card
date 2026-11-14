@@ -41,6 +41,16 @@ function perfStatus(cardName, d){
   return {spend, th, next, gap: next!=null ? next-spend : 0, max: th[th.length-1], done: next==null};
 }
 // 이번 달에 기록이 있는지 (기록이 하나도 없으면 실적 팁을 띄우지 않아요. 기록을 안 했을 뿐일 수 있어서)
+// 이번 달 결제를 처음부터 기록했는지 (2026-11 사용자 테스트): 11/12에 앱을 처음 쓴 사람은 11/1~11/11 결제가 기록에 없어서
+//   "신한 실적 20만원까지 약 7만원"이 틀린 숫자예요(이미 넘었을 수도 있어요). 그 달엔 실적 팁(②③④)을 안 띄워요.
+//   처음 쓴 날(onboardedAt 또는 가장 이른 기록)이 이번 달 1일 이전이면 처음부터 기록한 거예요.
+//   설정에 "기록 전 금액"(S.base, 이번 달 앱 쓰기 전에 쓴 돈)을 넣은 카드는 처음부터 있는 걸로 봐요
+function monthRecorded(card, d){
+  const m=iso(d).slice(0,7);
+  if((S.baseMonth===null || S.baseMonth===m) && (S.base||{})[card]>0) return true;
+  const first=[S.onboardedAt, ...(S.usage||[]).map(u=>u.date)].filter(Boolean).sort()[0];
+  return !first || first<=m+"-01";
+}
 function hasMonthData(d){ const m=iso(d).slice(0,7); return S.usage.some(u=>u.date.startsWith(m)) || Object.values(S.base||{}).some(v=>v>0); }
 
 // ---------- 결제 결과: 경고 1줄 + 확인 1줄 ----------
@@ -140,7 +150,7 @@ function tipsList(withHidden){
     if(b){ const v=oneUseValue(b,d);
       add("date:"+b.id, `오늘은 ${dateLabel(b.date)} · ${c.short} ${targetOf(b)} ${valueText([b])}`, v, 1.5, 0.9, `오늘만 · 한 번에 약 ${won(v)}원`); }
   }
-  const st=mine.map(c=>({c, s:perfStatus(c.name,d)})).filter(x=>x.s);
+  const st=mine.map(c=>({c, s:perfStatus(c.name,d)})).filter(x=>x.s && monthRecorded(x.c.name, d));   // 이번 달 기록이 빠진 카드는 실적 팁 없음
   const data=hasMonthData(d);
   // (2026-11) 잠깐 "예산이 모자라면 '쓸 일이 있으면' 팁을 숨기기"를 넣었다가 사용자 결정으로 뺐어요.
   //   앱 방향이 "군 생활 편의 지원"이라 예산·쓴 돈으로 팁을 거르지 않아요. 팁 문구는 원래대로 "쓸 일이 있으면 ○○로"만 써요
