@@ -1705,3 +1705,7 @@ dialog.sheet.vdlg .vmic{margin-top:6px}
   #tab-reco #result .zp .zpgo{padding:4px 9px}
   #tab-reco #result .slab.none.compact{padding:8px 14px}
 }
+/* 적금 칸의 숫자 칸 3개 (savings.js, 2026-11 "적금 정보가 너무 없어"): D-day 상자 칸(.ddtiles) 모양을 흰 화면에 맞게 */
+.ddtiles.sgtiles div{background:var(--bg)}
+.ddtiles.sgtiles b{font-size:17px}
+.svfold .rsh{margin:16px 0 4px;font-size:14px;font-weight:600;color:var(--muted)}

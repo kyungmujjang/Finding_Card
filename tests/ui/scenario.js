@@ -114,6 +114,12 @@ function serve() {
     p = await open("2026-11-04T09:00:00+09:00", { ...base, savings: { a1: 300000, a2: 250000 } });
     ok("입대 전엔 '입대까지 D-7'이 크게", (await txt(p, "#svc .hero .ddh")).includes("입대까지") && (await txt(p, "#svc .hero .ddd")) === "D-7");
     ok("입대 전엔 💸 놓치면 손해가 안 보여요", (await p.locator('[data-sec="miss"]').count()) === 0);
+    // 적금 칸은 자세하게 (2026-11 사용자 의견 "적금 넣었을 때 정보가 너무 없어"), 월급 칸엔 "가계부 예산으로" 버튼이 없어요
+    //   (사용자 의견 "반영되는지 모르겠고 왜 있는지 모르겠어" — 예산은 직접 넣을 때만)
+    await p.click("#t-book"); await p.waitForTimeout(250);
+    { const sv = await p.evaluate(() => document.querySelector('[data-key="sec-save"]')?.textContent.replace(/\s+/g, " ") || "");
+      ok("적금 칸: 남은 달·전역 때 받을 돈·받는 날·계좌·직접 넣는 달·매칭 비율", ["남은 달", "전역 때 받을 돈", "매칭지원금 들어오는 날", "첫 번째 계좌", "직접 넣어야 하는 달", "매칭 비율"].every(k => sv.includes(k)), sv.slice(0, 200));
+      ok("월급 칸에 '가계부 예산으로' 버튼 없음", !(await p.locator("#payBudget").count()) && !/예산으로/.test(await p.evaluate(() => document.querySelector('[data-key="sec-pay"]')?.textContent || ""))); }
     await p.context().close();
   }
   // ---------- 4. 기록이 600건을 넘어도 지워지지 않아요 (예전엔 말없이 잘랐어요) ----------
