@@ -212,7 +212,7 @@ function svcChanged(){
 // 입대일 넣는 칸 (카드 추천 탭 상자와 군 생활 탭에서 같이 써요. p: id 앞에 붙일 글자)
 function svcFormHtml(p){
   return `<div class="ddform">
-    <label>입대일<input type="date" data-wheel id="${p}Start"></label>
+    <label class="full">입대일<input type="date" data-wheel id="${p}Start"></label>
     <div class="brfield"><span>군 종류</span>${svcBranchPickHtml(p+"Branch", svcBranch().id)}</div>
     <button type="button" class="ddok" id="${p}Save">계산하기</button></div>`;
 }
@@ -474,7 +474,7 @@ function svcSettingsHtml(p="sv"){
   return `<label class="full">부를 이름 <small class="muted">예: 민수 → "민수 상병님"</small><input id="${p}Nick" maxlength="10" value="${esc(S.nick||"")}" placeholder="비우면 계급만"></label>
   ${info?`<label class="full">${br.end}일 <small class="muted">${sv.end?`직접 고친 날 · 계산한 날은 ${svcCalcEnd()}`:"계산한 날"}</small><input type="date" id="${p}End" value="${esc(sv.end||iso(info.end))}"></label>
   ${sv.end?`<div class="full"><button type="button" class="ddx sereset" id="${p}EndReset">↩ 계산한 날(${svcCalcEnd()})로 되돌리기</button></div>`:""}`:""}
-  <label>입대일<input type="date" data-wheel id="${p}Start" value="${esc(sv.start||"")}"></label>
+  <label class="full">입대일<input type="date" data-wheel id="${p}Start" value="${esc(sv.start||"")}"></label>
   <div class="full brfield"><span>군 종류</span>${svcBranchPickHtml(p+"Branch", br.id, {months:true})}</div>
   ${info && br.ranks?svcPromoRowsHtml(info, sv):""}`;
 }

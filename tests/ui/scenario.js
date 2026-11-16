@@ -494,6 +494,33 @@ function serve() {
     await ctx.close();
   }
 
+  // ---------- 8. 실사용 테스트 (2026-11-16): 이달 중간에 처음 켠 일병, 신한·KB ----------
+  {
+    const st = { ...base, onboardedAt: "2026-11-16", promoSeen: "일병", service: { start: "2026-06-02", branch: "army" }, myCards: ["신한 나라사랑", "KB국민 나라사랑"],
+      usage: [{ id: "a", date: "2026-11-16", place: "스타벅스", cat: "커피", card: "신한 나라사랑", amount: 10000 }] };
+    let p = await open("2026-11-16T19:30:00+09:00", st);
+    await p.click("#t-reco"); await p.fill("#q", "해외 10만원"); await p.press("#q", "Enter"); await p.waitForTimeout(200);
+    // 11/1~15 결제가 기록에 없어서 "이번 결제로 실적 10만원 달성"은 틀릴 수 있어요(TIP 실적 팁과 같은 규칙 monthRecorded)
+    ok("이달 중간에 처음 쓴 사람: 결과에 '실적 ○만원 달성' 안 띄움", !/달성/.test(await txt(p, "#result")), await txt(p, "#result"));
+    await p.click("#t-book"); await p.click("[data-bkmode='leave']"); await p.click("#mnext"); await p.waitForTimeout(200);
+    ok("휴가 칠하기 중 다음 달로 넘기면 빈 그날 보기 상자가 안 보여요", !(await p.locator("#bk-day").isVisible()));
+    ok("휴가 칠하기 아래 '휴가 정리' 제목은 한 번만", ((await txt(p, "#bk-leave")).match(/휴가 정리/g) || []).length === 1, await txt(p, "#bk-leave"));
+    await p.click("#t-set"); await p.click("details[data-key='st-svc'] > summary"); await p.waitForTimeout(200);
+    { const w = await p.evaluate(() => [document.getElementById("svStart").offsetWidth, document.getElementById("svEnd").offsetWidth]);
+      ok("설정 군 복무: 입대일 칸도 전역일 칸과 같은 폭", w[0] === w[1], w); }
+    await p.context().close();
+    p = await open("2026-11-16T19:30:00+09:00", st, 320);
+    await p.setViewportSize({ width: 320, height: 568 });
+    await p.click("#t-reco"); await p.evaluate(() => typeof tipHide === "function" && tipHide());
+    await p.fill("#q", "통신비 5만원"); await p.press("#q", "Enter"); await p.waitForTimeout(250);
+    ok("320×568 통신사 묻는 줄이 있어도 스크롤 없음 · 알뜰폰까지 보여요", await p.evaluate(() => { const c = document.querySelector(".chips.carrier");
+      return document.scrollingElement.scrollHeight <= innerHeight && c && c.scrollWidth <= c.clientWidth; }));
+    await p.fill("#q", "PX 2만원"); await p.press("#q", "Enter"); await p.waitForTimeout(250);
+    ok("320px [나눠 내기 +1,000원] 금액이 안 잘려요", await p.evaluate(() => { const v = document.querySelector("#result .rsrow summary .stv"); return !v || v.scrollWidth <= v.clientWidth; }));
+    ok("콘솔 오류 없음 (실사용 테스트)", !p.errs.length, p.errs);
+    await p.context().close();
+  }
+
   await browser.close(); srv.close();
   console.log(`\n화면 시나리오 ${pass + fail}개 중 실패 ${fail}개`);
   process.exit(fail ? 1 : 0);

@@ -82,7 +82,10 @@ function resultAlerts(res){
   out.warn=warns[0] ? warns[0].t : null; out.warnTag=warns[0] ? warns[0].tag : null;
 
   // ✓ 1) 이번 결제로 실적 기준을 넘음
-  if(w.counts){
+  //   이번 달 중간에 앱을 처음 쓴 사람은 그 앞 결제가 기록에 없어서 "이번 결제로 달성"이 틀릴 수 있어요(이미 넘었을 수도 있어요).
+  //   TIP의 실적 팁처럼 이번 달을 처음부터 기록한 카드만 띄워요 (monthRecorded, 2026-11 실사용 테스트: 11/16에 처음 켰는데
+  //   해외 10만원을 치자 "이번 결제로 실적 10만원 달성"이 떴어요)
+  if(w.counts && monthRecorded(c.name, res.d)){
     const st=perfStatus(c.name, res.d);
     if(st){ const after=st.spend+res.amount, hit=[...st.th].reverse().find(t=>st.spend<t && t<=after);
       if(hit) out.ok=`이번 결제로 ${c.short} 이번 달 실적 ${man(hit)} 달성 · 다음 달 혜택이 열려요`; }

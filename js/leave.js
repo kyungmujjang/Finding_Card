@@ -366,7 +366,8 @@ function bookModeHtml(){
 // 휴가 칠하기 모드일 때 달력 아래: 종류별 받음·씀·계획·남음 표 (군 생활 탭 🏖️ 휴가 칸과 같은 표)
 function bookLeaveHtml(){
   const L=leaveSummary(today()), info=svcInfo(today());
-  return `<h2>${ico("list")}휴가 정리</h2>${leaveTableHtml(L, info, leaveState().days)}`;
+  // 제목은 표의 caption("휴가 정리 단위: 일")이 달아요. 예전엔 h2 제목을 또 붙여서 "휴가 정리"가 두 번 나왔어요 (2026-11 실사용 테스트)
+  return leaveTableHtml(L, info, leaveState().days);
 }
 
 // 고른 종류로 그날 칠하기 (순수하게 days·blocks만 바꿔서 돌려줘요, 테스트 있어요)

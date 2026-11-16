@@ -1721,3 +1721,22 @@ details.svfold[open],details.bbfold[open],details.rsfold[open],details.mcpage[op
   bottom:auto;height:100%;height:100dvh;padding-bottom:calc(56px + env(safe-area-inset-bottom))}
 details.svfold[open]>summary,details.bbfold[open]>summary,details.rsfold[open]>summary,details.mcpage[open]>summary{
   border-bottom:none;border-image:linear-gradient(var(--surface) calc(100% - 1px),var(--line) 0) fill 0 / 0 / 0 100vw}
+
+/* ===== 2026-11 실사용 테스트에서 고친 것 =====
+   ① 휴가 칠하기 중 다른 달로 넘기면 그날 보기 칸(#bk-day)이 비는데, 흰 빈 상자가 그대로 남았어요 → 비면 숨겨요
+   ② 320px 폭 결과 화면: [나눠 내기 +1,000원 ›]의 금액이 "+1,00…"으로 잘렸어요 → 좁은 폭에선 여백·꺾쇠 틈만 줄여요
+   ③ 320px 폭 "쓰는 통신사 [SKT][KT][LG U+][알뜰폰]" 줄이 넘쳐서 알뜰폰이 잘렸어요 → 좁은 폭에선 칩을 조금 작게 */
+.bkday:empty{display:none}
+@media (max-width:360px){
+  #tab-reco #result .rsrow>details.rsfold:not([open])>summary{padding:8px 8px}
+  #tab-reco #result .rsrow>details.rsfold:not([open])>summary .stv{margin-left:4px;font-size:12px}
+  #tab-reco #result .rsrow>details.rsfold:not([open])>summary::after{margin-left:2px}
+  .chips.carrier{gap:5px}
+  .chips.carrier button{padding:5px 8px;font-size:13px}
+  .chips.carrier .muted{font-size:12px}
+}
+/* ④ 320×568에서 통신사 묻는 줄이 있으면 결과가 11px 넘쳐서 스크롤됐어요 → 키 작은 폰에선 그 줄 위아래 틈·칩 높이만 줄여요 */
+@media (max-height:600px){
+  .chips.carrier{padding:0 0 2px}
+  .chips.carrier button{min-height:28px;padding-top:2px;padding-bottom:2px}
+}
