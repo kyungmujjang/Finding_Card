@@ -137,20 +137,52 @@ function savingsHtml(){
     <p class="ddsub">${monthly?"전역 때 받을 돈은 입대일을 넣으면 계산돼요.":"한 달 납입액을 넣어 주세요."}</p>${form}`;
   if(!s) return `<div class="ddh"><b>장병내일준비적금</b></div>
     <p class="ddsub">한 달 납입액을 넣으면 전역 때 받을 돈을 계산해요.</p>${form}`;
-  // 머리줄은 "지금까지 모인 돈"(savingsNow). 넣은 달 수만큼 올라가요. 만기 금액은 아래 줄에 (2026-11)
+  // 머리줄은 "지금까지 모인 돈"(savingsNow). 넣은 달 수만큼 올라가요. 만기 금액은 아래 칸에 (2026-11)
   //   금액 모양은 "1,210만원"(manRound, service.js). man()은 "1210.3만원"처럼 소수점이 나와요
-  const now=savingsNow(s, today());
+  // (2026-11 사용자 의견 "적금 넣었을 때 나오는 정보가 너무 없어") 한 화면에 이렇게 나눠 보여줘요:
+  //   ① 칸 3개(남은 달·한 달 납입액·전역 때 받을 돈) ② 지금까지 모인 돈 ③ 전역할 때 받는 돈과 받는 날
+  //   ④ 계좌·한도 ⑤ 직접 넣어야 하는 달(급여에서 안 빠지는 첫 달·전역하는 달) ⑥ 해마다 매칭 비율
+  const now=savingsNow(s, today()), cur=iso(today()).slice(0,7);
+  const ym=x=>`${x.slice(2,4)}년 ${+x.slice(5)}월`, sd=d=>`${String(d.getFullYear()).slice(2)}.${d.getMonth()+1}.${d.getDate()}`;
+  const tile=(k,v)=>`<div><span>${k}</span><b>${v}</b></div>`;
+  const left=Math.max(0, s.n-now.n);
+  // ④ 계좌·한도 — 2계좌는 서로 다른 은행이어야 해요. 한도를 다 채웠는지만 알려줘요 (더 넣으라고 권하진 않아요)
+  const lim2=savingsLimitAt(s.from);
+  const accts=[+sv.a1||0, +sv.a2||0].map((v,i)=>v?`<div><span>${i?"두 번째":"첫 번째"} 계좌</span><span>한 달 ${won(v)}원</span></div>`:"").join("");
+  // ⑤ 직접 넣는 달: 첫 달·전역하는 달은 급여에서 자동으로 안 빠져요(중앙공제 안 됨, 위 머리 주석)
+  const manual=[{ym:s.from, t:"첫 달"}, ...(s.last===s.to && s.to!==s.from ? [{ym:s.to, t:"전역하는 달"}] : [])];
+  // ⑥ 넣는 기간에 걸친 해마다 매칭 비율
+  const years=[...new Set([...Array(s.n)].map((_,i)=>+ymAdd(s.from,i).slice(0,4)))];
+  const mrate=y=>{ const r=savingsMatchAt(y); return !r ? "계산 안 함" : r.base!=="principal" ? `원리금의 ${Math.round(r.rate*100)}%` : `원금의 ${Math.round(r.rate*100)}%${r.confirmed?"":" (확인 전)"}`; };
   return `<div class="ddh"><b>장병내일준비적금</b><span class="ddd sm">${now.n?manRound(now.total):"0원"}</span></div>
-    <p class="ddsub">${now.n?`지금까지 ${now.n}달 넣었어요`:"아직 넣은 달이 없어요"} · ${s.n}달 다 넣으면 <b>${manRound(s.total)}</b></p>
+    <p class="ddsub">${now.n}/${s.n}달 넣음</p>
     <div class="bar ddbar"><i style="width:${s.n?now.n/s.n*100:0}%"></i></div>
+    <div class="ddtiles sgtiles">${tile("남은 달", `${left}달`)}${tile("한 달에", man(s.monthly))}${tile("전역 때 받을 돈", manRound(s.total))}</div>
+    <h3 class="rsh">지금까지 모인 돈</h3>
     <div class="ddlist">
-      <div><span>넣은 돈 (한 달 ${man(s.monthly)} × ${now.n}달)</span><span>${won(now.principal)}원</span></div>
+      <div><span>넣은 돈 (${man(s.monthly)} × ${now.n}달)</span><span>${won(now.principal)}원</span></div>
       <div><span>은행 이자 (연 ${+(sv.rate??5)}%, 비과세)</span><span>${won(now.interest)}원</span></div>
-      <div><span>매칭지원금 (만기 때 나라에서 더 주는 돈)</span><span>${won(now.match)}원</span></div>
-      <div><b>지금까지</b><b>${won(now.total)}원</b></div>
-      <div class="past"><span>만기 (${s.from.slice(2,4)}년 ${+s.from.slice(5)}월~${s.last.slice(2,4)}년 ${+s.last.slice(5)}월, ${s.n}달)</span><span>${won(s.total)}원</span></div>
+      <div><span>매칭지원금</span><span>${won(now.match)}원</span></div>
+      <div><b>합계</b><b>${won(now.total)}원</b></div>
     </div>
-    <p class="ddnote">원금·이자 ${md(s.payDay)}~ 해지할 때 · 매칭지원금 ${md(s.matchDay)} 예정</p>
+    <h3 class="rsh">전역할 때 받는 돈 (${ym(s.from)}~${ym(s.last)}, ${s.n}달)</h3>
+    <div class="ddlist">
+      <div><span>넣은 돈</span><span>${won(s.principal)}원</span></div>
+      <div><span>은행 이자</span><span>${won(s.interest)}원</span></div>
+      <div><span>매칭지원금</span><span>${won(s.match)}원</span></div>
+      <div><b>합계</b><b>${won(s.total)}원</b></div>
+      <div class="past"><span>원금·이자 받는 날</span><span>${sd(s.payDay)} 해지한 뒤</span></div>
+      <div class="past"><span>매칭지원금 들어오는 날</span><span>${sd(s.matchDay)}쯤</span></div>
+    </div>
+    <h3 class="rsh">계좌</h3>
+    <div class="ddlist">${accts}
+      <div class="past"><span>한 달 한도</span><span>계좌당 ${man(lim2.perAcct)} · 합계 ${man(lim2.total)}${s.monthly>=lim2.total?" (다 채움)":""}</span></div>
+    </div>
+    <h3 class="rsh">직접 넣어야 하는 달</h3>
+    <div class="ddlist">${manual.map(m=>`<div class="${m.ym<cur?"past":""}"><span>${m.t} (${ym(m.ym)})</span><span>${m.ym<cur?"지남":m.ym===cur?"이번 달":"앞으로"}</span></div>`).join("")}</div>
+    <p class="ddnote">급여에서 자동으로 안 빠지는 달이에요</p>
+    <h3 class="rsh">해마다 매칭 비율</h3>
+    <div class="ddlist">${years.map(y=>`<div><span>${y}년에 넣은 돈</span><span>${mrate(y)}</span></div>`).join("")}</div>
     ${s.warn.length?warnTag("입력 확인", s.warn.map(esc).join("<br>")):""}${s.check.length?warnTag("확인 필요", s.check.map(esc).join("<br>")):""}
     <details class="fold" data-key="sg-form"><summary>납입액·금리 고치기</summary>${form}</details>
     <p class="ddnote">출처: ${SAVINGS_SRC}</p>`;

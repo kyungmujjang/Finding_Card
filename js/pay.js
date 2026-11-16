@@ -2,7 +2,8 @@
  * 맞후임 — 월급 (pay.js)
  * ---------------------------------------------------------------------
  * 그달 계급으로 봉급을 정하고, 적금(savings.js)을 빼면 한 달에 쓸 수 있는 돈이 얼마인지 보여줘요.
- * 버튼 하나로 그 금액을 가계부 "한 달 예산"으로 정할 수 있어요 (예산·하루 가용액은 book.js가 원래 계산해요).
+ * (예전 "이 금액을 가계부 예산으로" 버튼은 2026-11에 뺐어요. 사용자 의견 "반영되는지 모르겠고 왜 있는지 모르겠어" +
+ *  앱 방향 "예산은 사용자가 직접 넣었을 때만". 예산은 가계부 탭 "한 달 예산" 칸에서 직접 넣어요. 다시 만들지 마세요)
  * 달력에는 매달 10일에 💵 월급날을 표시해요.
  *
  *   - payInfo(d)       : d가 있는 달의 계급·봉급·적금·남는 돈 (화면 없이 숫자만)
@@ -91,7 +92,6 @@ function payHtml(){
       <div><b>한 달에 쓸 수 있는 돈${p.byAccts?" (급여 계좌에 들어오는 돈)":""}</b><b>${won(p.left)}원</b></div>
       ${p.accts.map(a=>`<div><span>└ ${esc(salaryBankLabel(a.bank))}</span><span>${won(a.amount)}원</span></div>`).join("")}
     </div>
-    <div class="svbtns"><button type="button" class="ddok" id="payBudget">${S.budget===p.left?"✓ 가계부 예산이 이 금액이에요":"이 금액을 가계부 예산으로"}</button></div>
     ${p.edge?warnTag("금액 다를 수 있음", "입대·전역하는 달은 날짜만큼만 받아서 금액이 다를 수 있어요.", "info"):""}
     ${p.confirmed?"":warnTag("확인 필요", `${p.tableYear}년 봉급표로 계산했어요. 실제 받은 금액으로 고칠 수 있어요.`)}
     <details class="fold" data-key="pay-form"><summary>계급별 봉급 고치기</summary>${form}<p class="ddnote">비우면 표 금액을 써요.</p></details>`;
@@ -104,7 +104,6 @@ function bindPay(){
     document.querySelectorAll("[data-payrank]").forEach(i=>{ const v=Math.max(0,+i.value||0); if(v) a[i.dataset.payrank]=v; });
     S.pay={...payState(), amounts:a}; svcChanged();
   };
-  if($("payBudget")) $("payBudget").onclick=()=>{ const p=payInfo(today()); if(!p) return; S.budget=p.left; svcChanged(); };   // svcChanged가 가계부(예산)까지 다시 그려요
 }
 
 // ---------- 달력 ----------
