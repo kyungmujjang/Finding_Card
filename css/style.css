@@ -1709,3 +1709,15 @@ dialog.sheet.vdlg .vmic{margin-top:6px}
 .ddtiles.sgtiles div{background:var(--bg)}
 .ddtiles.sgtiles b{font-size:17px}
 .svfold .rsh{margin:16px 0 4px;font-size:14px;font-weight:600;color:var(--muted)}
+
+/* ---------- 새 창 맨 아래가 잘리던 것 (2026-11 사용자 제보, 아이패드 사파리 · 카드 창 "알라딘·YES24"가 반쯤 잘림) ----------
+   아이패드·아이폰 사파리는 position:fixed + inset:0 창의 높이를 "툴바를 다 숨겼을 때의 가장 큰 화면 높이"로 잡을 때가 있어서,
+   지금 보이는 화면보다 창이 길어지고 맨 아래 줄은 스크롤해도 화면 밖에 남았어요.
+   → 높이를 지금 보이는 화면 높이(100dvh, 툴바가 나오고 들어가면 같이 바뀌어요)로 정하고, 아래 여백도 넉넉히.
+     dvh를 모르는 옛 브라우저는 앞 줄 100%를 써요.
+   사파리는 sticky 머리줄(summary)의 왼쪽·오른쪽 음수 여백(margin 0 -16px)을 무시할 때가 있어서 머리줄이 좁아지고,
+   오른쪽 옆으로 아래 내용("%")이 비쳐 보였어요 → 머리줄 바탕·밑줄을 border-image로 양옆 끝까지 칠해요(여백과 상관없이) */
+details.svfold[open],details.bbfold[open],details.rsfold[open],details.mcpage[open]{
+  bottom:auto;height:100%;height:100dvh;padding-bottom:calc(56px + env(safe-area-inset-bottom))}
+details.svfold[open]>summary,details.bbfold[open]>summary,details.rsfold[open]>summary,details.mcpage[open]>summary{
+  border-bottom:none;border-image:linear-gradient(var(--surface) calc(100% - 1px),var(--line) 0) fill 0 / 0 / 0 100vw}

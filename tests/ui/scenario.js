@@ -283,6 +283,14 @@ function serve() {
     await p.evaluate(() => { CARDS.forEach(c => setLast(c.name, 0, "user")); renderMyCards(); });
     const st2 = await p.evaluate(() => [...document.querySelectorAll("#mycards .mcst")].map(e => e.textContent.trim()));
     ok("지난달 실적 0원이면 4장 모두 '부족'", st2.length === 4 && st2.every(t => /부족/.test(t)), st2);
+    // 카드 창(새 창)은 지금 보이는 화면 높이만큼만, 맨 아래 줄까지 스크롤돼요. 머리줄 바탕·밑줄은 양옆 끝까지 (2026-11 아이패드 사파리에서
+    //   창이 화면보다 길게 잡혀 맨 아래 "알라딘·YES24"가 잘리고, 머리줄 옆으로 아래 내용이 비쳤어요 — 사파리는 여기서 못 돌려서 모양만 확인)
+    { await p.click('details.mcpage[data-mcname="신한 나라사랑"] > summary'); await p.waitForTimeout(250);
+      const m = await p.evaluate(() => { const d = document.querySelector("details.mcpage[open]"); d.scrollTop = d.scrollHeight;
+        const last = [...d.querySelectorAll(".bens > *")].pop().getBoundingClientRect();
+        return [Math.round(d.getBoundingClientRect().height) === innerHeight, last.bottom <= innerHeight - 20, /gradient/.test(getComputedStyle(d.querySelector("summary")).borderImageSource)]; });
+      ok("카드 창: 화면 높이만큼 · 맨 아래 혜택 줄까지 보임 · 머리줄 양옆 끝까지", m.every(Boolean), m);
+      await p.goBack(); await p.waitForTimeout(200); }
     // 카드 4장이면 혜택 없음 화면에 게이지 줄이 4개 → 320×568에서도 스크롤 없이 (2026-11 PR 전 점검: 37px 넘쳤어요)
     await p.setViewportSize({ width: 320, height: 568 }); await p.waitForTimeout(200);
     await p.fill("#q", "동네 세탁소 3만원"); await p.press("#q", "Enter"); await p.waitForTimeout(250);
