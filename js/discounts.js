@@ -66,7 +66,7 @@ function discountsFilter(D, opt){
 //     앱이 없거나(또는 컴퓨터면) 네이버 지도 웹(map.naver.com)으로 열어요
 //   카카오맵: map.kakao.com 링크. 폰에 카카오맵이 있으면 카카오가 알아서 앱으로 넘겨줘요
 const MAP_APPS = [["naver","네이버 지도"], ["kakao","카카오맵"]];
-const MAP_APPNAME = "card-for-me.sam030216.workers.dev";
+const MAP_APPNAME = "card-for-me.matthooim.workers.dev";
 const MAP_FALLBACK_MS = 1500;   // 앱 주소로 보낸 뒤 이 시간 안에 화면이 그대로면(앱이 안 열림) 웹으로 열어요
 function mapQuery(p){ return [p.n, (p.a||"").split(",")[0]].join(" ").trim(); }
 // 돌려주는 값: { app: 지도 앱 주소(없으면 null), web: 웹 주소 }  (순수 함수, tests/check_service.js가 검사)

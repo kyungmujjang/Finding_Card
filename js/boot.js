@@ -21,7 +21,9 @@ const APP_SCRIPTS = [
 // 앱(Capacitor 등)으로 감싸면 화면 파일이 폰 안(capacitor://localhost, https://localhost)에서 열려서,
 // 그대로 두면 서버에 못 닿고 앱에 같이 넣은 옛날 데이터만 쓰게 돼요. 그래서 앱일 때만 아래 주소를 앞에 붙여요.
 // 배포 주소가 바뀌면 여기 한 곳만 고치면 돼요.
-const APP_SERVER_URL = "https://card-for-me.sam030216.workers.dev";
+// 2026-12: 주소에 개인 아이디가 보여서 Cloudflare 계정의 workers.dev 하위 주소를 matthooim으로 바꿨어요.
+//   이 주소를 바꾸면 index.html 보안 정책(CSP)·js/discounts.js MAP_APPNAME·README도 같이 바꿔요 (화면 시나리오가 CSP와 같은지 확인해요)
+const APP_SERVER_URL = "https://card-for-me.matthooim.workers.dev";
 // 앱으로 감싸서 실행 중인지 (Capacitor가 window.Capacitor를 만들어 줘요). 웹 브라우저에서는 항상 false
 function isNativeApp() {
   return !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform());
