@@ -3,8 +3,8 @@
 **군 장병**이 가진 나라사랑카드 중 **지금 결제에 가장 혜택이 큰 카드**를 알려주고, 휴가·월급·적금·전역일 같은 군 생활을 함께 챙기는 웹앱(PWA)과 iOS·안드로이드 앱이에요.
 "PX 2만원"처럼 말하거나 입력하면 카드별 혜택을 계산해 추천하고, 결제 기록은 가계부로 쌓여요.
 
-- 배포 주소: https://card-for-me.sam030216.workers.dev (Cloudflare Workers)
-- PR 미리보기 주소: `https://<브랜치 이름>-card-for-me.sam030216.workers.dev` (PR 댓글에 자동으로 달려요)
+- 배포 주소: https://card-for-me.matthooim.workers.dev (Cloudflare Workers)
+- PR 미리보기 주소: `https://<브랜치 이름>-card-for-me.matthooim.workers.dev` (PR 댓글에 자동으로 달려요)
 - 서버 확인: 배포 주소 뒤에 `/api/ping`
 - 개발할 때 Claude가 지키는 규칙·자세한 설명: [CLAUDE.md](CLAUDE.md) · 카드 데이터 형식: [data/README.md](data/README.md) · 앱 빌드·스토어: [app/README.md](app/README.md)
 
